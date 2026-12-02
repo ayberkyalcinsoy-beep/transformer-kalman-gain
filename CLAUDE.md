@@ -6,16 +6,21 @@ Bu klasör, claude.ai'deki bir sohbette hazırlanan proje önerisinin devamıdı
 
 - Kullanıcıyla Türkçe ve sade bir dille konuş. Kalman filtresi, IMM ve KalmanNet gibi kavramları kullanıcı bu projede yeni öğrendi; teknik bir terimi ilk kullandığında kısaca tanımla. Genel tanımlar için `docs/kavramlar.md` dosyasına bak.
 - Kod, kod yorumları ve final raporu İngilizce olsun (öneri PDF'i İngilizce).
-- Bağlayıcı proje tanımı `docs/oneri/ELEC642_Project_Proposal_Ayberk_Yalcinsoy.pdf` dosyasıdır. Yöntemden, veri setinden veya ölçütlerden sapmak gerekirse önce kullanıcıya sor.
+- Bağlayıcı proje tanımı `docs/oneri/ELEC642_Project_Proposal_Ayberk_Yalcinsoy.pdf` dosyasıdır. Yöntemden, veri setinden veya ölçütlerden sapmak gerekirse önce kullanıcıya sor. Onaylanmış sapmalar `PLAN.md` içindeki "Öneriden sapmalar" tablosundadır.
 - Sonuç uydurma. Rapordaki her sayı bir kod çalıştırmasından gelmeli; rastgele tohumları sabitle, konfigürasyonları kaydet.
-- İşe başlamadan önce sohbette konuşulanların tamamı için `docs/sohbet_gecmisi.md` dosyasını oku.
+- İş planı `PLAN.md` dosyasıdır: fazlar, bitti ölçütleri, alınan kararlar ve kod mimarisi oradadır. Bir faza başlamadan önce o fazı oku. Plan dışı bir iş çıkarsa önce kullanıcıya sor, sonra planı güncelle.
+- Her faz bitince o fazın bitti ölçütlerini tek tek denetle ve sonucu `docs/notlar/faz-N.md` dosyasına yaz. Sonra değişiklikleri `main` dalına commit'le, `faz-N` etiketini at ve GitHub'a gönder (push). Bütün fazlar bitince genel bir son kontrol yap.
+- İşe başlamadan önce sohbette konuşulanların tamamı için `docs/sohbet_gecmisi.md` dosyasını oku. Bu dosya yalnızca yerelde durur, depoya girmez.
 
 ## Durum (2 Aralık 2026)
 
 - Öneri hazırlandı ve sisteme yüklendi (İngilizce, 3 sayfa).
 - 10 Kasım 2026'da derste 5 dakikalık sözlü sunum yapıldı; slayt açılmadı. Hocanın geri bildirimi bu klasörde yok, kullanıcıya sor.
-- Ön simülasyon hazır: `src/preliminary/on_simulasyon.py`, öneri PDF'indeki Tablo 1'i üretiyor.
-- Asıl uygulama henüz başlamadı. 8 haftalık plan 10 Kasım'da başlayacaktı. Takvimi ve final teslim tarihini kullanıcıyla yeniden netleştir.
+- Proje planı kullanıcıyla birlikte kesinleşti: `PLAN.md` (9 faz).
+- Depo GitHub'da ve herkese açık: https://github.com/ayberkyalcinsoy-beep/transformer-kalman-tracking
+- Faz 0 (hazırlık) yapıldı: sanal ortam, `kalman_tracking` paketi, ön simülasyonun pakete taşınması ve testler. Kontrol sonuçları `docs/notlar/faz-0.md` dosyasında.
+- Sıradaki iş: Faz 1 (sentetik veri seti).
+- Kullanıcıda bekleyenler: OpenSky veri erişim başvurusu ve hocaya sorulacaklar (aşağıda).
 
 ## Problem ve amaç
 
@@ -37,8 +42,15 @@ Araştırma soruları:
 - **8 Kasım:** Kolay bulunabilir veri isteğiyle "manevra yapan hedef takibi" konusu seçildi; senaryo, 180° dönüş yapan bir uçak. Veri simülasyonla üretilecek; OpenSky gerçek veri kontrolü ve ROS 2 + RViz demosu isteğe bağlı. Kullanıcının ROS 2 kurulu bir Ubuntu bilgisayarı var.
 - **9 Kasım:** Ana yöntem GRU'lu KalmanNet'ten transformer tabanlı kazanca çevrildi. Sebep: KalmanNet'in öğrenen kısmı bir RNN (GRU) olduğu için 3. konuyla ("CNNs or transformers") örtüşmüyordu. GRU'lu KalmanNet karşılaştırma yöntemi oldu; 1D CNN isteğe bağlı ek.
 - **10 Kasım:** Öneri sözlü olarak sunuldu.
+- **2 Aralık:** Plan onaylandı. Kararların tam listesi `PLAN.md` içinde "Alınan kararlar" başlığında. Öne çıkanlar: Hedef genel bir hava aracı ve yanal ivme sınırlı (2 g; hızlı dönüş testinde 3 g). Ağ sabit bir kazanca düzeltme öğrenir (K = K₀ + ΔK). Filtreler ilk iki ölçümden başlatılır. Ayar ve model seçimi yalnızca doğrulama setinde yapılır; test setleri Faz 5'te bir kez çalıştırılır. Gerçek yörünge kesin formülle hesaplanır.
+- **2 Aralık:** Depo herkese açık. Sohbet dökümü (`docs/sohbet_gecmisi.md`) ve hocanın ödev metni (`docs/odev/`) depoya girmiyor; ikisi de yalnızca yerelde duruyor.
+- **2 Aralık:** Kod, tek seferlik betikler yerine SOLID kurallarına uyan bir Python paketi olarak yazılıyor. Taban yöntemler (Kalman filtresi, IMM) kendi kodumuz; Faz 2'de FilterPy ile karşılaştırılarak doğrulanacak.
+- **2 Aralık:** Çalışma Windows bilgisayarda yürüyor (Python 3.12, NVIDIA RTX 4050, 6 GB). Kod işletim sisteminden bağımsız; Ubuntu yalnızca isteğe bağlı ROS 2 demosu için gerekiyor.
+- **2 Aralık:** Kullanıcı her fazın bitince denetlenmesini ve GitHub'a gönderilmesini (commit + push), bütün fazlar bitince de genel bir kontrol yapılmasını istedi.
 
-## Ön simülasyon (src/preliminary/on_simulasyon.py)
+## Ön simülasyon
+
+Özgün betik `scripts/preliminary/on_simulasyon.py` dosyasıdır; önerideki Tablo 1'i üretir ve olduğu gibi saklanır. Aynı deney paketle de koşar: `scripts/run_preliminary.py` (ayarlar `configs/preliminary.yaml` içinde).
 
 **Senaryo:**
 - 110 m/s hızla 60 s düz uçuş, ardından 3 °/s ile 60 s dönüş (180°) ve 90 s düz uçuş.
@@ -59,9 +71,13 @@ Araştırma soruları:
 | Kalman, yüksek q | 189 | 254 | 194 |
 | IMM, 2 CV modu | 138 | 252 | 172 |
 
-Düşük q'da tepe hata dönüşün sonunda 1.777 m. Toparlanma 78 s sürüyor; toparlanma, adım RMSE'sinin düz uçuş RMSE'sinin 1,5 katının altına indiği ilk an olarak tanımlı. Yeni bir taban yöntem yazınca önce bu sayıları yeniden üreterek doğrula.
+Düşük q'da tepe hata dönüşün sonunda 1.777 m. Toparlanma 78 s sürüyor; toparlanma, adım RMSE'sinin düz uçuş RMSE'sinin 1,5 katının altına indiği ilk an olarak tanımlı. Yeni bir taban yöntem yazınca önce bu sayıları yeniden üreterek doğrula. Paket bu sayıları `tests/test_preliminary_regression.py` testiyle her koşuda yeniden üretir.
+
+Özgün betik gerçek rotayı küçük adımlı sayısal hesapla, paket ise kesin formülle üretir. İki rota arasındaki fark en çok 1,1 m'dir ve Tablo 1'i değiştirmez.
 
 ## Yöntem (öneriden)
+
+Bu bölüm ile sonraki iki bölüm önerinin özetidir. Ayrıntılar ve onaylanmış değişiklikler `PLAN.md` içindedir.
 
 **Modeller:**
 - Tahmin: CV modeli, x_{k+1} = F x_k + w_k.
@@ -110,52 +126,71 @@ Düşük q'da tepe hata dönüşün sonunda 1.777 m. Toparlanma 78 s sürüyor; 
 - RQ3: Transformer'lı filtre ve KalmanNet 1.000, 3.000 ve 10.000 izle eğitilecek.
 - Sonuçlar test setinde en az 100 Monte Carlo denemesinin ortalaması olacak.
 
-## 8 haftalık plan (öneriden)
+## Plan
 
-1. Teori ve literatür
-2. Simülatör ve veri seti
-3. Kalman filtresi, EKF ve IMM
-4. ve 5. Transformer'lı filtre ve KalmanNet: uygulama ve eğitim
-6. Deneyler ve genelleme testleri
-7. İsteğe bağlı ekler: 1D CNN, ROS 2 demo, OpenSky testi
-8. Rapor ve sunum
+Önerideki 8 haftalık planın yerini `PLAN.md` aldı. Fazlar:
+
+0. Hazırlık (yapıldı)
+1. Sentetik veri seti
+2. Klasik yöntemler ve değerlendirme altyapısı
+3. Öğrenilen kazanç çerçevesi ve GRU'lu KalmanNet
+4. Transformer tabanlı kazanç
+5. Ana deneyler
+6. Gerçek uçuş verisiyle test (ADS-B)
+7. Menzil + açı ölçümü ve ekler
+8. Rapor ve final sunumu
 
 **Risk:** Öğrenilen filtreler IMM'i geçemeyebilir. Gerçek otomotiv radar verisinde IMM, KalmanNet'ten daha iyi çıktı [10]. Proje adil bir karşılaştırma olarak kurgulandı; her sonuç, farkın nereden geldiği analiziyle raporlanacak.
 
-## Önerilen kod yapısı (henüz oluşturulmadı)
+## Kod yapısı
+
+Tasarım kuralları `PLAN.md` içinde "Kod mimarisi (SOLID)" başlığındadır.
 
 ```
-src/sim/        yörünge ve radar simülatörü, veri seti üretimi
-src/filters/    kf.py, ekf.py, imm.py (CV ve CT modelleri)
-src/learned/    kalmannet_gru.py, kalman_transformer.py, (isteğe bağlı) kalman_cnn.py
-src/train.py    eğitim
-src/evaluate.py evre bazında RMSE, tepe hata, toparlanma süresi
-configs/        deney ayarları (YAML)
-data/           üretilen veri setleri (npz)
-results/        tablolar ve şekiller
-tests/          birim testleri (ör. ön simülasyon sayılarının yeniden üretimi)
+configs/                 deney ayarları (YAML); sayılar koda gömülmez, buradan gelir
+src/kalman_tracking/     projenin Python paketi
+  models/                hareket ve ölçüm modelleri (MotionModel, MeasurementModel)
+  simulation/            yörünge üreteci (TrajectoryGenerator) ve radar
+  filters/               Kalman filtresi ve IMM (StateEstimator)
+  evaluation/            ölçütler ve evre maskeleri
+  experiments/           ayar dosyasından nesne kurma (kayıt listeleri), deney koşucuları
+  datasets/ learned/ realdata/ visualization/    sonraki fazlarda dolacak
+scripts/                 ince komut satırı betikleri
+  preliminary/           önerinin özgün betikleri; olduğu gibi saklanır
+tests/                   birim ve regresyon testleri (pytest)
+data/ checkpoints/       üretilen veri ve eğitilmiş modeller (git'e girmez)
+results/                 tablolar, şekiller, koşu kayıtları
 ```
+
+Yeni bir filtre ya da model eklerken: sınıfı ilgili arayüzden türet, `experiments/factory.py` içindeki kayıt listesine ekle, testini yaz. Değerlendirme kodu değişmez.
+
+Komutlar (kurulum README'de):
+- Testler: `.venv\Scripts\python -m pytest`
+- Ön simülasyon: `.venv\Scripts\python scripts/run_preliminary.py`
 
 ## Kullanıcıya sorulacaklar
 
 - 10 Kasım sunumunda hocanın geri bildirimi
-- Final teslim tarihi ve rapor biçimi
-- Hesaplama imkânı (GPU var mı?)
-- Taban yöntemler için hazır kütüphane mi, kendi kodumuz mu?
-- ROS 2 demosu istiyor mu?
+- Final teslim tarihi; rapor biçimi (şablon, sayfa sınırı); final sunumunun süresi; kod teslimi isteniyor mu?
+- Dersin yapay zekâ araçlarıyla ilgili kuralı
+- OpenSky veri erişim başvurusu yapıldı mı? (Faz 6 için; yedek kaynak adsb.lol)
+
+Cevaplananlar: Hesaplama imkânı var (NVIDIA RTX 4050, 6 GB). Taban yöntemler kendi kodumuzla yazılıyor. ROS 2 demosu isteğe bağlı ve en sonda.
 
 ## Klasördeki dosyalar
 
+- `PLAN.md`: Proje planı (fazlar, kararlar, kod mimarisi).
 - `docs/oneri/ELEC642_Project_Proposal_Ayberk_Yalcinsoy.pdf`: Sisteme yüklenen öneri. `docs/oneri/kaynak/` altında HTML kaynağı, Şekil 1 ve PDF üretim betiği var.
-- `docs/odev/ProjectProposal-ELEC642.pdf`: Hocanın gönderdiği ödev metni.
-- `docs/sohbet_gecmisi.md`: claude.ai sohbetinin tam dökümü.
+- `docs/odev/ProjectProposal-ELEC642.pdf`: Hocanın gönderdiği ödev metni (yalnızca yerelde).
+- `docs/sohbet_gecmisi.md`: claude.ai sohbetinin tam dökümü (yalnızca yerelde).
 - `docs/proje_ozeti.md`, `docs/proje_amaci.md`, `docs/kavramlar.md`: Proje özeti, amaç ve kavram tanımları.
+- `docs/notlar/`: Faz kapanış notları (`faz-0.md`, ...).
 - `docs/sunum/`:
   - Türkçe sunum (PDF)
   - Konuşma metni ve olası soru-cevaplar (MD, PDF)
   - Slaytsız sözlü anlatım metni
-- `src/preliminary/on_simulasyon.py`: Tablo 1'i yeniden üretir.
-- `src/preliminary/figure1/`: Öneri PDF'indeki Şekil 1'in betikleri. Önce `holding_sim2.py imm_c`, sonra `fig.py en fig_en.png 2.85 2.76 300 8.5 "#FFFFFF" Carlito`.
+- `scripts/preliminary/on_simulasyon.py`: Tablo 1'i yeniden üreten özgün betik.
+- `scripts/preliminary/figure1/`: Öneri PDF'indeki Şekil 1'in betikleri. O klasörün içinde çalıştırılır: önce `holding_sim2.py imm_c`, sonra `fig.py en fig_en.png 2.85 2.76 300 8.5 "#FFFFFF" Carlito`.
 
 ## Kaynaklar
 

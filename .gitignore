@@ -3,6 +3,17 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+
+# Generated data and trained models: reproduced by code, never committed
+data/
+checkpoints/
+
+# Temporary copy for the clean install check at the end of each phase
+.clean_check/
 
 # Kept local, not published: private chat transcript and the instructor's assignment handout
 docs/sohbet_gecmisi.md

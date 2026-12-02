@@ -1,0 +1,444 @@
+# Proje planı: baştan sona
+
+*2 Aralık 2026 · ELEC 642 · Kalman kazancını transformer ile öğrenerek manevra yapan uçak takibi*
+
+Bu plan projeyi dokuz faza böler. Her fazın amacı, işleri, çıktıları ve "bitti" ölçütü var. Projeye 2 Aralık 2026'da başlandı. Sabit bir bitiş tarihi yok; fazlar sırayla ilerler ve her faz "bitti" ölçütü sağlanınca kapanır. Süreler yarı zamanlı çalışmaya göre (haftada 10–12 saat) tahmindir.
+
+## Özet
+
+| Faz | Konu | Tahmini süre | Kapsam |
+|---|---|---|---|
+| 0 | Hazırlık | 2–3 gün | Çekirdek |
+| 1 | Sentetik veri seti | 1 hafta | Çekirdek |
+| 2 | Klasik yöntemler ve değerlendirme altyapısı | 1 hafta | Çekirdek |
+| 3 | Öğrenilen kazanç çerçevesi ve GRU'lu KalmanNet | 1 hafta | Çekirdek |
+| 4 | Transformer tabanlı kazanç | 1 hafta | Çekirdek |
+| 5 | Ana deneyler (RQ1, RQ2, RQ3) | 1 hafta | Çekirdek |
+| 6 | Gerçek uçuş verisiyle test (ADS-B) | 3–5 gün | Çekirdek |
+| 7 | Menzil + açı ölçümü (2. aşama) ve ekler | 1–2 hafta | Menzil + açı çekirdek; 1D CNN ve ROS 2 demosu isteğe bağlı |
+| 8 | Rapor ve final sunumu | 1 hafta | Çekirdek |
+
+Toplam tahmini süre 8–9 hafta.
+
+## Veri stratejisi
+
+Projenin verisi iki katmandan oluşur.
+
+**1. Ana veri: sentetik (kendi simülatörümüz).** Eğitim, doğrulama ve ana test burada yapılır. Sebebi şu: Ağı eğitmek ve hatayı ölçmek için her adımda uçağın gerçek konumu kesin bilinmelidir. Gerçek radar verisinde bu bilgi yoktur. Simülasyon ayrıca istediğimiz kadar manevra örneği ve eğitimde görülmemiş koşullar üretmemizi sağlar. Literatürdeki KalmanNet ve KalmanFormer çalışmaları da ağırlıklı olarak böyle çalışır.
+
+**2. Gerçekçilik kontrolü: gerçek uçuş rotaları (ADS-B).** Uçaklar GNSS ile ölçtükleri konumu ADS-B ile yayınlar. Bu konum, simüle ettiğimiz radar hatasından (250 m) çok daha doğrudur, bu yüzden "yaklaşık gerçek konum" olarak kullanılabilir. Gerçek rotaların üzerine aynı simüle radar gürültüsü eklenir ve sentetik veride eğitilmiş filtreler bu rotalarda test edilir. Böylece "ağ sadece simülatörü mü öğrendi?" sorusu cevaplanır.
+
+### Gerçek veri kaynakları (2 Aralık 2026'da kontrol edildi)
+
+| Kaynak | Ne sunuyor? | Erişim | Bu projede kullanımı |
+|---|---|---|---|
+| `traffic` kütüphanesinin örnek uçuşları | Birkaç hazır uçuş; ör. `belevingsvlucht` (Boeing 737 test uçuşu, yaklaşık 5 saat, 1 s örnekleme), `airbus_tree`, ölçüm uçuşları | `pip install traffic`; hesap gerekmez | İlk deneme ve işlem hattını kurmak için. Hemen başlanabilir. |
+| adsb.lol açık arşivi | Tüm dünyanın günlük ADS-B kaydı; her uçak için günlük iz dosyası (sıkıştırılmış JSON) | GitHub'dan indirilir; başvuru gerekmez; ODbL 1.0 lisansı | Başvurusuz ana gerçek veri kaynağı. Günlük dosyalar büyük; bir günün bir bölgesi yeterli. |
+| OpenSky Network tarihsel veritabanı (Trino) | 2013'ten beri durum vektörleri (konum, hız, yön, irtifa), saniyelik zaman damgası | Üniversite mensubu araştırmacılara başvuruyla; inceleme süresi belirsiz | En düzenli kaynak. Faz 0'da başvur; onay gelirse belirli bir havalimanı çevresinden uçuş seçmek kolaylaşır. |
+| OpenSky REST API (canlı veri) | Canlı durum vektörleri; izler yalnızca son 30 gün ve seyrek noktalı | OAuth2 istemcisi; günlük kredi sınırı | Canlı demo için uygun; veri seti kurmak için uygun değil. |
+| TartanAviation (Carnegie Mellon) | İki küçük havalimanı çevresinde 661 günlük ADS-B; 1 saniyeye enterpole; yerel x/y/z koordinatları | Açık indirme (betiklerle, parça parça) | Meydan turları olduğu için dönüş bakımından çok zengin. Uçaklar yavaş (küçük uçaklar), yani eğitim aralığının dışında; zor bir "dağılım dışı" test olarak isteğe bağlı. |
+
+Öneri: `traffic` örnekleriyle işlem hattını kur, asıl gerçek veri testini adsb.lol ile yap, OpenSky onayı gelirse onu ekle.
+
+### Veri yönetimi
+
+- Veri setleri projenin içindeki `data/` klasöründe durur: `data/synthetic/` (sentetik setler), `data/real/raw/` (indirilen ham ADS-B dosyaları), `data/real/processed/` (temizlenmiş gerçek kesitler).
+- `data/` ve eğitilmiş modeller (`checkpoints/`) GitHub'a gönderilmez. Sentetik veri sabit tohumla, tek komutla ve birebir aynı şekilde yeniden üretilir; depoda yalnızca veriyi üreten kod ve ayar dosyaları durur. Hazır veri paylaşmak gerekirse dosya GitHub Release olarak eklenir.
+- Her set için `data/manifest.json` tutulur: tohum, ayar dosyası, iz sayısı, dosyanın SHA-256 özeti, üretildiği git commit'i.
+- Test setleri üretildikten sonra dondurulur. İçerik değişecekse set yeni bir sürüm adı alır; eski sonuçlarla karıştırılmaz.
+- Gerçek veride ham dosyalar depoya girmez. adsb.lol verisi ODbL lisanslıdır; işlenmiş kesitler yayımlanacaksa atıf ve aynı lisans gerekir (koşullar Faz 6'da doğrulanır). En basit yol: işlem hattı kodunu ve kullanılan gün/uçuş listesini yayımlamak.
+
+## Kod mimarisi (SOLID)
+
+Proje, tek seferlik betikler yerine düzgün klasör yapılı bir Python paketi olarak yazılır. SOLID, kodu parçalara ayırmanın beş kuralıdır. Buradaki amacı şu: Yeni bir filtre ya da ağ eklerken eski kodu değiştirmek gerekmesin.
+
+**Klasör yapısı:**
+
+```
+transformer-kalman-tracking/
+  PLAN.md  README.md  CLAUDE.md  pyproject.toml  LICENSE
+  configs/                ayar dosyaları (YAML): veri, filtre, eğitim, deney
+  src/kalman_tracking/    projenin Python paketi
+    models/               hareket ve ölçüm modelleri (CV, CT; konum, menzil + açı)
+    simulation/           yörünge üreteci, radar, veri seti üretimi
+    datasets/             veri seti okuma-yazma (npz), manifest, eğitim için yükleyici
+    filters/              klasik filtreler: Kalman/EKF, IMM, başlatma
+    learned/              öğrenilen kazanç: ortak filtre, öznitelikler, ağlar, eğitim
+    evaluation/           ölçütler, evre maskeleri, bootstrap, çalışma süresi
+    realdata/             ADS-B işlem hattı
+    experiments/          ayar dosyasından nesne kurma, deney koşucuları
+    visualization/        şekiller
+  scripts/                ince komut satırı betikleri: veri üret, ayarla, eğit, değerlendir, çiz
+    preliminary/          önerideki özgün betikler (Tablo 1, Şekil 1); olduğu gibi saklanır
+  tests/                  birim ve regresyon testleri
+  data/  checkpoints/     üretilen veri ve eğitilmiş modeller (git'e girmez)
+  results/                tablolar, şekiller, koşu kayıtları
+  docs/                   öneri, sunum, veri kartı, ölçüt tanımları
+```
+
+**Ana arayüzler** (arayüz: bir parçanın dışarıya verdiği söz; içi değişse de söz aynı kalır):
+
+| Arayüz | Görevi | Uygulamaları |
+|---|---|---|
+| `MotionModel` | Durum bir adımda nasıl ilerler (F, Q) | CV, CT |
+| `MeasurementModel` | Sensör neyi ölçer (h, H, R) | konum, menzil + açı |
+| `TrajectoryGenerator` | Gerçek rotayı üretir | sabit senaryo, rastgele manevralar, ADS-B kesiti |
+| `StateEstimator` | Ölçüm dizisinden durum tahmini üretir | Kalman/EKF, IMM, öğrenilen filtre |
+| `GainNetwork` | Özniteliklerden kazanç düzeltmesi (ΔK) üretir | GRU, transformer, 1D CNN |
+
+**SOLID'in bu projedeki karşılığı:**
+
+- **S, tek sorumluluk:** Her modül tek iş yapar. Veri üretimi, filtre, eğitim, ölçüm ve çizim ayrı yerlerdedir.
+- **O, açık/kapalı:** Yeni filtre ya da ağ, yeni bir sınıf yazılıp kayıt listesine eklenerek gelir. Değerlendirme ve eğitim kodu değişmez.
+- **L, yerine geçebilme:** Bütün filtreler aynı `StateEstimator` arayüzünü uygular. Değerlendirme kodu hangi filtrenin geldiğini bilmez; Kalman da transformer da aynı yoldan ölçülür.
+- **I, küçük arayüzler:** Arayüzler dardır. Filtre simülatörün içini, ağ da filtrenin içini bilmez.
+- **D, soyutlamaya bağlılık:** Deney kodu somut sınıflara değil arayüzlere bağlıdır. Somut nesneler YAML ayar dosyasından tek bir kurulum katmanında üretilir.
+
+**Kod kuralları:**
+
+- Kod, yorumlar ve dosya adları İngilizce; fonksiyonlarda tip ipuçları (type hints).
+- Sayılar kodun içine gömülmez, ayar dosyasından gelir.
+- Her modülün testi olur; `pytest` her commit'ten önce geçer. İsteğe bağlı: GitHub Actions ile her push'ta otomatik test.
+- Rapora giren her sayı bir koşu kaydından gelir (bkz. "Deney düzeni").
+
+## Deney düzeni ve test seti disiplini
+
+- **Test setine bakma kuralı:** Bütün ayar ve model seçimi doğrulama setinde yapılır. Test-A, B, C ve D yalnızca Faz 5'te, her yöntem için bir kez çalıştırılır. Sebep: Bir sonuç test setinde tutana kadar ayar değiştirmek, test setinde ayar yapmak demektir ve yöntemi olduğundan iyi gösterir. Faz 2–4'ün "bitti" ölçütleri bu yüzden doğrulama setinde ölçülür.
+- **Test-E istisnası:** Test-E, önerideki bilinen 180° senaryosudur ve geliştirme sırasında da bakılır. Raporda bu belirtilir; model seçimi yine yalnızca doğrulama setiyle yapılır.
+- **Koşu kaydı:** Her eğitim ve değerlendirme koşusu `results/runs/<tarih>_<ad>/` altına şunları yazar: kullanılan ayar dosyası, tohum, git commit'i, ölçütler (JSON), varsa eğitim eğrisi.
+- **Sonuç günlüğü:** `results/LOG.md`; her koşu için bir satır (ne denendi, ne çıktı).
+- **Tohumlar:** Veri üretimi, ağ başlangıcı ve eğitim sırası için ayrı ayrı sabitlenir.
+- **Faz kontrolü:** Her faz bitince o fazın bitti ölçütleri tek tek denetlenir (testler, sayılar, belgeler) ve sonuç faz notuna yazılır. Bütün fazlar bitince genel bir son kontrol yapılır (bkz. Faz 8).
+- **Faz kapanışı:** Faz bitince kısa bir Türkçe özet yazılır (`docs/notlar/faz-N.md`): ne yapıldı, neden, ne çıktı. Sonra değişiklikler `main` dalına commit'lenir, git etiketi atılır (ör. `faz-1`) ve GitHub'a gönderilir. Bu notlar final sunumunun ve soru-cevap hazırlığının temeli olur.
+
+## Faz 0 — Hazırlık (2–3 gün)
+
+**Amaç:** Çalışma ortamını kurmak.
+
+**İşler:**
+- Git deposu ve Python ortamı: Python 3.12+ (sabitlenen numpy ve scipy sürümleri 3.12 istiyor), numpy, scipy, matplotlib, PyTorch, pyyaml, pytest. Gerçek veri için sonradan: traffic, pyproj, pandas.
+- OpenSky hesabı aç ve "Request Data Access" formunu üniversite e-postasıyla doldur (cevap gecikebilir, o yüzden şimdi).
+- Ön simülasyonu çalıştır; Tablo 1 sayılarının çıktığını doğrula ve bunu ilk otomatik test yap.
+- Sanal ortam (`.venv`) kur ve paket sürümlerini `pyproject.toml` içinde sabitle. Bu bilgisayarda Python 3.12 ve NVIDIA RTX 4050 (6 GB) var; PyTorch'un CUDA sürümü kurulur.
+- Paket iskeletini kur ("Kod mimarisi" bölümündeki yapı). Ön simülasyonun parçalarını bu yapıya taşı: yörünge üreteci, Kalman filtresi, IMM, evre ölçütleri.
+- Regresyon testi yaz: Yeni kod Tablo 1'in dokuz sayısını, 1.777 m tepe hatayı ve 78 s toparlanma süresini birebir veriyor. Özgün betikler `scripts/preliminary/` altında saklanır.
+- README ve CLAUDE.md'yi güncelle: yeni klasör yapısı ve bu plana bağlantı. CLAUDE.md'deki eski 8 haftalık plan bu planla değiştirilir.
+- Depoya MIT lisansı ekle (`LICENSE`).
+- `traffic` kütüphanesinin Windows'ta kurulup kurulmadığını dene (Faz 6 için erken uyarı).
+- Hocadan öğrenilecekleri sor (bkz. "Açık sorular").
+- Durum (2 Aralık): Bu fazın işleri yapıldı; kontrol sonuçları `docs/notlar/faz-0.md` dosyasında. Bekleyenler: OpenSky başvurusu ve hocaya sorulacaklar.
+
+**Bitti ölçütü:** `pytest` geçiyor; ön simülasyon 111 / 1.226 / 1.009 m sonuçlarını veriyor; OpenSky başvurusu gönderildi. Paket iskeleti kurulu; ortam README'deki adımlarla sıfırdan kurulabiliyor.
+
+## Faz 1 — Sentetik veri seti (1 hafta)
+
+**Amaç:** Kaliteli, belgelenmiş ve yeniden üretilebilir bir veri seti.
+
+**Simülatör:**
+- Her iz 150 adım (300 s), T = 2 s. Gerçek yörünge her bölümde kesin formülle hesaplanır (düz bölüm bir doğru parçası, dönüş bir çember yayıdır) ve 2 s'de bir örneklenir. Küçük adımlı sayısal hesap yalnızca bağımsız kontrol için kullanılır.
+- Her iz, rastgele uzunlukta düz bölümler ve koordineli dönüşlerden oluşur. Başlangıç yönü 0–360° arasında rastgele; dönüş yönü sola ya da sağa.
+- Hedef, manevra yapan genel bir hava aracıdır (yalnızca yolcu uçağı değil).
+- Hız iz başına 100–250 m/s arasından seçilir. Dönüş hızı her dönüş için 1–5 °/s arasından seçilir; dönüş süresi 10–60 s.
+- Fizik sınırı: Yanal ivme (hız × dönüş hızı) eğitim, doğrulama ve Test-A'da en çok 2 g (yaklaşık 20 m/s²) olur; sınırı aşan hız–dönüş hızı çiftleri yeniden seçilir. Test-B'de sınır 3 g'dir.
+- Adımların yaklaşık %30–40'ı dönüş olacak şekilde ayarlanır; hiç dönüş içermeyen izler de bulunur (yaklaşık %10).
+- Radar ölçümü: gerçek konum + eksen başına σ = 250 m Gauss gürültüsü.
+- Koordinat çerçevesi: Radar orijindedir. Her izin başlangıç konumu radardan 20–150 km uzakta rastgele seçilir. 1. aşamada (konum ölçümü) bunun etkisi yoktur; ama aynı izler 2. aşamada (menzil + açı, Faz 7) yeniden kullanılabilir.
+- Oturma süresi: İlk dönüş en erken 30. saniyede başlar, böylece filtreler oturmadan manevra gelmez. İlk 10 adım (20 s) bütün yöntemlerde ölçütlere girmez.
+
+**Her adım için saklanacaklar:** gerçek konum ve hız, gürültülü ölçüm, o andaki dönüş hızı ve evre etiketi (düz / dönüşte / dönüşten sonraki ilk 30 s). Evre etiketi, hatayı evre bazında ölçmek için şart.
+
+- Her iz için ayrıca bölüm tablosu saklanır: her dönüşün başlangıç ve bitiş adımı, dönüş hızı ve yönü. Faz 5'te hata eğrilerini dönüş başlangıcına hizalamak için gerekir.
+- Eğitim ölçümleri veri setinde sabit saklanır; gürültü her epokta (eğitim verisinin üzerinden bir tam geçiş) yeniden üretilmez. Yoksa "kaç iz gerekiyor?" sorusunun (RQ3) cevabı bulanır. Gürültüyü her epokta yenilemek ayrı bir ek deneydir.
+
+**Bölümler (hepsi ayrı rastgele tohumla):**
+
+| Set | İz sayısı | İçerik |
+|---|---|---|
+| Eğitim | 10.000 (alt kümeler: 1.000 ve 3.000) | Dönüş hızı 1–5 °/s, σ = 250 m |
+| Doğrulama | 1.000 | Eğitimle aynı dağılım |
+| Test-A (ana) | 1.000 | Eğitimle aynı dağılım |
+| Test-B (hızlı dönüş) | 1.000 | Dönüş hızı 5–8 °/s (eğitimde yok), yanal ivme en çok 3 g |
+| Test-C (gürültü) | 2 × 500 | σ = 125 m ve σ = 500 m |
+| Test-D (seyrek ölçüm) | 500 | T = 4 s |
+| Test-E (sabit senaryo) | 300 | Ön simülasyondaki 180° dönüş; önerideki Tablo 1 ile doğrudan karşılaştırma için |
+
+Eğitim seti gerekirse büyütülür (bkz. Faz 5, "Daha fazla veri").
+
+**Kalite kontrolleri:**
+- Dağılım grafikleri: hız, dönüş hızı, dönüş süresi, dönüş oranı, başlangıç yönü.
+- Fizik kontrolü: Hiçbir dönüşte yanal ivme sınırı (2 g; Test-B'de 3 g) aşılmıyor. Yanal ivmenin dağılım grafiği veri kartına eklenir.
+- Ölçüm gürültüsünün ortalaması ve standart sapması beklenen değerlerde mi?
+- Setler arasında aynı tohum ya da aynı iz yok.
+- Rastgele 20 izin çizimi gözle kontrol edilir.
+- Aynı tohumla iki kez üretim birebir aynı dosyayı veriyor.
+- Hız ile dönüş hızının birlikte dağılımı çizilir: 2 g sınırının hangi köşeyi kestiği görülür (250 m/s'de en çok yaklaşık 4,5 °/s; 5 °/s'de en çok yaklaşık 225 m/s).
+
+**Simülatörün doğrulanması** (yanlış simülasyon yanlış sonuç verir; bu yüzden veri üretilmeden önce yapılır):
+- Bağımsız ikinci hesap: Aynı izler 0,01 s'lik adımlarla sayısal olarak yeniden üretilir; her adımda, adımın ortasındaki yön kullanılır (orta nokta yöntemi). İki sonuç arasındaki fark 1 cm'nin altında olmalı. Basit sayısal hesap bu iş için yetmez: 2 Aralık'taki ölçümde tek bir dönüşte 0,1 s adımla 25 m'ye, 0,01 s adımla 2,5 m'ye varan kayma verdi; orta nokta yöntemi 0,01 s adımla 1 mm'nin altında kaldı.
+- Geometri kontrolleri: Hız büyüklüğü dönüşte de sabit kalır; dönüş yarıçapı = hız / dönüş hızı; toplam yön değişimi = dönüş hızı × süre; 360°'lik tam dönüş başladığı noktaya geri gelir.
+- Bilinen senaryo: Simülatör ön simülasyondaki 180° dönüşü üretir. Ön simülasyonun rotası basit sayısal hesapla üretildiği için kesin rotadan en çok 1,1 m ayrılır (2 Aralık'ta ölçüldü). Tablo 1'in dokuz sayısı, 1.777 m tepe hata ve 78 s toparlanma süresi kesin rotayla da aynı çıkar; test bunu denetler.
+- Eşleşen model testi: Gerçekten CV modeliyle (bilinen Q ve R ile) üretilmiş küçük bir kontrol setinde Kalman filtresi en iyi filtredir. Filtrenin ölçülen hatası, kendi hesapladığı belirsizlikle uyuşmalı. Uyuşmuyorsa simülatörde, filtrede ya da ölçüm kodunda hata vardır.
+- Birim ve işaret kontrolleri: derece–radyan dönüşümü, sola ve sağa dönüşün yönü, eksenlerin sırası (doğu, kuzey).
+- Gürültünün bağımsızlığı: Ölçüm hataları eksenler arasında ve adımlar arasında ilişkisiz.
+- Etiket kontrolü: Evre etiketleri bölüm tablosuyla tutarlı.
+- Bilinen sadeleştirmeler veri kartına yazılır: Dönüş hızı anında değişir, hız sabittir, hareket iki boyutludur, rüzgâr yoktur. Bunların etkisini gerçek uçuş testi (Faz 6) ölçer.
+
+**Çıktılar:** `src/kalman_tracking/simulation/`, `data/synthetic/*.npz`, `docs/veri_karti.md` (veri setinin nasıl üretildiği, dağılımlar, sınırlamalar), dağılım şekilleri. `data/manifest.json`; üretim komutu `scripts/generate_data.py`.
+
+**Bitti ölçütü:** Bütün kontroller geçiyor; veri kartı yazıldı; veri tek komutla yeniden üretilebiliyor.
+
+## Faz 2 — Klasik yöntemler ve değerlendirme altyapısı (1 hafta)
+
+**Amaç:** Güçlü ve adil ayarlanmış taban yöntemler; bütün yöntemler için ortak ölçüm kodu.
+
+**İşler:**
+- Kalman filtresi (CV modeli). q değeri doğrulama setinde aranır; raporda üç sürüm yer alır: düşük q, yüksek q ve doğrulamada en iyi q.
+- IMM: bir CV modu + sola ve sağa koordineli dönüş (CT) modları. Mod sayısı, dönüş hızları, geçiş olasılıkları ve q değerleri doğrulama setinde aranır. Önerideki ön IMM (iki CV modu) de karşılaştırma için kalır.
+- Başlatma: Bütün filtreler ilk iki ölçümden başlatılır (konum = ölçüm, hız = iki ölçümün farkı / T). Ön simülasyon gerçek durumdan başlatıyordu; bu gerçekçi değil ve yöntemler arasında haksızlığa yol açabilir.
+- Değerlendirme modülü: evre bazında konum RMSE'si, tepe hata, toparlanma süresi, adım başına çalışma süresi. Sonuçlar tablo (CSV) ve şekil olarak kaydedilir.
+- Güven aralıkları: İzler üzerinde bootstrap ile %95 aralık; yöntemler aynı izlerde eşleştirilmiş olarak karşılaştırılır.
+- Doğrulama: Kendi Kalman filtremizin çıktısı FilterPy ile karşılaştırılır; ön simülasyon sayıları yeniden üretilir.
+- Başlatmanın belirsizliği (kovaryansı) da iki ölçümden hesaplanır: eksen başına konum σ², hız 2σ²/T², ikisinin ortak terimi σ²/T.
+- Tablo 1 notu: Test-E yeni başlatma kuralıyla koşulur, bu yüzden sayılar Tablo 1'den biraz farklı çıkabilir. Faz 0'daki regresyon testi eski başlatmayla (gerçek durumdan) Tablo 1'i birebir üretmeye devam eder; raporda fark açıklanır.
+- IMM birim testi: Modları birbirinin aynısı olan IMM, tek Kalman filtresiyle aynı sonucu verir.
+- Üst sınır referansı (isteğe bağlı): Her adımda gerçek dönüş hızını bilen bir CT filtresi. Gerçekte kullanılamaz; "en iyi ihtimalle ne kadar iyi olunabilir?" sorusuna cevap verir ve öğrenilen filtrelerin bu sınıra ne kadar yaklaştığını gösterir.
+- Tutarlılık kontrolü (isteğe bağlı): Klasik filtrelerde NEES. NEES, filtrenin kendi hesapladığı belirsizliğin gerçek hatayla uyumunu ölçer; ayarın sağlıklı olup olmadığını gösterir.
+
+**Ölçüt tanımları** (deneylerden önce `docs/olcutler.md` dosyasına yazılır):
+- Konum hatası: tahmin edilen konum ile gerçek konum arasındaki uzaklık. RMSE: hataların karelerinin ortalamasının karekökü.
+- Genel RMSE: oturma süresi dışındaki bütün adımlar. Evre RMSE'si: düz / dönüşte / dönüşten sonraki ilk 30 s; etiketler veri setinden gelir.
+- Birincil ölçüt: Test-A'da genel RMSE ve dönüş evresi RMSE'si. Diğer ölçütler destekleyicidir.
+- Tepe hata ve toparlanma süresi sabit senaryoda (Test-E) ölçülür: 300 koşunun adım adım RMSE eğrisi üzerinden. Rastgele izlerde bunların yerine dönüş başlangıcına ve bitişine hizalanmış RMSE eğrileri çizilir.
+- Toparlanma süresi: Dönüş bittikten sonra RMSE eğrisinin eşiğin altına indiği ve art arda 3 adım altında kaldığı ilk an. Eşik bütün yöntemler için aynıdır: doğrulamada en iyi q'lu Kalman filtresinin dönüş öncesi RMSE'sinin 1,5 katı. Ön simülasyonda eşik her filtrenin kendi hatasına göreydi; gürültülü filtre gevşek eşik alıyordu ve süreler karşılaştırılamıyordu.
+- Çalışma süresi: adım başına süre; tek iz, işlemcide, ısınma koşularından sonra ortanca değer.
+
+**Çıktılar:** `src/kalman_tracking/filters/`, `src/kalman_tracking/evaluation/`, `docs/olcutler.md`, taban yöntemler tablosu (doğrulama seti ve Test-E).
+
+**Bitti ölçütü:** Ayarlı IMM, doğrulama setinde hem düşük hem yüksek q'lu Kalman filtresinden genel RMSE'de iyi; sonuçlar tek komutla üretiliyor.
+
+## Faz 3 — Öğrenilen kazanç çerçevesi ve GRU'lu KalmanNet (1 hafta)
+
+**Amaç:** GRU, transformer ve CNN'in takılabildiği ortak bir filtre ve eğitim kodu; ilk öğrenilen taban yöntem.
+
+**Tasarım:**
+- Filtre: tahmin CV modeliyle; güncelleme x̂ = x̂⁻ + K (z − H x̂⁻). K (4×2 matris) ağdan gelir.
+- Girdi öznitelikleri (KalmanNet'teki gibi): inovasyon, ardışık ölçüm farkı, ardışık durum tahmini farkı, son güncelleme miktarı. Hepsi ölçeklenir (ör. konum farkları σ'ya bölünür); ağ mutlak konumu görmez, böylece konumdan bağımsız çalışır.
+- Kazanç çıktısı: Ağ kazancı sıfırdan üretmek yerine, sabit bir Kalman kazancına düzeltme öğrenir (K = K₀ + ΔK; son katman sıfırla başlatılır). Böylece eğitimin başında filtre zaten düzgün bir Kalman filtresi gibi davranır. Orijinal KalmanNet kazancı doğrudan üretir; bu değişiklik kararsız eğitime karşı önlemdir, raporda belirtilir ve etkisi Faz 5'teki ek analizde gösterilir.
+- Kayıp: konum için ortalama karesel hata (isteğe bağlı küçük bir hız terimi).
+- Eğitim: Adam, öğrenme hızı 1e-3 civarı, gradyan kırpma, parti boyutu 32–64, doğrulama kaybına göre erken durdurma. İzler önce kısa parçalarla (ör. 50 adım), sonra tam uzunlukta kullanılır.
+- Her model 3 farklı tohumla eğitilir; raporda ortalama ve yayılım verilir.
+- K₀'ın seçimi: doğrulamada en iyi q'lu Kalman filtresinin oturmuş (durağan) kazancı. Seçimde yalnızca doğrulama seti kullanılır.
+- Ölçekleme kuralı: Öznitelikler eğitimdeki σ = 250 m ile ölçeklenir. Test setinde gerçek gürültü farklı olsa da (Test-C) ağ bunu bilmez; klasik filtreler de R'yi 250 m'ye göre tutar.
+- Adlandırma: Bu çerçevedeki GRU, orijinal KalmanNet'in birebir kopyası değildir (K₀ + ΔK ve ölçekleme farklı). Raporda "KalmanNet tarzı GRU" denir. İsteğe bağlı: resmi KalmanNet kodunu aynı veride bir kez koşup sonucu yanına koymak.
+
+**Hesap bütçesi** (fazın ilk işi): Öğrenilen filtre adım adım ilerler; her adımın özniteliği bir önceki tahmine bağlıdır. Bu yüzden ağ zaman boyunca paralel çalışamaz, 150 adım sırayla hesaplanır. Önce tek epok süresi işlemcide ve GPU'da ölçülür. Planlanan 30–40 eğitim koşusu bu süreyle çarpılır; toplam bir haftayı aşıyorsa ayar araması ya da tohum sayısı küçültülür.
+
+**Önce küçük kontroller:**
+1. Ağ kapalıyken (ΔK = 0) sonuç, sabit kazançlı Kalman filtresiyle aynı mı?
+2. Ağ, 16 izlik çok küçük bir kümeyi ezberleyebiliyor mu? (Eğitim kodunun çalıştığını gösterir.)
+3. Hiç dönüş olmayan veride eğitilince düşük q'lu Kalman filtresine yaklaşıyor mu?
+4. Geri yayılım zincirin tamamında akıyor mu? (Gradyanlar sonlu ve sıfırdan farklı.)
+5. Parti hâlinde koşu ile izleri tek tek koşmak aynı sonucu veriyor mu?
+6. Aynı tohumla iki eğitim aynı kayıp eğrisini veriyor mu?
+
+**Çıktılar:** `src/kalman_tracking/learned/` (ortak filtre, GRU ağı), `scripts/train.py`, eğitim eğrileri, kaydedilmiş modeller. Her model; ağırlıkları, ayar dosyası ve tohumuyla `checkpoints/` altına yazılır.
+
+**Bitti ölçütü:** GRU'lu KalmanNet doğrulama setinde, doğrulamada en iyi q'lu Kalman filtresini geçiyor; eğitim üç tohumda da kararlı.
+
+## Faz 4 — Transformer tabanlı kazanç (1 hafta)
+
+**Amaç:** Projenin ana yöntemi.
+
+**Tasarım:**
+- Aynı filtre, aynı öznitelikler, aynı eğitim kodu; yalnızca ağ değişir.
+- Girdi: son L adımın öznitelikleri (başlangıç L = 16; izin başında eksik adımlar maskelenir).
+- Ağ: doğrusal gömme + konum kodlaması, 2 katmanlı kodlayıcı, 2–4 dikkat başlığı, model boyutu 32–64. Son adımın çıktısından ΔK üretilir. Yalnızca geçmiş adımlar kullanılır (nedensel).
+- Adil karşılaştırma: GRU ile yakın parametre sayısı ve aynı ayar arama bütçesi (ör. her model için en çok 8 ayar denemesi).
+- Küçük arama: L ∈ {8, 16, 32}, model boyutu ∈ {32, 64}, katman ∈ {1, 2}; seçim doğrulama setinde.
+- Pencere, son L adımın özniteliklerini tutan bir bellektir; ağ her adımda yalnızca bu pencereyi görür. Eğitim ve test aynı kod yolunu kullanır; böylece eğitimde çalışıp testte bozulan bir fark oluşmaz.
+
+**Analiz:**
+- Kazancın zaman içindeki değişimi: Dönüş başlayınca kazanç yükseliyor mu? (Raporun ana şekli.)
+- Dikkat ağırlıkları: Ağ dönüş sırasında hangi geçmiş adımlara bakıyor?
+
+**Çıktılar:** Transformer ağı, seçilmiş ayarlar, ilk karşılaştırma tablosu, kazanç ve dikkat şekilleri.
+
+**Bitti ölçütü:** Transformer'lı filtre üç tohumda eğitildi; doğrulama seti ve Test-E sonuçları tabloda.
+
+## Faz 5 — Ana deneyler (1 hafta)
+
+**Amaç:** Üç araştırma sorusunu cevaplayan tablolar ve şekiller.
+
+- **RQ1, başarım:** Bütün yöntemler Test-A ve Test-E'de. Tablo: evre bazında RMSE, tepe hata, toparlanma süresi, çalışma süresi. Şekil: dönüş başlangıcına hizalanmış zaman–hata eğrileri.
+- **RQ2, genelleme:** Test-B (hızlı dönüş), Test-C (gürültü), Test-D (seyrek ölçüm). Klasik filtreler eğitim koşullarındaki ayarlarıyla kalır; öğrenilen filtreler yeniden eğitilmez. Şekil: dönüş hızına göre hata.
+- **RQ3, veri ihtiyacı:** Transformer ve KalmanNet 1.000, 3.000 ve 10.000 izle eğitilir (her biri 3 tohum; toplam 18 eğitim). Şekil: eğitim izi sayısına göre test hatası.
+- **Daha fazla veri:** Hata, 10.000 izde hâlâ düşüyorsa 30.000 izlik ek bir eğitim kümesi üretilir ve eğriye eklenir. Simülatör bizim olduğu için veri miktarında sınır yoktur.
+- **Ek analiz:** Pencere uzunluğu L'nin etkisi; "düzeltme öğrenme" (K₀ + ΔK) açık ve kapalıyken fark.
+- Analiz planı test setlerine bakmadan önce yazılır: birincil ölçüt, karşılaştırılacak yöntem çiftleri, tablo ve şekil listesi. Böylece sonuç çıktıktan sonra işe yarayan ölçütü seçme riski kalmaz.
+- Test-C ve Test-D kuralı: Bütün filtreler gerçek T'yi bilir (ölçümün zaman damgası pratikte bilinir). q, R ve ağ ağırlıkları eğitim koşullarındaki gibi kalır; K₀ aynı q ile yeni T için yeniden hesaplanır.
+- Hata analizi: Her yöntemin en kötü 10 izi çizilir; hatanın hangi durumda büyüdüğü not edilir (çok hızlı dönüş, art arda dönüşler, iz başı).
+- Çalışma süresi ve parametre sayıları aynı tabloda verilir.
+
+**Bitti ölçütü:** Bütün tablolar ve şekiller `results/` altında, tek komutla yeniden üretilebiliyor; sonuç günlüğü yazıldı.
+
+## Faz 6 — Gerçek uçuş verisiyle test (3–5 gün)
+
+**Amaç:** Sentetik veride eğitilen filtrelerin gerçek uçuş hareketlerinde de çalıştığını göstermek.
+
+Veri indirme ve işlem hattı Faz 2 bittikten sonra, model fazlarıyla paralel hazırlanabilir.
+
+**İşlem hattı:**
+1. Uçuşları al: önce `traffic` örnekleri, sonra adsb.lol (ya da onay geldiyse OpenSky). Dönüş içeren kesitler seçilir: bekleme turları, yaklaşma dönüşleri, test uçuşları.
+2. Temizle: yerdeki noktaları, tekrarları ve 5 s'den uzun boşluk içeren kesitleri at.
+3. Enlem ve boylamı yerel doğu–kuzey koordinatlarına (metre) çevir.
+4. 1 s'ye enterpole et, hafifçe yumuşat ve 2 s'de bir örnekle. Sonuç "yaklaşık gerçek konum" olur.
+5. 300 s'lik kesitlere böl; dönüş hızını yön değişiminden hesapla ve evre etiketlerini üret (ör. 0,5 °/s üstü = dönüş).
+6. Hızı eğitim aralığında (100–250 m/s) olan kesitleri ana gerçek test setine al; hedef 200–500 kesit. Daha yavaş olanlar ayrı bir "dağılım dışı" set olur.
+7. Aynı radar gürültüsünü (σ = 250 m) ekle ve bütün filtreleri çalıştır.
+
+- İşlem hattı önce 2–3 uçuşluk küçük bir örnekte uçtan uca denenir; her adımın (temizleme, koordinat dönüşümü, enterpolasyon, etiketleme) birim testi yazılır.
+- Yumuşatma kontrolü: Yumuşatılmış rota ile ham ADS-B noktaları arasındaki fark birkaç on metreyi geçmemeli. Geçiyorsa yumuşatma dönüşleri düzleştiriyor demektir.
+- `traffic` notu (2 Aralık'ta denendi): `traffic` 2.13 Windows'ta kuruluyor, ama pandas 3 ile açılmıyor; `pandas<3` ile açılıyor ve örnek uçuşlar okunuyor. Bu yüzden gerçek veri araçları ana ortamdan ayrı bir sanal ortama kurulur. pip ayrıca `pyopensky` 2.20'nin pandas 3.1.1 ve üstünü istediğini bildiriyor; OpenSky'dan veri indirme bu yüzden erişim gelince ayrıca denenecek.
+- Yedek yol: `traffic` sorun çıkarırsa adsb.lol dosyaları doğrudan pandas + pyproj ile işlenir.
+- Sentetik ve gerçek verinin karşılaştırması: Hız, dönüş hızı, dönüş süresi ve yanal ivme dağılımları yan yana çizilir. Simülatörün gerçek uçuşlara ne kadar benzediği böyle görülür; büyük fark çıkarsa simülatörün aralıkları gözden geçirilir.
+- Gerçek rotalarla ince ayar (isteğe bağlı): Sentetik veride eğitilmiş ağ, gerçek rotaların bir bölümüyle kısa bir ek eğitim alır. Eğitimde ve testte kullanılan uçuşlar farklı günlerden seçilir.
+
+**Dikkat edilecekler:** ADS-B konumu kusursuz değildir (birkaç on metre hata, zaman damgası kayması olabilir); bu yüzden "yaklaşık gerçek" denir ve raporda sınırlama olarak yazılır. Veri kaynağı ve lisansı (adsb.lol: ODbL) raporda belirtilir.
+
+**Çıktılar:** `src/kalman_tracking/realdata/`, gerçek veri test seti, sentetik ve gerçek sonuçları yan yana gösteren tablo.
+
+**Bitti ölçütü:** En az 200 gerçek kesitte bütün yöntemlerin sonucu var.
+
+## Faz 7 — Menzil + açı ölçümü ve ekler (1–2 hafta)
+
+Sırasıyla:
+
+1. **Menzil + açı (önerideki 2. aşama):** Radar orijinde; uçaklar 20–150 km uzakta. Ölçüm: menzil ve açı (ör. σ_menzil = 100 m, σ_açı = 0,2°). Klasik tarafta EKF ve EKF tabanlı IMM; öğrenilen filtrelerde ölçüm fonksiyonu h(x) yapıda kalır. Bu aşamada ağa menzil bilgisini de vermek gerekir, çünkü açı hatasının metre karşılığı uzaklıkla büyür.
+   - Açı farkı sarmalanır: Ölçülen ve beklenen açı arasındaki fark −180° ile +180° arasına indirgenir. Yoksa bu sınırda fark 360° sıçrar ve filtre dağılır. Birim testi yazılır.
+   - Öznitelikler bileşen bazında ölçeklenir: menzil farkı σ_menzil'e, açı farkı σ_açı'ya bölünür.
+   - Öğrenilen filtreler bu ölçüm için yeniden eğitilir; sonuçlar 1. aşamayla aynı tablo düzeninde verilir.
+2. **1D CNN ile kazanç (isteğe bağlı):** Aynı çerçevede üçüncü ağ; dersin konusundaki "CNN" seçeneğini de kapsar.
+3. **ROS 2 + RViz demosu (isteğe bağlı):** Bir düğüm ölçüm yayınlar, bir düğüm filtreleri çalıştırır; RViz'de gerçek rota ve tahminler canlı görünür. Final sunumunda canlı gösterim için.
+
+## Faz 8 — Rapor ve final sunumu (1 hafta)
+
+**Rapor iskeleti (İngilizce):**
+1. Introduction: problem ve motivasyon (ön simülasyon şekli)
+2. Background: Kalman filtresi, IMM, KalmanNet, ilgili çalışmalar
+3. Method: transformer tabanlı kazanç, eğitim
+4. Data: sentetik veri seti (veri kartından), gerçek veri testi
+5. Experiments: RQ1, RQ2, RQ3, ek analizler
+6. Discussion: nerede kazanıyor, nerede kaybediyor, sınırlamalar
+7. Conclusion ve gelecek çalışma
+
+**Diğer işler:** Final slaytları; kod deposunun temizlenmesi; README'de "sonuçları yeniden üret" adımları; bütün sayıların sonuç dosyalarıyla eşleştiğinin kontrolü.
+
+- Raporda "Öneriden sapmalar" bölümü yer alır (bkz. aşağıdaki tablo).
+- Yeniden üretim provası: Depo temiz bir klasöre klonlanır; README'deki adımlarla ortam kurulur, veri ve en az bir tablo sıfırdan üretilir.
+- Genel son kontrol: Bütün fazların bitti ölçütleri yeniden denetlenir; bütün testler temiz kopyada koşulur; rapordaki her sayı, tablo ve şekil koşu kayıtlarıyla tek tek karşılaştırılır.
+- Final sunumu için olası sorular ve cevapları hazırlanır (faz özet notlarından).
+- Dersin yapay zekâ araçlarıyla ilgili kuralı kontrol edilir; gerekiyorsa raporda kullanım belirtilir.
+
+**Bitti ölçütü:** Rapor ve slaytlar hazır; depo temiz ve sonuçlar tek komutla yeniden üretilebiliyor.
+
+## İş sırası
+
+Fazlar sırayla yapılır; bir faz "bitti" ölçütünü sağlamadan sonrakine geçilmez. İki istisna var:
+- OpenSky başvurusu Faz 0'da gönderilir ve arka planda bekler.
+- Faz 6'nın veri indirme ve işleme kısmı, Faz 2 bittikten sonra Faz 3–5 ile paralel yürütülebilir. Faz 6'nın testi, Faz 4'teki modeller hazır olunca yapılır.
+
+| Sıra | Faz | Önkoşul | Tahmini süre |
+|---|---|---|---|
+| 1 | Faz 0: Hazırlık | — | 2–3 gün |
+| 2 | Faz 1: Sentetik veri seti | Faz 0 | 1 hafta |
+| 3 | Faz 2: Klasik yöntemler ve değerlendirme | Faz 1 | 1 hafta |
+| 4 | Faz 3: Çerçeve ve GRU'lu KalmanNet | Faz 2 | 1 hafta |
+| 5 | Faz 4: Transformer tabanlı kazanç | Faz 3 | 1 hafta |
+| 6 | Faz 5: Ana deneyler | Faz 4 | 1 hafta |
+| 7 | Faz 6: Gerçek veri testi | Faz 4 (veri hazırlığı için Faz 2) | 3–5 gün |
+| 8 | Faz 7: Menzil + açı ve ekler | Faz 5 | 1–2 hafta |
+| 9 | Faz 8: Rapor ve final sunumu | Faz 5–7 | 1 hafta |
+
+## Gerekenler
+
+- **Bilgisayar:** Modeller küçük (on binlerce parametre). Dizüstü bilgisayarın işlemcisi yeter; bir eğitim için yaklaşık 10–40 dakika tahmin ediyorum (ölçülmedi, Faz 3'te netleşir). Toplam 30–40 eğitim koşusu olacak; GPU ya da Google Colab işi hızlandırır.
+- **Bu bilgisayar:** Windows 11, Python 3.12, NVIDIA RTX 4050 Laptop (6 GB). Bu modeller için yeterli; Colab'a gerek yok. ROS 2 demosu Ubuntu bilgisayarda yapılır; kod iki sistemde de çalışacak şekilde yazılır.
+- **Disk:** Sentetik veri 100 MB'ın altında. adsb.lol'dan indirilen ham gün dosyaları birkaç GB tutabilir; işlendikten sonra silinebilir.
+- **Yazılım:** Python 3.12+, PyTorch, numpy, scipy, matplotlib, pyyaml, pytest; gerçek veri için traffic, pyproj, pandas; karşılaştırma için filterpy; isteğe bağlı ROS 2.
+- **Hesaplar:** OpenSky (isteğe bağlı, başvuru gerekir). adsb.lol ve traffic örnekleri için hesap gerekmez.
+- **Okunacaklar:** KalmanNet makalesi [4] (özellikle öznitelikler ve eğitim bölümü), KalmanFormer [5], Li ve Jilkov'un CT modeli bölümü [2]. Numaralar CLAUDE.md'deki kaynak listesine göre.
+
+## Riskler ve önlemler
+
+| Risk | Önlem |
+|---|---|
+| Öğrenilen filtrelerin eğitimi kararsız | Kazanca düzeltme öğrenme (K₀ + ΔK), gradyan kırpma, kısa izlerle başlama, Faz 3'teki küçük kontroller |
+| Transformer, IMM'i ya da KalmanNet'i geçemiyor | Sonuç dürüstçe raporlanır; farkın hangi evrede ve hangi dönüş hızında çıktığı analiz edilir. Öneri zaten "adil karşılaştırma" olarak yazıldı. |
+| IMM zayıf ayarlanır ve karşılaştırma haksız olur | IMM ayarları doğrulama setinde sistemli aranır; arama aralıkları raporda verilir |
+| Ağ, eğitim koşullarının dışında bozuluyor | Test-B, C, D ve gerçek veri testi tam bunu ölçer; gerekirse eğitimde gürültü seviyesi rastgele değiştirilir (ek deney) |
+| Gerçek veri erişimi gecikir | adsb.lol ve traffic örnekleri başvuru gerektirmez; OpenSky yalnızca ek seçenek |
+| Sonuçlar yeniden üretilemez | Sabit tohumlar, YAML ayar dosyaları, sonuç günlüğü, git |
+| Eğitim beklenenden yavaş (filtre adım adım ilerliyor) | Faz 3'ün başında epok süresi ölçülür; GPU kullanılır; gerekirse ayar araması ve tohum sayısı azaltılır |
+| Farkında olmadan test setinde ayar yapılır | Test seti disiplini: seçimler doğrulama setinde, test setleri Faz 5'te bir kez |
+| Teslim tarihi planın bitişinden önce çıkar | "Kısaltılmış yol" bölümündeki sıra uygulanır |
+| Gerçek veri kütüphanesi Windows'ta kurulamaz | Faz 0'da denenir; yedek yol pandas + pyproj |
+
+## Alınan kararlar (2 Aralık 2026)
+
+1. **Hedef ve fizik sınırı:** Hedef "manevra yapan hava aracı"dır. Yanal ivme eğitimde en çok 2 g, hızlı dönüş testinde (Test-B) en çok 3 g.
+2. **Kazanca düzeltme öğrenme:** Ağ, sabit bir Kalman kazancına düzeltme öğrenir (K₀ + ΔK). Doğrudan kazanç üretmeyle farkı ek analizde gösterilir.
+3. **Filtrelerin başlatılması:** Bütün filtreler ilk iki ölçümden başlatılır.
+4. **Gerçek veri kaynağı:** adsb.lol ve `traffic` örnekleri; OpenSky onayı gelirse eklenir.
+5. **Faz 7 sırası:** Önce menzil + açı, sonra 1D CNN, en son ROS 2 demosu.
+6. **Test seti disiplini:** Ayar ve model seçimi doğrulama setinde yapılır; Faz 2–4'ün "bitti" ölçütleri de orada ölçülür. Test setleri Faz 5'te bir kez çalıştırılır.
+7. **Eğitim gürültüsü:** Eğitim ölçümleri sabittir; gürültü her epokta yenilenmez.
+8. **Oturma süresi:** İlk dönüş en erken 30. saniyede başlar; ilk 10 adım ölçütlere girmez.
+9. **Koordinat çerçevesi:** Radar orijindedir; başlangıç konumu radardan 20–150 km uzaktadır. 1. ve 2. aşama aynı izleri kullanır.
+10. **Tepe hata ve toparlanma:** Toparlanma eşiği bütün yöntemler için ortaktır; ikisi de Test-E'de ölçülür.
+11. **Test-C ve Test-D kuralı:** Ölçekleme eğitimdeki σ ile yapılır; filtreler gerçek T'yi bilir.
+12. **K₀:** Doğrulamada en iyi q'lu Kalman filtresinin oturmuş kazancıdır.
+13. **Kısaltma sırası:** Teslim tarihi erken çıkarsa "Kısaltılmış yol" bölümündeki sıra uygulanır.
+14. **Lisans:** Depoya MIT lisansı eklenir.
+15. **Yörünge hesabı:** Gerçek yörünge kesin formülle hesaplanır; sayısal hesap yalnızca kontrol içindir.
+
+## Kısaltılmış yol
+
+Dersin final teslim tarihi bu planın bitişinden önce çıkarsa plan aşağıdaki sırayla kısaltılır. Faz 0–5 ve Faz 8 bırakılmaz; üç araştırma sorusu bunlarla cevaplanır.
+
+1. İsteğe bağlılar çıkar: ROS 2 demosu ve 1D CNN.
+2. Faz 6 küçülür: yalnızca `traffic` örnek uçuşlarıyla kısa bir gerçek veri kontrolü.
+3. Faz 7'nin menzil + açı kısmı daralır: klasik EKF ve tek bir öğrenilen model; tam karşılaştırma "gelecek çalışma" olur.
+4. Faz 5 daralır: tohum sayısı 3'ten 2'ye iner, RQ3 yalnızca transformer için koşulur.
+
+Her kısaltma raporda "Öneriden sapmalar" altında yazılır.
+
+## Öneriden sapmalar
+
+Bağlayıcı tanım öneri PDF'idir. Bu plan şu noktalarda ondan ayrılıyor; hepsi final raporunda gerekçesiyle yazılır.
+
+| Konu | Öneride | Bu planda | Sebep |
+|---|---|---|---|
+| Dönüşlerin sertliği | Hız 100–250 m/s, dönüş 1–5 °/s (testte 8 °/s'ye kadar), sınır yok | Yanal ivme en çok 2 g (Test-B'de 3 g) | Fiziksel gerçekçilik |
+| Öğrenilen kazanç | Ağ kazancı doğrudan üretir | K = K₀ + ΔK | Kararlı eğitim; farkı ek analizde gösterilir |
+| GRU'lu karşılaştırma yöntemi | Orijinal KalmanNet | Aynı çerçevede KalmanNet tarzı GRU | Tek fark ağ olsun diye |
+| Başlatma | Belirtilmemiş (ön simülasyonda gerçek durum) | İlk iki ölçümden | Gerçekçilik ve adillik |
+| Deneme sayısı | En az 100 Monte Carlo denemesi | 1.000 izlik test setleri ve bootstrap güven aralığı; Test-E'de 300 koşu | Daha güçlü istatistik |
+| Gerçek veri | OpenSky, isteğe bağlı | adsb.lol ve `traffic` örnekleri, çekirdek; OpenSky onay gelirse | Başvuru beklememek |
+| Toparlanma süresi | "Manevra başladıktan sonra" | Dönüş bitişinden, ortak eşikle | Yöntemler karşılaştırılabilsin diye |
+| Takvim | 10 Kasım'dan itibaren 8 hafta | 2 Aralık'tan itibaren 8–9 hafta | Geç başlangıç |
+
+## Açık sorular
+
+- Hocanın 10 Kasım sunumundaki geri bildirimi (plana etkisi olabilir).
+- Final teslim tarihi; rapor biçimi (şablon, sayfa sınırı); final sunumunun süresi; kod teslimi isteniyor mu?
+- Dersin yapay zekâ araçlarıyla ilgili kuralı.
+
+## Kaynaklar (veri erişimi)
+
+- OpenSky tarihsel veri (Trino): https://openskynetwork.github.io/opensky-api/trino.html
+- OpenSky REST API: https://openskynetwork.github.io/opensky-api/rest.html
+- adsb.lol tarihsel veri: https://www.adsb.lol/docs/open-data/historical/
+- traffic kütüphanesi, örnek uçuşlar: https://traffic-viz.github.io/data_sources/samples.html
+- traffic ile OpenSky erişimi: https://traffic-viz.github.io/data_sources/opensky_db.html
+- TartanAviation: https://arxiv.org/pdf/2403.03372 ve https://theairlab.org/tartanaviation/
+- KalmanNet kodu: https://github.com/KalmanNet/KalmanNet_TSP

@@ -10,7 +10,7 @@
 
 - Sunum (Türkçe, 7 slayt, konuşmacı notlu): https://claude.ai/artifact/QUrxSWF8jYjFR3jRz6UjPA
 - Konuşma metni ve olası sorular: https://claude.ai/artifact/NHuqjXNtnB5RD32aqXsfbw
-- Ön simülasyon kodu: `claude/on_simulasyon.py` (bu projede; Tablo 1'deki sayıları üretir)
+- Ön simülasyon kodu: `scripts/preliminary/on_simulasyon.py` (bu projede; Tablo 1'deki sayıları üretir)
 
 ## Başlık (PDF'teki)
 

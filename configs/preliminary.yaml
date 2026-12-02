@@ -1,0 +1,49 @@
+# Preliminary simulation of the proposal (Table 1 and the peak/recovery figures of Section 2).
+# A 110 m/s aircraft flies straight, makes a 180-degree turn at 3 deg/s and flies straight again.
+# Run with: python scripts/run_preliminary.py
+
+seed: 42
+monte_carlo_runs: 300
+
+scenario:
+  type: fixed
+  sampling_interval_s: 2.0
+  speed_mps: 110.0
+  segments:                 # constant turn rate per segment; positive = left turn
+    - {duration_s: 60.0, turn_rate_dps: 0.0}   # burn-in, excluded from all metrics
+    - {duration_s: 60.0, turn_rate_dps: 0.0}
+    - {duration_s: 60.0, turn_rate_dps: 3.0}
+    - {duration_s: 90.0, turn_rate_dps: 0.0}
+
+radar:                      # the simulated sensor
+  type: position
+  noise_std_m: 250.0
+
+filter_measurement_model:   # what the filters assume about the sensor
+  type: position
+  noise_std_m: 250.0
+
+initial_state:              # filters start from the true state with this uncertainty
+  position_std_m: 250.0
+  velocity_std_mps: 20.0
+
+estimators:
+  "KF, low q":
+    type: kalman
+    motion: {type: constant_velocity, accel_std_mps2: 0.5}
+  "KF, high q":
+    type: kalman
+    motion: {type: constant_velocity, accel_std_mps2: 6.0}
+  "IMM, 2 CV modes":
+    type: imm
+    modes:
+      - {type: constant_velocity, accel_std_mps2: 0.05}
+      - {type: constant_velocity, accel_std_mps2: 8.0}
+    transition_matrix: [[0.98, 0.02], [0.05, 0.95]]
+    initial_mode_probabilities: [0.95, 0.05]
+
+evaluation:
+  burn_in_s: 60.0
+  recovery:
+    estimator: "KF, low q"  # peak error and recovery time are reported for this filter
+    threshold_factor: 1.5   # recovered when its step RMSE < factor x its own RMSE before the turn
