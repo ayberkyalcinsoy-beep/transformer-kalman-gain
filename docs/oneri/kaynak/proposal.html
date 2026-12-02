@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ELEC 642 Project Proposal – Ayberk Yalçınsoy</title>
+<style>
+@page { size: A4; }
+html { font-family: "Carlito", "Liberation Sans", sans-serif; font-size: 10.5pt; color: #1b1b1b; }
+body { margin: 0; line-height: 1.36; }
+.head { text-align: center; margin-bottom: 8pt; }
+.head p { margin: 0 0 2pt; font-weight: 700; font-size: 12pt; text-align: center; }
+.head .meta { font-size: 10.5pt; color: #333; margin-top: 7pt; }
+h2 { font-size: 12pt; margin: 11pt 0 4pt; break-after: avoid; }
+h3 { font-size: 10.5pt; margin: 6pt 0 2pt; break-after: avoid; }
+p { margin: 0 0 5pt; text-align: justify; hyphens: auto; }
+p.title-text { font-size: 12pt; font-weight: 700; text-align: left; }
+ol.rq { margin: 2pt 0 6pt 0; padding-left: 16pt; break-inside: avoid; }
+ol.rq li { margin-bottom: 2pt; padding-left: 2pt; break-inside: avoid; }
+math { font-family: "Latin Modern Math", math; font-size: 1.12em; }
+sub, sup { line-height: 0; }
+math[display="block"] { margin: 4pt 0 7pt; }
+.figrow { display: flex; gap: 7mm; align-items: flex-start; margin: 8pt 0 8pt; break-inside: avoid; }
+.figrow figure { margin: 0; flex: 0 0 72mm; }
+.figrow figure img { width: 72mm; display: block; }
+.figrow .tbl { flex: 1; padding-top: 2pt; }
+.cap { font-size: 9pt; color: #333; text-align: left; line-height: 1.3; margin: 4pt 0 0; }
+.cap b { color: #1b1b1b; }
+table { border-collapse: collapse; width: 100%; font-size: 9.5pt; line-height: 1.3; }
+table.booktabs { border-top: 1.1pt solid #1b1b1b; border-bottom: 1.1pt solid #1b1b1b; }
+table.booktabs th { border-bottom: 0.6pt solid #1b1b1b; font-weight: 700; text-align: left; padding: 3pt 4pt; vertical-align: bottom; }
+table.booktabs td { padding: 2.5pt 4pt; vertical-align: top; }
+table.booktabs tr + tr td { border-top: 0.3pt solid #c9c9c9; }
+.num { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.spec td:first-child { width: 22%; font-weight: 700; }
+.refs { font-size: 9pt; padding-left: 18pt; margin: 0; line-height: 1.25; }
+.refs li { margin-bottom: 2pt; padding-left: 2pt; }
+</style>
+</head>
+<body>
+
+<div class="head">
+<p>ELEC 642 Machine Learning for Signal Processing</p>
+<p>2026-2027 Autumn</p>
+<p>Project Proposal</p>
+<div class="meta">Ayberk Yalçınsoy · November 2026</div>
+</div>
+
+<h2>1. Title</h2>
+<p class="title-text">Learning the Kalman Gain with a Transformer for Maneuvering Aircraft Tracking: Comparison with KalmanNet, the Kalman Filter and the Interacting Multiple Model Filter</p>
+
+<h2>2. The Aim of the Project</h2>
+<p>Radar trackers estimate the position and velocity of an aircraft with Kalman-type filters that rely on an assumed motion model, most often constant velocity (CV). The process-noise intensity <i>q</i> states how much unmodeled motion the filter should expect, and it creates a trade-off: a small <i>q</i> gives smooth estimates in straight flight but lags behind maneuvers, whereas a large <i>q</i> follows maneuvers but passes more measurement noise into the estimate. Multiple-model methods such as the interacting multiple model (IMM) filter reduce this trade-off [1], but their motion models, mode-switching probabilities and noise levels must be designed and tuned by hand [2], [3].</p>
+<p>A preliminary simulation illustrates the problem (Figure 1, Table 1). An aircraft flying at 110 m/s performs a 180° standard-rate turn (3°/s) and is observed by a radar every 2 s with a position error of 250 m (standard deviation per axis). Over 300 Monte Carlo runs, a low-<i>q</i> Kalman filter has an RMSE of 111 m before the turn, but its error grows to 1,226 m during the turn, reaches about 1.8 km at the end of the turn, and takes more than a minute to recover. A high-<i>q</i> filter follows the turn (254 m) at the cost of a larger error in straight flight (189 m). A two-mode IMM filter with hand-chosen modes comes closest to the best of both.</p>
+
+<div class="figrow">
+<figure>
+<img src="fig_en.png" alt="Simulated 180-degree turn: the low-q Kalman filter leaves the true path in the turn, the high-q filter follows the turn but is noisier">
+<figcaption class="cap"><b>Figure 1.</b> One Monte Carlo run of the preliminary simulation (view of the turn). With a low <i>q</i>, the constant-velocity Kalman filter leaves the true path in the turn; with a high <i>q</i>, it follows the turn but is noisier.</figcaption>
+</figure>
+<div class="tbl">
+<p class="cap" style="margin:0 0 4pt"><b>Table 1.</b> Position RMSE (m) by flight phase, averaged over 300 Monte Carlo runs.</p>
+<table class="booktabs">
+<tr><th>Filter</th><th class="num">Before turn</th><th class="num">During turn</th><th class="num">After turn</th></tr>
+<tr><td>Kalman filter, low <i>q</i></td><td class="num">111</td><td class="num">1,226</td><td class="num">1,009</td></tr>
+<tr><td>Kalman filter, high <i>q</i></td><td class="num">189</td><td class="num">254</td><td class="num">194</td></tr>
+<tr><td>IMM, two CV modes</td><td class="num">138</td><td class="num">252</td><td class="num">172</td></tr>
+</table>
+<p class="cap">Scenario: 110 m/s, 180° turn at 3°/s, radar update every 2 s, σ = 250 m per axis. Phases: 60 s of straight flight (after a 60 s initialization period), the 60 s turn, and the 90 s after it. The IMM in this test mixes a low-<i>q</i> and a high-<i>q</i> CV model; the project baseline will use CV and coordinated-turn models.</p>
+</div>
+</div>
+
+<p><b>Aim.</b> The aim of this project is to reduce the tracking error during maneuvers without degrading the accuracy in straight flight, by learning the Kalman gain from data with a transformer network. The project falls under the course topic “target/object tracking using CNNs or transformers”: it builds on KalmanNet [4], which keeps the Kalman filter structure and learns only the gain with a recurrent network (a gated recurrent unit, GRU), and replaces the recurrent network with a transformer. This idea was proposed as KalmanFormer [5] and tested on the Lorenz system and robot localization data, but not on maneuvering targets. The project addresses three research questions:</p>
+<ol class="rq">
+<li><b>RQ1 – Performance:</b> Can a Kalman gain learned by a transformer match or outperform the IMM filter and the GRU-based KalmanNet on maneuvering aircraft trajectories?</li>
+<li><b>RQ2 – Generalization:</b> Does it remain accurate for turn rates and noise levels that were not seen during training?</li>
+<li><b>RQ3 – Data efficiency:</b> How much training data is needed to reach this accuracy?</li>
+</ol>
+
+<h2>3. The Method to Reach the Aim</h2>
+<h3>3.1 System and measurement models</h3>
+<p>The aircraft moves in a horizontal plane with state <i>x<sub>k</sub></i> = [<i>p<sub>x</sub></i>, <i>p<sub>y</sub></i>, <i>v<sub>x</sub></i>, <i>v<sub>y</sub></i>]<sup><i>T</i></sup> (position and velocity). All filters predict with the CV model, and the radar returns either the position (stage 1, linear) or range and bearing (stage 2, nonlinear) [2], [3]:</p>
+<math display="block"><msub><mi>x</mi><mrow><mi>k</mi><mo lspace="0" rspace="0">+</mo><mn>1</mn></mrow></msub><mo>=</mo><mi>F</mi><msub><mi>x</mi><mi>k</mi></msub><mo>+</mo><msub><mi>w</mi><mi>k</mi></msub><mo>,</mo><mspace width="2em"></mspace><msub><mi>z</mi><mi>k</mi></msub><mo>=</mo><mi>h</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false">)</mo><mo>+</mo><msub><mi>v</mi><mi>k</mi></msub><mo>,</mo></math>
+<p>where <i>F</i> is the CV transition matrix for the update interval <i>T</i> = 2 s, <i>w<sub>k</sub></i> is white-noise acceleration with intensity <i>q</i>, and <i>v<sub>k</sub></i> is the measurement noise.</p>
+
+<h3>3.2 Baselines</h3>
+<p>(i) A Kalman filter (an extended Kalman filter, EKF, in stage 2) with low and high <i>q</i>; (ii) an IMM filter that combines a CV and a coordinated-turn (CT) model; (iii) the original KalmanNet [4] with a GRU-based gain network, trained on the same data as the proposed method. The parameters of (i) and (ii) (<i>q</i> and the IMM transition probabilities) are tuned on the validation set.</p>
+
+<h3>3.3 Proposed method: a transformer-based Kalman gain</h3>
+<p>As in KalmanNet [4], the filter keeps the predict–update structure of the Kalman filter and the simple CV model for prediction, but it does not compute the gain from noise covariances. Instead, a small causal transformer encoder outputs the Kalman gain <i>K<sub>k</sub></i> at every step. Its input is a sliding window of the last <i>L</i> steps (e.g., <i>L</i> = 16) of KalmanNet-style features <i>f<sub>k</sub></i>: the innovation (measurement minus predicted measurement), the change of the measurement and the change of the state estimate. Self-attention lets the network compare the current innovations with those of the recent past, so it can detect the start of a maneuver and increase the gain:</p>
+<math display="block"><msub><mover accent="true"><mi>x</mi><mo>^</mo></mover><mi>k</mi></msub><mo>=</mo><msub><mover accent="true"><mi>x</mi><mo>^</mo></mover><mrow><mi>k</mi><mo lspace="0" rspace="0">|</mo><mi>k</mi><mo lspace="0" rspace="0">−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>K</mi><mi>k</mi></msub><mo stretchy="false">(</mo><msub><mi>z</mi><mi>k</mi></msub><mo>−</mo><mi>h</mi><mo stretchy="false">(</mo><msub><mover accent="true"><mi>x</mi><mo>^</mo></mover><mrow><mi>k</mi><mo lspace="0" rspace="0">|</mo><mi>k</mi><mo lspace="0" rspace="0">−</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>,</mo><mspace width="2em"></mspace><msub><mi>K</mi><mi>k</mi></msub><mo>=</mo><msub><mtext>Transformer</mtext><mi>θ</mi></msub><mo stretchy="false">(</mo><msub><mi>f</mi><mrow><mi>k</mi><mo lspace="0" rspace="0">−</mo><mi>L</mi><mo lspace="0" rspace="0">+</mo><mn>1</mn></mrow></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>f</mi><mi>k</mi></msub><mo stretchy="false">)</mo><mo lspace="0">.</mo></math>
+<p>When the aircraft starts to turn, the innovations grow and the network can learn to trust the measurements more. The network is trained end to end on simulated trajectories, minimizing the mean squared error between the estimated and true positions, with backpropagation through time. The implementation will use Python and PyTorch, starting from the public KalmanNet code with the GRU replaced by a transformer encoder (two layers, 2–4 attention heads; sizes chosen on the validation set); the classical baselines will use FilterPy or Stone Soup. An end-to-end transformer that maps radar measurements directly to target states has been shown to outperform IMM on simulated maneuvering targets [6]; the proposed hybrid keeps the motion model and is therefore expected to need less training data (RQ3) and to be easier to interpret. Recent work that combines KalmanNets with a transformer-based mode classifier [7] or in an IMM-inspired ensemble [8] shows that learned filtering for maneuvering targets is an active research topic.</p>
+
+<h3>3.4 Optional extension: a CNN-based gain</h3>
+<p>Since the course topic also covers CNNs, a variant with a causal one-dimensional convolutional network (temporal convolution over the same feature window) in place of the transformer will be tested if time allows; temporal convolutional networks have been used for maneuvering target tracking [9]. The transformer, the CNN and the GRU would then be compared within the same filter structure.</p>
+
+<h3>3.5 Evaluation</h3>
+<p>Position RMSE is reported separately before, during and after turns, together with the peak error, the recovery time after the maneuver starts, and the runtime per update step. RQ2 is answered with test sets that contain unseen turn rates and noise levels, and RQ3 by training the transformer-based filter and KalmanNet on 1,000, 3,000 and 10,000 trajectories. All results are averaged over at least 100 Monte Carlo runs on the test set. If time allows, a real-time demonstration will be built with ROS 2 and RViz.</p>
+
+<h3>3.6 Timeline and risk</h3>
+<p>Week 1: theory and literature; week 2: simulator and data set; week 3: Kalman filter, EKF and IMM baselines; weeks 4–5: implementation and training of the transformer-based filter and KalmanNet; week 6: experiments and generalization tests; week 7: optional extensions (1-D CNN, ROS 2 demo, OpenSky test); week 8: report and presentation. The main risk is that the learned filters do not outperform IMM: a recent study on real automotive radar data found IMM to perform better than KalmanNet [10]. The project is therefore designed as a fair comparison, and either outcome will be reported with an analysis of where the differences arise.</p>
+
+<h2>4. The Details of the Data Set to Validate the Method</h2>
+<p>The method will be validated mainly on a synthetic data set produced with a Python simulator written for this project. Simulation gives exact ground truth at every step, an unlimited number of samples and full control over the maneuvers, which is needed to measure the error separately for each flight phase. Table 2 summarizes the planned data set.</p>
+<p class="cap" style="margin:6pt 0 4pt"><b>Table 2.</b> Planned synthetic data set.</p>
+<table class="booktabs spec">
+<tr><th>Property</th><th>Specification</th></tr>
+<tr><td>Trajectories</td><td>Random straight segments and coordinated turns (left or right); 150 steps (300 s) each</td></tr>
+<tr><td>Speed</td><td>100–250 m/s</td></tr>
+<tr><td>Turn rate</td><td>1–5 °/s for training and validation; up to 8 °/s in the test set (unseen during training)</td></tr>
+<tr><td>Radar measurements</td><td><i>T</i> = 2 s; stage 1: position, σ = 250 m per axis; stage 2: range and bearing</td></tr>
+<tr><td>Size and split</td><td>10,000 training, 1,000 validation and 1,000 test trajectories; fixed random seeds</td></tr>
+<tr><td>Additional test sets</td><td>Other measurement-noise levels and longer update intervals</td></tr>
+<tr><td>Ground truth</td><td>True position and velocity at every time step</td></tr>
+</table>
+<p style="margin-top:8pt"><b>Optional real-data check.</b> Historical ADS-B flight paths from the OpenSky Network [11], which offers research access to its historical database, will serve as realistic trajectories, and radar measurements will be simulated from them with the same sensor model. ADS-B positions are GNSS-based and much more accurate than the simulated radar, so they can serve as approximate ground truth. This test checks whether the conclusions hold for real flight dynamics.</p>
+
+<h2>References</h2>
+<ol class="refs">
+<li>E. Mazor, A. Averbuch, Y. Bar-Shalom, and J. Dayan, “Interacting multiple model methods in target tracking: A survey,” <i>IEEE Trans. Aerosp. Electron. Syst.</i>, vol. 34, no. 1, pp. 103–123, 1998.</li>
+<li>X. R. Li and V. P. Jilkov, “Survey of maneuvering target tracking. Part I: Dynamic models,” <i>IEEE Trans. Aerosp. Electron. Syst.</i>, vol. 39, no. 4, pp. 1333–1364, 2003.</li>
+<li>Y. Bar-Shalom, X. R. Li, and T. Kirubarajan, <i>Estimation with Applications to Tracking and Navigation</i>. New York, NY, USA: Wiley, 2001.</li>
+<li>G. Revach, N. Shlezinger, X. Ni, A. L. Escoriza, R. J. G. van Sloun, and Y. C. Eldar, “KalmanNet: Neural network aided Kalman filtering for partially known dynamics,” <i>IEEE Trans. Signal Process.</i>, vol. 70, pp. 1532–1547, 2022.</li>
+<li>S. Shen, J. Chen, G. Yu, Z. Zhai, and P. Han, “KalmanFormer: Using transformer to model the Kalman gain in Kalman filters,” <i>Front. Neurorobot.</i>, vol. 18, Art. no. 1460255, 2025.</li>
+<li>G. Zhao, Z. Wang, Y. Huang, H. Zhang, and X. Ma, “Transformer-based maneuvering target tracking,” <i>Sensors</i>, vol. 22, no. 21, Art. no. 8482, 2022.</li>
+<li>Y. Zhao, C. Yang, L. Gao, Y. Tian, and T. Yuan, “IMMNet: Hybrid fusion of model-based and data-driven approaches for maneuvering target tracking,” arXiv:2607.13573, 2026.</li>
+<li>M. Mari and L. Snidaro, “Ensemble of KalmanNets with innovation-based attention for robust target tracking,” <i>Information Fusion</i>, vol. 127, 2026.</li>
+<li>J. Huang, H. Hu, and L. Kang, “Time convolutional network-based maneuvering target tracking with azimuth–Doppler measurement,” <i>Sensors</i>, vol. 24, no. 1, Art. no. 263, 2024.</li>
+<li>A. Mehrfard, B. Duraisamy, S. Haag, and F. Geiss, “Performance evaluation of deep learning-based state estimation: A comparative study of KalmanNet,” arXiv:2411.16930, 2024.</li>
+<li>M. Schäfer, M. Strohmeier, V. Lenders, I. Martinovic, and M. Wilhelm, “Bringing up OpenSky: A large-scale ADS-B sensor network for research,” in <i>Proc. 13th Int. Symp. Information Processing in Sensor Networks (IPSN)</i>, 2014, pp. 83–94.</li>
+</ol>
+
+</body>
+</html>

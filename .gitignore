@@ -1,0 +1,9 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Kept local, not published: private chat transcript and the instructor's assignment handout
+docs/sohbet_gecmisi.md
+docs/odev/

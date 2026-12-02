@@ -1,0 +1,69 @@
+# Kavramlar: Kalman filtresi, IMM, KalmanNet
+
+*Sohbetten alınan genel tanımlar (10 Kasım 2026).*
+
+## Önce iki temel kavram
+
+- **Durum kestirimi:** Doğrudan göremediğimiz bir büyüklüğü (konum, hız gibi) gürültülü ölçümlerden adım adım tahmin etmek.
+- **İnovasyon:** Gelen ölçüm ile beklenen ölçüm arasındaki fark. Yani "ölçüm, tahminden ne kadar saptı?"
+
+## Kalman filtresi
+
+**Nedir?** Gürültülü ölçümlerden, zamanla değişen bir sistemin durumunu adım adım tahmin eden bir algoritma. Rudolf E. Kálmán 1960'ta yayımladı. Apollo uzay programının navigasyonunda kullanıldı. Bugün GPS'te, uçak ve araç takibinde, robotikte ve sinyal işlemede temel yöntem.
+
+**Neye ihtiyaç duyar?**
+- Sistem modeli: Durum bir adımdan diğerine nasıl değişir? Örneğin "konum = önceki konum + hız × süre".
+- Ölçüm modeli: Sensör, durumun neyini ölçüyor?
+- İki gürültü istatistiği: Modelin ne kadar yanılabileceği (süreç gürültüsü, Q) ve sensörün ne kadar hatalı olduğu (ölçüm gürültüsü, R).
+
+**Nasıl çalışır?** Her ölçümde iki adımlık bir döngü:
+1. **Tahmin:** Model ile bir sonraki durumu ve bu tahminin belirsizliğini hesaplar.
+2. **Güncelleme:** Ölçüm gelince tahmini düzeltir:
+   **yeni tahmin = eski tahmin + K × inovasyon**
+
+Buradaki **K, Kalman kazancı.** Tahmine mi ölçüme mi daha çok güvenileceğini belirleyen ağırlık. Q ve R'den formülle hesaplanır: Tahmin belirsizse ölçüme, ölçüm gürültülüyse modele daha çok güvenir.
+
+**Güçlü yanı:** Sistem doğrusal, gürültüler normal dağılımlı ve model ile Q, R doğru biliniyorsa, mümkün olan en düşük ortalama karesel hatayı verir. Hesabı hafif olduğu için gerçek zamanlı çalışır. Doğrusal olmayan sistemler için EKF (genişletilmiş Kalman filtresi) gibi türevleri var.
+
+**Zayıf yanı:** Model ve gürültü istatistikleri yanlışsa performansı düşer. Örneğin hedef modelin öngörmediği bir hareket yaparsa geride kalır.
+
+## IMM (Interacting Multiple Model, etkileşimli çoklu model)
+
+**Nedir?** Sistemin davranışı zaman zaman değişiyorsa (farklı "modlar" arasında geçiyorsa), birden fazla Kalman filtresini paralel çalıştırıp sonuçlarını olasılıklarla birleştiren yöntem. Blom ve Bar-Shalom 1988'de önerdi. Manevra yapan hedef takibinde, örneğin hava trafik radarlarında, yaygın ve köklü bir yöntem.
+
+**Fikir:** Tek bir model her davranışı açıklayamaz. Bir hedef bazen düz gider, bazen döner, bazen hızlanır. IMM her davranış için ayrı bir model ve ayrı bir Kalman filtresi tanımlar. Modlar arası geçişler geçiş olasılıklarıyla tanımlanır; örneğin "düz uçuştan dönüşe geçme olasılığı %2".
+
+**Her adımda dört aşama:**
+1. **Karıştırma:** Her filtrenin başlangıcı, filtrelerin önceki tahminlerinin olasılıklarla ağırlıklı karışımından oluşturulur.
+2. **Filtreleme:** Her model kendi Kalman filtresini çalıştırır.
+3. **Olasılık güncellemesi:** Ölçümü hangi model daha iyi açıklıyorsa onun olasılığı artar.
+4. **Birleştirme:** Sonuç, modellerin tahminlerinin olasılıklarla ağırlıklı ortalamasıdır.
+
+**Güçlü yanı:** Davranış değişikliklerine kendiliğinden uyum sağlar.
+
+**Zayıf yanı:** Hangi modellerin kullanılacağı, geçiş olasılıkları ve her modelin gürültü ayarları elle tasarlanır. Gerçek davranış bu modellere uymazsa başarı düşer.
+
+## KalmanNet
+
+**Nedir?** Kalman filtresini derin öğrenmeyle birleştiren, "model tabanlı + veri güdümlü" (hibrit) bir durum kestirim yöntemi. Revach, Shlezinger, van Sloun, Eldar ve arkadaşları 2022'de *IEEE Transactions on Signal Processing* dergisinde yayımladı.
+
+**Hangi sorunu çözer?** Kalman filtresi Q ve R'nin doğru bilinmesine ihtiyaç duyar, ama gerçekte bunlar çoğu zaman tam bilinmez. Makalenin başlığındaki ifadeyle, dinamikler "kısmen bilinir". Tamamen sinir ağına dayalı yöntemler ise çok veri ister ve neden o sonucu verdikleri anlaşılmaz.
+
+**Nasıl çalışır?** Kalman filtresinin yapısı aynen korunur: Tahmin adımı yine (yaklaşık) modelle yapılır, güncelleme yine "eski tahmin + K × inovasyon" formülüyle yapılır. Tek fark K'nın nereden geldiği. K, Q ve R'den hesaplanmaz; her adımda küçük bir sinir ağı tarafından üretilir. Bu ağ bir **GRU**'dur (kapılı yinelemeli birim). GRU, zaman serilerini sırayla işleyen ve geçmişi bir "hafıza" durumunda tutan bir RNN (yinelemeli sinir ağı) türüdür. Ağın girdileri inovasyon, ardışık ölçümlerin farkı ve ardışık tahminlerin farkı gibi büyüklüklerdir.
+
+**Nasıl eğitilir?** Gerçek durumun bilindiği verilerde (genellikle simülasyonda) eğitilir. Filtrenin tahmini ile gerçek durum arasındaki ortalama karesel hata en aza indirilir; hata, filtrenin bütün adımları boyunca geriye yayılır. Etiketsiz veriyle eğitilen sürümleri de sonradan geliştirildi.
+
+**Güçlü yanı:** Q ve R'yi bilmeye gerek yok. Model kısmen yanlış olsa da iyi sonuç verebilir. Ağ küçük olduğu için az veriyle eğitilebilir. Kalman yapısı korunduğu için yorumlanabilir ve gerçek zamanlı çalışır.
+
+**Zayıf yanı:** Eğitim verisi gerekir. Eğitimde görmediği koşullarda zorlanabilir. Bazı gerçek veri çalışmalarında iyi ayarlanmış klasik yöntemleri, örneğin IMM'i, geçemedi.
+
+## Kısaca karşılaştırma
+
+| | Kalman filtresi | IMM | KalmanNet |
+|---|---|---|---|
+| **Yıl** | 1960 | 1988 | 2022 |
+| **Ne zaman uygun?** | Tek ve iyi bilinen bir model varsa | Davranış modlar arasında değişiyorsa | Model veya gürültü istatistikleri tam bilinmiyorsa |
+| **Kazanç nereden gelir?** | Q ve R'den formülle | Her model kendi Kalman kazancını kullanır; sonuçlar olasılıklarla birleştirilir | Bir sinir ağı (GRU) veriden öğrenir |
+| **Ne gerekir?** | Model, Q ve R | Birden çok model, geçiş olasılıkları, her modelin Q ve R'si | Yaklaşık bir model ve eğitim verisi |
+
+Kaynak: [KalmanNet: Neural Network Aided Kalman Filtering for Partially Known Dynamics (arXiv)](https://arxiv.org/abs/2107.10043)
