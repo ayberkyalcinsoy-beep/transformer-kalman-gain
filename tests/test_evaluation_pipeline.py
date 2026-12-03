@@ -28,7 +28,7 @@ from kalman_tracking.experiments.evaluate import (
 from kalman_tracking.experiments.factory import build_trackers
 from kalman_tracking.experiments.pipeline import Experiment, run_evaluation
 from kalman_tracking.experiments.runs import LOG_HEADER
-from kalman_tracking.experiments.tuning import run_tuning
+from kalman_tracking.experiments.tuning import ValidationObjective, run_tuning
 
 DAY = date(2026, 12, 3)
 SETS = {"validation": 24, "test_a": 6, "test_d": 6}  # test_e keeps its 300 runs
@@ -103,6 +103,13 @@ def test_evaluation_run(workspace):
     low_q = fixed.scores["KF, low q"]
     assert low_q.rmse[IN_TURN].value > 3 * low_q.rmse[BEFORE_TURN].value
     assert low_q.peak.value > 1500.0
+    # The peak is the largest step RMSE after the burn-in (60 s). For some methods the error
+    # right after the start is larger, so leaving out the burn-in matters here.
+    for name, scores in fixed.scores.items():
+        curve = fixed.step_rmse[name]
+        assert scores.peak.value == pytest.approx(curve[fixed.times > 60.0].max(), rel=1e-12)
+    assert any(scores.peak.value < fixed.step_rmse[name].max()
+               for name, scores in fixed.scores.items())
 
     for comparison in validation.comparisons:
         first = validation.scores[comparison.first].rmse[comparison.phase].value
@@ -125,6 +132,21 @@ def test_evaluation_run(workspace):
         rows = list(csv.DictReader(stream))
     assert {row["metric"] for row in rows} >= {"rmse_m", "peak_m", "recovery_s",
                                                 "runtime_us_per_step"}
+
+
+def test_tuning_scores_like_the_evaluation(workspace):
+    """The tuning objective must give the same RMSE as the evaluation, phase by phase."""
+    config = _experiment(workspace, sets=["validation"], comparisons=[])
+    _, (result,) = run_evaluation(config, workspace, workspace / "same", DAY, log=False)
+    experiment = Experiment.load(config, workspace)
+    track_set, _ = experiment.load_set("validation")
+    objective = ValidationObjective(track_set, experiment.settings)
+    for name, spec in config["methods"].items():
+        scores = objective(spec)
+        assert list(scores) == list(result.phases)
+        for phase, value in scores.items():
+            assert value == pytest.approx(result.scores[name].rmse[phase].value, rel=1e-12)
+    assert objective.calls == len(config["methods"])
 
 
 def test_locked_sets_need_the_final_flag(workspace):

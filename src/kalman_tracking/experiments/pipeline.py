@@ -130,6 +130,7 @@ def run_evaluation(
     """
     root = Path(root)
     results_dir = Path(results_dir)
+    origin = provenance(root)  # before the scoring: the code that runs
     experiment = Experiment.load(config, root)
     settings = experiment.settings
     methods = require(config, "methods")
@@ -155,7 +156,6 @@ def run_evaluation(
             results.append(score_random_set(track_set, trackers, settings, pairs))
 
     run_dir = new_run_directory(results_dir / "runs", experiment.name, day)
-    origin = provenance(root)
     write_yaml(
         run_dir / "config.yaml",
         {

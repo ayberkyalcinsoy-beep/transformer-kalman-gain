@@ -383,6 +383,7 @@ def run_tuning(
     """
     say = progress or (lambda message: None)
     root, results_dir = Path(root), Path(results_dir)
+    origin = provenance(root)  # before the search, which may take long: the code that runs
     experiment = Experiment.load(config, root)
     (set_name,) = experiment.check_sets([str(require(config, "set"))], final=False)
     track_set, record = experiment.load_set(set_name)
@@ -421,7 +422,6 @@ def run_tuning(
         selected[name] = imm_spec(bank.best.params, bank.n_rates)
 
     run_dir = new_run_directory(results_dir / "runs", str(require(config, "name")), day)
-    origin = provenance(root)
     write_yaml(
         run_dir / "config.yaml",
         {

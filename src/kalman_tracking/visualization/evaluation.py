@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 from matplotlib import rc_context
 from matplotlib.figure import Figure
+from matplotlib.ticker import FuncFormatter, LogLocator, NullLocator
 
 from kalman_tracking.datasets import PHASE_NAMES
 from kalman_tracking.experiments.evaluate import (
@@ -176,10 +177,16 @@ def plot_q_search(
         ax.plot([best], [best_rmse], marker="o", markersize=5.0, color=INK, linestyle="")
         ax.annotate(f"best {best:g} m/s²: {best_rmse:.0f} m", (best, best_rmse),
                     xytext=(6, -12), textcoords="offset points", color=INK, fontsize=7.5)
+        # Both axes are logarithmic: low q values give errors ten times larger than the
+        # best one, and a linear axis would flatten the region around the optimum.
         ax.set_xscale("log")
-        ax.set_ylim(bottom=0.0)
+        ax.set_yscale("log")
+        for axis in (ax.xaxis, ax.yaxis):
+            axis.set_major_locator(LogLocator(base=10.0, subs=(1.0, 2.0, 5.0)))
+            axis.set_major_formatter(FuncFormatter(lambda value, _: f"{value:g}"))
+            axis.set_minor_locator(NullLocator())
         ax.set_xlabel("Acceleration std of the CV model, σa (m/s²)")
-        ax.set_ylabel("Validation position RMSE (m)")
+        ax.set_ylabel("Validation position RMSE (m), log scale")
         ax.set_title("Kalman filter: one q for straight flight and turns", loc="left")
         ax.legend(loc="upper right")
         tidy(ax, grid_axis="both")

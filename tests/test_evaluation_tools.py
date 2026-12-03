@@ -105,7 +105,7 @@ def test_aligned_rmse():
 
 def test_time_per_step_takes_the_median_after_warm_up():
     calls = []
-    ticks = iter([0.0, 1.0, 10.0, 13.0, 20.0, 22.0])  # durations 1, 3, 2
+    ticks = iter([0.0, 1.0, 10.0, 16.0, 20.0, 22.0])  # durations 1, 6, 2: median 2, mean 3
 
     time_value = time_per_step(lambda: calls.append(1), 10, warmup=2, repeats=3,
                                clock=lambda: next(ticks))
