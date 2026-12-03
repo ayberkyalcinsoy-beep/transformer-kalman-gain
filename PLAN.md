@@ -125,8 +125,7 @@ transformer-kalman-tracking/
 - README ve CLAUDE.md'yi güncelle: yeni klasör yapısı ve bu plana bağlantı. CLAUDE.md'deki eski 8 haftalık plan bu planla değiştirilir.
 - Depoya MIT lisansı ekle (`LICENSE`).
 - `traffic` kütüphanesinin Windows'ta kurulup kurulmadığını dene (Faz 6 için erken uyarı).
-- Hocadan öğrenilecekleri sor (bkz. "Açık sorular").
-- Durum (2 Aralık): Bu fazın işleri yapıldı; kontrol sonuçları `docs/notlar/faz-0.md` dosyasında. Bekleyenler: OpenSky başvurusu ve hocaya sorulacaklar.
+- Durum (2 Aralık): Bu fazın işleri yapıldı; kontrol sonuçları `docs/notlar/faz-0.md` dosyasında. Bekleyen: OpenSky başvurusu.
 
 **Bitti ölçütü:** `pytest` geçiyor; ön simülasyon 111 / 1.226 / 1.009 m sonuçlarını veriyor; OpenSky başvurusu gönderildi. Paket iskeleti kurulu; ortam README'deki adımlarla sıfırdan kurulabiliyor.
 
@@ -339,7 +338,6 @@ Sırasıyla:
 - Yeniden üretim provası: Depo temiz bir klasöre klonlanır; README'deki adımlarla ortam kurulur, veri ve en az bir tablo sıfırdan üretilir.
 - Genel son kontrol: Bütün fazların bitti ölçütleri yeniden denetlenir; bütün testler temiz kopyada koşulur; rapordaki her sayı, tablo ve şekil koşu kayıtlarıyla tek tek karşılaştırılır.
 - Final sunumu için olası sorular ve cevapları hazırlanır (faz özet notlarından).
-- Dersin yapay zekâ araçlarıyla ilgili kuralı kontrol edilir; gerekiyorsa raporda kullanım belirtilir.
 
 **Bitti ölçütü:** Rapor ve slaytlar hazır; depo temiz ve sonuçlar tek komutla yeniden üretilebiliyor.
 
@@ -428,12 +426,6 @@ Bağlayıcı tanım öneri PDF'idir. Bu plan şu noktalarda ondan ayrılıyor; h
 | Gerçek veri | OpenSky, isteğe bağlı | adsb.lol ve `traffic` örnekleri, çekirdek; OpenSky onay gelirse | Başvuru beklememek |
 | Toparlanma süresi | "Manevra başladıktan sonra" | Dönüş bitişinden, ortak eşikle | Yöntemler karşılaştırılabilsin diye |
 | Takvim | 10 Kasım'dan itibaren 8 hafta | 2 Aralık'tan itibaren 8–9 hafta | Geç başlangıç |
-
-## Açık sorular
-
-- Hocanın 10 Kasım sunumundaki geri bildirimi (plana etkisi olabilir).
-- Final teslim tarihi; rapor biçimi (şablon, sayfa sınırı); final sunumunun süresi; kod teslimi isteniyor mu?
-- Dersin yapay zekâ araçlarıyla ilgili kuralı.
 
 ## Kaynaklar (veri erişimi)
 

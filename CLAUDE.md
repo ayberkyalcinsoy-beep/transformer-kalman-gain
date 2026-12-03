@@ -15,13 +15,13 @@ Bu klasör, claude.ai'deki bir sohbette hazırlanan proje önerisinin devamıdı
 ## Durum (3 Aralık 2026)
 
 - Öneri hazırlandı ve sisteme yüklendi (İngilizce, 3 sayfa).
-- 10 Kasım 2026'da derste 5 dakikalık sözlü sunum yapıldı; slayt açılmadı. Hocanın geri bildirimi bu klasörde yok, kullanıcıya sor.
+- 10 Kasım 2026'da derste 5 dakikalık sözlü sunum yapıldı; slayt açılmadı.
 - Proje planı kullanıcıyla birlikte kesinleşti: `PLAN.md` (9 faz).
 - Depo GitHub'da ve herkese açık: https://github.com/ayberkyalcinsoy-beep/transformer-kalman-tracking
 - Faz 0 (hazırlık) yapıldı: sanal ortam, `kalman_tracking` paketi, ön simülasyonun pakete taşınması ve testler. Kontrol sonuçları `docs/notlar/faz-0.md` dosyasında.
 - Faz 1 (sentetik veri seti) yapıldı: 8 set, 14.800 iz, 129 MB. 65 kontrolün hepsi geçti. Veri kartı `docs/veri_karti.md`, kontrol sonuçları `docs/notlar/faz-1.md` dosyasında. Veri `data/` altında; depoya girmez, tek komutla bayt bayt aynı üretilir.
 - Sıradaki iş: Faz 2 (klasik yöntemler ve değerlendirme altyapısı).
-- Kullanıcıda bekleyenler: OpenSky veri erişim başvurusu ve hocaya sorulacaklar (aşağıda).
+- Kullanıcıda bekleyen: OpenSky veri erişim başvurusu (isteğe bağlı; aşağıda).
 
 ## Problem ve amaç
 
@@ -53,6 +53,7 @@ Araştırma soruları:
   - Her izin kendi rastgele akışı var; bu yüzden RQ3'ün alt kümeleri eğitim setinin ilk 1.000 ve 3.000 izi.
   - Test-E, ön simülasyonun gürültüsünü birebir tekrar ediyor.
   - Üretilmiş setler dondurulmuş: içerik değişirse yeni sürüm adı gerekiyor.
+- **3 Aralık:** Hocaya sorulacak sorular listeden çıkarıldı; takip edilmiyor. Plandaki "Açık sorular" bölümü ve Faz 8'deki yapay zekâ kuralı maddesi de kaldırıldı.
 
 ## Ön simülasyon
 
@@ -181,10 +182,9 @@ Komutlar (kurulum README'de):
 
 ## Kullanıcıya sorulacaklar
 
-- 10 Kasım sunumunda hocanın geri bildirimi
-- Final teslim tarihi; rapor biçimi (şablon, sayfa sınırı); final sunumunun süresi; kod teslimi isteniyor mu?
-- Dersin yapay zekâ araçlarıyla ilgili kuralı
-- OpenSky veri erişim başvurusu yapıldı mı? (Faz 6 için; yedek kaynak adsb.lol)
+- OpenSky veri erişim başvurusu yapılacak mı? (İsteğe bağlı; Faz 6 için. Ana kaynak adsb.lol.)
+
+Hocaya sorulacak sorular (sunum geri bildirimi, teslim tarihi, rapor biçimi, sunum süresi, kod teslimi, yapay zekâ kuralı) 3 Aralık'ta listeden çıkarıldı; bunları sorma.
 
 Cevaplananlar: Hesaplama imkânı var (NVIDIA RTX 4050, 6 GB). Taban yöntemler kendi kodumuzla yazılıyor. ROS 2 demosu isteğe bağlı ve en sonda.
 
