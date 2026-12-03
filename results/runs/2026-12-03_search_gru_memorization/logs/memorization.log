@@ -1,0 +1,16 @@
+training tracks: 10000, validation tracks: 1000
+before training (K0): training tracks 233.68 m, validation 233.99 m
+
+| Setting | Parameters | Validation RMSE (m) | Training tracks RMSE (m) | Validation minus training (m) | Memorization (m) |
+|---|---|---|---|---|---|
+| h32_l1 | 8,072 | 182.3 | 179.7 | +2.7 | +2.3 |
+| h64_l1 | 30,472 | 177.2 | 172.4 | +4.9 | +4.6 |
+| h128_l1 | 118,280 | 174.2 | 166.8 | +7.4 | +7.1 |
+| h32_l2 | 14,408 | 180.8 | 177.6 | +3.2 | +2.9 |
+| h64_l2 | 55,432 | 175.4 | 170.1 | +5.2 | +4.9 |
+| h128_l2 | 217,352 | 174.9 | 166.0 | +8.9 | +8.6 |
+| h64_l1_lr3e-4 | 30,472 | 182.7 | 180.0 | +2.7 | +2.4 |
+| h64_l1_lr3e-3 (selected) | 30,472 | 172.7 | 165.9 | +6.8 | +6.5 |
+
+validation minus training before training (K0): +0.31 m
+exit 0

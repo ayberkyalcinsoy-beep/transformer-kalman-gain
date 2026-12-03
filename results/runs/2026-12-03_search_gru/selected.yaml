@@ -1,0 +1,7 @@
+setting: h64_l1_lr3e-3
+model:
+  network:
+    hidden_size: 64
+    layers: 1
+training:
+  learning_rate: 0.003

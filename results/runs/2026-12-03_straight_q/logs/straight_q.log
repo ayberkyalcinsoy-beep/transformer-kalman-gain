@@ -1,0 +1,9 @@
+109 tracks
+sigma_a   11.6 m/s2: RMSE after the burn-in  215.3 m
+sigma_a    0.5 m/s2: RMSE after the burn-in  116.2 m
+sigma_a    0.2 m/s2: RMSE after the burn-in  103.0 m
+sigma_a    0.1 m/s2: RMSE after the burn-in   97.4 m
+sigma_a   0.05 m/s2: RMSE after the burn-in   95.2 m
+sigma_a   0.02 m/s2: RMSE after the burn-in   94.7 m
+sigma_a   0.01 m/s2: RMSE after the burn-in   94.7 m
+sigma_a  0.001 m/s2: RMSE after the burn-in   94.7 m

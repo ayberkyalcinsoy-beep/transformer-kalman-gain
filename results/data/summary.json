@@ -1,10 +1,10 @@
 {
   "provenance": {
-    "git_commit": "2f79473eefa8dd738cbbb4874731d8fc01d68050",
+    "git_commit": "0281b568c27515e4efc7dd744a65c079796713a8",
     "git_dirty": false,
     "package_version": "0.1.0",
     "numpy_version": "2.5.5",
-    "created_at": "2026-12-03T05:38:44+00:00"
+    "created_at": "2026-12-03T13:15:16+00:00"
   },
   "sets": {
     "train": {
@@ -60,6 +60,61 @@
         "min": 0.04790936507979884,
         "mean": 74.87941698230874,
         "max": 150.31892528004883
+      }
+    },
+    "train_30k": {
+      "tracks": 30000,
+      "steps": 150,
+      "sampling_interval_s": 2.0,
+      "duration_s": 300.0,
+      "noise_std_m": 250.0,
+      "speed_mps": {
+        "min": 100.00325096538499,
+        "mean": 174.5743825767854,
+        "max": 249.99863408154349
+      },
+      "turns": 95044,
+      "turns_per_track": {
+        "mean": 3.1681333333333335,
+        "max": 6
+      },
+      "straight_only_share": 0.1017,
+      "left_turn_share": 0.500852236858718,
+      "turn_rate_dps": {
+        "min": 1.0000063474483887,
+        "mean": 2.977645806148621,
+        "max": 4.999992283312729
+      },
+      "complete_turn_duration_s": {
+        "min": 10.000372950800966,
+        "mean": 34.243609210074425,
+        "max": 59.99982040858447
+      },
+      "turns_cut_by_track_end": 10715,
+      "lateral_accel_g": {
+        "min": 0.17832263465955445,
+        "mean": 0.9221034900010971,
+        "max": 1.9999939369921103
+      },
+      "first_turn_start_s": {
+        "min": 30.00028470679173,
+        "mean": 44.90194886223593,
+        "max": 59.999894285985434
+      },
+      "step_share": {
+        "straight": 0.39452533333333334,
+        "turn": 0.3463228888888889,
+        "post_turn": 0.25915177777777776
+      },
+      "initial_range_km": {
+        "min": 20.002863175767448,
+        "mean": 84.88453561285536,
+        "max": 149.99954029904103
+      },
+      "closest_approach_to_radar_km": {
+        "min": 0.04790936507979884,
+        "mean": 75.21875970025752,
+        "max": 150.3362440459965
       }
     },
     "validation": {

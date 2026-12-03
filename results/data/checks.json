@@ -1,10 +1,10 @@
 {
   "provenance": {
-    "git_commit": "2f79473eefa8dd738cbbb4874731d8fc01d68050",
+    "git_commit": "0281b568c27515e4efc7dd744a65c079796713a8",
     "git_dirty": false,
     "package_version": "0.1.0",
     "numpy_version": "2.5.5",
-    "created_at": "2026-12-03T05:38:44+00:00"
+    "created_at": "2026-12-03T13:15:16+00:00"
   },
   "passed": true,
   "failures": [],
@@ -99,6 +99,98 @@
         "straight_only_allowed_deviation": 0.012,
         "left_turn_share": 0.4981037861070729,
         "left_turn_allowed_deviation": 0.011243409604229261
+      }
+    },
+    "train_30k": {
+      "file_matches_manifest": {
+        "passed": true,
+        "file": "data/synthetic/v1/train_30k.npz",
+        "sha256": "a64828ae23bcab4d8c6d238c0b756b0c48d323baa031e95417729b5eb6ea97e5",
+        "manifest_sha256": "a64828ae23bcab4d8c6d238c0b756b0c48d323baa031e95417729b5eb6ea97e5"
+      },
+      "regeneration_is_byte_identical": {
+        "passed": true,
+        "regenerated_sha256": "a64828ae23bcab4d8c6d238c0b756b0c48d323baa031e95417729b5eb6ea97e5"
+      },
+      "trajectory_reference": {
+        "passed": true,
+        "max_gap_m": 0.0004460771805043033,
+        "worst_track": 11477,
+        "tolerance_m": 0.01,
+        "tracks": 30000
+      },
+      "geometry": {
+        "passed": true,
+        "max_speed_error_relative": 3.3306690738754696e-16,
+        "max_heading_error_rad": 2.6645352591003757e-15,
+        "max_turn_centre_spread_m": 5.999908354159067e-11,
+        "steps_turning_the_wrong_way": 0,
+        "turns_checked": 94456
+      },
+      "labels": {
+        "passed": true,
+        "mismatches": {
+          "phase": 0,
+          "table_rows": 0,
+          "turn_label_vs_rate": 0,
+          "turn_rate": 0,
+          "turn_rows": 0,
+          "unknown_label": 0
+        }
+      },
+      "measurement_noise": {
+        "passed": true,
+        "samples": 4500000,
+        "mean_m": [
+          0.008402466117008841,
+          0.0325807554795937
+        ],
+        "std_m": [
+          250.0283998790098,
+          249.93052679122903
+        ],
+        "expected_std_m": 250.0,
+        "axis_correlation": 0.0006610750310818471,
+        "lag1_correlation": [
+          0.000719623624757567,
+          -0.0008632899917378698
+        ],
+        "allowed": {
+          "mean_m": 0.47140452079103173,
+          "std_relative": 0.0013333333333333333,
+          "axis_correlation": 0.0018856180831641268,
+          "lag1_correlation": 0.0018919350793616086
+        }
+      },
+      "generator_limits": {
+        "passed": true,
+        "violations": {
+          "first_leg": 0,
+          "initial_range": 0,
+          "lateral_acceleration": 0,
+          "leg_duration": 0,
+          "legs_do_not_alternate": 0,
+          "single_leg_not_straight": 0,
+          "speed": 0,
+          "total_duration": 0,
+          "turn_rate": 0
+        },
+        "max_lateral_accel_mps2": 19.613240542203677,
+        "max_lateral_accel_g": 1.9999939369921103,
+        "limit_g": 2.0
+      },
+      "turn_share": {
+        "passed": true,
+        "turn_step_share": 0.3463228888888889,
+        "planned_turn_step_share": [
+          0.3,
+          0.4
+        ],
+        "straight_only_share": 0.1017,
+        "straight_only_expected": 0.1,
+        "straight_only_allowed_deviation": 0.0069282032302755096,
+        "left_turn_share": 0.500852236858718,
+        "left_turn_allowed_deviation": 0.006487354684375768
       }
     },
     "validation": {
@@ -721,6 +813,7 @@
       "passed": true,
       "sets": [
         "train",
+        "train_30k",
         "validation",
         "test_a",
         "test_b",
@@ -729,9 +822,25 @@
         "test_d",
         "test_e"
       ],
+      "extended_sets": {
+        "train_30k": "train"
+      },
       "shared_seeds": {},
       "tracks_shared_between_sets": {},
       "repeated_tracks_inside_sets": {}
+    },
+    "extended_sets": {
+      "passed": true,
+      "pairs": {
+        "train_30k": {
+          "extends": "train",
+          "tracks": 30000,
+          "tracks_of_extended_set": 10000,
+          "differing_arrays": [],
+          "passed": true
+        }
+      },
+      "not_compared": {}
     },
     "known_scenario": {
       "passed": true,

@@ -1,0 +1,92 @@
+{
+  "provenance": {
+    "git_commit": "33b2b41c5d2f73c57eb7ce84fc020208511dd9ba",
+    "git_dirty": false,
+    "package_version": "0.1.0",
+    "numpy_version": "2.5.5",
+    "created_at": "2026-12-03T09:08:20+00:00"
+  },
+  "selected": "h64_l1_lr3e-3",
+  "settings": [
+    {
+      "key": "h32_l1",
+      "run": "2026-12-03_gru_h32_l1_seed1",
+      "parameters": 8072,
+      "initial_validation_rmse_m": 233.99016697161827,
+      "best_validation_rmse_m": 182.32581200972191,
+      "best_epoch": 178,
+      "epochs": 198,
+      "minutes": 78.42268673333359
+    },
+    {
+      "key": "h64_l1",
+      "run": "2026-12-03_gru_h64_l1_seed1",
+      "parameters": 30472,
+      "initial_validation_rmse_m": 233.99016697161827,
+      "best_validation_rmse_m": 177.2488870399414,
+      "best_epoch": 89,
+      "epochs": 109,
+      "minutes": 52.31050376999823
+    },
+    {
+      "key": "h128_l1",
+      "run": "2026-12-03_gru_h128_l1_seed1",
+      "parameters": 118280,
+      "initial_validation_rmse_m": 233.99016697161827,
+      "best_validation_rmse_m": 174.21932071224055,
+      "best_epoch": 49,
+      "epochs": 69,
+      "minutes": 38.35749320000007
+    },
+    {
+      "key": "h32_l2",
+      "run": "2026-12-03_gru_h32_l2_seed1",
+      "parameters": 14408,
+      "initial_validation_rmse_m": 233.99016697161827,
+      "best_validation_rmse_m": 180.8300363930771,
+      "best_epoch": 164,
+      "epochs": 184,
+      "minutes": 99.45728949499875
+    },
+    {
+      "key": "h64_l2",
+      "run": "2026-12-03_gru_h64_l2_seed1",
+      "parameters": 55432,
+      "initial_validation_rmse_m": 233.99016697161827,
+      "best_validation_rmse_m": 175.35446973361735,
+      "best_epoch": 78,
+      "epochs": 98,
+      "minutes": 61.94410032666759
+    },
+    {
+      "key": "h128_l2",
+      "run": "2026-12-03_gru_h128_l2_seed1",
+      "parameters": 217352,
+      "initial_validation_rmse_m": 233.99016697161827,
+      "best_validation_rmse_m": 174.85981318639065,
+      "best_epoch": 33,
+      "epochs": 53,
+      "minutes": 46.595229273333096
+    },
+    {
+      "key": "h64_l1_lr3e-4",
+      "run": "2026-12-03_gru_h64_l1_lr3e-4_seed1",
+      "parameters": 30472,
+      "initial_validation_rmse_m": 233.99016697161827,
+      "best_validation_rmse_m": 182.6695008697986,
+      "best_epoch": 310,
+      "epochs": 310,
+      "minutes": 128.66002142166957
+    },
+    {
+      "key": "h64_l1_lr3e-3",
+      "run": "2026-12-03_gru_h64_l1_lr3e-3_seed1",
+      "parameters": 30472,
+      "initial_validation_rmse_m": 233.99016697161827,
+      "best_validation_rmse_m": 172.74008722589963,
+      "best_epoch": 67,
+      "epochs": 87,
+      "minutes": 38.58442990999804
+    }
+  ]
+}
