@@ -14,6 +14,7 @@ from kalman_tracking.datasets import (
 )
 from kalman_tracking.datasets.checks import (
     check_distinct,
+    check_extensions,
     check_generator_limits,
     check_geometry,
     check_labels,
@@ -171,6 +172,46 @@ def test_distinct_check(spec, track_set):
     fixed_spec = {"generator": {"type": "fixed"}}
     fixed = changed(repeated, metadata={**repeated.metadata, "spec": fixed_spec})
     assert check_distinct({"a": fixed}).passed  # the fixed scenario repeats its track on purpose
+
+
+def test_extended_sets(spec, track_set):
+    """A larger set with the same seed starts with the smaller one; the checks accept that
+    only for a declared extension, and catch a larger set that does not start the same."""
+    larger = simulate_track_set(dataclasses.replace(spec, n_tracks=track_set.n_tracks + 30))
+    sets = {"small": track_set, "big": larger}
+    extends = {"big": "small"}
+    assert check_distinct(sets, extends).passed
+    result = check_extensions(sets, extends)
+    assert result.passed
+    pair = result.details["pairs"]["big"]
+    assert (pair["tracks"], pair["tracks_of_extended_set"]) == (150, 120)
+    assert pair["differing_arrays"] == [] and result.details["not_compared"] == {}
+
+    undeclared = check_distinct(sets)
+    assert not undeclared.passed
+    assert undeclared.details["shared_seeds"] == {str(spec.seed): ["small", "big"]}
+    assert undeclared.details["tracks_shared_between_sets"] == {"small & big": 120}
+    stranger = simulate_track_set(dataclasses.replace(spec, n_tracks=10))  # same seed, undeclared
+    shared = check_distinct({**sets, "stranger": stranger}, extends)
+    assert not shared.passed
+    assert shared.details["shared_seeds"] == {str(spec.seed): ["small", "big", "stranger"]}
+    pairs = set(shared.details["tracks_shared_between_sets"])
+    assert pairs == {"small & stranger", "big & stranger"}
+
+    def extension(big):
+        return check_extensions({"small": track_set, "big": big}, extends)
+
+    measurements = larger.measurements.copy()
+    measurements[5, 7, 0] += 1.0  # one measurement of the shared tracks differs
+    tampered = extension(changed(larger, measurements=measurements))
+    assert not tampered.passed
+    assert tampered.details["pairs"]["big"]["differing_arrays"] == ["measurements"]
+    extra = larger.measurements.copy()
+    extra[-1, 0, 0] += 1.0  # a track the smaller set does not have may be anything
+    assert extension(changed(larger, measurements=extra)).passed
+    assert not extension(track_set).passed  # not more tracks
+    alone = check_extensions({"big": larger}, extends)
+    assert alone.passed and alone.details == {"pairs": {}, "not_compared": {"big": "small"}}
 
 
 def test_summary_describes_the_set(track_set):

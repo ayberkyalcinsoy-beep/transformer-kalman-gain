@@ -116,6 +116,7 @@ def test_dataset_specs_follow_the_plan(datasets_config):
     sizes = {name: spec.n_tracks for name, spec in specs.items()}
     assert sizes == {
         "train": 10000,
+        "train_30k": 30000,
         "validation": 1000,
         "test_a": 1000,
         "test_b": 1000,
@@ -124,8 +125,14 @@ def test_dataset_specs_follow_the_plan(datasets_config):
         "test_d": 500,
         "test_e": 300,
     }
-    assert len({spec.seed for spec in specs.values()}) == len(specs)
+    # every set has its own seed, except train_30k: it extends train (the same tracks first)
+    assert len({spec.seed for spec in specs.values()}) == len(specs) - 1
+    assert specs["train_30k"].seed == specs["train"].seed
     merged = {name: spec.metadata["spec"] for name, spec in specs.items()}
+    assert merged["train_30k"] == {**merged["train"], "tracks": 30000, "extends": "train"}
+    larger = simulate_track_set(dataclasses.replace(specs["train_30k"], n_tracks=5))
+    smaller = simulate_track_set(dataclasses.replace(specs["train"], n_tracks=3))
+    assert np.array_equal(larger.head(3).measurements, smaller.measurements)
     assert all(spec.metadata["version"] == "v1" for spec in specs.values())
     assert merged["test_b"]["generator"]["turn_rate_dps"] == [5.0, 8.0]
     assert merged["test_b"]["generator"]["max_lateral_accel_g"] == 3.0
@@ -171,6 +178,21 @@ def test_dataset_config_mistakes_are_reported(datasets_config):
         build({"a": {"seed": 1, "generator": {"turn_rate_dps": [5.0, 8.0]}}})
     with pytest.raises(ConfigError, match="unknown trajectory generator 'teleport'"):
         build({"a": {"seed": 1, "generator": {"type": "teleport"}}})
+    with pytest.raises(ConfigError, match="set 'b' must have more tracks than the set it"):
+        build({"a": {"seed": 1}, "b": {"extends": "a", "tracks": 1000}})  # 1000 by default
+    with pytest.raises(ConfigError, match="set 'b' extends 'c', which is not another set"):
+        build({"a": {"seed": 1}, "b": {"extends": "c", "tracks": 2000}})
+    with pytest.raises(ConfigError, match="set 'b' extends 'b', which is not another set"):
+        build({"b": {"extends": "b", "tracks": 2000}})
+    with pytest.raises(ConfigError, match="may change only 'tracks', not seed"):
+        build({"a": {"seed": 1}, "b": {"extends": "a", "tracks": 2000, "seed": 3}})
+    with pytest.raises(ConfigError, match="set 'c' extends 'b', which extends another set"):
+        chain = {"extends": "b", "tracks": 3000}
+        build({"a": {"seed": 1}, "b": {"extends": "a", "tracks": 2000}, "c": chain})
+    with pytest.raises(ConfigError, match="sets 'a' and 'c' use the same seed 1"):
+        build({"a": {"seed": 1}, "b": {"extends": "a", "tracks": 2000}, "c": {"seed": 1}})
+    extended = build({"b": {"extends": "a", "tracks": 2000}, "a": {"seed": 1}})  # any order
+    assert (extended["b"].seed, extended["b"].n_tracks, extended["a"].n_tracks) == (1, 2000, 1000)
     without_version = {k: v for k, v in datasets_config.items() if k != "version"}
     with pytest.raises(ConfigError, match="missing 'version'"):
         build_dataset_specs(without_version)

@@ -30,6 +30,7 @@ from kalman_tracking.visualization.datasets import plot_speed_vs_turn_rate
 
 SMALL = {
     "train": 60,
+    "train_30k": 90,  # extends train
     "validation": 20,
     "test_a": 20,
     "test_b": 20,
@@ -58,7 +59,7 @@ def small_config(datasets_config, tmp_path, repo_root):
 
 def test_generate_then_audit(small_config, tmp_path):
     outcomes = generate_datasets(small_config, tmp_path, "small.yaml")
-    assert [outcome.status for outcome in outcomes] == ["written"] * 8
+    assert [outcome.status for outcome in outcomes] == ["written"] * 9
     manifest = read_manifest(tmp_path / "manifest.json")["sets"]
     assert sorted(manifest) == sorted(f"v1/{name}" for name in small_config["sets"])
     record = manifest["v1/test_e"]
@@ -73,10 +74,22 @@ def test_generate_then_audit(small_config, tmp_path):
     assert audit.passed, audit.failures()
     assert [result.name for result in audit.across_sets] == [
         "distinct_sets",
+        "extended_sets",
         "known_scenario",
         "matched_model",
     ]
     assert len(audit.per_set["train"]) == 8 and len(audit.per_set["test_e"]) == 6
+    assert len(audit.per_set["train_30k"]) == 8
+    extension = audit.across_sets[1].details["pairs"]["train_30k"]
+    assert (extension["extends"], extension["tracks_of_extended_set"]) == ("train", 60)
+    alone, _ = audit_datasets(small_config, tmp_path, names=["train_30k", "validation"])
+    assert alone.passed and [result.name for result in alone.across_sets][:2] == [
+        "distinct_sets",
+        "extended_sets",
+    ]
+    assert alone.across_sets[1].details["not_compared"] == {"train_30k": "train"}
+    without, _ = audit_datasets(small_config, tmp_path, names=["validation"])
+    assert "extended_sets" not in [result.name for result in without.across_sets]
     assert audit.summaries["test_d"]["steps"] == 75
 
     checks_file, summary_file = write_audit(audit, tmp_path / "results", {"git_commit": None})

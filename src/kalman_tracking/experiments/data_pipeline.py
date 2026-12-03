@@ -19,6 +19,7 @@ from kalman_tracking.datasets import TrackSet, load_track_set, simulate_track_se
 from kalman_tracking.datasets.checks import (
     CheckResult,
     check_distinct,
+    check_extensions,
     check_generator_limits,
     check_geometry,
     check_labels,
@@ -375,7 +376,14 @@ def audit_datasets(
         if report is not None:
             report(name, results)
 
-    audit.across_sets.append(check_distinct(track_sets))
+    extends = {
+        name: str(spec.metadata["spec"]["extends"])
+        for name, spec in specs.items()
+        if "extends" in spec.metadata["spec"]
+    }
+    audit.across_sets.append(check_distinct(track_sets, extends))
+    if any(name in track_sets for name in extends):
+        audit.across_sets.append(check_extensions(track_sets, extends))
     known = settings.get("known_scenario")
     if known and known["set"] in track_sets:
         preliminary = load_yaml(resolve(layout.root, known["preliminary_config"]))

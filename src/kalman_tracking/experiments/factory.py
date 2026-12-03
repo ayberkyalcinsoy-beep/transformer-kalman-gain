@@ -283,23 +283,58 @@ def build_preliminary_experiment(config: Mapping[str, Any]) -> PreliminaryExperi
     )
 
 
+def _extended_entries(sets: Mapping[str, Any], name: str) -> Mapping[str, Any]:
+    """The entries of the set that set `name` extends (its `extends` entry).
+
+    An extending set is the other set with more tracks: it may change nothing but `tracks`,
+    and the set it extends must not extend a third one.
+    """
+    where = f"set '{name}'"
+    own = sets[name] or {}
+    parent = own["extends"]
+    if parent == name or parent not in sets:
+        raise ConfigError(f"{where} extends '{parent}', which is not another set")
+    entries = sets[parent] or {}
+    if "extends" in entries:
+        raise ConfigError(f"{where} extends '{parent}', which extends another set itself")
+    changed = sorted(set(own) - {"extends", "tracks"})
+    if changed:
+        raise ConfigError(
+            f"{where} extends '{parent}' and may change only 'tracks', not {', '.join(changed)}"
+        )
+    return entries
+
+
 def build_dataset_specs(config: Mapping[str, Any]) -> dict[str, DatasetSpec]:
     """Build the specification of every set in a datasets config (configs/datasets.yaml).
 
     Each set is its `defaults` merged with the set's own entries (see `merge_specs`). The
-    sampling interval of the set is passed on to its trajectory generator.
+    sampling interval of the set is passed on to its trajectory generator. A set with
+    `extends: <set>` takes the entries of that set, its seed included, and more tracks: the
+    random streams of a track depend only on the seed and the track's index, so its first
+    tracks are the other set (data checks: `check_extensions`). Apart from that, no two sets
+    share a seed.
     """
     version = str(require(config, "version"))
     defaults = config.get("defaults") or {}
+    sets = require(config, "sets")
     specs: dict[str, DatasetSpec] = {}
-    seed_owner: dict[int, str] = {}
-    for name, override in require(config, "sets").items():
+    seed_owner: dict[int, str] = {}  # seed -> the set that does not extend another
+    for name, override in sets.items():
         where = f"set '{name}'"
-        spec = merge_specs(defaults, override or {})
+        override = override or {}
+        if "extends" in override:
+            spec = merge_specs(merge_specs(defaults, _extended_entries(sets, name)), override)
+            parent = merge_specs(defaults, sets[override["extends"]] or {})
+            if int(require(spec, "tracks", where)) <= int(require(parent, "tracks", where)):
+                raise ConfigError(f"{where} must have more tracks than the set it extends")
+            owner = str(override["extends"])
+        else:
+            spec = merge_specs(defaults, override)
+            owner = name
         seed = int(require(spec, "seed", where))
-        if seed in seed_owner:
+        if seed_owner.setdefault(seed, owner) != owner:
             raise ConfigError(f"sets '{seed_owner[seed]}' and '{name}' use the same seed {seed}")
-        seed_owner[seed] = name
         dt_s = float(require(spec, "sampling_interval_s", where))
         try:
             generator = TRAJECTORY_GENERATORS.build(

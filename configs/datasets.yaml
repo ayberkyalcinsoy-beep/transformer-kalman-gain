@@ -27,9 +27,13 @@ defaults:
   radar: {type: position, noise_std_m: 250.0}
 
 sets:
-  train:                            # nested subsets for RQ3: its first 1,000 and 3,000 tracks
+  train:                            # the training set of Phases 3-4 until 3 Dec (PLAN.md)
     seed: 101
     tracks: 10000
+  train_30k:                        # the train set with 20,000 more tracks (Phase 3, 3 Dec):
+    extends: train                  # the same seed and settings, so its first 10,000 tracks
+    tracks: 30000                   # are the train set. Nested subsets for RQ3: its first
+                                    # 1,000, 3,000 and 10,000 tracks
   validation:
     seed: 102
   test_a:                           # main test set, same distribution as training

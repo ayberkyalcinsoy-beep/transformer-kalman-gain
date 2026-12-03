@@ -14,6 +14,7 @@ from typing import Any
 import numpy as np
 
 from kalman_tracking.datasets.labels import POST_TURN, STRAIGHT, TURN, label_phases
+from kalman_tracking.datasets.storage import track_set_arrays
 from kalman_tracking.datasets.synthetic import TrackSet
 from kalman_tracking.evaluation import rmse, squared_position_error
 from kalman_tracking.filters import GaussianState, KalmanFilter
@@ -328,16 +329,26 @@ def check_labels(track_set: TrackSet) -> CheckResult:
     return CheckResult("labels", sum(mismatch.values()) == 0, details)
 
 
-def check_distinct(track_sets: Mapping[str, TrackSet]) -> CheckResult:
+def check_distinct(
+    track_sets: Mapping[str, TrackSet], extends: Mapping[str, str] | None = None
+) -> CheckResult:
     """No seed is used by two sets and no track appears twice, within a set or across sets.
 
     A track is identified by its speed and initial state. The fixed scenario repeats one
-    trajectory on purpose, so repeats inside such a set are allowed.
+    trajectory on purpose, so repeats inside such a set are allowed. A set that extends
+    another (`extends`: set -> the set it extends) shares that set's seed and first tracks
+    on purpose; `check_extensions` checks that those tracks are the same.
     """
+    extends = dict(extends or {})
+    family = {name: extends.get(name, name) for name in track_sets}
     owners: dict[int, list[str]] = {}
     for name, track_set in track_sets.items():
         owners.setdefault(int(track_set.metadata["seed"]), []).append(name)
-    shared_seeds = {str(seed): names for seed, names in owners.items() if len(names) > 1}
+    shared_seeds = {
+        str(seed): names
+        for seed, names in owners.items()
+        if len({family[name] for name in names}) > 1
+    }
 
     fingerprints: dict[str, set[bytes]] = {}
     repeats_inside: dict[str, int] = {}
@@ -354,16 +365,52 @@ def check_distinct(track_sets: Mapping[str, TrackSet]) -> CheckResult:
         f"{a} & {b}": len(fingerprints[a] & fingerprints[b])
         for i, a in enumerate(names)
         for b in names[i + 1 :]
-        if fingerprints[a] & fingerprints[b]
+        if family[a] != family[b] and fingerprints[a] & fingerprints[b]
     }
     details = {
         "sets": names,
+        "extended_sets": {name: parent for name, parent in extends.items() if name in names},
         "shared_seeds": shared_seeds,
         "tracks_shared_between_sets": shared_tracks,
         "repeated_tracks_inside_sets": {k: v for k, v in repeats_inside.items() if v},
     }
     passed = not shared_seeds and not shared_tracks and not any(repeats_inside.values())
     return CheckResult("distinct_sets", passed, details)
+
+
+def check_extensions(track_sets: Mapping[str, TrackSet], extends: Mapping[str, str]) -> CheckResult:
+    """A set that extends another starts with exactly the other set and has more tracks.
+
+    Every array of the smaller set (times, true states, measurements, labels, turn rates,
+    speeds, the segment and turn tables) must equal the first tracks of the larger set.
+    A pair whose smaller set is not loaded is listed and not compared.
+    """
+    pairs: dict[str, dict[str, Any]] = {}
+    not_compared: dict[str, str] = {}
+    for name, parent in extends.items():
+        if name not in track_sets:
+            continue
+        if parent not in track_sets:
+            not_compared[name] = parent
+            continue
+        larger, smaller = track_sets[name], track_sets[parent]
+        more = larger.n_tracks > smaller.n_tracks
+        differing = []
+        if more:
+            head = track_set_arrays(larger.head(smaller.n_tracks))
+            own = track_set_arrays(smaller)
+            differing = [
+                key for key in own if key != "metadata" and not np.array_equal(head[key], own[key])
+            ]
+        pairs[name] = {
+            "extends": parent,
+            "tracks": larger.n_tracks,
+            "tracks_of_extended_set": smaller.n_tracks,
+            "differing_arrays": differing,
+        }
+        pairs[name]["passed"] = more and not differing
+    details = {"pairs": pairs, "not_compared": not_compared}
+    return CheckResult("extended_sets", all(pair["passed"] for pair in pairs.values()), details)
 
 
 def _spread(values: np.ndarray) -> dict[str, float]:
