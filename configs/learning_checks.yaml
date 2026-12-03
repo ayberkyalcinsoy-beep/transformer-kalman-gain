@@ -6,6 +6,9 @@
 name: learning_checks
 description: "Phase 3: learning checks 1, 2, 3 and 6 on the real data"
 training_config: configs/train_gru.yaml   # the model, the sets, the training, the device
+training_changes:           # the checks ran with the first 10,000 tracks on 3 Dec, before
+  train_set: train          # the training data grew to 30,000 tracks; they stay on those
+  train_tracks: 10000
 seed: 1
 
 checks:

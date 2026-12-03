@@ -5,7 +5,9 @@ Training runs in stages: first short pieces of the tracks, then whole tracks. Af
 epoch the filter runs on the whole validation tracks; the weights with the lowest validation
 RMSE after the burn-in (the tuning criterion of docs/olcutler.md) are kept. While that RMSE
 stalls, the learning rate is lowered step by step, and a stage with a patience ends once it
-has stopped improving.
+has stopped improving. With `min_improvement_m`, an RMSE counts as an improvement for these
+two rules only when it is that much below the last RMSE that counted; the kept weights are
+still those of the lowest RMSE.
 """
 
 import math
@@ -30,7 +32,7 @@ class TrainingDiverged(RuntimeError):
 class Stage:
     """Training on pieces of `piece_steps` steps (whole tracks when None) for at most
     `epochs` epochs; with a `patience`, the stage ends early once the validation RMSE has
-    not improved for that many epochs."""
+    not improved for that many epochs (see `TrainingSettings.min_improvement_m`)."""
 
     piece_steps: int | None
     epochs: int
@@ -65,7 +67,13 @@ class LearningRateDecay:
 @dataclass(frozen=True)
 class TrainingSettings:
     """Optimizer and schedule: Adam with gradient clipping, mini-batches, stages, and an
-    optional decay of the learning rate."""
+    optional decay of the learning rate.
+
+    `min_improvement_m`: for the patience of a stage and the decay of the learning rate, a
+    validation RMSE is an improvement only when it is at least this much (metres) below the
+    last RMSE that was one, so that a long crawl of tiny gains ends the training. 0 counts
+    every gain. The kept weights are those of the lowest RMSE either way.
+    """
 
     batch_size: int
     learning_rate: float
@@ -73,10 +81,15 @@ class TrainingSettings:
     stages: tuple[Stage, ...]
     validation_batch_size: int
     lr_decay: LearningRateDecay | None = None
+    min_improvement_m: float = 0.0
 
     def __post_init__(self) -> None:
         if self.batch_size < 1 or self.validation_batch_size < 1:
             raise ValueError("batch sizes must be at least 1")
+        if not self.min_improvement_m >= 0.0:
+            raise ValueError(
+                f"the smallest improvement must not be negative, got {self.min_improvement_m}"
+            )
         if not (self.learning_rate > 0.0 and self.grad_clip_norm > 0.0):
             raise ValueError("the learning rate and the clipping norm must be positive")
         if not self.stages:
@@ -203,6 +216,7 @@ def fit(
     initial_rmse = validation_rmse(model, validation_tensors, settings.validation_batch_size)
     history: list[EpochRecord] = []
     best_rmse, best_epoch, best_state = math.inf, 0, None
+    reference = math.inf  # the last validation RMSE that counted as an improvement
     epoch = 0
     for stage_number, stage in enumerate(settings.stages, start=1):
         data = pieces(stage.piece_steps).to(device, dtype)
@@ -231,6 +245,8 @@ def fit(
             if rmse < best_rmse:
                 best_rmse, best_epoch = rmse, epoch
                 best_state = {name: value.clone() for name, value in model.state_dict().items()}
+            if rmse < reference - settings.min_improvement_m:
+                reference = rmse
                 waited = 0
             else:
                 waited += 1

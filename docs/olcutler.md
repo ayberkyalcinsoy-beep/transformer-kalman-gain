@@ -10,7 +10,7 @@ Bu dosya, yöntemlerin nasıl ölçüleceğini deneylerden önce sabitler (PLAN.
 
 | Terim | Anlamı |
 |---|---|
-| İz | Bir uçağın 300 s'lik uçuşu ve radar ölçümleri. Bir sette 300–10.000 iz var. |
+| İz | Bir uçağın 300 s'lik uçuşu ve radar ölçümleri. Bir sette 300–30.000 iz var. |
 | Adım | Bir radar ölçümü anı. k. adım t = (k + 1)·T anındadır; T = 2 s (Test-D'de 4 s). |
 | Konum hatası | Tahmin edilen konum ile gerçek konum arasındaki uzaklık (metre). |
 | RMSE | Hataların karelerinin ortalamasının karekökü (root mean square error). Büyük hataları küçüklerden daha çok cezalandırır. |
@@ -96,7 +96,7 @@ Kovaryans hesaplayan yöntemlerde (Kalman filtresi, IMM) her adımda NEES = eᵀ
 
 - **Fark:** Doğrulama RMSE'si eksi eğitim RMSE'si. Eğitimden önce yalnızca iki setin birbirinden ne kadar farklı olduğunu gösterir.
 - **Ezberleme:** Farkın eğitim boyunca ne kadar büyüdüğü: eğitimden sonraki fark eksi eğitimden önceki fark. Ağın öğrendiklerinden yalnızca eğitim izlerinde işe yarayan kısmı ölçer.
-- Ezberleme bir seçim ölçütü değildir; ayar ve epok seçimi yine doğrulama RMSE'siyle yapılır. Her eğitim kaydında raporlanır (`summary.md`, `metrics.json`, `results/LOG.md`). RQ3'te eğitim izi sayısıyla (1.000, 3.000, 10.000) nasıl değiştiği de gösterilir.
+- Ezberleme bir seçim ölçütü değildir; ayar ve epok seçimi yine doğrulama RMSE'siyle yapılır. Her eğitim kaydında raporlanır (`summary.md`, `metrics.json`, `results/LOG.md`). RQ3'te eğitim izi sayısıyla (1.000, 3.000, 10.000, 30.000) nasıl değiştiği de gösterilir.
 - Kod: `experiments/training.py` (`GeneralizationGap`). Sayılar değerlendirmeyle aynı yoldan çıkar; bunu bir test denetler.
 
 ## Hangi set, hangi fazda

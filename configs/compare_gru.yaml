@@ -2,7 +2,8 @@
 # validation set and Test-E (PLAN.md, Faz 3). Test sets A-D are scored only in Phase 5.
 # Run with: python scripts/evaluate.py --config configs/compare_gru.yaml
 # The classical methods are those of configs/baselines.yaml; tests/test_experiment_configs.py
-# checks that they are the same. The GRU models are trained with configs/train_gru.yaml.
+# checks that they are the same. The GRU models are trained with configs/train_gru.yaml
+# (30,000 training tracks); the date in their paths is the day of the training.
 
 name: compare_gru
 description: "Phase 3: KalmanNet-style GRU gain (3 seeds) against the classical filters"
@@ -39,13 +40,13 @@ methods:   # figures colour the methods in this order
       - [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
   "GRU, seed 1":
     type: learned_gain
-    checkpoint: checkpoints/2026-12-03_gru_seed1/model.pt
+    checkpoint: checkpoints/2026-12-04_gru_30k_seed1/model.pt
   "GRU, seed 2":
     type: learned_gain
-    checkpoint: checkpoints/2026-12-03_gru_seed2/model.pt
+    checkpoint: checkpoints/2026-12-04_gru_30k_seed2/model.pt
   "GRU, seed 3":
     type: learned_gain
-    checkpoint: checkpoints/2026-12-03_gru_seed3/model.pt
+    checkpoint: checkpoints/2026-12-04_gru_30k_seed3/model.pt
 
 groups:    # mean, smallest and largest score over the seeds
   "GRU (3 seeds)": ["GRU, seed 1", "GRU, seed 2", "GRU, seed 3"]

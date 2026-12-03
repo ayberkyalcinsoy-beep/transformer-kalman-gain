@@ -73,6 +73,7 @@ def _config(workspace, repo_root, **changes):
     config.update(
         datasets=str(workspace / "datasets.yaml"),
         evaluation=str(workspace / "evaluation.yaml"),
+        train_set="train",  # the small workspace has no train_30k
         train_tracks=8,
         device="cpu",
     )
@@ -106,7 +107,7 @@ def test_training_run_writes_its_record_and_checkpoint(workspace, repo_root):
         seed=1,
         progress=epochs.append,
     )
-    assert run_dir.name == "2026-12-04_gru_seed1"
+    assert run_dir.name == "2026-12-04_gru_30k_seed1"
     assert [record.stage for record in result.history][:1] == [1] and len(epochs) >= 2
     checkpoint = workspace / "checkpoints" / run_dir.name / "model.pt"
     content = read_checkpoint(checkpoint)
@@ -131,7 +132,7 @@ def test_training_run_writes_its_record_and_checkpoint(workspace, repo_root):
     summary = (run_dir / "summary.md").read_text(encoding="utf-8")
     assert "Best validation RMSE" in summary and "before training (K0)" in summary
     log = (workspace / "results" / "LOG.md").read_text(encoding="utf-8")
-    assert "Phase 3: KalmanNet-style GRU gain, K = K0 + dK, seed 1" in log
+    assert "Phase 3: KalmanNet-style GRU gain, K = K0 + dK, 30,000 training tracks, seed 1" in log
 
 
 def test_training_run_measures_memorization(workspace, repo_root):
@@ -270,7 +271,7 @@ def test_training_settings_from_config():
         (50, 10, None),
         (None, 5, 2),
     ]
-    assert settings.lr_decay is None
+    assert settings.lr_decay is None and settings.min_improvement_m == 0.0
     decaying = {
         "training": {
             "batch_size": 64,
@@ -284,6 +285,12 @@ def test_training_settings_from_config():
     assert training_settings(decaying).lr_decay == LearningRateDecay(0.5, 5, 0.0)
     decaying["training"]["lr_decay"]["minimum"] = 1e-5
     assert training_settings(decaying).lr_decay == LearningRateDecay(0.5, 5, 1e-5)
+    decaying["training"]["min_improvement_m"] = 0.1
+    assert training_settings(decaying).min_improvement_m == 0.1
+    decaying["training"]["min_improvement_m"] = -1.0
+    with pytest.raises(ConfigError, match="training: the smallest improvement must not be"):
+        training_settings(decaying)
+    decaying["training"]["min_improvement_m"] = 0.0
     decaying["training"]["lr_decay"]["factor"] = 2.0
     with pytest.raises(ConfigError, match="training: the decay factor must be between 0 and 1"):
         training_settings(decaying)
@@ -322,6 +329,7 @@ def _checks_config(workspace, repo_root):
         {"piece_steps": None, "epochs": 1},
     ]
     config["checks"]["repeat"]["tracks"] = 6
+    config["training_changes"]["train_tracks"] = 10  # the workspace's train set has 12
     return config
 
 
@@ -354,7 +362,9 @@ def test_learning_checks_record_every_check(workspace, repo_root):
     assert len(metrics["histories"]["check2"]) == 3
     assert len(metrics["check3_step_rmse_m"]["KF, low q"]) == 150
     config = yaml.safe_load((run_dir / "config.yaml").read_text(encoding="utf-8"))
-    assert config["threads"] == 3 and config["training"]["name"] == "gru"
+    assert config["threads"] == 3 and config["training"]["name"] == "gru_30k"
+    assert config["training"]["train_tracks"] == 10  # the training changes of the checks
+    assert config["data"]["sets"]["train"]["tracks"] == 10
     for name in ("check2_learning_curve", "check3_learning_curve", "check3_step_rmse"):
         assert (run_dir / "figures" / f"{name}.png").stat().st_size > 0
     with open(run_dir / "tables" / "checks.csv", encoding="utf-8") as stream:
@@ -449,7 +459,7 @@ def test_search_trains_every_setting_and_keeps_the_best(workspace, repo_root, ca
     best = min(settings, key=lambda setting: setting["best_validation_rmse_m"])
     assert selected.key == best["key"] == metrics["selected"]
     for setting, hidden, rate in zip(settings, (4, 8), (1e-3, 3e-3), strict=True):
-        assert setting["run"] == f"2026-12-04_gru_{setting['key']}_seed3"
+        assert setting["run"] == f"2026-12-04_gru_30k_{setting['key']}_seed3"
         recorded = yaml.safe_load(
             (workspace / "results" / "runs" / setting["run"] / "config.yaml").read_text(
                 encoding="utf-8"
@@ -460,6 +470,13 @@ def test_search_trains_every_setting_and_keeps_the_best(workspace, repo_root, ca
         }
         assert recorded["training"]["training"]["learning_rate"] == rate
         assert recorded["seed"] == 3
+        trained = json.loads(
+            (workspace / "results" / "runs" / setting["run"] / "metrics.json").read_text(
+                encoding="utf-8"
+            )
+        )["generalization"]
+        assert setting["memorization_m"] == trained["memorization_m"]
+        assert setting["train_rmse_m"] == trained["rmse_after_burn_in_m"]["train"]["after"]
     kept = yaml.safe_load((run_dir / "selected.yaml").read_text(encoding="utf-8"))
     assert kept == {"setting": selected.key, **_search_config(workspace, repo_root, 1)[
         "settings"][selected.key]}
@@ -467,6 +484,7 @@ def test_search_trains_every_setting_and_keeps_the_best(workspace, repo_root, ca
         assert [row["key"] for row in csv.DictReader(stream)] == ["h4", "h8_fast"]
     summary = (run_dir / "summary.md").read_text(encoding="utf-8")
     assert f"[{selected.key}](../{selected.run}/summary.md) (selected)" in summary
+    assert "| Training tracks RMSE (m) | Memorization (m) |" in summary
     assert "h4: epoch   1" in capsys.readouterr().out
     log = (workspace / "results" / "LOG.md").read_text(encoding="utf-8")
     assert f"selected: {selected.key}" in log

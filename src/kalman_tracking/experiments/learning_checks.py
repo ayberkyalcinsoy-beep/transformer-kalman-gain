@@ -22,7 +22,7 @@ import torch
 
 from kalman_tracking.datasets import TrackSet
 from kalman_tracking.evaluation.metrics import rmse, squared_position_error, stepwise_rmse
-from kalman_tracking.experiments.config import load_yaml, require
+from kalman_tracking.experiments.config import load_yaml, merge_specs, require
 from kalman_tracking.experiments.data_pipeline import provenance, resolve
 from kalman_tracking.experiments.factory import build_learned_filter, build_trackers
 from kalman_tracking.experiments.pipeline import Experiment
@@ -333,12 +333,16 @@ def run_learning_checks(
     progress: Callable[[str, EpochRecord], None] | None = None,
 ) -> tuple[Path, list[CheckOutcome]]:
     """Run checks 1, 2, 3 and 6 with the model, the data and the training settings of a
-    training config, and record the run in results_dir/runs/<day>_<name>/; with `log`, add
-    a line to results_dir/LOG.md. `device` overrides the device of the training config."""
+    training config, with the config's `training_changes` (e.g. other training tracks), and
+    record the run in results_dir/runs/<day>_<name>/; with `log`, add a line to
+    results_dir/LOG.md. `device` overrides the device of the training config."""
     root = Path(root)
     results_dir = Path(results_dir)
     origin = provenance(root)  # before the checks: the code that runs
-    training_config = load_yaml(resolve(root, require(config, "training_config")))
+    training_config = merge_specs(
+        load_yaml(resolve(root, require(config, "training_config"))),
+        config.get("training_changes") or {},
+    )
     experiment = Experiment.load(training_config, root)
     checks = require(config, "checks")
     data = load_training_data(experiment, training_config)

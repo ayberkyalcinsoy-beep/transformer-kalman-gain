@@ -150,11 +150,12 @@ transformer-kalman-tracking/
 - Her iz için ayrıca bölüm tablosu saklanır: her dönüşün başlangıç ve bitiş adımı, dönüş hızı ve yönü. Faz 5'te hata eğrilerini dönüş başlangıcına hizalamak için gerekir.
 - Eğitim ölçümleri veri setinde sabit saklanır; gürültü her epokta (eğitim verisinin üzerinden bir tam geçiş) yeniden üretilmez. Yoksa "kaç iz gerekiyor?" sorusunun (RQ3) cevabı bulanır. Gürültüyü her epokta yenilemek ayrı bir ek deneydir.
 
-**Bölümler (hepsi ayrı rastgele tohumla):**
+**Bölümler (hepsi ayrı rastgele tohumla; yalnızca 30.000 izlik eğitim seti, 10.000 izlik setin tohumunu bilerek paylaşır):**
 
 | Set | İz sayısı | İçerik |
 |---|---|---|
 | Eğitim | 10.000 (alt kümeler: 1.000 ve 3.000) | Dönüş hızı 1–5 °/s, σ = 250 m |
+| Eğitim, 30.000 iz (3 Aralık'ta eklendi) | 30.000; ilk 10.000 izi yukarıdaki eğitim setidir | Eğitim setiyle aynı ayarlar |
 | Doğrulama | 1.000 | Eğitimle aynı dağılım |
 | Test-A (ana) | 1.000 | Eğitimle aynı dağılım |
 | Test-B (hızlı dönüş) | 1.000 | Dönüş hızı 5–8 °/s (eğitimde yok), yanal ivme en çok 3 g |
@@ -162,7 +163,7 @@ transformer-kalman-tracking/
 | Test-D (seyrek ölçüm) | 500 | T = 4 s |
 | Test-E (sabit senaryo) | 300 | Ön simülasyondaki 180° dönüş; önerideki Tablo 1 ile doğrudan karşılaştırma için |
 
-Eğitim seti gerekirse büyütülür (bkz. Faz 5, "Daha fazla veri").
+Eğitim seti 3 Aralık'ta 30.000 ize büyütüldü (bkz. Faz 3, "Eğitim verisi", ve "Öneriden sapmalar"). Yeni set eskisinin tohumunu kullanır; her izin rastgele akışı yalnızca tohuma ve izin sırasına bağlı olduğu için ilk 10.000 izi eski setin aynısıdır. Veri kontrolü bunu bayt bayt denetler.
 
 **Kalite kontrolleri:**
 - Dağılım grafikleri: hız, dönüş hızı, dönüş süresi, dönüş oranı, başlangıç yönü.
@@ -230,8 +231,10 @@ Eğitim seti gerekirse büyütülür (bkz. Faz 5, "Daha fazla veri").
 - Kazanç çıktısı: Ağ kazancı sıfırdan üretmek yerine, sabit bir Kalman kazancına düzeltme öğrenir (K = K₀ + ΔK; son katman sıfırla başlatılır). Böylece eğitimin başında filtre zaten düzgün bir Kalman filtresi gibi davranır. Orijinal KalmanNet kazancı doğrudan üretir; bu değişiklik kararsız eğitime karşı önlemdir, raporda belirtilir ve etkisi Faz 5'teki ek analizde gösterilir.
 - Kayıp: konum için ortalama karesel hata (isteğe bağlı küçük bir hız terimi).
 - Eğitim: Adam, öğrenme hızı 1e-3 civarı, gradyan kırpma, parti boyutu 32–64, doğrulama kaybına göre erken durdurma. İzler önce kısa parçalarla (ör. 50 adım), sonra tam uzunlukta kullanılır.
+- Erken durdurma ayrıntısı (3 Aralık): Doğrulama hatası durdukça öğrenme hızı yarıya iner; 20 epok iyileşme olmazsa eğitim biter. 30.000 izlik aramadan itibaren 0,1 m'den küçük iyileşme "iyileşme" sayılmaz. Sebep: 10.000 izlik aramada bazı eğitimler epok başına 0,01 m kazançla uzayıp gitti. Saklanan ağırlıklar yine en düşük doğrulama hatasının ağırlıklarıdır.
 - Her model 3 farklı tohumla eğitilir; raporda ortalama ve yayılım verilir.
 - Ezberleme ölçümü (3 Aralık'ta proje sahibinin isteğiyle eklendi): Her eğitimde RMSE hem eğitim hem doğrulama izlerinde, eğitimden önce ve sonra hesaplanır. İki set arasındaki farkın eğitim boyunca büyümesi "ezberleme" olarak raporlanır. Seçim yine doğrulama RMSE'siyle yapılır (tanım: `docs/olcutler.md`).
+- Eğitim verisi (3 Aralık'ta proje sahibinin kararıyla değişti): GRU ve transformer 30.000 izle eğitilir. Bu iz sayısı öneride 10.000'di. Sebep: 10.000 izlik ayar aramasında ağ büyüdükçe hem doğrulama hatası düştü hem de ezberleme arttı. Bu, daha çok verinin işe yarayabileceğine işaret ediyor. 10.000 izlik arama kayıt olarak kalır; ayar araması aynı 8 ayarla 30.000 izde yeniden yapılır.
 - K₀'ın seçimi: doğrulamada en iyi q'lu Kalman filtresinin oturmuş (durağan) kazancı. Seçimde yalnızca doğrulama seti kullanılır.
 - Ölçekleme kuralı: Öznitelikler eğitimdeki σ = 250 m ile ölçeklenir. Test setinde gerçek gürültü farklı olsa da (Test-C) ağ bunu bilmez; klasik filtreler de R'yi 250 m'ye göre tutar.
 - Adlandırma: Bu çerçevedeki GRU, orijinal KalmanNet'in birebir kopyası değildir (K₀ + ΔK ve ölçekleme farklı). Raporda "KalmanNet tarzı GRU" denir. İsteğe bağlı: resmi KalmanNet kodunu aynı veride bir kez koşup sonucu yanına koymak.
@@ -255,7 +258,7 @@ Eğitim seti gerekirse büyütülür (bkz. Faz 5, "Daha fazla veri").
 **Amaç:** Projenin ana yöntemi.
 
 **Tasarım:**
-- Aynı filtre, aynı öznitelikler, aynı eğitim kodu; yalnızca ağ değişir.
+- Aynı filtre, aynı öznitelikler, aynı eğitim kodu, aynı eğitim verisi (30.000 iz); yalnızca ağ değişir.
 - Girdi: son L adımın öznitelikleri (başlangıç L = 16; izin başında eksik adımlar maskelenir).
 - Ağ: doğrusal gömme + konum kodlaması, 2 katmanlı kodlayıcı, 2–4 dikkat başlığı, model boyutu 32–64. Son adımın çıktısından ΔK üretilir. Yalnızca geçmiş adımlar kullanılır (nedensel).
 - Adil karşılaştırma: GRU ile yakın parametre sayısı ve aynı ayar arama bütçesi (ör. her model için en çok 8 ayar denemesi).
@@ -276,8 +279,8 @@ Eğitim seti gerekirse büyütülür (bkz. Faz 5, "Daha fazla veri").
 
 - **RQ1, başarım:** Bütün yöntemler Test-A ve Test-E'de. Tablo: evre bazında RMSE, tepe hata, toparlanma süresi, çalışma süresi. Şekil: dönüş başlangıcına hizalanmış zaman–hata eğrileri.
 - **RQ2, genelleme:** Test-B (hızlı dönüş), Test-C (gürültü), Test-D (seyrek ölçüm). Klasik filtreler eğitim koşullarındaki ayarlarıyla kalır; öğrenilen filtreler yeniden eğitilmez. Şekil: dönüş hızına göre hata.
-- **RQ3, veri ihtiyacı:** Transformer ve KalmanNet 1.000, 3.000 ve 10.000 izle eğitilir (her biri 3 tohum; toplam 18 eğitim). Şekil: eğitim izi sayısına göre test hatası. Her eğitimin ezberleme değeri de verilir; eğitim izi azaldıkça büyümesi beklenir.
-- **Daha fazla veri:** Hata, 10.000 izde hâlâ düşüyorsa 30.000 izlik ek bir eğitim kümesi üretilir ve eğriye eklenir. Simülatör bizim olduğu için veri miktarında sınır yoktur.
+- **RQ3, veri ihtiyacı:** Transformer ve KalmanNet 1.000, 3.000, 10.000 ve 30.000 izle eğitilir (her biri 3 tohum). 30.000 izlik eğitimler Faz 3–4'teki ana modellerdir; yeni eğitim sayısı 18'dir. Küçük kümeler 30.000 izlik setin ilk izleridir. Şekil: eğitim izi sayısına göre test hatası. Her eğitimin ezberleme değeri de verilir; eğitim izi azaldıkça büyümesi beklenir.
+- **Daha fazla veri:** 30.000 izlik set 3 Aralık'ta eklendi ve ana eğitim seti oldu. Hata 30.000 izde hâlâ belirgin düşüyorsa daha büyük bir set ek deney olabilir; hesap süresine bağlı olduğu için önce proje sahibine sorulur. Simülatör bizim olduğu için veri miktarında sınır yoktur.
 - **Ek analiz:** Pencere uzunluğu L'nin etkisi; "düzeltme öğrenme" (K₀ + ΔK) açık ve kapalıyken fark.
 - Analiz planı test setlerine bakmadan önce yazılır: birincil ölçüt, karşılaştırılacak yöntem çiftleri, tablo ve şekil listesi. Böylece sonuç çıktıktan sonra işe yarayan ölçütü seçme riski kalmaz.
 - Test-C ve Test-D kuralı: Bütün filtreler gerçek T'yi bilir (ölçümün zaman damgası pratikte bilinir). q, R ve ağ ağırlıkları eğitim koşullarındaki gibi kalır; K₀ aynı q ile yeni T için yeniden hesaplanır.
@@ -367,7 +370,7 @@ Fazlar sırayla yapılır; bir faz "bitti" ölçütünü sağlamadan sonrakine g
 
 - **Bilgisayar:** Modeller küçük (on binlerce parametre). Dizüstü bilgisayarın işlemcisi yeter; bir eğitim için yaklaşık 10–40 dakika tahmin ediyorum (ölçülmedi, Faz 3'te netleşir). Toplam 30–40 eğitim koşusu olacak; GPU ya da Google Colab işi hızlandırır.
 - **Bu bilgisayar:** Windows 11, Python 3.12, NVIDIA RTX 4050 Laptop (6 GB). Bu modeller için yeterli; Colab'a gerek yok. ROS 2 demosu Ubuntu bilgisayarda yapılır; kod iki sistemde de çalışacak şekilde yazılır.
-- **Disk:** Sentetik veri yaklaşık 130 MB (Faz 1'de ölçüldü: 129 MB). adsb.lol'dan indirilen ham gün dosyaları birkaç GB tutabilir; işlendikten sonra silinebilir.
+- **Disk:** Sentetik veri yaklaşık 400 MB: Faz 1'deki setler 129 MB, 3 Aralık'ta eklenen 30.000 izlik eğitim seti 266 MB. adsb.lol'dan indirilen ham gün dosyaları birkaç GB tutabilir; işlendikten sonra silinebilir.
 - **Yazılım:** Python 3.12+, PyTorch, numpy, scipy, matplotlib, pyyaml, pytest; gerçek veri için traffic, pyproj, pandas; karşılaştırma için filterpy; isteğe bağlı ROS 2.
 - **Hesaplar:** OpenSky (isteğe bağlı, başvuru gerekir). adsb.lol ve traffic örnekleri için hesap gerekmez.
 - **Okunacaklar:** KalmanNet makalesi [4] (özellikle öznitelikler ve eğitim bölümü), KalmanFormer [5], Li ve Jilkov'un CT modeli bölümü [2]. Numaralar CLAUDE.md'deki kaynak listesine göre.
@@ -430,6 +433,7 @@ Bağlayıcı tanım öneri PDF'idir. Bu plan şu noktalarda ondan ayrılıyor; h
 | Gerçek veri | OpenSky, isteğe bağlı | adsb.lol ve `traffic` örnekleri, çekirdek; OpenSky onay gelirse | Başvuru beklememek |
 | Toparlanma süresi | "Manevra başladıktan sonra" | Dönüş bitişinden, ortak eşikle | Yöntemler karşılaştırılabilsin diye |
 | Takvim | 10 Kasım'dan itibaren 8 hafta | 2 Aralık'tan itibaren 8–9 hafta | Geç başlangıç |
+| Eğitim verisi | 10.000 iz; RQ3'te 1.000, 3.000 ve 10.000 | 30.000 iz (ilk 10.000'i öneri boyutundaki set); RQ3'te 1.000, 3.000, 10.000 ve 30.000 | Faz 3'te ölçülen ezberleme; proje sahibinin 3 Aralık kararı |
 
 ## Kaynaklar (veri erişimi)
 

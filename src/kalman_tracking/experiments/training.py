@@ -90,6 +90,7 @@ def training_settings(config: Mapping[str, Any]) -> TrainingSettings:
                 patience=int(require(decay, "patience", "training.lr_decay")),
                 minimum=float(decay.get("minimum", 0.0)),
             ),
+            min_improvement_m=float(section.get("min_improvement_m", 0.0)),
         )
     except ValueError as error:
         raise ConfigError(f"training: {error}") from error

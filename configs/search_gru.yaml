@@ -1,12 +1,15 @@
 # Phase 3: setting search of the KalmanNet-style GRU gain on the validation set (PLAN.md,
 # Faz 3; Faz 4 gives the transformer the same budget: at most 8 settings, one seed each).
 # Run with: python scripts/search.py --config configs/search_gru.yaml
+# The base trains on 30,000 tracks. The same 8 settings were searched first with the first
+# 10,000 tracks (results/runs/2026-12-03_search_gru); that search is kept as a record and is
+# not used for the selection.
 # Every setting is a training run of `base` with the setting's changes; the selection is the
 # lowest validation RMSE after the burn-in. Every setting names all the values searched, so
 # that the search does not depend on what the base config holds for them.
 
-name: search_gru
-description: "Phase 3: GRU setting search, one seed per setting"
+name: search_gru_30k
+description: "Phase 3: GRU setting search with 30,000 training tracks, one seed per setting"
 base: configs/train_gru.yaml
 seed: 1
 max_settings: 8

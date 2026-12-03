@@ -50,6 +50,18 @@ def test_learned_filters_start_from_the_tuned_kalman_filter(repo_root, baselines
     checks = load_yaml(repo_root / "configs" / "learning_checks.yaml")
     assert checks["checks"]["straight"]["compare"] == baselines["methods"]["KF, low q"]
     assert checks["training_config"] == "configs/train_gru.yaml"
+    # the checks keep the tracks they ran with, the first 10,000
+    assert checks["training_changes"] == {"train_set": "train", "train_tracks": 10000}
+
+
+def test_learned_filters_train_on_30000_tracks_that_start_with_the_train_set(repo_root):
+    """Since 3 Dec the training set has 30,000 tracks (PLAN.md, Faz 3, "Eğitim verisi");
+    its first 10,000 are the train set of Phase 1, so the RQ3 subsets stay nested."""
+    training = load_yaml(repo_root / "configs" / "train_gru.yaml")
+    assert (training["train_set"], training["train_tracks"]) == ("train_30k", 30000)
+    datasets = load_yaml(repo_root / "configs" / "datasets.yaml")["sets"]
+    assert datasets["train_30k"] == {"extends": "train", "tracks": 30000}
+    assert datasets["train"]["tracks"] == 10000
 
 
 def test_gru_comparison_uses_the_baselines_and_the_trained_models(repo_root, baselines,
@@ -82,7 +94,8 @@ def test_search_settings_name_every_searched_value(repo_root):
     for key, changes in search["settings"].items():
         assert set(changes["model"]["network"]) == {"hidden_size", "layers"}, key
         assert set(changes["training"]) == {"learning_rate"}, key
-        assert configs[key]["name"] == f"gru_{key}"
+        assert configs[key]["name"] == f"gru_30k_{key}"
+        assert configs[key]["train_set"] == "train_30k"
 
 
 def test_tuning_starts_are_on_the_grid(repo_root):

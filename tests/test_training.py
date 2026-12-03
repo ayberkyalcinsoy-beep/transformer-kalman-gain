@@ -113,6 +113,9 @@ def test_settings_errors():
         _settings(Stage(None, 1), learning_rate=0.0)
     with pytest.raises(ValueError, match="stage"):
         _settings()
+    with pytest.raises(ValueError, match="smallest improvement must not be negative"):
+        dataclasses.replace(_settings(Stage(None, 1)), min_improvement_m=-0.1)
+    assert _settings(Stage(None, 1)).min_improvement_m == 0.0  # every gain counts
 
 
 def test_check_2_the_network_learns_a_small_set_by_heart():
@@ -207,6 +210,38 @@ def test_learning_rate_is_lowered_while_the_validation_stalls(monkeypatch):
     assert rates == pytest.approx([1e-3, 1e-3, 1e-3, 5e-4, 5e-4, 3e-4, 3e-4, 3e-4, 3e-4, 3e-4,
                                    3e-4])
     assert result.best_epoch == 6 and len(result.history) == 11
+
+
+def test_tiny_gains_do_not_count_as_improvements(monkeypatch):
+    """With min_improvement_m = 0.1, an RMSE counts as better for the patience and the decay
+    only 0.1 m below the last one that counted; small gains that add up to 0.1 m count. The
+    weights of the lowest RMSE are kept all the same."""
+    scripted = iter([10.0, 9.0, 8.95, 8.91, 8.85, 8.8, 8.79, 8.78, 8.77, 1.0])
+    kept = {}
+
+    def fake_rmse(model, data, batch_size):
+        value = next(scripted)
+        kept[value] = {name: v.clone() for name, v in model.state_dict().items()}
+        return value
+
+    monkeypatch.setattr(training_module, "validation_rmse", fake_rmse)
+    measurements, states = _tracks(n_tracks=4, n_steps=12)
+    settings = dataclasses.replace(
+        _settings(Stage(None, 20, patience=4), learning_rate=1e-3),
+        lr_decay=LearningRateDecay(factor=0.5, patience=2),
+        min_improvement_m=0.1,
+    )
+    model, result = _train(measurements, states, settings)
+    # 9.0 counts; 8.95 and 8.91 do not; 8.85 does (0.15 below 9.0); then four epochs that
+    # do not end the stage, with two halvings of the rate on the way
+    assert [r.validation_rmse_m for r in result.history] == [
+        9.0, 8.95, 8.91, 8.85, 8.8, 8.79, 8.78, 8.77
+    ]
+    rates = [record.learning_rate for record in result.history]
+    assert rates == pytest.approx([1e-3, 1e-3, 1e-3, 5e-4, 5e-4, 5e-4, 2.5e-4, 2.5e-4])
+    assert result.best_epoch == 8 and result.best_validation_rmse_m == 8.77
+    for name, value in model.state_dict().items():
+        assert torch.equal(value, kept[8.77][name]), name
 
 
 def test_learning_rate_decay_settings():

@@ -69,6 +69,12 @@ Araştırma soruları:
   - Toparlanma eşiği bütün yöntemlerde ortak: 326,7 m. Bu, en iyi q'lu Kalman filtresinin Test-E'deki dönüş öncesi RMSE'sinin 1,5 katı.
   - Çalışma süresi yalnızca kaba bir gösterge; iki koşu arasında %35'e kadar değişti.
   - Üst sınır referansı (gerçek dönüş hızını bilen filtre) yapılmadı; isteğe bağlıydı.
+- **3 Aralık (Faz 3):** Ezberleme ölçülüyor. Ezberleme, bir ağın eğitim izlerinde görmediği izlerden ne kadar daha iyi olduğudur (tanım: `docs/olcutler.md`). Her eğitim kaydında raporlanır; seçim yine doğrulama RMSE'siyle yapılır.
+- **3 Aralık (Faz 3):** Eğitim verisi 10.000 izden 30.000 ize çıkarıldı (proje sahibinin kararı; öneriden sapma, `PLAN.md`). 10.000 izlik ayar aramasında ağ büyüdükçe hem doğrulama hatası düştü hem de ezberleme arttı. Bu kararın ayrıntıları:
+  - Yeni set (`train_30k`) eski setin tohumunu kullanıyor. İlk 10.000 izi eski setin aynısı; veri kontrolü bunu bayt bayt denetliyor.
+  - GRU ve transformer 30.000 izle eğitilir. GRU araması aynı 8 ayarla yeniden yapılır; 10.000 izlik arama kayıt olarak kalır.
+  - RQ3: 1.000, 3.000, 10.000 ve 30.000 iz.
+  - Faz 3'ün öğrenme kontrolleri 10.000 izle yapıldı ve öyle kalıyor.
 
 ## Ön simülasyon
 

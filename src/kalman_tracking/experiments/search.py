@@ -32,7 +32,9 @@ from kalman_tracking.learned import EpochRecord
 
 @dataclass(frozen=True)
 class SettingResult:
-    """One setting of a search: its training run and what the run found."""
+    """One setting of a search: its training run and what the run found. The training RMSE
+    is that of the kept weights on the training tracks; the memorization is defined in
+    docs/olcutler.md ("Ezberleme")."""
 
     key: str
     run: str
@@ -42,6 +44,8 @@ class SettingResult:
     best_epoch: int
     epochs: int
     minutes: float
+    train_rmse_m: float
+    memorization_m: float
 
 
 @dataclass(frozen=True)
@@ -93,6 +97,7 @@ def _train_setting(job: _Job) -> SettingResult:
         progress=show if job.show_progress else None,
     )
     metrics = json.loads((run_dir / "metrics.json").read_text(encoding="utf-8"))
+    generalization = metrics["generalization"]
     return SettingResult(
         key=job.key,
         run=run_dir.name,
@@ -102,6 +107,8 @@ def _train_setting(job: _Job) -> SettingResult:
         best_epoch=result.best_epoch,
         epochs=len(result.history),
         minutes=float(metrics["training_seconds"]) / 60.0,
+        train_rmse_m=float(generalization["rmse_after_burn_in_m"]["train"]["after"]),
+        memorization_m=float(generalization["memorization_m"]),
     )
 
 
@@ -116,10 +123,13 @@ def _summary(
         f"# {title}",
         "",
         "One training per setting, the same seed; the selection is the lowest validation RMSE "
-        "after the burn-in (configs/evaluation.yaml).",
+        "after the burn-in (configs/evaluation.yaml). The memorization is how much the gap "
+        "between the validation and the training tracks grew in training (docs/olcutler.md); "
+        "it is reported, not used for the selection.",
         "",
-        "| Setting | Changes | Parameters | Validation RMSE (m) | Best epoch | Epochs | Minutes |",
-        "|---|---|---|---|---|---|---|",
+        "| Setting | Changes | Parameters | Validation RMSE (m) | Training tracks RMSE (m) "
+        "| Memorization (m) | Best epoch | Epochs | Minutes |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     for result in results:
         mark = " (selected)" if result is selected else ""
@@ -127,6 +137,7 @@ def _summary(
         lines.append(
             f"| [{result.key}](../{result.run}/summary.md){mark} | `{changes}` | "
             f"{result.parameters:,} | {result.best_validation_rmse_m:.1f} | "
+            f"{result.train_rmse_m:.1f} | {result.memorization_m:.1f} | "
             f"{result.best_epoch} | {result.epochs} | {result.minutes:.0f} |"
         )
     lines += ["", "| | |", "|---|---|"] + [f"| {key} | {value} |" for key, value in notes.items()]
