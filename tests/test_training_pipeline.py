@@ -233,6 +233,8 @@ def test_training_settings_from_config():
         }
     }
     assert training_settings(decaying).lr_decay == LearningRateDecay(0.5, 5, 0.0)
+    decaying["training"]["lr_decay"]["minimum"] = 1e-5
+    assert training_settings(decaying).lr_decay == LearningRateDecay(0.5, 5, 1e-5)
     decaying["training"]["lr_decay"]["factor"] = 2.0
     with pytest.raises(ConfigError, match="training: the decay factor must be between 0 and 1"):
         training_settings(decaying)

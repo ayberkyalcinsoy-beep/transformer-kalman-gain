@@ -50,6 +50,13 @@ methods:   # figures colour the methods in this order
 groups:    # mean, smallest and largest score over the seeds
   "GRU (3 seeds)": ["GRU, seed 1", "GRU, seed 2", "GRU, seed 3"]
 
+# The done criterion of Phase 3, made exact before the three seeds were trained:
+# - every seed beats "KF, best q" on the validation set: the 95% interval of the paired
+#   difference of the overall RMSE lies below zero;
+# - the training is stable in all three seeds: none diverges, and the spread of their
+#   overall validation RMSE (largest minus smallest) is smaller than their mean gain over
+#   "KF, best q", so that the answer does not depend on the seed.
+
 # Paired differences, RMSE of the first minus the second, on the same tracks.
 comparisons:
   - ["GRU, seed 1", "KF, best q"]                 # the done criterion of Phase 3
