@@ -17,6 +17,7 @@ from kalman_tracking.experiments.evaluate import (
     SetResult,
 )
 from kalman_tracking.experiments.reporting import set_summary, write_set_tables
+from kalman_tracking.visualization import evaluation as evaluation_figures
 from kalman_tracking.visualization.evaluation import (
     method_colors,
     plot_aligned_curves,
@@ -106,6 +107,35 @@ def test_figures_add_a_zoom_only_when_one_method_is_far_above(tmp_path):
     two = imread(plot_aligned_curves(_random({**levels, "C": 2000.0}),
                                      tmp_path / "aligned_far.png", colors))
     assert two.shape[0] > one.shape[0]
+
+
+def _laid_out(monkeypatch, plot, *args):
+    """The figure that a plot function draws, laid out but not written to a file."""
+    figures = []
+    monkeypatch.setattr(evaluation_figures, "save", lambda figure, path: figures.append(figure))
+    plot(*args)
+    [figure] = figures
+    figure.draw_without_rendering()
+    return figure
+
+
+def test_figures_have_one_legend_under_the_panels(tmp_path, monkeypatch):
+    names = [f"IMM, CV + CT ({modes} modes)" for modes in range(1, 8)]  # as long as real names
+    colors = method_colors(names)
+    levels = {name: 200.0 + 300.0 * index for index, name in enumerate(names)}
+    curves = {name: np.full(135, level) for name, level in levels.items()}
+    step = _laid_out(monkeypatch, plot_step_rmse, _fixed(curves), tmp_path / "s.png", colors)
+    aligned = _laid_out(monkeypatch, plot_aligned_curves, _random(levels), tmp_path / "a.png",
+                        colors)
+    for figure in (step, aligned):
+        assert len(figure.legends) == 1
+        assert all(ax.get_legend() is None for ax in figure.axes)
+        assert [text.get_text() for text in figure.legends[0].get_texts()] == names
+    # A legend inside the left column, wider than the column, once widened it: the two
+    # columns stood far apart (a gap of 0.39 of the figure width).
+    left, right = (ax.get_position() for ax in aligned.axes[:2])
+    assert right.x0 - left.x1 < 0.05
+    assert left.width == pytest.approx(right.width)
 
 
 def test_figures_need_the_right_kind_of_set(tmp_path):

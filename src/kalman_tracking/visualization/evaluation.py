@@ -9,6 +9,7 @@ from pathlib import Path
 
 import numpy as np
 from matplotlib import rc_context
+from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from matplotlib.ticker import FuncFormatter, LogLocator, NullLocator
 
@@ -56,6 +57,15 @@ def zoom_limit(maxima: Sequence[float], spread: float = 2.5, margin: float = 1.1
     return margin * max(kept)
 
 
+def _legend_below(figure: Figure, ax: Axes) -> None:
+    """One legend under all panels, with the methods drawn in `ax`.
+
+    A legend attached to one panel would make the layout widen that panel's column.
+    """
+    handles, labels = ax.get_legend_handles_labels()
+    figure.legend(handles, labels, loc="outside lower center", ncols=3)
+
+
 def plot_step_rmse(result: SetResult, path: str | Path, colors: Mapping[str, str]) -> Path:
     """Step RMSE of every method on the fixed scenario, with the turn and the threshold.
 
@@ -94,8 +104,7 @@ def plot_step_rmse(result: SetResult, path: str | Path, colors: Mapping[str, str
         if zoom is not None:
             axes[1].set_title(f"Zoom: 0 to {zoom:.0f} m", loc="left")
         axes[-1].set_xlabel("Time (s)")
-        axes[-1].legend(loc="upper left", bbox_to_anchor=(0.0, -0.28 if rows == 2 else -0.16),
-                        ncols=3)
+        _legend_below(figure, axes[-1])
         return save(figure, path)
 
 
@@ -135,9 +144,8 @@ def plot_aligned_curves(result: SetResult, path: str | Path, colors: Mapping[str
             axes[1, 0].set_title(f"Zoom: 0 to {zoom:.0f} m", loc="left")
         for ax in axes[-1]:
             ax.set_xlabel("Time from the anchor step (s)")
-        axes[-1, 0].legend(loc="upper left", bbox_to_anchor=(0.0, -0.3 if rows == 2 else -0.18),
-                           ncols=3)
-        figure.suptitle(f"{result.name}: error around the turns", x=0.0, ha="left",
+        _legend_below(figure, axes[-1, 0])
+        figure.suptitle(f"{result.name}: error around the turns", x=0.01, ha="left",
                         fontsize=9.0, color=INK)
         return save(figure, path)
 
