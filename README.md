@@ -7,8 +7,10 @@ ELEC 642 Machine Learning for Signal Processing dersi projesi: Manevra yapan uç
 - Bağlayıcı proje tanımı: [öneri PDF'i](docs/oneri/ELEC642_Project_Proposal_Ayberk_Yalcinsoy.pdf)
 - Kavramların sade tanımları: [docs/kavramlar.md](docs/kavramlar.md)
 - Sentetik veri setinin anlatımı: [docs/veri_karti.md](docs/veri_karti.md)
+- Yöntemlerin nasıl ölçüldüğü: [docs/olcutler.md](docs/olcutler.md)
+- Bütün deney koşularının listesi: [results/LOG.md](results/LOG.md)
 
-**Durum:** Faz 0 (hazırlık) ve Faz 1 (sentetik veri seti) yapıldı. Sıradaki: Faz 2 (klasik yöntemler ve değerlendirme altyapısı). Faz notları: [docs/notlar/](docs/notlar/).
+**Durum:** Faz 0 (hazırlık), Faz 1 (sentetik veri seti) ve Faz 2 (klasik yöntemler ve değerlendirme altyapısı) yapıldı. Sıradaki: Faz 3 (öğrenilen kazanç çerçevesi ve GRU'lu KalmanNet). Faz notları: [docs/notlar/](docs/notlar/).
 
 ## Kurulum
 
@@ -42,7 +44,7 @@ Windows'ta proje klasörünün tam yolu 100 karakteri geçmemeli. PyTorch çok u
 .venv\Scripts\python -m pytest
 ```
 
-Testler bu bilgisayarda yaklaşık 11 saniye sürer. Aralarında önerideki Tablo 1'i yeniden üreten regresyon testi de var.
+Testler bu bilgisayarda yaklaşık 20 saniye sürer. Aralarında önerideki Tablo 1'i yeniden üreten regresyon testi de var.
 
 ## Veri seti
 
@@ -54,6 +56,19 @@ Testler bu bilgisayarda yaklaşık 11 saniye sürer. Aralarında önerideki Tabl
 İlk komut sekiz sentetik seti `data/synthetic/v1/` altına üretir: 14.800 iz, 129 MB, birkaç saniye. Manifesti de (`data/manifest.json`) yazar. İkinci komut bütün kontrolleri koşar (yaklaşık 40 saniye) ve sonuçlarla şekilleri `results/data/` altına yazar. Ayarlar `configs/datasets.yaml` dosyasındadır.
 
 Dosyalar her seferinde bayt bayt aynı üretilir. Setlerin anlatımı, dağılımları, kontrol sonuçları ve SHA-256 özetleri [veri kartında](docs/veri_karti.md).
+
+## Taban yöntemler (Faz 2)
+
+```powershell
+.venv\Scripts\python scripts/tune_baselines.py
+.venv\Scripts\python scripts/evaluate.py --config configs/baselines.yaml
+```
+
+İlk komut, Kalman filtresinin q değerini ve IMM'in ayarlarını doğrulama setinde arar (`configs/tuning.yaml`; bu bilgisayarda yaklaşık 15 dakika). Seçilen ayarlar `configs/baselines.yaml` dosyasına yazılmıştır; ilk komutu yeniden koşmak gerekmez. İkinci komut taban tablosunu üretir: yöntemler doğrulama setinde ve Test-E'de ölçülür (yaklaşık 20 saniye). İkisi de önce veri setinin üretilmiş olmasını ister.
+
+Her koşu `results/runs/<tarih>_<ad>/` altına kendi klasörünü yazar: kullanılan ayarlar, kodun git commit'i, veri dosyalarının SHA-256 özetleri, ölçütler (`metrics.json`), CSV tabloları, şekiller ve bir özet (`summary.md`). `results/LOG.md` dosyasına da bir satır eklenir. Ölçütlerin tanımı [docs/olcutler.md](docs/olcutler.md) dosyasında.
+
+Test-A, B, C ve D'ye yalnızca Faz 5'te bakılır; `scripts/evaluate.py` bu setleri `--final` bayrağı olmadan çalıştırmaz.
 
 ## Ön simülasyon (önerideki Tablo 1)
 
@@ -84,16 +99,16 @@ src/kalman_tracking/     projenin Python paketi
   models/                hareket ve ölçüm modelleri
   simulation/            yörünge üreteçleri (sabit senaryo, rastgele manevralar) ve radar
   datasets/              sentetik setler: üretim, etiketler, dosya biçimi, manifest, kontroller
-  filters/               Kalman filtresi ve IMM
-  evaluation/            ölçütler ve evre maskeleri
-  experiments/           ayar dosyasından nesne kurma, deney ve veri akışları
+  filters/               Kalman filtresi, IMM, mod geçişleri, iki nokta başlatma
+  evaluation/            ölçütler, evre maskeleri, bootstrap, hizalanmış eğriler, çalışma süresi, NEES
+  experiments/           ayar dosyasından nesne kurma; veri, ayar arama ve değerlendirme akışları
   visualization/         şekiller
   learned/ realdata/     sonraki fazlarda dolacak
 scripts/                 komut satırı betikleri
   preliminary/           önerideki özgün betikler (Tablo 1, Şekil 1)
 tests/                   birim ve regresyon testleri
-results/                 tablolar ve şekiller (data/: veri seti kontrolleri ve şekilleri)
-docs/                    öneri, sunum, kavramlar, veri kartı, faz notları
+results/                 data/: veri seti kontrolleri; runs/: deney koşuları; LOG.md: koşu listesi
+docs/                    öneri, sunum, kavramlar, veri kartı, ölçüt tanımları, faz notları
 ```
 
 Üretilen veri (`data/`) ve eğitilmiş modeller (`checkpoints/`) depoya girmez; kodla yeniden üretilir.

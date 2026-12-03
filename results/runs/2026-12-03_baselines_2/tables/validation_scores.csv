@@ -1,0 +1,64 @@
+method,metric,phase,value,ci_low,ci_high
+"KF, low q",rmse_m,overall,1484.6712845353936,1451.4165769382464,1517.1943388468092
+"KF, low q",rmse_m,straight,805.9464706742968,777.8565837643595,835.0088454975734
+"KF, low q",rmse_m,turn,1480.7536940035375,1445.244897599432,1513.0120569631913
+"KF, low q",rmse_m,post_turn,2051.799902783469,2009.3493716153566,2092.325741242533
+"KF, low q",runtime_us_per_step,,24.717666674405336,,
+"KF, low q",nees,overall,1181.1035796071264,,
+"KF, low q",nees,straight,101.70247302488059,,
+"KF, low q",nees,turn,2032.9367888172899,,
+"KF, low q",nees,post_turn,1425.5541056855036,,
+"KF, high q",rmse_m,overall,259.83897868551253,256.7291601581297,262.83883072467785
+"KF, high q",rmse_m,straight,189.35151463708576,188.0277204073115,190.7152329904202
+"KF, high q",rmse_m,turn,318.47666355926043,313.6260480179509,322.9975470834786
+"KF, high q",rmse_m,post_turn,250.54443184890684,247.45809146235825,253.5178884568334
+"KF, high q",runtime_us_per_step,,23.506333333595347,,
+"KF, high q",nees,overall,6.3333165363290265,,
+"KF, high q",nees,straight,2.1273657927436735,,
+"KF, high q",nees,turn,12.040524186030469,,
+"KF, high q",nees,post_turn,4.097695515726568,,
+"KF, best q",rmse_m,overall,233.9596429430875,232.66190797956494,235.21825295425555
+"KF, best q",rmse_m,straight,215.92388892544938,214.5970750626282,217.33555176221773
+"KF, best q",rmse_m,turn,254.81058308517305,252.60275770181306,256.992660570067
+"KF, best q",rmse_m,post_turn,226.97454759909272,225.24045322316195,228.7865541430429
+"KF, best q",runtime_us_per_step,,22.802999980437257,,
+"KF, best q",nees,overall,2.9576432920219387,,
+"KF, best q",nees,straight,2.154201160040794,,
+"KF, best q",nees,turn,4.1310383836250075,,
+"KF, best q",nees,post_turn,2.4195386682680633,,
+"IMM, 2 CV modes (proposal)",rmse_m,overall,237.32266420174,234.6109437207449,239.89828454101536
+"IMM, 2 CV modes (proposal)",rmse_m,straight,162.27995315809136,160.41975985748022,164.21316936862948
+"IMM, 2 CV modes (proposal)",rmse_m,turn,294.6246404018484,291.03981529102043,297.97818152892967
+"IMM, 2 CV modes (proposal)",rmse_m,post_turn,232.40627418799963,230.16501355365955,234.6794654402551
+"IMM, 2 CV modes (proposal)",runtime_us_per_step,,101.56599998784561,,
+"IMM, 2 CV modes (proposal)",nees,overall,6.416147009715455,,
+"IMM, 2 CV modes (proposal)",nees,straight,1.9718669056811926,,
+"IMM, 2 CV modes (proposal)",nees,turn,13.030486047345283,,
+"IMM, 2 CV modes (proposal)",nees,post_turn,3.2745185532172085,,
+"IMM, CV + CT (3 modes)",rmse_m,overall,193.51957720275266,192.11094429077323,194.96102285451497
+"IMM, CV + CT (3 modes)",rmse_m,straight,161.43238759320755,159.91390136209367,163.09221417175104
+"IMM, CV + CT (3 modes)",rmse_m,turn,215.93400329545065,214.10448848694438,217.80212360074498
+"IMM, CV + CT (3 modes)",rmse_m,post_turn,199.439780695642,197.42214781351194,201.4686624773606
+"IMM, CV + CT (3 modes)",runtime_us_per_step,,154.68099998543036,,
+"IMM, CV + CT (3 modes)",nees,overall,3.9682971112199885,,
+"IMM, CV + CT (3 modes)",nees,straight,2.16853259908205,,
+"IMM, CV + CT (3 modes)",nees,turn,6.101310070362296,,
+"IMM, CV + CT (3 modes)",nees,post_turn,3.424396124341053,,
+"IMM, CV + CT (5 modes)",rmse_m,overall,189.90345612913532,188.4751618501319,191.2919900616177
+"IMM, CV + CT (5 modes)",rmse_m,straight,159.45082712932754,157.89693641065853,161.1308479991634
+"IMM, CV + CT (5 modes)",rmse_m,turn,212.1056103293138,210.22373196371097,213.9376173415047
+"IMM, CV + CT (5 modes)",rmse_m,post_turn,194.33356939220278,192.3830869498986,196.3097970205419
+"IMM, CV + CT (5 modes)",runtime_us_per_step,,286.9096666593881,,
+"IMM, CV + CT (5 modes)",nees,overall,4.075866009292989,,
+"IMM, CV + CT (5 modes)",nees,straight,2.201861949068483,,
+"IMM, CV + CT (5 modes)",nees,turn,6.393579434171557,,
+"IMM, CV + CT (5 modes)",nees,post_turn,3.3804084298987176,,
+"IMM, CV + CT (7 modes)",rmse_m,overall,187.97687069854868,186.55917056397288,189.37727352385517
+"IMM, CV + CT (7 modes)",rmse_m,straight,157.38706821397898,155.74756981157964,159.1161590784051
+"IMM, CV + CT (7 modes)",rmse_m,turn,206.86427232495979,204.967811942724,208.65919825484033
+"IMM, CV + CT (7 modes)",rmse_m,post_turn,197.23696895359396,195.3242689831217,199.21644812532972
+"IMM, CV + CT (7 modes)",runtime_us_per_step,,518.78166666332,,
+"IMM, CV + CT (7 modes)",nees,overall,4.117662898422204,,
+"IMM, CV + CT (7 modes)",nees,straight,2.1869359140793865,,
+"IMM, CV + CT (7 modes)",nees,turn,6.142269411619413,,
+"IMM, CV + CT (7 modes)",nees,post_turn,3.8861334898212676,,

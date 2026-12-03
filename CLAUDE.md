@@ -20,8 +20,15 @@ Bu klasör, claude.ai'deki bir sohbette hazırlanan proje önerisinin devamıdı
 - Depo GitHub'da ve herkese açık: https://github.com/ayberkyalcinsoy-beep/transformer-kalman-tracking
 - Faz 0 (hazırlık) yapıldı: sanal ortam, `kalman_tracking` paketi, ön simülasyonun pakete taşınması ve testler. Kontrol sonuçları `docs/notlar/faz-0.md` dosyasında.
 - Faz 1 (sentetik veri seti) yapıldı: 8 set, 14.800 iz, 129 MB. 65 kontrolün hepsi geçti. Veri kartı `docs/veri_karti.md`, kontrol sonuçları `docs/notlar/faz-1.md` dosyasında. Veri `data/` altında; depoya girmez, tek komutla bayt bayt aynı üretilir.
-- Sıradaki iş: Faz 2 (klasik yöntemler ve değerlendirme altyapısı).
-- Kullanıcıda bekleyen: OpenSky veri erişim başvurusu (isteğe bağlı; aşağıda).
+- Faz 2 (klasik yöntemler ve değerlendirme altyapısı) yapıldı. Ayarlar doğrulama setinde arandı. En iyisi 7 modlu IMM: bir CV modu ve üç dönüş hızında sola ve sağa CT modları. Doğrulamada genel RMSE'ler:
+  - 7 modlu IMM: 188 m
+  - Kalman filtresi, düşük q: 1.485 m
+  - Kalman filtresi, yüksek q: 260 m
+  - Kalman filtresi, en iyi q (σa 11,6): 234 m
+
+  Taban tablosu `results/runs/2026-12-03_baselines_2` klasöründe, kontrol sonuçları `docs/notlar/faz-2.md` dosyasında.
+- Sıradaki iş: Faz 3 (öğrenilen kazanç çerçevesi ve GRU'lu KalmanNet).
+- OpenSky: Kullanıcının hesabı var. Veri erişimi Faz 6'da denetlenecek (isteğe bağlı; aşağıda).
 
 ## Problem ve amaç
 
@@ -54,6 +61,14 @@ Araştırma soruları:
   - Test-E, ön simülasyonun gürültüsünü birebir tekrar ediyor.
   - Üretilmiş setler dondurulmuş: içerik değişirse yeni sürüm adı gerekiyor.
 - **3 Aralık:** Hocaya sorulacak sorular listeden çıkarıldı; takip edilmiyor. Plandaki "Açık sorular" bölümü ve Faz 8'deki yapay zekâ kuralı maddesi de kaldırıldı.
+- **3 Aralık:** Faz 2 bitti. Uygulamada verilen kararlar:
+  - Oturma süresi 20 s; T = 4 s'de 5 adım.
+  - IMM'in dönüş modlarında dönüş hızı sabit (sola ve sağa ayrı mod). Mod geçişleri, modda ortalama kalış süresinden (saniye) hesaplanıyor; aynı ayar her ölçüm aralığında geçerli.
+  - IMM ayarları doğrulamada koordinat aramasıyla seçildi. 3, 5 ve 7 modlu bankalar arandı; kazanç küçüldüğü için 7 modda durduk.
+  - CV modunun gürültüsü ızgaranın alt ucunda (0,002 m/s²), ama orada sonuç değişmiyor. Seçim kuralı (en düşük doğrulama RMSE'si) korundu; gerçek veride (Faz 6) risk olarak not edildi.
+  - Toparlanma eşiği bütün yöntemlerde ortak: 326,7 m. Bu, en iyi q'lu Kalman filtresinin Test-E'deki dönüş öncesi RMSE'sinin 1,5 katı.
+  - Çalışma süresi yalnızca kaba bir gösterge; iki koşu arasında %35'e kadar değişti.
+  - Üst sınır referansı (gerçek dönüş hızını bilen filtre) yapılmadı; isteğe bağlıydı.
 
 ## Ön simülasyon
 
@@ -139,7 +154,7 @@ Bu bölüm ile sonraki iki bölüm önerinin özetidir. Ayrıntılar ve onaylanm
 
 0. Hazırlık (yapıldı)
 1. Sentetik veri seti (yapıldı)
-2. Klasik yöntemler ve değerlendirme altyapısı
+2. Klasik yöntemler ve değerlendirme altyapısı (yapıldı)
 3. Öğrenilen kazanç çerçevesi ve GRU'lu KalmanNet
 4. Transformer tabanlı kazanç
 5. Ana deneyler
@@ -160,29 +175,33 @@ src/kalman_tracking/     projenin Python paketi
   simulation/            yörünge üreteçleri (TrajectoryGenerator: sabit senaryo, rastgele manevralar),
                          radar, bağımsız kontrol hesabı
   datasets/              sentetik setler: üretim, evre etiketleri, tablolar, npz dosyaları, manifest, kontroller
-  filters/               Kalman filtresi ve IMM (StateEstimator)
-  evaluation/            ölçütler ve evre maskeleri
-  experiments/           ayar dosyasından nesne kurma (kayıt listeleri), deney koşucuları, veri akışı
-  visualization/         şekiller (şimdilik veri kartı şekilleri)
+  filters/               tahminciler (StateEstimator; kovaryans da verenler GaussianEstimator):
+                         Kalman filtresi, IMM, mod geçiş zinciri, iki nokta başlatma, Tracker
+  evaluation/            ölçütler, evre maskeleri, bootstrap, hizalanmış eğriler, çalışma süresi, NEES
+  experiments/           ayar dosyasından nesne kurma (kayıt listeleri); veri akışı, değerlendirme
+                         (evaluate, pipeline, reporting), koşu kaydı (runs), ayar araması (tuning)
+  visualization/         şekiller: veri kartı, değerlendirme; ortak stil (style.py)
   learned/ realdata/     sonraki fazlarda dolacak
 scripts/                 ince komut satırı betikleri
   preliminary/           önerinin özgün betikleri; olduğu gibi saklanır
 tests/                   birim ve regresyon testleri (pytest)
 data/ checkpoints/       üretilen veri ve eğitilmiş modeller (git'e girmez)
-results/                 tablolar, şekiller, koşu kayıtları
+results/                 data/: veri kontrolleri; runs/<tarih>_<ad>/: her deney koşusu; LOG.md: koşu listesi
 ```
 
-Yeni bir filtre ya da model eklerken: sınıfı ilgili arayüzden türet, `experiments/factory.py` içindeki kayıt listesine ekle, testini yaz. Değerlendirme kodu değişmez.
+Yeni bir filtre ya da model eklerken: sınıfı ilgili arayüzden türet, `experiments/factory.py` içindeki kayıt listesine ekle, testini yaz. Değerlendirme kodu değişmez. Her yöntem bir `Tracker` içinde koşar; böylece hepsi ilk iki ölçümden aynı şekilde başlar.
 
 Komutlar (kurulum README'de):
 - Testler: `.venv\Scripts\python -m pytest`
 - Ön simülasyon: `.venv\Scripts\python scripts/run_preliminary.py`
 - Veri üretimi: `.venv\Scripts\python scripts/generate_data.py` (ayarlar `configs/datasets.yaml`)
 - Veri kontrolü: `.venv\Scripts\python scripts/check_data.py` (sonuçlar ve şekiller `results/data/` altına)
+- Ayar araması: `.venv\Scripts\python scripts/tune_baselines.py` (ayarlar `configs/tuning.yaml`; yalnızca doğrulama seti)
+- Değerlendirme: `.venv\Scripts\python scripts/evaluate.py --config configs/baselines.yaml` (ölçüm ayarları `configs/evaluation.yaml`). Test-A, B, C ve D yalnızca Faz 5'te, `--final` bayrağıyla.
 
 ## Kullanıcıya sorulacaklar
 
-- OpenSky veri erişim başvurusu yapılacak mı? (İsteğe bağlı; Faz 6 için. Ana kaynak adsb.lol.)
+- OpenSky: Kullanıcının hesabı var (3 Aralık). Veri erişimi Faz 6'da denetlenecek; hesaba girişi kullanıcı kendisi yapar. Giriş bilgileri hiçbir dosyaya, nota ya da komuta yazılmaz. (İsteğe bağlı; ana kaynak adsb.lol.)
 
 Hocaya sorulacak sorular (sunum geri bildirimi, teslim tarihi, rapor biçimi, sunum süresi, kod teslimi, yapay zekâ kuralı) 3 Aralık'ta listeden çıkarıldı; bunları sorma.
 
@@ -197,7 +216,9 @@ Cevaplananlar: Hesaplama imkânı var (NVIDIA RTX 4050, 6 GB). Taban yöntemler 
 - `docs/proje_ozeti.md`, `docs/proje_amaci.md`, `docs/kavramlar.md`: Proje özeti, amaç ve kavram tanımları.
 - `docs/notlar/`: Faz kapanış notları (`faz-0.md`, `faz-1.md`, ...).
 - `docs/veri_karti.md`: Sentetik veri setinin kartı: nasıl üretildiği, dağılımları, kontrol sonuçları, sınırlamaları ve SHA-256 özetleri.
+- `docs/olcutler.md`: Ölçüt tanımları (oturma süresi, evre RMSE'si, Test-E pencereleri, tepe hata, toparlanma, bootstrap, çalışma süresi, NEES). Ayarları `configs/evaluation.yaml` içinde.
 - `results/data/`: Veri kontrollerinin sonuçları (`checks.json`, `summary.json`) ve veri kartının şekilleri.
+- `results/runs/`: Her deney koşusunun klasörü (ayarlar, git commit'i, veri özetleri, `metrics.json`, CSV tabloları, şekiller, `summary.md`). `results/LOG.md`: her koşu için bir satır.
 - `docs/sunum/`:
   - Türkçe sunum (PDF)
   - Konuşma metni ve olası soru-cevaplar (MD, PDF)

@@ -126,6 +126,7 @@ transformer-kalman-tracking/
 - Depoya MIT lisansı ekle (`LICENSE`).
 - `traffic` kütüphanesinin Windows'ta kurulup kurulmadığını dene (Faz 6 için erken uyarı).
 - Durum (2 Aralık): Bu fazın işleri yapıldı; kontrol sonuçları `docs/notlar/faz-0.md` dosyasında. Bekleyen: OpenSky başvurusu.
+- Durum (3 Aralık): OpenSky hesabı açıldı. Veri erişimi Faz 6'da denetlenecek; hesaba girişi proje sahibi yapar.
 
 **Bitti ölçütü:** `pytest` geçiyor; ön simülasyon 111 / 1.226 / 1.009 m sonuçlarını veriyor; OpenSky başvurusu gönderildi. Paket iskeleti kurulu; ortam README'deki adımlarla sıfırdan kurulabiliyor.
 
@@ -214,6 +215,8 @@ Eğitim seti gerekirse büyütülür (bkz. Faz 5, "Daha fazla veri").
 - Çalışma süresi: adım başına süre; tek iz, işlemcide, ısınma koşularından sonra ortanca değer.
 
 **Çıktılar:** `src/kalman_tracking/filters/`, `src/kalman_tracking/evaluation/`, `docs/olcutler.md`, taban yöntemler tablosu (doğrulama seti ve Test-E).
+
+**Durum (3 Aralık):** Bu fazın işleri yapıldı; isteğe bağlı üst sınır referansı yapılmadı. Ayarlar doğrulama setinde arandı. Kalman filtresinde en iyi σa 11,6 m/s². IMM'de 3, 5 ve 7 modlu bankalar arandı; en iyisi 7 mod. Doğrulamada genel RMSE: 7 modlu IMM 188 m, düşük q'lu Kalman filtresi 1.485 m, yüksek q'lu 260 m. Taban tablosu `results/runs/2026-12-03_baselines_2`, kontrol sonuçları `docs/notlar/faz-2.md` dosyasında.
 
 **Bitti ölçütü:** Ayarlı IMM, doğrulama setinde hem düşük hem yüksek q'lu Kalman filtresinden genel RMSE'de iyi; sonuçlar tek komutla üretiliyor.
 
