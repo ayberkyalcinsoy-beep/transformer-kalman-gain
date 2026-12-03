@@ -18,6 +18,7 @@ from kalman_tracking.experiments.config import ConfigError, load_yaml
 from kalman_tracking.experiments.data_pipeline import generate_datasets
 from kalman_tracking.experiments.learning_checks import run_learning_checks, without_turns
 from kalman_tracking.experiments.pipeline import Experiment, resolve_checkpoints, run_evaluation
+from kalman_tracking.experiments.search import run_search
 from kalman_tracking.experiments.training import (
     run_training,
     training_seeds,
@@ -302,3 +303,96 @@ def test_tracks_without_turns(workspace):
     turning = dataclasses.replace(track_set, turn_rates_dps=np.ones_like(track_set.turn_rates_dps))
     with pytest.raises(ValueError, match="'validation' has no track without turns"):
         without_turns(turning)
+
+
+def _search_config(workspace, repo_root, parallel, **changes):
+    base = _config(workspace, repo_root)
+    (workspace / "train_base.yaml").write_text(yaml.safe_dump(base), encoding="utf-8")
+    config = {
+        "name": f"search_p{parallel}",
+        "description": "a small search",
+        "base": str(workspace / "train_base.yaml"),
+        "seed": 3,
+        "max_settings": 8,
+        "parallel": parallel,
+        "settings": {
+            "h4": {"model": {"network": {"hidden_size": 4}}},
+            "h8_fast": {
+                "model": {"network": {"hidden_size": 8}},
+                "training": {"learning_rate": 3e-3},
+            },
+        },
+    }
+    config.update(changes)
+    return config
+
+
+def test_search_trains_every_setting_and_keeps_the_best(workspace, repo_root, capsys):
+    run_dir, selected = run_search(
+        _search_config(workspace, repo_root, 1),
+        workspace,
+        workspace / "results",
+        workspace / "checkpoints",
+        DAY,
+        show_progress=True,
+    )
+    assert run_dir.name == "2026-12-04_search_p1"
+    metrics = json.loads((run_dir / "metrics.json").read_text(encoding="utf-8"))
+    settings = metrics["settings"]
+    assert [setting["key"] for setting in settings] == ["h4", "h8_fast"]
+    best = min(settings, key=lambda setting: setting["best_validation_rmse_m"])
+    assert selected.key == best["key"] == metrics["selected"]
+    for setting, hidden, rate in zip(settings, (4, 8), (1e-3, 3e-3), strict=True):
+        assert setting["run"] == f"2026-12-04_gru_{setting['key']}_seed3"
+        recorded = yaml.safe_load(
+            (workspace / "results" / "runs" / setting["run"] / "config.yaml").read_text(
+                encoding="utf-8"
+            )
+        )
+        assert recorded["training"]["model"]["network"] == {
+            "type": "gru", "hidden_size": hidden, "layers": 1
+        }
+        assert recorded["training"]["training"]["learning_rate"] == rate
+        assert recorded["seed"] == 3
+    kept = yaml.safe_load((run_dir / "selected.yaml").read_text(encoding="utf-8"))
+    assert kept == {"setting": selected.key, **_search_config(workspace, repo_root, 1)[
+        "settings"][selected.key]}
+    with open(run_dir / "tables" / "search.csv", encoding="utf-8") as stream:
+        assert [row["key"] for row in csv.DictReader(stream)] == ["h4", "h8_fast"]
+    summary = (run_dir / "summary.md").read_text(encoding="utf-8")
+    assert f"[{selected.key}](../{selected.run}/summary.md) (selected)" in summary
+    assert "h4: epoch   1" in capsys.readouterr().out
+    log = (workspace / "results" / "LOG.md").read_text(encoding="utf-8")
+    assert f"selected: {selected.key}" in log
+
+
+def test_search_in_parallel_gives_the_same_trainings(workspace, repo_root):
+    first_dir, _ = run_search(
+        _search_config(workspace, repo_root, 1, name="search_once"),
+        workspace, workspace / "results", workspace / "checkpoints", DAY, log=False,
+    )
+    second_dir, _ = run_search(
+        _search_config(workspace, repo_root, 2),
+        workspace, workspace / "results", workspace / "checkpoints", DAY, log=False,
+    )
+    found = [
+        [
+            (setting["key"], setting["best_validation_rmse_m"], setting["best_epoch"])
+            for setting in json.loads((run / "metrics.json").read_text(encoding="utf-8"))[
+                "settings"
+            ]
+        ]
+        for run in (first_dir, second_dir)
+    ]
+    assert found[0] == found[1]
+
+
+def test_search_errors(workspace, repo_root):
+    too_many = _search_config(workspace, repo_root, 1, max_settings=1)
+    with pytest.raises(ConfigError, match="a search has 1 to 1 settings, got 2"):
+        run_search(too_many, workspace, workspace / "results", workspace / "checkpoints", DAY)
+    with pytest.raises(ConfigError, match="parallel must be at least 1"):
+        run_search(
+            _search_config(workspace, repo_root, 0),
+            workspace, workspace / "results", workspace / "checkpoints", DAY,
+        )

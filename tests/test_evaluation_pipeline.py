@@ -193,6 +193,12 @@ def test_configuration_mistakes(workspace):
     with pytest.raises(ConfigError, match="names two methods"):
         run_evaluation(_experiment(workspace, comparisons=[["IMM", "KF, low q", "KF, high q"]]),
                        workspace, workspace / "x", DAY)
+    with pytest.raises(ConfigError, match="group 'G' must list methods of the experiment; "
+                       "unknown: GRU, members: 2"):
+        run_evaluation(_experiment(workspace, groups={"G": ["IMM", "GRU"]}), workspace,
+                       workspace / "x", DAY)
+    with pytest.raises(ConfigError, match="unknown: none, members: 0"):
+        run_evaluation(_experiment(workspace, groups={"G": []}), workspace, workspace / "x", DAY)
     assert not (workspace / "x").exists()  # nothing is written when the config is wrong
     settings = EvaluationSettings.from_config(load_yaml(workspace / "evaluation.yaml"))
     assert settings.locked_sets == ("test_a", "test_b", "test_c_sigma125", "test_c_sigma500",
@@ -320,3 +326,40 @@ def test_tuning_run(workspace):
     quick["imm"]["max_sweeps"] = 1
     run_dir, _ = run_tuning(quick, workspace, workspace / "quiet", DAY, log=False)
     assert run_dir.exists() and not (workspace / "quiet" / "LOG.md").exists()
+
+
+def test_groups_of_methods(workspace):
+    """A group, e.g. the seeds of a learned filter, gets the mean, smallest and largest score
+    of its members."""
+    groups = {"KF, both q": ["KF, low q", "KF, high q"], "IMM alone": ["IMM"]}
+    run_dir, (validation, fixed) = run_evaluation(
+        _experiment(workspace, groups=groups), workspace, workspace / "groups", DAY, log=False
+    )
+    for result in (validation, fixed):
+        assert list(result.groups) == list(groups)
+        both = result.groups["KF, both q"]
+        assert both.members == ("KF, low q", "KF, high q")
+        for phase in result.phases:
+            values = [result.scores[member].rmse[phase].value for member in both.members]
+            spread = both.rmse[phase]
+            assert spread.value == pytest.approx(np.mean(values), rel=1e-12)
+            assert (spread.low, spread.high) == (min(values), max(values))
+    assert validation.groups["KF, both q"].peak is None
+    assert validation.groups["KF, both q"].recovery_s is None
+    peaks = [fixed.scores[name].peak.value for name in groups["KF, both q"]]
+    assert fixed.groups["KF, both q"].peak.value == pytest.approx(np.mean(peaks), rel=1e-12)
+    recovery = fixed.scores["IMM"].recovery_s.value
+    assert fixed.groups["IMM alone"].recovery_s == Interval(recovery, recovery, recovery)
+
+    metrics = json.loads((run_dir / "metrics.json").read_text(encoding="utf-8"))
+    recorded = metrics["sets"]["test_e"]["groups"]["KF, both q"]
+    assert recorded["members"] == groups["KF, both q"] and recorded["peak_m"]["max"] == max(peaks)
+    assert metrics["sets"]["validation"]["groups"]["IMM alone"]["peak_m"] is None
+    with open(run_dir / "tables" / "test_e_groups.csv", encoding="utf-8") as stream:
+        rows = list(csv.DictReader(stream))
+    assert {row["metric"] for row in rows} == {"rmse_m", "peak_m", "recovery_s"}
+    assert rows[0]["members"] == "KF, low q; KF, high q"
+    with open(run_dir / "tables" / "validation_groups.csv", encoding="utf-8") as stream:
+        assert {row["metric"] for row in csv.DictReader(stream)} == {"rmse_m"}
+    summary = (run_dir / "summary.md").read_text(encoding="utf-8")
+    assert summary.count("Groups of methods") == 2 and "| KF, both q | 2 |" in summary

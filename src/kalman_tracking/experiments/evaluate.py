@@ -125,6 +125,25 @@ class Comparison:
     difference: Interval
 
 
+@dataclass(frozen=True)
+class GroupScores:
+    """How the point values of a group of methods spread, e.g. the seeds of one learned
+    filter: Interval(mean, smallest, largest) over the members. This is not a bootstrap
+    interval; every member keeps its own in `SetResult.scores`.
+
+    Attributes:
+        members: the methods of the group.
+        rmse: per phase or window.
+        peak, recovery_s: fixed scenario only; the mean recovery is infinite when a member
+            does not recover.
+    """
+
+    members: tuple[str, ...]
+    rmse: dict[str, Interval]
+    peak: Interval | None = None
+    recovery_s: Interval | None = None
+
+
 @dataclass
 class SetResult:
     """Everything measured on one set.
@@ -141,6 +160,7 @@ class SetResult:
         times: step times (fixed scenario).
         step_rmse: per method, the RMSE across runs at every step (fixed scenario).
         details: other figures of the set, e.g. the recovery threshold.
+        groups: the spread over groups of methods, e.g. the seeds of a learned filter.
     """
 
     name: str
@@ -155,6 +175,40 @@ class SetResult:
     times: FloatArray | None = None
     step_rmse: dict[str, FloatArray] = field(default_factory=dict)
     details: dict[str, Any] = field(default_factory=dict)
+    groups: dict[str, GroupScores] = field(default_factory=dict)
+
+
+def check_groups(groups: Mapping[str, Sequence[str]], methods: Sequence[str]) -> None:
+    """Every group names at least one method, and only methods of the experiment."""
+    for name, members in groups.items():
+        unknown = [member for member in members if member not in methods]
+        if not members or unknown:
+            raise ConfigError(
+                f"group '{name}' must list methods of the experiment; unknown: "
+                f"{', '.join(unknown) or 'none'}, members: {len(members)}"
+            )
+
+
+def _spread(values: Sequence[float]) -> Interval:
+    return Interval(float(np.mean(values)), float(np.min(values)), float(np.max(values)))
+
+
+def score_groups(result: SetResult, groups: Mapping[str, Sequence[str]]) -> None:
+    """Add to `result.groups` the mean, smallest and largest score of every group."""
+    for name, members in groups.items():
+        scores = [result.scores[member] for member in members]
+        peak = recovery = None
+        if result.kind == FIXED_SCENARIO:
+            peak = _spread([s.peak.value for s in scores if s.peak is not None])
+            recovery = _spread([s.recovery_s.value for s in scores if s.recovery_s is not None])
+        result.groups[name] = GroupScores(
+            members=tuple(members),
+            rmse={
+                phase: _spread([s.rmse[phase].value for s in scores]) for phase in result.phases
+            },
+            peak=peak,
+            recovery_s=recovery,
+        )
 
 
 def sampling_interval(track_set: TrackSet) -> float:

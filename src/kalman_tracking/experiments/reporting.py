@@ -9,6 +9,7 @@ from typing import Any
 from kalman_tracking.evaluation import Interval
 from kalman_tracking.experiments.evaluate import (
     FIXED_SCENARIO,
+    GroupScores,
     MethodScores,
     SetResult,
 )
@@ -20,6 +21,22 @@ def interval_dict(interval: Interval | None) -> dict[str, float] | None:
     if interval is None:
         return None
     return {"value": interval.value, "low": interval.low, "high": interval.high}
+
+
+def spread_dict(spread: Interval | None) -> dict[str, float] | None:
+    """A spread over the members of a group (GroupScores): mean, smallest, largest."""
+    if spread is None:
+        return None
+    return {"mean": spread.value, "min": spread.low, "max": spread.high}
+
+
+def group_dict(group: GroupScores) -> dict[str, Any]:
+    return {
+        "members": list(group.members),
+        "rmse_m": {phase: spread_dict(value) for phase, value in group.rmse.items()},
+        "peak_m": spread_dict(group.peak),
+        "recovery_s": spread_dict(group.recovery_s),
+    }
 
 
 def scores_dict(scores: MethodScores) -> dict[str, Any]:
@@ -68,6 +85,8 @@ def result_dict(result: SetResult) -> dict[str, Any]:
         }
     if result.step_rmse:
         content["step_rmse_m"] = {"times_s": result.times, **result.step_rmse}
+    if result.groups:
+        content["groups"] = {name: group_dict(group) for name, group in result.groups.items()}
     return content
 
 
@@ -150,6 +169,27 @@ def write_set_tables(result: SetResult, directory: str | Path) -> list[Path]:
                 ),
             )
         )
+    if result.groups:
+        group_rows = []
+        for name, group in result.groups.items():
+            members = "; ".join(group.members)
+            metrics = [("rmse_m", phase, spread) for phase, spread in group.rmse.items()]
+            metrics += [
+                (metric, "", spread)
+                for metric, spread in (("peak_m", group.peak), ("recovery_s", group.recovery_s))
+                if spread is not None
+            ]
+            group_rows += [
+                [name, metric, phase, spread.value, spread.low, spread.high, members]
+                for metric, phase, spread in metrics
+            ]
+        written.append(
+            write_csv(
+                directory / f"{result.name}_groups.csv",
+                ["group", "metric", "phase", "mean", "min", "max", "members"],
+                group_rows,
+            )
+        )
     if result.step_rmse and result.times is not None:
         names = list(result.step_rmse)
         written.append(
@@ -167,6 +207,10 @@ def write_set_tables(result: SetResult, directory: str | Path) -> list[Path]:
 
 def _rmse_cell(interval: Interval) -> str:
     return f"{interval.value:.0f} [{interval.low:.0f}, {interval.high:.0f}]"
+
+
+def _spread_cell(spread: Interval) -> str:
+    return f"{spread.value:.1f} [{spread.low:.1f}, {spread.high:.1f}]"
 
 
 def _seconds_cell(interval: Interval) -> str:
@@ -212,6 +256,24 @@ def set_summary(result: SetResult) -> str:
             f"{details['reference_rmse_before_turn_m']:.1f} m (RMSE of the reference filter "
             f"before the turn), {details['consecutive_steps']} steps in a row.",
         ]
+    if result.groups:
+        lines += [
+            "",
+            "Groups of methods, e.g. the seeds of a learned filter: mean [smallest, largest] "
+            "over the members.",
+            "",
+        ]
+        header = ["Group", "Members", *phases]
+        if fixed:
+            header += ["Peak (m)", "Recovery (s)"]
+        lines += ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
+        for name, group in result.groups.items():
+            cells = [name, str(len(group.members))]
+            cells += [_spread_cell(group.rmse[phase]) for phase in phases]
+            if fixed:
+                assert group.peak is not None and group.recovery_s is not None
+                cells += [_spread_cell(group.peak), _seconds_cell(group.recovery_s)]
+            lines.append("| " + " | ".join(cells) + " |")
     with_nees = {name: scores.nees for name, scores in result.scores.items() if scores.nees}
     if with_nees:
         lines += ["", "Mean NEES (4 for a consistent filter):", ""]

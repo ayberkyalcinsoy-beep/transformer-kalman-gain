@@ -17,8 +17,10 @@ from kalman_tracking.experiments.evaluate import (
     OVERALL,
     EvaluationSettings,
     SetResult,
+    check_groups,
     sampling_interval,
     score_fixed_scenario,
+    score_groups,
     score_random_set,
 )
 from kalman_tracking.experiments.factory import build_trackers
@@ -153,6 +155,8 @@ def run_evaluation(
     settings = experiment.settings
     methods, checkpoints = resolve_checkpoints(require(config, "methods"), root)
     pairs = config.get("comparisons") or []
+    groups = config.get("groups") or {}
+    check_groups(groups, list(methods))
     names = experiment.check_sets(require(config, "sets"), final)
 
     results, data = [], {}
@@ -172,6 +176,7 @@ def run_evaluation(
             results.append(score_fixed_scenario(track_set, trackers, reference, settings, pairs))
         else:
             results.append(score_random_set(track_set, trackers, settings, pairs))
+        score_groups(results[-1], groups)
 
     run_dir = new_run_directory(results_dir / "runs", experiment.name, day)
     inputs: dict[str, Any] = {"version": experiment.layout.version, "sets": data}

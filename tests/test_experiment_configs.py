@@ -6,6 +6,7 @@ import pytest
 from kalman_tracking.experiments.config import load_yaml
 from kalman_tracking.experiments.evaluate import EvaluationSettings
 from kalman_tracking.experiments.factory import build_trackers
+from kalman_tracking.experiments.search import search_configs
 from kalman_tracking.experiments.tuning import grid_values, imm_grid, start_params
 
 
@@ -47,6 +48,18 @@ def test_learned_filters_start_from_the_tuned_kalman_filter(repo_root, baselines
     checks = load_yaml(repo_root / "configs" / "learning_checks.yaml")
     assert checks["checks"]["straight"]["compare"] == baselines["methods"]["KF, low q"]
     assert checks["training_config"] == "configs/train_gru.yaml"
+
+
+def test_search_settings_name_every_searched_value(repo_root):
+    """Each setting of the GRU search names the hidden size, the layers and the learning
+    rate, so the search does not depend on what the base config holds for them."""
+    search = load_yaml(repo_root / "configs" / "search_gru.yaml")
+    configs = search_configs(search, repo_root)
+    assert len(configs) <= search["max_settings"] == 8  # PLAN.md, Faz 4: the same budget
+    for key, changes in search["settings"].items():
+        assert set(changes["model"]["network"]) == {"hidden_size", "layers"}, key
+        assert set(changes["training"]) == {"learning_rate"}, key
+        assert configs[key]["name"] == f"gru_{key}"
 
 
 def test_tuning_starts_are_on_the_grid(repo_root):
