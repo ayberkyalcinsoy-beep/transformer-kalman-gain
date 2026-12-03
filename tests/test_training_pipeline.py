@@ -1,0 +1,304 @@
+"""Training end to end, on small versions of the real sets in a temporary folder, the
+learning checks, and the evaluation of the trained model with the same code as every other
+method."""
+
+import copy
+import csv
+import dataclasses
+import json
+from datetime import date
+
+import numpy as np
+import pytest
+import torch
+import yaml
+
+from kalman_tracking.experiments import training as training_pipeline
+from kalman_tracking.experiments.config import ConfigError, load_yaml
+from kalman_tracking.experiments.data_pipeline import generate_datasets
+from kalman_tracking.experiments.learning_checks import run_learning_checks, without_turns
+from kalman_tracking.experiments.pipeline import Experiment, resolve_checkpoints, run_evaluation
+from kalman_tracking.experiments.training import (
+    run_training,
+    training_seeds,
+    training_settings,
+    training_stages,
+    use_deterministic_torch,
+)
+from kalman_tracking.learned import read_checkpoint
+
+DAY = date(2026, 12, 4)
+SETS = {"train": 12, "validation": 12}
+
+
+@pytest.fixture(scope="module")
+def workspace(tmp_path_factory, repo_root):
+    root = tmp_path_factory.mktemp("training")
+    datasets = copy.deepcopy(load_yaml(repo_root / "configs" / "datasets.yaml"))
+    datasets["output_dir"] = str(root / "synthetic")
+    datasets["manifest"] = str(root / "manifest.json")
+    # More tracks fly no turn than in the real sets, so that the small sets have some for
+    # check 3.
+    datasets["defaults"]["generator"]["straight_only_probability"] = 0.3
+    for name, tracks in SETS.items():
+        datasets["sets"][name]["tracks"] = tracks
+    generate_datasets(datasets, root, "small.yaml", names=[*SETS, "test_e"])
+    (root / "datasets.yaml").write_text(yaml.safe_dump(datasets), encoding="utf-8")
+    evaluation = load_yaml(repo_root / "configs" / "evaluation.yaml")
+    evaluation["bootstrap"]["resamples"] = 200
+    evaluation["runtime"].update(warmup=1, repeats=2)
+    (root / "evaluation.yaml").write_text(yaml.safe_dump(evaluation), encoding="utf-8")
+    return root
+
+
+def _config(workspace, repo_root, **changes):
+    config = load_yaml(repo_root / "configs" / "train_gru.yaml")
+    config.update(
+        datasets=str(workspace / "datasets.yaml"),
+        evaluation=str(workspace / "evaluation.yaml"),
+        train_tracks=8,
+        device="cpu",
+    )
+    config["model"]["network"]["hidden_size"] = 8
+    config["training"].update(
+        batch_size=4,
+        validation_batch_size=4,
+        stages=[
+            {"piece_steps": 50, "epochs": 1},
+            {"piece_steps": None, "epochs": 2, "patience": 1},
+        ],
+    )
+    config.update(changes)
+    return config
+
+
+def _train(workspace, config, seed=1):
+    return run_training(
+        config, workspace, workspace / "results", workspace / "checkpoints", DAY, seed=seed
+    )
+
+
+def test_training_run_writes_its_record_and_checkpoint(workspace, repo_root):
+    epochs = []
+    run_dir, result = run_training(
+        _config(workspace, repo_root),
+        workspace,
+        workspace / "results",
+        workspace / "checkpoints",
+        DAY,
+        seed=1,
+        progress=epochs.append,
+    )
+    assert run_dir.name == "2026-12-04_gru_seed1"
+    assert [record.stage for record in result.history][:1] == [1] and len(epochs) >= 2
+    checkpoint = workspace / "checkpoints" / run_dir.name / "model.pt"
+    content = read_checkpoint(checkpoint)
+    assert content["seed"] == 1 and content["run"] == run_dir.name
+    assert content["best_epoch"] == result.best_epoch
+
+    metrics = json.loads((run_dir / "metrics.json").read_text(encoding="utf-8"))
+    assert metrics["parameters"] > 0 and metrics["epochs"] == len(result.history)
+    assert metrics["best_validation_rmse_m"] == pytest.approx(result.best_validation_rmse_m)
+    assert metrics["checkpoint"]["file"].endswith(f"{run_dir.name}/model.pt")
+    assert len(metrics["base_gain"]) == 4 and metrics["provenance"]["torch_version"]
+    config = yaml.safe_load((run_dir / "config.yaml").read_text(encoding="utf-8"))
+    assert config["data"]["sets"]["train"]["tracks"] == 8
+    assert config["data"]["sets"]["validation"]["tracks"] == SETS["validation"]
+    assert config["seeds"] == dict(zip(["weights", "order"], training_seeds(1), strict=True))
+    assert config["threads"] == 3 == metrics["threads"] == torch.get_num_threads()
+    stored = yaml.safe_load((checkpoint.parent / "config.yaml").read_text(encoding="utf-8"))
+    assert stored == config  # the model folder holds its config and seed too (PLAN.md)
+    with open(run_dir / "tables" / "history.csv", encoding="utf-8") as stream:
+        assert len(list(csv.DictReader(stream))) == len(result.history)
+    assert (run_dir / "figures" / "training_curve.png").stat().st_size > 0
+    summary = (run_dir / "summary.md").read_text(encoding="utf-8")
+    assert "Best validation RMSE" in summary and "before training (K0)" in summary
+    log = (workspace / "results" / "LOG.md").read_text(encoding="utf-8")
+    assert "Phase 3: KalmanNet-style GRU gain, K = K0 + dK, seed 1" in log
+
+
+def test_one_seed_gives_one_model(workspace, repo_root):
+    config = _config(workspace, repo_root, name="repeat")
+    first_dir, first = _train(workspace, config, seed=7)
+    log = workspace / "results" / "LOG.md"
+    lines = log.read_text(encoding="utf-8").count("\n")
+    second_dir, second = run_training(
+        config, workspace, workspace / "results", workspace / "checkpoints", DAY, seed=7,
+        log=False,
+    )
+    assert log.read_text(encoding="utf-8").count("\n") == lines
+    assert second_dir.name == first_dir.name + "_2"
+    assert first.best_validation_rmse_m == second.best_validation_rmse_m
+    weights = [
+        read_checkpoint(workspace / "checkpoints" / run.name / "model.pt")["state_dict"]
+        for run in (first_dir, second_dir)
+    ]
+    assert all(torch.equal(weights[0][name], weights[1][name]) for name in weights[0])
+    assert training_seeds(7) != training_seeds(8)
+
+
+def test_trained_model_is_scored_like_every_method(workspace, repo_root):
+    run_dir, _ = _train(workspace, _config(workspace, repo_root, name="scored", train_tracks=None))
+    recorded = yaml.safe_load((run_dir / "config.yaml").read_text(encoding="utf-8"))
+    assert recorded["data"]["sets"]["train"]["tracks"] == SETS["train"]  # all of them
+    checkpoint = f"checkpoints/{run_dir.name}/model.pt"  # relative to the project root
+    config = {
+        "name": "learned",
+        "datasets": str(workspace / "datasets.yaml"),
+        "evaluation": str(workspace / "evaluation.yaml"),
+        "sets": ["validation", "test_e"],
+        "methods": {
+            "KF, fixed gain K0": {
+                "type": "fixed_gain_kalman",
+                "motion": {"type": "constant_velocity", "accel_std_mps2": 11.6},
+            },
+            "GRU": {"type": "learned_gain", "checkpoint": checkpoint},
+        },
+        "comparisons": [["GRU", "KF, fixed gain K0"]],
+    }
+    evaluation_dir, results = run_evaluation(config, workspace, workspace / "results", DAY)
+    validation, fixed = results
+    assert validation.scores["GRU"].nees is None  # it reports no covariance
+    assert validation.scores["GRU"].rmse["overall"].value > 0
+    assert fixed.scores["GRU"].peak is not None
+    recorded = yaml.safe_load((evaluation_dir / "config.yaml").read_text(encoding="utf-8"))
+    assert list(recorded["data"]["checkpoints"]) == [checkpoint]
+    assert recorded["experiment"]["methods"]["GRU"]["checkpoint"] == checkpoint
+
+    missing = {"GRU": {"type": "learned_gain", "checkpoint": "checkpoints/none/model.pt"}}
+    with pytest.raises(FileNotFoundError, match="train it first"):
+        resolve_checkpoints(missing, workspace)
+    plain = {"KF": {"type": "kalman"}}
+    assert resolve_checkpoints(plain, workspace) == (plain, {})
+
+
+def test_training_errors(workspace, repo_root, monkeypatch):
+    with pytest.raises(ConfigError, match="test sets"):
+        _train(workspace, _config(workspace, repo_root, validation_set="test_a"))
+    broken = _config(workspace, repo_root)
+    broken["training"]["stages"] = [{"piece_steps": 50, "epochs": 0}]
+    with pytest.raises(ConfigError, match="training: a stage needs at least one epoch"):
+        _train(workspace, broken)
+    taken = workspace / "checkpoints" / "2026-12-04_taken_seed1" / "model.pt"
+    taken.parent.mkdir(parents=True)
+    taken.write_bytes(b"")
+    with pytest.raises(FileExistsError, match="not overwritten"):
+        _train(workspace, _config(workspace, repo_root, name="taken"))
+    intervals = iter([2.0, 4.0])
+    monkeypatch.setattr(training_pipeline, "sampling_interval", lambda track_set: next(intervals))
+    with pytest.raises(ConfigError, match="different sampling intervals"):
+        _train(workspace, _config(workspace, repo_root))
+
+
+def test_training_settings_from_config():
+    settings = training_settings(
+        {
+            "training": {
+                "batch_size": 64,
+                "learning_rate": 1e-3,
+                "grad_clip_norm": 1.0,
+                "validation_batch_size": 500,
+                "stages": [{"piece_steps": 50, "epochs": 10}, {"epochs": 5, "patience": 2}],
+            }
+        }
+    )
+    assert [(s.piece_steps, s.epochs, s.patience) for s in settings.stages] == [
+        (50, 10, None),
+        (None, 5, 2),
+    ]
+    with pytest.raises(ConfigError, match="missing 'batch_size'"):
+        training_settings({"training": {"stages": []}})
+    with pytest.raises(ConfigError, match="checks.straight: patience must be at least 1"):
+        training_stages([{"epochs": 2, "patience": 0}], "checks.straight")
+    with pytest.raises(ConfigError, match="training: batch sizes must be at least 1"):
+        training_settings(
+            {
+                "training": {
+                    "batch_size": 0,
+                    "learning_rate": 1e-3,
+                    "grad_clip_norm": 1.0,
+                    "validation_batch_size": 500,
+                    "stages": [{"epochs": 1}],
+                }
+            }
+        )
+    with pytest.raises(ConfigError, match="threads must be at least 1"):
+        use_deterministic_torch(0)
+    assert use_deterministic_torch() == torch.get_num_threads()  # None keeps the threads
+
+
+def _checks_config(workspace, repo_root):
+    training = _config(workspace, repo_root)
+    (workspace / "train_small.yaml").write_text(yaml.safe_dump(training), encoding="utf-8")
+    config = load_yaml(repo_root / "configs" / "learning_checks.yaml")
+    config["training_config"] = str(workspace / "train_small.yaml")
+    config["checks"]["memorize"].update(tracks=4, epochs=3)
+    config["checks"]["straight"]["stages"] = [
+        {"piece_steps": 50, "epochs": 1},
+        {"piece_steps": None, "epochs": 1},
+    ]
+    config["checks"]["repeat"]["tracks"] = 6
+    return config
+
+
+def test_learning_checks_record_every_check(workspace, repo_root):
+    seen = []
+    run_dir, outcomes = run_learning_checks(
+        _checks_config(workspace, repo_root),
+        workspace,
+        workspace / "results",
+        DAY,
+        progress=lambda name, record: seen.append(name),
+    )
+    assert run_dir.name == "2026-12-04_learning_checks"
+    assert [outcome.number for outcome in outcomes] == [1, 2, 3, 6]
+    fixed, memorized, straight, repeated = outcomes
+    # Checks 1 and 6 hold on any data; 2 and 3 need the real training.
+    assert fixed.passed and fixed.details["largest_position_difference_m"] < 0.01
+    assert repeated.passed and repeated.details["seeds"] == [1, 1, 2]
+    assert len(repeated.details["curves"][0]) == 2
+    assert memorized.details["tracks"] == 4 and memorized.details["epochs"] == 3
+    assert memorized.passed == (memorized.details["ratio"] <= 0.5)
+    errors = straight.details["rmse_after_burn_in_m"]
+    assert set(errors) == {"GRU, trained without turns", "KF, low q", "KF, fixed gain K0"}
+    assert straight.passed == (straight.details["gap_closed"] >= 0.8)
+    assert seen.count("check 2") == 3 and seen.count("check 3") == 2
+    assert seen.count("check 6, run 1 (seed 1)") == 2
+
+    metrics = json.loads((run_dir / "metrics.json").read_text(encoding="utf-8"))
+    assert [check["number"] for check in metrics["checks"]] == [1, 2, 3, 6]
+    assert len(metrics["histories"]["check2"]) == 3
+    assert len(metrics["check3_step_rmse_m"]["KF, low q"]) == 150
+    config = yaml.safe_load((run_dir / "config.yaml").read_text(encoding="utf-8"))
+    assert config["threads"] == 3 and config["training"]["name"] == "gru"
+    for name in ("check2_learning_curve", "check3_learning_curve", "check3_step_rmse"):
+        assert (run_dir / "figures" / f"{name}.png").stat().st_size > 0
+    with open(run_dir / "tables" / "checks.csv", encoding="utf-8") as stream:
+        assert [row["check"] for row in csv.DictReader(stream)] == ["1", "2", "3", "6"]
+    summary = (run_dir / "summary.md").read_text(encoding="utf-8")
+    assert "| 1 | With dK = 0" in summary and "Checks 4 and 5 are unit tests" in summary
+    log = (workspace / "results" / "LOG.md").read_text(encoding="utf-8")
+    assert "Phase 3: learning checks 1, 2, 3 and 6 on the real data" in log
+    assert "passed: 1, " in log
+
+    again, _ = run_learning_checks(
+        _checks_config(workspace, repo_root), workspace, workspace / "results", DAY, log=False
+    )
+    assert again.name == run_dir.name + "_2"
+    assert json.loads((again / "metrics.json").read_text(encoding="utf-8"))["checks"][1:3] == (
+        metrics["checks"][1:3]
+    )
+
+
+def test_tracks_without_turns(workspace):
+    experiment = Experiment.load({"evaluation": "evaluation.yaml",
+                                  "datasets": "datasets.yaml"}, workspace)
+    track_set, _ = experiment.load_set("validation")
+    straight = np.all(track_set.turn_rates_dps == 0.0, axis=1)
+    assert 0 < straight.sum() < track_set.n_tracks
+    tracks = without_turns(track_set)
+    assert np.array_equal(tracks.measurements, track_set.measurements[straight])
+    assert np.array_equal(tracks.states, track_set.states[straight])
+    turning = dataclasses.replace(track_set, turn_rates_dps=np.ones_like(track_set.turn_rates_dps))
+    with pytest.raises(ValueError, match="'validation' has no track without turns"):
+        without_turns(turning)

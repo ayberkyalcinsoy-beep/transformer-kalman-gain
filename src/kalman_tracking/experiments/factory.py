@@ -10,14 +10,26 @@ from kalman_tracking.experiments.config import ConfigError, merge_specs, require
 from kalman_tracking.experiments.preliminary import PreliminaryExperiment
 from kalman_tracking.experiments.registry import Registry
 from kalman_tracking.filters import (
+    FixedGainFilter,
     Initializer,
     InteractingMultipleModel,
     KalmanFilter,
     StateEstimator,
     Tracker,
     TwoPointInitializer,
+    measurement_matrix,
     sojourn_transition_matrix,
     stationary_distribution,
+    steady_state_gain,
+)
+from kalman_tracking.learned import (
+    FeatureScales,
+    GainNetwork,
+    GRUGainNetwork,
+    KalmanNetFeatures,
+    LearnedGainEstimator,
+    LearnedGainFilter,
+    read_checkpoint,
 )
 from kalman_tracking.models import (
     ConstantVelocity,
@@ -39,6 +51,7 @@ MEASUREMENT_MODELS: Registry[MeasurementModel] = Registry("measurement model")
 TRAJECTORY_GENERATORS: Registry[TrajectoryGenerator] = Registry("trajectory generator")
 ESTIMATORS: Registry[StateEstimator] = Registry("estimator")
 INITIALIZERS: Registry[Initializer] = Registry("initializer")
+NETWORKS: Registry[GainNetwork] = Registry("gain network")
 
 
 @MOTION_MODELS.register("constant_velocity")
@@ -149,6 +162,68 @@ def _imm(
         else np.array(initial_mode_probabilities, dtype=float)
     )
     return InteractingMultipleModel(mode_filters, transition, initial)
+
+
+@ESTIMATORS.register("fixed_gain_kalman")
+def _fixed_gain_kalman(
+    *, motion: Mapping[str, Any], dt_s: float, measurement: MeasurementModel
+) -> StateEstimator:
+    """Kalman filter that uses the settled gain of `motion` from the first step on: the
+    learned filters before training (K0)."""
+    model = MOTION_MODELS.build(motion, dt_s=dt_s)
+    return FixedGainFilter(model, measurement, steady_state_gain(model, measurement))
+
+
+@NETWORKS.register("gru")
+def _gru(*, hidden_size: int, n_features: int, n_outputs: int, layers: int = 1) -> GainNetwork:
+    return GRUGainNetwork(
+        n_features=n_features, n_outputs=n_outputs, hidden_size=int(hidden_size), layers=int(layers)
+    )
+
+
+def build_learned_filter(
+    spec: Mapping[str, Any], dt_s: float, measurement: MeasurementModel
+) -> LearnedGainFilter:
+    """The learned filter of a `model` config section, for tracks sampled every `dt_s` s.
+
+    `base` is the motion model of the filter's prediction; K0 is the settled Kalman gain of
+    that model with the filters' measurement model (PLAN.md, decision 12). `features` holds
+    the scales of the features and `network` the gain network. A new network has random
+    weights (from the torch seed) and a zero last layer.
+    """
+    where = "the model config"
+    base = MOTION_MODELS.build(require(spec, "base", where), dt_s=dt_s)
+    scales = require(spec, "features", where)
+    features = KalmanNetFeatures(
+        FeatureScales(
+            position_m=float(require(scales, "position_scale_m", "model.features")),
+            velocity_mps=float(require(scales, "velocity_scale_mps", "model.features")),
+        )
+    )
+    gain = steady_state_gain(base, measurement)
+    network = NETWORKS.build(
+        require(spec, "network", where), n_features=features.n_features, n_outputs=gain.size
+    )
+    return LearnedGainFilter(
+        base.transition_matrix,
+        measurement_matrix(measurement, base.state_dim),
+        gain,
+        dt_s,
+        features,
+        network,
+    )
+
+
+@ESTIMATORS.register("learned_gain")
+def _learned_gain(
+    *, checkpoint: str, dt_s: float, measurement: MeasurementModel
+) -> StateEstimator:
+    """A trained learned-gain filter from its checkpoint file. F, H and K0 are rebuilt for
+    the sampling interval of the set and the filters' measurement model."""
+    content = read_checkpoint(checkpoint)
+    model = build_learned_filter(content["model"], dt_s, measurement)
+    model.load_state_dict(content["state_dict"])
+    return LearnedGainEstimator(model)
 
 
 @INITIALIZERS.register("two_point")

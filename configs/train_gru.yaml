@@ -1,0 +1,35 @@
+# Phase 3: the KalmanNet-style GRU gain (PLAN.md, "Faz 3"). The gain is K = K0 + dK.
+# Train with: python scripts/train.py --config configs/train_gru.yaml --seed 1
+# The model goes to checkpoints/, the run record to results/runs/.
+
+name: gru
+description: "Phase 3: KalmanNet-style GRU gain, K = K0 + dK"
+datasets: configs/datasets.yaml
+evaluation: configs/evaluation.yaml   # the filters' measurement model, the start, the burn-in
+train_set: train
+train_tracks: 10000                   # the first tracks of the training set (RQ3: 1000, 3000)
+validation_set: validation
+device: cpu                           # measured in Phase 3: 25 s per epoch on 3 CPU threads,
+threads: 3                            # 45 s on the GPU; three trainings at once take 33 s each.
+                                      # On the CPU the rounding depends on the thread count.
+
+model:
+  base:                               # prediction model and K0: "KF, best q" of baselines.yaml
+    type: constant_velocity
+    accel_std_mps2: 11.6
+  features:                           # positions / the training sigma, velocities / (sigma / T)
+    position_scale_m: 250.0
+    velocity_scale_mps: 125.0
+  network:
+    type: gru
+    hidden_size: 64
+    layers: 1
+
+training:
+  batch_size: 64
+  learning_rate: 1.0e-3
+  grad_clip_norm: 1.0
+  validation_batch_size: 1000
+  stages:
+    - {piece_steps: 50, epochs: 10}                    # three 50-step pieces of every track
+    - {piece_steps: null, epochs: 60, patience: 10}    # whole tracks until no improvement

@@ -1,0 +1,28 @@
+# Learning checks 1, 2, 3 and 6 of Phase 3 on the real data (PLAN.md, Faz 3, "Önce küçük
+# kontroller"). Checks 4 and 5 are unit tests (tests/test_learned_filter.py).
+# Run with: python scripts/check_learning.py
+# The pass rules below were fixed before the first run.
+
+name: learning_checks
+description: "Phase 3: learning checks 1, 2, 3 and 6 on the real data"
+training_config: configs/train_gru.yaml   # the model, the sets, the training, the device
+seed: 1
+
+checks:
+  fixed_gain:               # 1: the untrained filter (dK = 0) against the fixed-gain K0 filter
+    tolerance_m: 0.1        # largest position difference: float32 network, float64 filter
+  memorize:                 # 2: train on the first training tracks, score on the same tracks
+    tracks: 16
+    epochs: 2000
+    pass_ratio: 0.5         # RMSE at most half of the K0 filter's: no causal filter gets
+                            # there on new tracks (the 7-mode IMM is at about 0.8)
+  straight:                 # 3: train and validate on the tracks without turns (about 10 %)
+    compare:                # "KF, low q" of configs/baselines.yaml
+      type: kalman
+      motion: {type: constant_velocity, accel_std_mps2: 0.5}
+    pass_share: 0.8         # close at least 80 % of the gap from the K0 filter to "KF, low q"
+    stages:
+      - {piece_steps: 50, epochs: 10}
+      - {piece_steps: null, epochs: 150, patience: 15}
+  repeat:                   # 6: seed 1 twice and seed 2 once; one epoch of each stage
+    tracks: 2000            # the first training tracks

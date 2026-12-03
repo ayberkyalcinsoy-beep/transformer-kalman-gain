@@ -39,6 +39,16 @@ def test_tuned_settings_are_those_of_the_tuning_run(repo_root, baselines, evalua
     assert set(baselines["sets"]) <= {"validation", "test_e"}  # Phase 2 never scores test sets
 
 
+def test_learned_filters_start_from_the_tuned_kalman_filter(repo_root, baselines):
+    """K0 is the settled gain of "KF, best q" (PLAN.md, Faz 3); check 3 compares with
+    "KF, low q"."""
+    training = load_yaml(repo_root / "configs" / "train_gru.yaml")
+    assert training["model"]["base"] == baselines["methods"]["KF, best q"]["motion"]
+    checks = load_yaml(repo_root / "configs" / "learning_checks.yaml")
+    assert checks["checks"]["straight"]["compare"] == baselines["methods"]["KF, low q"]
+    assert checks["training_config"] == "configs/train_gru.yaml"
+
+
 def test_tuning_starts_are_on_the_grid(repo_root):
     tuning = load_yaml(repo_root / "configs" / "tuning.yaml")
     assert len(grid_values(tuning["kalman"]["accel_std_mps2"])) > 1

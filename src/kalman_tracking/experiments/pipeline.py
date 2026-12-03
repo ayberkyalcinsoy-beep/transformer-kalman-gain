@@ -104,6 +104,24 @@ class Experiment:
         return load_track_set(path), record
 
 
+def resolve_checkpoints(
+    methods: Mapping[str, Any], root: str | Path
+) -> tuple[dict[str, Any], dict[str, str]]:
+    """The methods with their checkpoint files as absolute paths, and the SHA-256 of every
+    checkpoint file, by its path in the config. Methods without a checkpoint are unchanged."""
+    resolved: dict[str, Any] = {}
+    digests: dict[str, str] = {}
+    for name, spec in methods.items():
+        if isinstance(spec, Mapping) and "checkpoint" in spec:
+            path = resolve(Path(root), spec["checkpoint"])
+            if not path.exists():
+                raise FileNotFoundError(f"method '{name}': {path} is missing; train it first")
+            digests[str(spec["checkpoint"])] = sha256_of_file(path)
+            spec = {**spec, "checkpoint": str(path)}
+        resolved[name] = spec
+    return resolved, digests
+
+
 def _log_result(results: Sequence[SetResult]) -> str:
     """One line for the results log: overall RMSE of every method on every set."""
     parts = []
@@ -133,7 +151,7 @@ def run_evaluation(
     origin = provenance(root)  # before the scoring: the code that runs
     experiment = Experiment.load(config, root)
     settings = experiment.settings
-    methods = require(config, "methods")
+    methods, checkpoints = resolve_checkpoints(require(config, "methods"), root)
     pairs = config.get("comparisons") or []
     names = experiment.check_sets(require(config, "sets"), final)
 
@@ -156,12 +174,15 @@ def run_evaluation(
             results.append(score_random_set(track_set, trackers, settings, pairs))
 
     run_dir = new_run_directory(results_dir / "runs", experiment.name, day)
+    inputs: dict[str, Any] = {"version": experiment.layout.version, "sets": data}
+    if checkpoints:
+        inputs["checkpoints"] = checkpoints
     write_yaml(
         run_dir / "config.yaml",
         {
             "experiment": dict(config),
             "evaluation": dict(experiment.evaluation_config),
-            "data": {"version": experiment.layout.version, "sets": data},
+            "data": inputs,
         },
     )
     write_json(
