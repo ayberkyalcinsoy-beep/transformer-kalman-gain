@@ -1,0 +1,122 @@
+"""Reports of the evaluation: summary tables, CSV files and figures, on hand-made results."""
+
+import csv
+import math
+
+import numpy as np
+import pytest
+from matplotlib.image import imread
+
+from kalman_tracking.evaluation import OVERALL, AlignedCurve, Interval
+from kalman_tracking.experiments.evaluate import (
+    FIXED_SCENARIO,
+    RANDOM,
+    TURN_END,
+    TURN_START,
+    MethodScores,
+    SetResult,
+)
+from kalman_tracking.experiments.reporting import set_summary, write_set_tables
+from kalman_tracking.visualization.evaluation import (
+    method_colors,
+    plot_aligned_curves,
+    plot_q_search,
+    plot_step_rmse,
+    zoom_limit,
+)
+from kalman_tracking.visualization.style import CATEGORICAL
+
+TIMES = np.arange(1, 136) * 2.0
+RMSE = Interval(100.0, 90.0, 110.0)
+
+
+def _fixed(curves: dict[str, np.ndarray], recovery_s: dict[str, float] | None = None) -> SetResult:
+    recovery_s = recovery_s or {}
+    scores = {
+        name: MethodScores(
+            rmse={OVERALL: RMSE},
+            runtime_s_per_step=2e-5,
+            peak=Interval(300.0, 280.0, 320.0),
+            peak_time_after_turn_start_s=58.0,
+            recovery_s=Interval(recovery_s.get(name, 10.0), 8.0, math.inf),
+        )
+        for name in curves
+    }
+    details = {
+        "burn_in_s": 60.0,
+        "turn_start_s": 120.0,
+        "turn_end_s": 180.0,
+        "recovery_threshold_m": 290.0,
+        "reference_rmse_before_turn_m": 193.3,
+        "threshold_factor": 1.5,
+        "consecutive_steps": 3,
+    }
+    return SetResult(name="test_e", kind=FIXED_SCENARIO, n_tracks=300, n_steps=135, dt_s=2.0,
+                     phases=(OVERALL,), scores=scores, times=TIMES, step_rmse=curves,
+                     details=details)
+
+
+def _random(levels: dict[str, float]) -> SetResult:
+    offsets = np.arange(-10, 31)
+    aligned = {
+        name: {
+            anchor: AlignedCurve(offsets, np.full(offsets.size, level), np.full(offsets.size, 40))
+            for anchor in (TURN_START, TURN_END)
+        }
+        for name, level in levels.items()
+    }
+    return SetResult(name="validation", kind=RANDOM, n_tracks=1000, n_steps=150, dt_s=2.0,
+                     phases=(OVERALL,), aligned=aligned)
+
+
+def test_a_method_that_never_recovers(tmp_path):
+    result = _fixed({"A": np.full(135, 200.0), "B": np.full(135, 900.0)}, {"B": math.inf})
+    summary = set_summary(result)
+    assert "| A | 100 [90, 110] | 20 | 300 [280, 320] | 58 | 10 [8, ∞] |" in summary
+    assert "| B | 100 [90, 110] | 20 | 300 [280, 320] | 58 | not recovered |" in summary
+    write_set_tables(result, tmp_path)
+    with open(tmp_path / "test_e_scores.csv", encoding="utf-8") as stream:
+        recovery = {row["method"]: row for row in csv.DictReader(stream)
+                    if row["metric"] == "recovery_s"}
+    assert (recovery["A"]["value"], recovery["A"]["ci_high"]) == ("10.0", "")
+    assert recovery["B"]["value"] == ""  # empty cell: never recovered
+
+
+def test_method_colors_follow_the_order_of_the_methods():
+    assert list(method_colors(["second", "first"]).values()) == list(CATEGORICAL[:2])
+    with pytest.raises(ValueError):
+        method_colors([str(index) for index in range(len(CATEGORICAL) + 1)])
+
+
+def test_zoom_limit():
+    assert zoom_limit([100.0, 120.0]) is None  # close together: no zoom needed
+    assert zoom_limit([100.0, 120.0, 900.0]) == pytest.approx(1.1 * 120.0)
+    assert zoom_limit([math.nan, math.inf]) is None
+
+
+def test_figures_add_a_zoom_only_when_one_method_is_far_above(tmp_path):
+    close = {"A": np.full(135, 200.0), "B": np.full(135, 250.0)}
+    far = {**close, "C": np.full(135, 2000.0)}
+    colors = method_colors(list(far))
+    one = imread(plot_step_rmse(_fixed(close), tmp_path / "step_close.png", colors))
+    two = imread(plot_step_rmse(_fixed(far), tmp_path / "step_far.png", colors))
+    assert two.shape[0] > one.shape[0]  # a second panel makes the figure taller
+    levels = {"A": 200.0, "B": 250.0}
+    one = imread(plot_aligned_curves(_random(levels), tmp_path / "aligned_close.png", colors))
+    two = imread(plot_aligned_curves(_random({**levels, "C": 2000.0}),
+                                     tmp_path / "aligned_far.png", colors))
+    assert two.shape[0] > one.shape[0]
+
+
+def test_figures_need_the_right_kind_of_set(tmp_path):
+    colors = method_colors(["A"])
+    with pytest.raises(ValueError, match="not a fixed scenario"):
+        plot_step_rmse(_random({"A": 100.0}), tmp_path / "step.png", colors)
+    with pytest.raises(ValueError, match="not a random set"):
+        plot_aligned_curves(_fixed({"A": np.ones(135)}), tmp_path / "aligned.png", colors)
+
+
+def test_q_search_figure_with_the_overall_rmse_only(tmp_path):
+    path = plot_q_search([0.5, 1.0, 2.0, 4.0], {"overall": [900.0, 400.0, 250.0, 300.0]}, 2.0,
+                         tmp_path / "q.png")
+    assert imread(path).shape[0] > 0

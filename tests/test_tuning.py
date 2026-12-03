@@ -77,6 +77,21 @@ def test_coordinate_search_needs_a_start_on_the_grid(start):
         coordinate_search(_bowl, GRID, start, "overall")
 
 
+def test_coordinate_search_needs_a_valid_start():
+    with pytest.raises(ConfigError, match="not a valid setting"):
+        coordinate_search(_bowl, GRID, {"x": 1, "y": 0, "z": "a"}, "overall",
+                          valid=lambda params: params["x"] <= 0)
+
+
+def test_coordinate_search_stops_after_max_sweeps():
+    # One sweep is not enough here: x is chosen while y is still far from its optimum.
+    search = coordinate_search(_bowl, GRID, {"x": -2, "y": 0, "z": "a"}, "overall", max_sweeps=1)
+    assert search.sweeps == 1
+    assert search.best.params == {"x": 2, "y": 3, "z": "b"}
+    assert search.best.scores["overall"] == 1.0
+    assert neighbours(search.best.params, GRID, {}) == []  # nothing evaluated, nothing listed
+
+
 def test_cache_is_shared_between_searches():
     cache = {}
     first = coordinate_search(_bowl, GRID, {"x": -2, "y": 0, "z": "a"}, "overall", cache=cache)

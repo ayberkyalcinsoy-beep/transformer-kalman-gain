@@ -87,6 +87,17 @@ def test_invalid_bootstrap(arguments):
         Bootstrap(*arguments)
 
 
+def test_bootstrap_checks_the_number_of_tracks(squared_errors):
+    every_step = np.ones(30, dtype=bool)
+    with pytest.raises(ValueError, match="n_tracks, n_steps"):
+        TrackSums.from_errors(squared_errors[0], every_step)
+    bootstrap = Bootstrap(50, 10, 0.95, seed=0)
+    with pytest.raises(ValueError, match="expected 50 tracks"):
+        bootstrap.step_rmse_samples(squared_errors[:40])
+    with pytest.raises(ValueError, match="expected sums for 50 tracks"):
+        bootstrap.rmse(TrackSums.from_errors(squared_errors[:40], every_step))
+
+
 def test_aligned_rmse():
     squared = np.arange(40, dtype=float).reshape(2, 20) ** 2  # error = step number + 20 * track
     scored = np.arange(20) >= 3

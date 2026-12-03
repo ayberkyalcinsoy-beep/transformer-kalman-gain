@@ -290,18 +290,22 @@ def _imm_grid(grid_config: Mapping[str, Any], n_rates: int) -> dict[str, list[An
     return grid
 
 
+_NUMERIC = ("cv_accel_std_mps2", "ct_accel_std_mps2", "straight_sojourn_s", "turn_sojourn_s")
+
+
 def _start_params(start: Mapping[str, Any], n_rates: int) -> Params:
     """A start from the config, where `turn_rate_dps` lists the rates of the bank."""
-    params = {key: value for key, value in start.items() if key != "turn_rate_dps"}
+    params = {
+        key: float(value) if key in _NUMERIC else value
+        for key, value in start.items()
+        if key != "turn_rate_dps"
+    }
     rates = list(require(start, "turn_rate_dps", "a start"))
     if len(rates) != n_rates:
         raise ConfigError(f"a start of a bank with {n_rates} rate(s) lists {len(rates)}")
     params.update(
         {name: float(rate) for name, rate in zip(rate_names(n_rates), rates, strict=True)}
     )
-    for key in ("cv_accel_std_mps2", "ct_accel_std_mps2", "straight_sojourn_s", "turn_sojourn_s"):
-        if key in params:
-            params[key] = float(params[key])
     return params
 
 
@@ -312,13 +316,17 @@ def search_kalman(
     return [Trial({"accel_std_mps2": value}, objective(kalman_spec(value))) for value in values]
 
 
+def _quiet(message: str) -> None:
+    """A progress callback that reports nothing."""
+
+
 def search_imm_bank(
     objective: Callable[[Mapping[str, Any]], Scores],
     n_rates: int,
     grid: dict[str, list[Any]],
     starts: Sequence[Mapping[str, Any]],
     max_sweeps: int,
-    progress: Callable[[str], None] | None = None,
+    progress: Callable[[str], None] = _quiet,
 ) -> BankResult:
     """Coordinate searches of one bank from every start, sharing the evaluated settings."""
     cache: dict[tuple[tuple[str, Any], ...], Trial] = {}
@@ -334,11 +342,10 @@ def search_imm_bank(
             cache=cache,
         )
         searches.append(search)
-        if progress is not None:
-            progress(
-                f"  start {index + 1}: {search.best.scores[OBJECTIVE]:.1f} m after "
-                f"{search.sweeps} sweeps, {len(search.trials)} new settings"
-            )
+        progress(
+            f"  start {index + 1}: {search.best.scores[OBJECTIVE]:.1f} m after "
+            f"{search.sweeps} sweeps, {len(search.trials)} new settings"
+        )
     return BankResult(n_rates=n_rates, grid=grid, searches=searches, cache=cache)
 
 
@@ -381,7 +388,7 @@ def run_tuning(
     q search figure, metrics.json and summary.md; with `log`, a line in results_dir/LOG.md.
     Returns the run folder and the selected methods.
     """
-    say = progress or (lambda message: None)
+    say = progress or _quiet
     root, results_dir = Path(root), Path(results_dir)
     origin = provenance(root)  # before the search, which may take long: the code that runs
     experiment = Experiment.load(config, root)

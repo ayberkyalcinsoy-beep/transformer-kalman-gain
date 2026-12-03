@@ -67,6 +67,15 @@ def test_invalid_chains_are_refused(sojourn, exits):
         sojourn_transition_matrix(sojourn, 2.0, exits)
 
 
+@pytest.mark.parametrize(
+    "sojourn, dt_s",
+    [([], 2.0), ([[10.0, 20.0]], 2.0), ([10.0, 20.0], 0.0), ([10.0, 20.0], math.nan)],
+)
+def test_sojourn_list_and_sampling_interval_are_checked(sojourn, dt_s):
+    with pytest.raises(ValueError):
+        sojourn_transition_matrix(sojourn, dt_s)
+
+
 def test_stationary_distribution():
     matrix = np.array([[0.98, 0.02], [0.05, 0.95]])
     stationary = stationary_distribution(matrix)

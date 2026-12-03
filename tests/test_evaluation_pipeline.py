@@ -2,6 +2,7 @@
 
 import copy
 import csv
+import dataclasses
 import json
 import math
 from datetime import date
@@ -15,6 +16,7 @@ from kalman_tracking.evaluation import (
     BEFORE_TURN,
     IN_TURN,
     OVERALL,
+    Interval,
     squared_position_error,
 )
 from kalman_tracking.experiments.config import ConfigError, load_yaml
@@ -24,11 +26,15 @@ from kalman_tracking.experiments.evaluate import (
     RANDOM,
     EvaluationSettings,
     sampling_interval,
+    score_fixed_scenario,
+    score_random_set,
 )
 from kalman_tracking.experiments.factory import build_trackers
 from kalman_tracking.experiments.pipeline import Experiment, run_evaluation
+from kalman_tracking.experiments.reporting import set_summary
 from kalman_tracking.experiments.runs import LOG_HEADER
 from kalman_tracking.experiments.tuning import ValidationObjective, run_tuning
+from kalman_tracking.filters import StateEstimator, Tracker
 
 DAY = date(2026, 12, 3)
 SETS = {"validation": 24, "test_a": 6, "test_d": 6}  # test_e keeps its 300 runs
@@ -184,12 +190,16 @@ def test_configuration_mistakes(workspace):
     with pytest.raises(ConfigError, match="unknown method"):
         run_evaluation(_experiment(workspace, comparisons=[["IMM", "GRU"]]), workspace,
                        workspace / "x", DAY)
+    with pytest.raises(ConfigError, match="names two methods"):
+        run_evaluation(_experiment(workspace, comparisons=[["IMM", "KF, low q", "KF, high q"]]),
+                       workspace, workspace / "x", DAY)
+    assert not (workspace / "x").exists()  # nothing is written when the config is wrong
     settings = EvaluationSettings.from_config(load_yaml(workspace / "evaluation.yaml"))
     assert settings.locked_sets == ("test_a", "test_b", "test_c_sigma125", "test_c_sigma500",
                                     "test_d")
 
 
-def test_changed_data_files_are_refused(workspace):
+def test_data_files_are_checked(workspace):
     experiment = Experiment.load(_experiment(workspace), workspace)
     path = experiment.layout.file_of("validation")
     original = path.read_bytes()
@@ -197,8 +207,59 @@ def test_changed_data_files_are_refused(workspace):
         path.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
         with pytest.raises(ValueError, match="does not match the data manifest"):
             experiment.load_set("validation")
+        path.unlink()
+        with pytest.raises(FileNotFoundError, match="generate_data.py"):
+            experiment.load_set("validation")
     finally:
         path.write_bytes(original)
+    irregular, _ = experiment.load_set("validation")
+    times = irregular.times.copy()
+    times[1] += 0.5
+    with pytest.raises(ValueError, match="constant interval"):
+        sampling_interval(dataclasses.replace(irregular, times=times))
+
+
+def test_fixed_scenario_needs_one_turn_shared_by_all_runs(workspace):
+    experiment = Experiment.load(_experiment(workspace), workspace)
+    settings = experiment.settings
+    trackers = build_trackers({"KF": _kalman(6.0)}, settings.filter_measurement_model,
+                              settings.initialization, 2.0)
+    random_set, _ = experiment.load_set("validation")
+    with pytest.raises(ValueError, match="exactly one turn per run"):
+        score_fixed_scenario(random_set, trackers, trackers["KF"], settings)
+    fixed, _ = experiment.load_set("test_e")
+    start = fixed.turns.start_s.copy()
+    start[5] += 2.0
+    moved = dataclasses.replace(fixed, turns=dataclasses.replace(fixed.turns, start_s=start))
+    with pytest.raises(ValueError, match="do not share one turn"):
+        score_fixed_scenario(moved, trackers, trackers["KF"], settings)
+
+
+class _MeansOnly(StateEstimator):
+    """Reports estimates but no covariance, as the learned filters will (Phase 3)."""
+
+    def __init__(self, inner: StateEstimator) -> None:
+        self._inner = inner
+
+    def estimate(self, measurements, initial):
+        return self._inner.estimate(measurements, initial)
+
+
+def test_methods_without_a_covariance_are_scored_without_nees(workspace):
+    experiment = Experiment.load(_experiment(workspace), workspace)
+    settings = experiment.settings
+    track_set, _ = experiment.load_set("validation")
+    kalman = build_trackers({"KF": _kalman(6.0)}, settings.filter_measurement_model,
+                            settings.initialization, 2.0)["KF"]
+    means_only = Tracker(_MeansOnly(kalman.estimator), kalman.initializer)
+    assert not means_only.reports_covariance
+    result = score_random_set(track_set, {"KF": kalman, "means only": means_only}, settings,
+                              [("means only", "KF")])
+    assert result.scores["KF"].nees is not None and result.scores["means only"].nees is None
+    assert result.scores["means only"].rmse == result.scores["KF"].rmse
+    assert all(c.difference == Interval(0.0, 0.0, 0.0) for c in result.comparisons)
+    nees_table = set_summary(result).split("Mean NEES")[1].split("Paired differences")[0]
+    assert "| KF |" in nees_table and "means only" not in nees_table
 
 
 def test_tuning_run(workspace):
@@ -245,3 +306,17 @@ def test_tuning_run(workspace):
     no_banks = {**config, "imm": {**config["imm"], "banks": {}}}
     with pytest.raises(ConfigError, match="at least one mode bank"):
         run_tuning(no_banks, workspace, workspace / "tuning", DAY)
+    unknown_exit = copy.deepcopy(config)
+    unknown_exit["imm"]["grid"]["turn_exit"] = ["to_straight", "sideways"]
+    with pytest.raises(ConfigError, match="unknown turn_exit"):
+        run_tuning(unknown_exit, workspace, workspace / "tuning", DAY)
+    two_rates = copy.deepcopy(config)
+    two_rates["imm"]["banks"]["IMM, 3 modes"]["starts"][0]["turn_rate_dps"] = [2.0, 3.0]
+    with pytest.raises(ConfigError, match="lists 2"):
+        run_tuning(two_rates, workspace, workspace / "tuning", DAY)
+    assert len(list((workspace / "tuning" / "runs").iterdir())) == 1  # no run folder for these
+    quick = copy.deepcopy(config)
+    quick["kalman"]["accel_std_mps2"] = [2.0, 8.0]
+    quick["imm"]["max_sweeps"] = 1
+    run_dir, _ = run_tuning(quick, workspace, workspace / "quiet", DAY, log=False)
+    assert run_dir.exists() and not (workspace / "quiet" / "LOG.md").exists()
