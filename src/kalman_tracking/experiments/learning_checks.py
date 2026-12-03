@@ -185,13 +185,19 @@ def check_memorize(
     setup: Setup, tracks: Tracks, epochs: int, pass_ratio: float
 ) -> tuple[CheckOutcome, TrainingResult]:
     """Check 2: train on a few tracks and score on the same tracks. Passing needs an RMSE no
-    causal filter reaches on new tracks, so only memorizing them passes."""
+    causal filter reaches on new tracks, so only memorizing them passes.
+
+    The learning rate stays constant. The decay of the training config waits for the
+    validation RMSE to stall; here the validation tracks are the training tracks, so every
+    swing of the full-batch steps would lower the rate, and the check would measure that
+    schedule instead of whether the network can learn the tracks."""
     n_tracks = len(tracks.measurements)
     settings = replace(
         setup.training,
         batch_size=n_tracks,
         validation_batch_size=n_tracks,
         stages=(Stage(piece_steps=None, epochs=epochs),),
+        lr_decay=None,
     )
     _, result = setup.train("check 2", tracks, tracks, settings, setup.seed)
     ratio = result.best_validation_rmse_m / result.initial_validation_rmse_m

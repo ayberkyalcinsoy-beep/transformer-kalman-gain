@@ -1,6 +1,8 @@
 """The committed experiment configs: they build, and the tuned settings are the ones the
 tuning run selected."""
 
+import re
+
 import pytest
 
 from kalman_tracking.experiments.config import load_yaml
@@ -48,6 +50,27 @@ def test_learned_filters_start_from_the_tuned_kalman_filter(repo_root, baselines
     checks = load_yaml(repo_root / "configs" / "learning_checks.yaml")
     assert checks["checks"]["straight"]["compare"] == baselines["methods"]["KF, low q"]
     assert checks["training_config"] == "configs/train_gru.yaml"
+
+
+def test_gru_comparison_uses_the_baselines_and_the_trained_models(repo_root, baselines,
+                                                                 evaluation):
+    compare = load_yaml(repo_root / "configs" / "compare_gru.yaml")
+    training = load_yaml(repo_root / "configs" / "train_gru.yaml")
+    methods = compare["methods"]
+    for name in ("KF, best q", "IMM, CV + CT (7 modes)"):
+        assert methods[name] == baselines["methods"][name], name
+    assert methods["KF, fixed gain K0"]["motion"] == training["model"]["base"]
+    learned = [name for name, spec in methods.items() if spec["type"] == "learned_gain"]
+    for seed, name in enumerate(learned, 1):
+        pattern = rf"checkpoints/\d{{4}}-\d{{2}}-\d{{2}}_{training['name']}_seed{seed}/model\.pt"
+        assert re.fullmatch(pattern, methods[name]["checkpoint"]), name
+    assert compare["groups"] == {"GRU (3 seeds)": learned} and len(learned) == 3
+    assert set(compare["sets"]) <= {"validation", "test_e"}  # Phase 3 never scores test sets
+    settings = EvaluationSettings.from_config(evaluation)
+    classical = {name: spec for name, spec in methods.items() if name not in learned}
+    trackers = build_trackers(classical, settings.filter_measurement_model,
+                              settings.initialization, 2.0)
+    assert list(trackers) == list(classical)
 
 
 def test_search_settings_name_every_searched_value(repo_root):

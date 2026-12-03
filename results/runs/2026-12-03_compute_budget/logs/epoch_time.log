@@ -1,0 +1,13 @@
+C:\Users\ayber\Desktop\Git_Project\transformer-kalman-tracking\src\kalman_tracking\learned\training.py:138: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\torch\csrc\autograd\generated\python_variable_methods.cpp:821.)
+  value = float(loss)
+threads 10
+cuda deterministic=True  pieces=150 batch=64: epoch   45.0 s (call   45.3 s), train RMSE  216.3, validation RMSE  202.0
+cuda deterministic=True  pieces= 50 batch=64: epoch   44.9 s (call   44.9 s), train RMSE  222.2, validation RMSE  200.6
+cuda deterministic=True  pieces=150 batch=32: epoch   97.5 s (call   97.6 s), train RMSE  212.6, validation RMSE  201.5
+cuda deterministic=False pieces=150 batch=64: epoch   46.0 s (call   46.0 s), train RMSE  216.3, validation RMSE  202.0
+cuda deterministic=False pieces= 50 batch=64: epoch   44.7 s (call   44.8 s), train RMSE  222.2, validation RMSE  200.6
+cuda deterministic=False pieces=150 batch=32: epoch   94.4 s (call   94.4 s), train RMSE  212.6, validation RMSE  201.5
+cpu  deterministic=True  pieces=150 batch=64: epoch   26.3 s (call   26.3 s), train RMSE  216.3, validation RMSE  201.4
+cpu  deterministic=True  pieces= 50 batch=64: epoch   23.8 s (call   23.8 s), train RMSE  222.2, validation RMSE  199.8
+cpu  deterministic=True  pieces=150 batch=32: epoch   42.4 s (call   42.4 s), train RMSE  212.8, validation RMSE  202.3

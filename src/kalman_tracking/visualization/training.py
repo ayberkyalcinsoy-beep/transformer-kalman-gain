@@ -46,20 +46,27 @@ def plot_training_curve(result: TrainingResult, path: str | Path, title: str) ->
 
     The dashed line is the validation RMSE before training (the Kalman filter with the fixed
     gain K0); the large dot marks the epoch whose weights were kept. Dotted lines separate
-    the training stages. The training RMSE covers every filtered step of the training
-    pieces, the validation RMSE only the steps after the burn-in.
+    the training stages; small triangles at the bottom mark the first epoch of every lower
+    learning rate. The training RMSE covers every filtered step of the training pieces, the
+    validation RMSE only the steps after the burn-in.
     """
     history = result.history
     epochs = [record.epoch for record in history]
+    pairs = list(zip(history, history[1:], strict=False))
+    lowered = [after.epoch for before, after in pairs if after.learning_rate < before.learning_rate]
     with rc_context(STYLE):
         figure = Figure(figsize=(7.2, 3.6), layout="constrained")
         ax = figure.subplots()
-        for before, after in zip(history, history[1:], strict=False):
+        for before, after in pairs:
             if after.stage != before.stage:
                 ax.axvline(after.epoch - 0.5, color=INK_SECONDARY, linewidth=0.8, linestyle=":")
+        if lowered:
+            ax.plot(lowered, [0.03] * len(lowered), transform=ax.get_xaxis_transform(),
+                    marker="v", markersize=5, color=INK_SECONDARY, linestyle="none",
+                    label="learning rate lowered")
         ax.axhline(result.initial_validation_rmse_m, color=INK, linewidth=0.9, linestyle=_DASHED)
-        ax.text(epochs[-1], result.initial_validation_rmse_m, " before training (K0)",
-                color=INK, va="center", ha="left", fontsize=7.5)
+        ax.text(epochs[-1], result.initial_validation_rmse_m, "before training (K0)",
+                color=INK, va="bottom", ha="right", fontsize=7.5)
         ax.plot(epochs, [record.train_rmse_m for record in history], color=CATEGORICAL[0],
                 linewidth=1.5, label="training pieces, all filtered steps")
         ax.plot(epochs, [record.validation_rmse_m for record in history], color=CATEGORICAL[1],

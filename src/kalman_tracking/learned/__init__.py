@@ -9,6 +9,7 @@ from kalman_tracking.learned.frame import shift_positions, track_origins
 from kalman_tracking.learned.networks import GainNetwork, GRUGainNetwork, zero_last_layer
 from kalman_tracking.learned.training import (
     EpochRecord,
+    LearningRateDecay,
     Stage,
     TrainingDiverged,
     TrainingResult,
@@ -29,6 +30,7 @@ __all__ = [
     "KalmanNetFeatures",
     "LearnedGainEstimator",
     "LearnedGainFilter",
+    "LearningRateDecay",
     "Stage",
     "TrainingDiverged",
     "TrainingResult",

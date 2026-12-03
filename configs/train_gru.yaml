@@ -28,8 +28,13 @@ model:
 training:
   batch_size: 64
   learning_rate: 1.0e-3
+  lr_decay:                 # halve the learning rate after every 5 epochs without a better
+    factor: 0.5             # validation RMSE, down to 1e-5
+    patience: 5
+    minimum: 1.0e-5
   grad_clip_norm: 1.0
   validation_batch_size: 1000
   stages:
     - {piece_steps: 50, epochs: 10}                    # three 50-step pieces of every track
-    - {piece_steps: null, epochs: 60, patience: 10}    # whole tracks until no improvement
+    - {piece_steps: null, epochs: 300, patience: 20}   # whole tracks until 20 epochs bring
+                                                       # no improvement (three halvings)

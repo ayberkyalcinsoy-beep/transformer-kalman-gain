@@ -1,0 +1,62 @@
+# Phase 3: the KalmanNet-style GRU gain (three seeds) against the classical filters, on the
+# validation set and Test-E (PLAN.md, Faz 3). Test sets A-D are scored only in Phase 5.
+# Run with: python scripts/evaluate.py --config configs/compare_gru.yaml
+# The classical methods are those of configs/baselines.yaml; tests/test_experiment_configs.py
+# checks that they are the same. The GRU models are trained with configs/train_gru.yaml.
+
+name: compare_gru
+description: "Phase 3: KalmanNet-style GRU gain (3 seeds) against the classical filters"
+datasets: configs/datasets.yaml
+evaluation: configs/evaluation.yaml
+sets: [validation, test_e]
+
+methods:   # figures colour the methods in this order
+  "KF, best q":                    # K0 is its settled gain
+    type: kalman
+    motion: {type: constant_velocity, accel_std_mps2: 11.6}
+  "KF, fixed gain K0":             # the learned filters before training (dK = 0)
+    type: fixed_gain_kalman
+    motion: {type: constant_velocity, accel_std_mps2: 11.6}
+  "IMM, CV + CT (7 modes)":
+    type: imm
+    modes:
+      - {type: constant_velocity, accel_std_mps2: 0.002}
+      - {type: coordinated_turn, turn_rate_dps: 2.0, accel_std_mps2: 1.0}
+      - {type: coordinated_turn, turn_rate_dps: -2.0, accel_std_mps2: 1.0}
+      - {type: coordinated_turn, turn_rate_dps: 3.5, accel_std_mps2: 1.0}
+      - {type: coordinated_turn, turn_rate_dps: -3.5, accel_std_mps2: 1.0}
+      - {type: coordinated_turn, turn_rate_dps: 4.5, accel_std_mps2: 1.0}
+      - {type: coordinated_turn, turn_rate_dps: -4.5, accel_std_mps2: 1.0}
+    sojourn_s: [80.0, 40.0, 40.0, 40.0, 40.0, 40.0, 40.0]
+    exit_probabilities:
+      - [0.0, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666,
+         0.16666666666666666, 0.16666666666666666, 0.16666666666666666]
+      - [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+      - [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+      - [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+      - [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+      - [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+      - [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  "GRU, seed 1":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-03_gru_seed1/model.pt
+  "GRU, seed 2":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-03_gru_seed2/model.pt
+  "GRU, seed 3":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-03_gru_seed3/model.pt
+
+groups:    # mean, smallest and largest score over the seeds
+  "GRU (3 seeds)": ["GRU, seed 1", "GRU, seed 2", "GRU, seed 3"]
+
+# Paired differences, RMSE of the first minus the second, on the same tracks.
+comparisons:
+  - ["GRU, seed 1", "KF, best q"]                 # the done criterion of Phase 3
+  - ["GRU, seed 2", "KF, best q"]
+  - ["GRU, seed 3", "KF, best q"]
+  - ["GRU, seed 1", "IMM, CV + CT (7 modes)"]     # the method to beat
+  - ["GRU, seed 2", "IMM, CV + CT (7 modes)"]
+  - ["GRU, seed 3", "IMM, CV + CT (7 modes)"]
+  - ["GRU, seed 1", "KF, fixed gain K0"]          # what the training adds to K0
+  - ["KF, best q", "KF, fixed gain K0"]           # what a gain that settles over time adds

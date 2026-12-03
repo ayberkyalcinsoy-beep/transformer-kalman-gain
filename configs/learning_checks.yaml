@@ -11,8 +11,8 @@ seed: 1
 checks:
   fixed_gain:               # 1: the untrained filter (dK = 0) against the fixed-gain K0 filter
     tolerance_m: 0.1        # largest position difference: float32 network, float64 filter
-  memorize:                 # 2: train on the first training tracks, score on the same tracks
-    tracks: 16
+  memorize:                 # 2: train on the first training tracks, score on the same tracks,
+    tracks: 16              #    with a constant learning rate (no decay)
     epochs: 2000
     pass_ratio: 0.5         # RMSE at most half of the K0 filter's: no causal filter gets
                             # there on new tracks (the 7-mode IMM is at about 0.8)

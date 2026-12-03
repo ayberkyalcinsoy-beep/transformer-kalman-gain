@@ -3,8 +3,9 @@
 The loss is the mean squared position error over the filtered steps of the training pieces.
 Training runs in stages: first short pieces of the tracks, then whole tracks. After every
 epoch the filter runs on the whole validation tracks; the weights with the lowest validation
-RMSE after the burn-in (the tuning criterion of docs/olcutler.md) are kept, and a stage with
-a patience ends once that RMSE has stopped improving.
+RMSE after the burn-in (the tuning criterion of docs/olcutler.md) are kept. While that RMSE
+stalls, the learning rate is lowered step by step, and a stage with a patience ends once it
+has stopped improving.
 """
 
 import math
@@ -43,14 +44,35 @@ class Stage:
 
 
 @dataclass(frozen=True)
+class LearningRateDecay:
+    """Lower the learning rate while the validation RMSE stalls: after every `patience`
+    epochs of a stage without a better validation RMSE, multiply it by `factor`, but not
+    below `minimum`. It is not raised again."""
+
+    factor: float
+    patience: int
+    minimum: float = 0.0
+
+    def __post_init__(self) -> None:
+        if not 0.0 < self.factor < 1.0:
+            raise ValueError(f"the decay factor must be between 0 and 1, got {self.factor}")
+        if self.patience < 1:
+            raise ValueError(f"the decay patience must be at least 1, got {self.patience}")
+        if self.minimum < 0.0:
+            raise ValueError(f"the smallest learning rate must not be negative, got {self.minimum}")
+
+
+@dataclass(frozen=True)
 class TrainingSettings:
-    """Optimizer and schedule: Adam with gradient clipping, mini-batches, stages."""
+    """Optimizer and schedule: Adam with gradient clipping, mini-batches, stages, and an
+    optional decay of the learning rate."""
 
     batch_size: int
     learning_rate: float
     grad_clip_norm: float
     stages: tuple[Stage, ...]
     validation_batch_size: int
+    lr_decay: LearningRateDecay | None = None
 
     def __post_init__(self) -> None:
         if self.batch_size < 1 or self.validation_batch_size < 1:
@@ -74,6 +96,7 @@ class EpochRecord:
             the epoch.
         grad_norm_median, grad_norm_max: gradient norms of the batches, before clipping.
         clipped_share: share of the batches whose gradient was clipped.
+        learning_rate: the learning rate of the epoch.
         seconds: duration of the epoch, validation included.
     """
 
@@ -85,6 +108,7 @@ class EpochRecord:
     grad_norm_median: float
     grad_norm_max: float
     clipped_share: float
+    learning_rate: float
     seconds: float
 
 
@@ -186,6 +210,7 @@ def fit(
         for _ in range(stage.epochs):
             epoch += 1
             started = time.perf_counter()
+            learning_rate = float(optimizer.param_groups[0]["lr"])
             loss, norms = _train_epoch(model, optimizer, data, settings, rng, epoch)
             rmse = validation_rmse(model, validation_tensors, settings.validation_batch_size)
             record = EpochRecord(
@@ -197,6 +222,7 @@ def fit(
                 grad_norm_median=float(np.median(norms)),
                 grad_norm_max=float(np.max(norms)),
                 clipped_share=float(np.mean(np.asarray(norms) > settings.grad_clip_norm)),
+                learning_rate=learning_rate,
                 seconds=time.perf_counter() - started,
             )
             history.append(record)
@@ -210,6 +236,10 @@ def fit(
                 waited += 1
                 if stage.patience is not None and waited >= stage.patience:
                     break
+                decay = settings.lr_decay
+                if decay is not None and waited % decay.patience == 0:
+                    for group in optimizer.param_groups:
+                        group["lr"] = max(group["lr"] * decay.factor, decay.minimum)
     if best_state is None:
         raise TrainingDiverged("no epoch gave a finite validation RMSE")
     model.load_state_dict(best_state)

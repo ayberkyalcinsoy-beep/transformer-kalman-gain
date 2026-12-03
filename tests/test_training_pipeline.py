@@ -7,6 +7,7 @@ import csv
 import dataclasses
 import json
 from datetime import date
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -16,7 +17,12 @@ import yaml
 from kalman_tracking.experiments import training as training_pipeline
 from kalman_tracking.experiments.config import ConfigError, load_yaml
 from kalman_tracking.experiments.data_pipeline import generate_datasets
-from kalman_tracking.experiments.learning_checks import run_learning_checks, without_turns
+from kalman_tracking.experiments.learning_checks import (
+    Tracks,
+    check_memorize,
+    run_learning_checks,
+    without_turns,
+)
 from kalman_tracking.experiments.pipeline import Experiment, resolve_checkpoints, run_evaluation
 from kalman_tracking.experiments.search import run_search
 from kalman_tracking.experiments.training import (
@@ -26,7 +32,15 @@ from kalman_tracking.experiments.training import (
     training_stages,
     use_deterministic_torch,
 )
-from kalman_tracking.learned import read_checkpoint
+from kalman_tracking.learned import (
+    EpochRecord,
+    LearningRateDecay,
+    Stage,
+    TrainingResult,
+    TrainingSettings,
+    read_checkpoint,
+)
+from kalman_tracking.visualization.training import plot_training_curve
 
 DAY = date(2026, 12, 4)
 SETS = {"train": 12, "validation": 12}
@@ -207,6 +221,24 @@ def test_training_settings_from_config():
         (50, 10, None),
         (None, 5, 2),
     ]
+    assert settings.lr_decay is None
+    decaying = {
+        "training": {
+            "batch_size": 64,
+            "learning_rate": 1e-3,
+            "lr_decay": {"factor": 0.5, "patience": 5},
+            "grad_clip_norm": 1.0,
+            "validation_batch_size": 500,
+            "stages": [{"epochs": 1}],
+        }
+    }
+    assert training_settings(decaying).lr_decay == LearningRateDecay(0.5, 5, 0.0)
+    decaying["training"]["lr_decay"]["factor"] = 2.0
+    with pytest.raises(ConfigError, match="training: the decay factor must be between 0 and 1"):
+        training_settings(decaying)
+    decaying["training"]["lr_decay"] = {"factor": 0.5}
+    with pytest.raises(ConfigError, match="missing 'patience' in training.lr_decay"):
+        training_settings(decaying)
     with pytest.raises(ConfigError, match="missing 'batch_size'"):
         training_settings({"training": {"stages": []}})
     with pytest.raises(ConfigError, match="checks.straight: patience must be at least 1"):
@@ -289,6 +321,29 @@ def test_learning_checks_record_every_check(workspace, repo_root):
     assert json.loads((again / "metrics.json").read_text(encoding="utf-8"))["checks"][1:3] == (
         metrics["checks"][1:3]
     )
+
+
+def test_check_2_trains_with_a_constant_learning_rate():
+    """The training config may lower the learning rate; check 2 keeps it constant and takes
+    all its tracks in one batch."""
+    seen = []
+
+    def train(name, train, validation, settings, seed):
+        seen.append(settings)
+        record = EpochRecord(1, 1, 3, 100.0, 40.0, 1.0, 1.0, 1.0, 1e-3, 1.0)
+        return None, TrainingResult((record,), 1, 40.0, 100.0)
+
+    decaying = TrainingSettings(batch_size=64, learning_rate=1e-3, grad_clip_norm=1.0,
+                                stages=(Stage(50, 10),), validation_batch_size=500,
+                                lr_decay=LearningRateDecay(0.5, 5))
+    setup = SimpleNamespace(training=decaying, seed=1, train=train)
+    tracks = Tracks(np.zeros((3, 10, 2)), np.zeros((3, 10, 4)))
+    outcome, _ = check_memorize(setup, tracks, epochs=7, pass_ratio=0.5)
+    (settings,) = seen
+    assert settings.lr_decay is None and settings.learning_rate == 1e-3
+    assert settings.batch_size == settings.validation_batch_size == 3
+    assert settings.stages == (Stage(None, 7),)
+    assert outcome.passed and outcome.details["ratio"] == pytest.approx(0.4)
 
 
 def test_tracks_without_turns(workspace):
@@ -396,3 +451,17 @@ def test_search_errors(workspace, repo_root):
             _search_config(workspace, repo_root, 0),
             workspace, workspace / "results", workspace / "checkpoints", DAY,
         )
+
+
+def test_training_curve_marks_every_lower_learning_rate(tmp_path):
+    def record(epoch, stage, rate):
+        return EpochRecord(epoch=epoch, stage=stage, pieces=10, train_rmse_m=200.0 - epoch,
+                           validation_rmse_m=190.0 - epoch, grad_norm_median=1.0,
+                           grad_norm_max=2.0, clipped_share=1.0, learning_rate=rate,
+                           seconds=1.0)
+
+    history = (record(1, 1, 1e-3), record(2, 2, 1e-3), record(3, 2, 5e-4), record(4, 2, 2.5e-4))
+    result = TrainingResult(history, best_epoch=4, best_validation_rmse_m=186.0,
+                            initial_validation_rmse_m=234.0)
+    path = plot_training_curve(result, tmp_path / "curve.png", "a curve")
+    assert path.stat().st_size > 0

@@ -1,0 +1,14 @@
+== 3 GPU trainings at once (2 threads each)
+gpu2: cuda threads=2: epoch   72.7 s, train RMSE 216.34, validation RMSE 201.97
+gpu3: cuda threads=2: epoch   73.0 s, train RMSE 216.34, validation RMSE 201.97
+gpu1: cuda threads=2: epoch   73.1 s, train RMSE 216.34, validation RMSE 201.97
+== 1 CPU training, 3 threads
+cpu1: cpu threads=3: epoch   24.5 s, train RMSE 216.46, validation RMSE 202.77
+== 3 CPU trainings at once (3 threads each)
+cpu2: cpu threads=3: epoch   32.4 s, train RMSE 216.46, validation RMSE 202.77
+cpu1: cpu threads=3: epoch   32.6 s, train RMSE 216.46, validation RMSE 202.77
+cpu3: cpu threads=3: epoch   33.4 s, train RMSE 216.46, validation RMSE 202.77
+== 2 CPU trainings at once (5 threads each)
+cpu2: cpu threads=5: epoch   32.8 s, train RMSE 216.23, validation RMSE 202.26
+cpu1: cpu threads=5: epoch   33.2 s, train RMSE 216.23, validation RMSE 202.26
+== done

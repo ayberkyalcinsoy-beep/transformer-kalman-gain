@@ -36,6 +36,7 @@ from kalman_tracking.filters import Initializer
 from kalman_tracking.learned import (
     EpochRecord,
     FilterData,
+    LearningRateDecay,
     Stage,
     TrainingResult,
     TrainingSettings,
@@ -72,6 +73,7 @@ def training_settings(config: Mapping[str, Any]) -> TrainingSettings:
         for key in ("batch_size", "learning_rate", "grad_clip_norm", "validation_batch_size")
     }
     stages = training_stages(require(section, "stages", "training"))
+    decay = section.get("lr_decay")
     try:
         return TrainingSettings(
             batch_size=int(values["batch_size"]),
@@ -79,6 +81,13 @@ def training_settings(config: Mapping[str, Any]) -> TrainingSettings:
             grad_clip_norm=float(values["grad_clip_norm"]),
             validation_batch_size=int(values["validation_batch_size"]),
             stages=stages,
+            lr_decay=None
+            if decay is None
+            else LearningRateDecay(
+                factor=float(require(decay, "factor", "training.lr_decay")),
+                patience=int(require(decay, "patience", "training.lr_decay")),
+                minimum=float(decay.get("minimum", 0.0)),
+            ),
         )
     except ValueError as error:
         raise ConfigError(f"training: {error}") from error
@@ -292,6 +301,8 @@ def run_training(
         "Parameters": f"{parameters:,}",
         "Validation RMSE before training (K0)": f"{result.initial_validation_rmse_m:.1f} m",
         "Best validation RMSE": found,
+        "Learning rate": f"{result.history[0].learning_rate:.2g} at the start, "
+        f"{result.history[-1].learning_rate:.2g} in the last epoch",
         "Training time": f"{seconds / 60:.1f} min",
         "Checkpoint": show(checkpoint),
         "Git commit": commit_note(origin),

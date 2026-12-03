@@ -4,6 +4,7 @@ Checks 2 and 6 of PLAN.md (Faz 3, "Önce küçük kontroller") have small versio
 network learns a tiny set by heart, and two trainings with the same seed are identical.
 """
 
+import dataclasses
 import math
 
 import numpy as np
@@ -13,6 +14,7 @@ import torch
 from kalman_tracking.experiments.factory import build_learned_filter
 from kalman_tracking.filters import TwoPointInitializer
 from kalman_tracking.learned import (
+    LearningRateDecay,
     Stage,
     TrainingDiverged,
     TrainingSettings,
@@ -188,3 +190,30 @@ def test_a_diverging_training_stops_with_an_error(monkeypatch):
     monkeypatch.setattr(training_module, "validation_rmse", lambda *args: math.nan)
     with pytest.raises(TrainingDiverged, match="no epoch"):
         _train(measurements, states, _settings(Stage(None, 2)))
+
+
+def test_learning_rate_is_lowered_while_the_validation_stalls(monkeypatch):
+    """After every 2 epochs without a better validation RMSE the rate halves, but not below
+    the minimum; a better epoch restarts the count; the stage stops after 5."""
+    scripted = iter([10.0, 9.0, 9.5, 9.5, 9.5, 9.5, 8.0, 8.5, 8.5, 8.5, 8.5, 8.5, 1.0])
+    monkeypatch.setattr(training_module, "validation_rmse", lambda *args: next(scripted))
+    measurements, states = _tracks(n_tracks=4, n_steps=12)
+    settings = dataclasses.replace(
+        _settings(Stage(None, 20, patience=5), learning_rate=1e-3),
+        lr_decay=LearningRateDecay(factor=0.5, patience=2, minimum=3e-4),
+    )
+    _, result = _train(measurements, states, settings)
+    rates = [record.learning_rate for record in result.history]
+    assert rates == pytest.approx([1e-3, 1e-3, 1e-3, 5e-4, 5e-4, 3e-4, 3e-4, 3e-4, 3e-4, 3e-4,
+                                   3e-4])
+    assert result.best_epoch == 6 and len(result.history) == 11
+
+
+def test_learning_rate_decay_settings():
+    with pytest.raises(ValueError, match="between 0 and 1"):
+        LearningRateDecay(factor=1.0, patience=2)
+    with pytest.raises(ValueError, match="decay patience must be at least 1"):
+        LearningRateDecay(factor=0.5, patience=0)
+    with pytest.raises(ValueError, match="must not be negative"):
+        LearningRateDecay(factor=0.5, patience=2, minimum=-1e-5)
+    assert LearningRateDecay(factor=0.5, patience=2).minimum == 0.0
