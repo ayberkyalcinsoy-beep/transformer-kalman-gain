@@ -1,0 +1,254 @@
+experiment:
+  name: baselines
+  description: 'Phase 2: classical methods with tuned settings, on validation and Test-E'
+  datasets: configs/datasets.yaml
+  evaluation: configs/evaluation.yaml
+  sets:
+  - validation
+  - test_e
+  tuned_in: results/runs/2026-12-03_tuning_2/selected.yaml
+  methods:
+    KF, low q:
+      type: kalman
+      motion:
+        type: constant_velocity
+        accel_std_mps2: 0.5
+    KF, high q:
+      type: kalman
+      motion:
+        type: constant_velocity
+        accel_std_mps2: 6.0
+    KF, best q:
+      type: kalman
+      motion:
+        type: constant_velocity
+        accel_std_mps2: 11.6
+    IMM, 2 CV modes (proposal):
+      type: imm
+      modes:
+      - type: constant_velocity
+        accel_std_mps2: 0.05
+      - type: constant_velocity
+        accel_std_mps2: 8.0
+      transition_matrix:
+      - - 0.98
+        - 0.02
+      - - 0.05
+        - 0.95
+      initial_mode_probabilities:
+      - 0.95
+      - 0.05
+    IMM, CV + CT (3 modes):
+      type: imm
+      modes:
+      - type: constant_velocity
+        accel_std_mps2: 0.002
+      - type: coordinated_turn
+        turn_rate_dps: 4.0
+        accel_std_mps2: 2.0
+      - type: coordinated_turn
+        turn_rate_dps: -4.0
+        accel_std_mps2: 2.0
+      sojourn_s:
+      - 80.0
+      - 20.0
+      - 20.0
+      exit_probabilities:
+      - - 0.0
+        - 0.5
+        - 0.5
+      - - 1.0
+        - 0.0
+        - 0.0
+      - - 1.0
+        - 0.0
+        - 0.0
+    IMM, CV + CT (5 modes):
+      type: imm
+      modes:
+      - type: constant_velocity
+        accel_std_mps2: 0.002
+      - type: coordinated_turn
+        turn_rate_dps: 2.5
+        accel_std_mps2: 1.0
+      - type: coordinated_turn
+        turn_rate_dps: -2.5
+        accel_std_mps2: 1.0
+      - type: coordinated_turn
+        turn_rate_dps: 4.5
+        accel_std_mps2: 1.0
+      - type: coordinated_turn
+        turn_rate_dps: -4.5
+        accel_std_mps2: 1.0
+      sojourn_s:
+      - 80.0
+      - 20.0
+      - 20.0
+      - 20.0
+      - 20.0
+      exit_probabilities:
+      - - 0.0
+        - 0.25
+        - 0.25
+        - 0.25
+        - 0.25
+      - - 1.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      - - 1.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      - - 1.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      - - 1.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+    IMM, CV + CT (7 modes):
+      type: imm
+      modes:
+      - type: constant_velocity
+        accel_std_mps2: 0.002
+      - type: coordinated_turn
+        turn_rate_dps: 2.0
+        accel_std_mps2: 1.0
+      - type: coordinated_turn
+        turn_rate_dps: -2.0
+        accel_std_mps2: 1.0
+      - type: coordinated_turn
+        turn_rate_dps: 3.5
+        accel_std_mps2: 1.0
+      - type: coordinated_turn
+        turn_rate_dps: -3.5
+        accel_std_mps2: 1.0
+      - type: coordinated_turn
+        turn_rate_dps: 4.5
+        accel_std_mps2: 1.0
+      - type: coordinated_turn
+        turn_rate_dps: -4.5
+        accel_std_mps2: 1.0
+      sojourn_s:
+      - 80.0
+      - 40.0
+      - 40.0
+      - 40.0
+      - 40.0
+      - 40.0
+      - 40.0
+      exit_probabilities:
+      - - 0.0
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+      - - 1.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      - - 1.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      - - 1.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      - - 1.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      - - 1.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      - - 1.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+  comparisons:
+  - - IMM, CV + CT (7 modes)
+    - KF, low q
+  - - IMM, CV + CT (7 modes)
+    - KF, high q
+  - - IMM, CV + CT (7 modes)
+    - KF, best q
+  - - IMM, CV + CT (7 modes)
+    - IMM, 2 CV modes (proposal)
+  - - IMM, CV + CT (5 modes)
+    - IMM, CV + CT (3 modes)
+  - - IMM, CV + CT (7 modes)
+    - IMM, CV + CT (5 modes)
+  - - KF, best q
+    - KF, high q
+evaluation:
+  filter_measurement_model:
+    type: position
+    noise_std_m: 250.0
+  initialization:
+    type: two_point
+  burn_in_s: 20.0
+  fixed_scenario:
+    set: test_e
+    burn_in_s: 60.0
+    recovery:
+      threshold_factor: 1.5
+      consecutive_steps: 3
+      reference:
+        type: kalman
+        motion:
+          type: constant_velocity
+          accel_std_mps2: 11.6
+  aligned_curves:
+    steps_before: 10
+    steps_after: 30
+  bootstrap:
+    resamples: 2000
+    confidence: 0.95
+    seed: 642
+  runtime:
+    track: 0
+    warmup: 3
+    repeats: 20
+  locked_sets:
+  - test_a
+  - test_b
+  - test_c_sigma125
+  - test_c_sigma500
+  - test_d
+data:
+  version: v1
+  sets:
+    validation:
+      file: data/synthetic/v1/validation.npz
+      sha256: 01a5df54d01da5205f9ac10d74d002db54b0a093e88f704715cd84fa3eae4df9
+    test_e:
+      file: data/synthetic/v1/test_e.npz
+      sha256: 40afe4c895480e64824471375693c31a545140cff45c4067bb8803ead9d8c1a3
