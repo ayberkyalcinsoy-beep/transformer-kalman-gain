@@ -1,0 +1,225 @@
+"""Scoring and tuning end to end, on small versions of the real sets in a temporary folder."""
+
+import copy
+import csv
+import json
+import math
+from datetime import date
+
+import numpy as np
+import pytest
+import yaml
+
+from kalman_tracking.evaluation import (
+    AFTER_TURN,
+    BEFORE_TURN,
+    IN_TURN,
+    OVERALL,
+    squared_position_error,
+)
+from kalman_tracking.experiments.config import ConfigError, load_yaml
+from kalman_tracking.experiments.data_pipeline import generate_datasets
+from kalman_tracking.experiments.evaluate import (
+    FIXED_SCENARIO,
+    RANDOM,
+    EvaluationSettings,
+    sampling_interval,
+)
+from kalman_tracking.experiments.factory import build_trackers
+from kalman_tracking.experiments.pipeline import Experiment, run_evaluation
+from kalman_tracking.experiments.runs import LOG_HEADER
+from kalman_tracking.experiments.tuning import run_tuning
+
+DAY = date(2026, 12, 3)
+SETS = {"validation": 24, "test_a": 6, "test_d": 6}  # test_e keeps its 300 runs
+
+
+def _kalman(accel_std_mps2):
+    return {"type": "kalman", "motion": {"type": "constant_velocity",
+                                         "accel_std_mps2": accel_std_mps2}}
+
+
+IMM = {
+    "type": "imm",
+    "modes": [
+        {"type": "constant_velocity", "accel_std_mps2": 0.1},
+        {"type": "coordinated_turn", "turn_rate_dps": 3.0, "accel_std_mps2": 2.0},
+        {"type": "coordinated_turn", "turn_rate_dps": -3.0, "accel_std_mps2": 2.0},
+    ],
+    "sojourn_s": [40.0, 20.0, 20.0],
+    "exit_probabilities": [[0, 0.5, 0.5], [1, 0, 0], [1, 0, 0]],
+}
+
+
+@pytest.fixture(scope="module")
+def workspace(tmp_path_factory, repo_root):
+    """Small sets, written to a temporary folder, with configs that point at them."""
+    root = tmp_path_factory.mktemp("evaluation")
+    datasets = copy.deepcopy(load_yaml(repo_root / "configs" / "datasets.yaml"))
+    datasets["output_dir"] = str(root / "synthetic")
+    datasets["manifest"] = str(root / "manifest.json")
+    for name, tracks in SETS.items():
+        datasets["sets"][name]["tracks"] = tracks
+    generate_datasets(datasets, root, "small.yaml", names=[*SETS, "test_e"])
+    (root / "datasets.yaml").write_text(yaml.safe_dump(datasets), encoding="utf-8")
+
+    evaluation = load_yaml(repo_root / "configs" / "evaluation.yaml")
+    evaluation["fixed_scenario"]["recovery"]["reference"] = _kalman(6.0)
+    evaluation["bootstrap"]["resamples"] = 300
+    evaluation["runtime"].update(warmup=1, repeats=2)
+    (root / "evaluation.yaml").write_text(yaml.safe_dump(evaluation), encoding="utf-8")
+    return root
+
+
+def _experiment(workspace, **changes):
+    config = {
+        "name": "baselines",
+        "description": "small baselines",
+        "datasets": str(workspace / "datasets.yaml"),
+        "evaluation": str(workspace / "evaluation.yaml"),
+        "sets": ["validation", "test_e"],
+        "methods": {"KF, low q": _kalman(0.5), "KF, high q": _kalman(6.0), "IMM": IMM},
+        "comparisons": [["IMM", "KF, high q"]],
+    }
+    config.update(changes)
+    return config
+
+
+def test_evaluation_run(workspace):
+    results_dir = workspace / "results"
+    run_dir, results = run_evaluation(_experiment(workspace), workspace, results_dir, DAY)
+    validation, fixed = results
+    assert (validation.kind, fixed.kind) == (RANDOM, FIXED_SCENARIO)
+    assert validation.phases == (OVERALL, "straight", "turn", "post_turn")
+    assert fixed.phases == (OVERALL, BEFORE_TURN, IN_TURN, AFTER_TURN)
+
+    # Kalman filters and the IMM report a covariance, so all have a NEES.
+    assert all(scores.nees is not None for scores in validation.scores.values())
+    assert all(scores.peak is not None for scores in fixed.scores.values())
+    # The recovery threshold comes from the reference filter, here the same as "KF, high q".
+    high_q = fixed.scores["KF, high q"].rmse[BEFORE_TURN].value
+    assert fixed.details["recovery_threshold_m"] == pytest.approx(1.5 * high_q)
+    # The low-q filter of the proposal still shows its large error in the turn.
+    low_q = fixed.scores["KF, low q"]
+    assert low_q.rmse[IN_TURN].value > 3 * low_q.rmse[BEFORE_TURN].value
+    assert low_q.peak.value > 1500.0
+
+    for comparison in validation.comparisons:
+        first = validation.scores[comparison.first].rmse[comparison.phase].value
+        second = validation.scores[comparison.second].rmse[comparison.phase].value
+        assert comparison.difference.value == pytest.approx(first - second)
+
+    names = {path.name for path in run_dir.rglob("*") if path.is_file()}
+    assert {"config.yaml", "metrics.json", "summary.md", "validation_scores.csv",
+            "validation_comparisons.csv", "validation_aligned_curves.csv",
+            "test_e_scores.csv", "test_e_step_rmse.csv", "test_e_step_rmse.png",
+            "validation_aligned_rmse.png"} <= names
+    metrics = json.loads((run_dir / "metrics.json").read_text(encoding="utf-8"))
+    assert set(metrics["sets"]) == {"validation", "test_e"}
+    assert metrics["provenance"]["package_version"]
+    recorded = yaml.safe_load((run_dir / "config.yaml").read_text(encoding="utf-8"))
+    assert set(recorded["data"]["sets"]) == {"validation", "test_e"}
+    log = (results_dir / "LOG.md").read_text(encoding="utf-8")
+    assert log.startswith(LOG_HEADER) and "small baselines" in log
+    with open(run_dir / "tables" / "test_e_scores.csv", encoding="utf-8") as stream:
+        rows = list(csv.DictReader(stream))
+    assert {row["metric"] for row in rows} >= {"rmse_m", "peak_m", "recovery_s",
+                                                "runtime_us_per_step"}
+
+
+def test_locked_sets_need_the_final_flag(workspace):
+    config = _experiment(workspace, sets=["test_a"], comparisons=[])
+    with pytest.raises(ConfigError, match="only Phase 5"):
+        run_evaluation(config, workspace, workspace / "locked", DAY)
+    _, (result,) = run_evaluation(config, workspace, workspace / "final", DAY, final=True,
+                                  log=False)
+    assert result.name == "test_a"
+    assert not (workspace / "final" / "LOG.md").exists()
+
+
+def test_sparse_set_uses_its_own_sampling_interval(workspace):
+    experiment = Experiment.load(_experiment(workspace), workspace)
+    track_set, _ = experiment.load_set("test_d")
+    assert sampling_interval(track_set) == 4.0
+    config = _experiment(workspace, sets=["test_d"], comparisons=[])
+    _, (result,) = run_evaluation(config, workspace, workspace / "sparse", DAY, final=True,
+                                  log=False)
+    assert result.dt_s == 4.0
+    # The filters run at T = 4 s, and the burn-in is time-based: the five steps up to 20 s
+    # are left out.
+    settings = experiment.settings
+    tracker = build_trackers({"KF": _kalman(6.0)}, settings.filter_measurement_model,
+                             settings.initialization, 4.0)["KF"]
+    squared = squared_position_error(tracker.track(track_set.measurements), track_set.states)
+    assert np.count_nonzero(track_set.times <= 20.0) == 5
+    expected = math.sqrt(squared[:, 5:].mean())
+    assert result.scores["KF, high q"].rmse[OVERALL].value == pytest.approx(expected, rel=1e-12)
+
+
+def test_configuration_mistakes(workspace):
+    with pytest.raises(ConfigError, match="unknown set"):
+        run_evaluation(_experiment(workspace, sets=["holdout"]), workspace, workspace / "x", DAY)
+    with pytest.raises(ConfigError, match="unknown method"):
+        run_evaluation(_experiment(workspace, comparisons=[["IMM", "GRU"]]), workspace,
+                       workspace / "x", DAY)
+    settings = EvaluationSettings.from_config(load_yaml(workspace / "evaluation.yaml"))
+    assert settings.locked_sets == ("test_a", "test_b", "test_c_sigma125", "test_c_sigma500",
+                                    "test_d")
+
+
+def test_changed_data_files_are_refused(workspace):
+    experiment = Experiment.load(_experiment(workspace), workspace)
+    path = experiment.layout.file_of("validation")
+    original = path.read_bytes()
+    try:
+        path.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
+        with pytest.raises(ValueError, match="does not match the data manifest"):
+            experiment.load_set("validation")
+    finally:
+        path.write_bytes(original)
+
+
+def test_tuning_run(workspace):
+    config = {
+        "name": "tuning",
+        "description": "small tuning",
+        "datasets": str(workspace / "datasets.yaml"),
+        "evaluation": str(workspace / "evaluation.yaml"),
+        "set": "validation",
+        "kalman": {"accel_std_mps2": {"geomspace": [0.5, 20.0, 6]}},
+        "imm": {
+            "max_sweeps": 3,
+            "grid": {
+                "cv_accel_std_mps2": [0.1, 0.5],
+                "ct_accel_std_mps2": [1.0, 3.0],
+                "turn_rate_dps": [2.0, 3.0, 4.0],
+                "straight_sojourn_s": [40.0],
+                "turn_sojourn_s": [20.0],
+                "turn_exit": ["to_straight", "uniform"],
+            },
+            "banks": {
+                "IMM, 3 modes": {"turn_rates": 1, "starts": [
+                    {"cv_accel_std_mps2": 0.1, "ct_accel_std_mps2": 1.0, "turn_rate_dps": [3.0],
+                     "straight_sojourn_s": 40.0, "turn_sojourn_s": 20.0,
+                     "turn_exit": "to_straight"}]},
+            },
+        },
+    }
+    run_dir, selected = run_tuning(config, workspace, workspace / "tuning", DAY)
+    assert set(selected) == {"KF, best q", "IMM, 3 modes"}
+    with open(run_dir / "tables" / "kalman_search.csv", encoding="utf-8") as stream:
+        rows = list(csv.DictReader(stream))
+    best = min(rows, key=lambda row: float(row["rmse_overall_m"]))
+    assert selected["KF, best q"]["motion"]["accel_std_mps2"] == float(best["accel_std_mps2"])
+    assert yaml.safe_load((run_dir / "selected.yaml").read_text(encoding="utf-8")) == selected
+    assert (run_dir / "figures" / "kalman_q_search.png").exists()
+    assert "small tuning" in (workspace / "tuning" / "LOG.md").read_text(encoding="utf-8")
+    summary = (run_dir / "summary.md").read_text(encoding="utf-8")
+    listed = [line.split(":")[0][2:] for line in summary.splitlines() if line.startswith("- ")]
+    assert listed[-6:] == ["cv_accel_std_mps2", "ct_accel_std_mps2", "turn_rate_1_dps",
+                           "straight_sojourn_s", "turn_sojourn_s", "turn_exit"]
+    with pytest.raises(ConfigError, match="only Phase 5"):
+        run_tuning({**config, "set": "test_a"}, workspace, workspace / "tuning", DAY)
+    no_banks = {**config, "imm": {**config["imm"], "banks": {}}}
+    with pytest.raises(ConfigError, match="at least one mode bank"):
+        run_tuning(no_banks, workspace, workspace / "tuning", DAY)

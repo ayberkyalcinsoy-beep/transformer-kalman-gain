@@ -1,16 +1,18 @@
 """Interacting multiple model (IMM) estimator."""
 
 from collections.abc import Sequence
+from dataclasses import dataclass
 
 import numpy as np
 
-from kalman_tracking.filters.base import GaussianFilter, GaussianState, StateEstimator
+from kalman_tracking.filters.base import (
+    GaussianEstimator,
+    GaussianFilter,
+    GaussianState,
+    batch_shape_of,
+)
+from kalman_tracking.filters.markov import check_probabilities
 from kalman_tracking.types import FloatArray
-
-
-def _check_probabilities(values: FloatArray, what: str) -> None:
-    if np.any(values < 0.0) or not np.allclose(values.sum(axis=-1), 1.0):
-        raise ValueError(f"{what} must be non-negative and sum to 1, got {values.tolist()}")
 
 
 def _outer(vectors: FloatArray) -> FloatArray:
@@ -26,7 +28,38 @@ def _posterior_probabilities(predicted: FloatArray, log_likelihoods: FloatArray)
     return weights / weights.sum(axis=-1, keepdims=True)
 
 
-class InteractingMultipleModel(StateEstimator):
+def _combine(
+    probabilities: FloatArray, states: Sequence[GaussianState], with_covariance: bool
+) -> tuple[FloatArray, FloatArray | None]:
+    """Probability-weighted mean of the mode estimates and, if asked, its covariance."""
+    mean = sum(probabilities[..., mode, None] * state.mean for mode, state in enumerate(states))
+    if not with_covariance:
+        return mean, None
+    covariance = sum(
+        probabilities[..., mode, None, None] * (state.covariance + _outer(state.mean - mean))
+        for mode, state in enumerate(states)
+    )
+    return mean, covariance
+
+
+@dataclass(frozen=True)
+class IMMOutput:
+    """Everything an IMM run produces, per step.
+
+    Attributes:
+        means: combined estimates, shape (..., n_steps, state_dim).
+        covariances: their covariances, shape (..., n_steps, state_dim, state_dim), or None
+            when they were not asked for.
+        mode_probabilities: probability of each mode after the measurement,
+            shape (..., n_steps, n_modes).
+    """
+
+    means: FloatArray
+    covariances: FloatArray | None
+    mode_probabilities: FloatArray
+
+
+class InteractingMultipleModel(GaussianEstimator):
     """IMM estimator over a set of mode-matched filters.
 
     Each mode has its own filter. Before every step the mode estimates are mixed according
@@ -60,19 +93,47 @@ class InteractingMultipleModel(StateEstimator):
             raise ValueError(
                 f"initial mode probabilities must have shape {(n_modes,)}, got {initial.shape}"
             )
-        _check_probabilities(transition, "each row of the transition matrix")
-        _check_probabilities(initial, "the initial mode probabilities")
+        check_probabilities(transition, "each row of the transition matrix")
+        check_probabilities(initial, "the initial mode probabilities")
         self._transition = transition
         self._initial_probabilities = initial
+        self._transition.setflags(write=False)
+        self._initial_probabilities.setflags(write=False)
+
+    @property
+    def transition_matrix(self) -> FloatArray:
+        """Per-step mode transition probabilities, shape (n_modes, n_modes)."""
+        return self._transition
+
+    @property
+    def initial_mode_probabilities(self) -> FloatArray:
+        """Mode probabilities before the first measurement, shape (n_modes,)."""
+        return self._initial_probabilities
 
     def estimate(self, measurements: FloatArray, initial: GaussianState) -> FloatArray:
+        return self.run(measurements, initial, keep_covariances=False).means
+
+    def estimate_gaussian(
+        self, measurements: FloatArray, initial: GaussianState
+    ) -> tuple[FloatArray, FloatArray]:
+        output = self.run(measurements, initial, keep_covariances=True)
+        assert output.covariances is not None
+        return output.means, output.covariances
+
+    def run(
+        self, measurements: FloatArray, initial: GaussianState, keep_covariances: bool = False
+    ) -> IMMOutput:
+        """Filter the measurements; see `IMMOutput` for what is returned."""
         measurements = np.asarray(measurements, dtype=float)
         n_steps = measurements.shape[-2]
         n_modes = len(self._filters)
-        batch_shape = np.broadcast_shapes(
-            measurements.shape[:-2], initial.mean.shape[:-1], initial.covariance.shape[:-2]
+        batch_shape = batch_shape_of(measurements, initial)
+        state_dim = initial.mean.shape[-1]
+        means = np.empty((*batch_shape, n_steps, state_dim))
+        covariances = (
+            np.empty((*batch_shape, n_steps, state_dim, state_dim)) if keep_covariances else None
         )
-        estimates = np.empty((*batch_shape, n_steps, initial.mean.shape[-1]))
+        mode_probabilities = np.empty((*batch_shape, n_steps, n_modes))
         states = [initial] * n_modes
         probabilities = self._initial_probabilities
         for step in range(n_steps):
@@ -86,10 +147,12 @@ class InteractingMultipleModel(StateEstimator):
             probabilities = _posterior_probabilities(
                 predicted_probabilities, np.stack(np.broadcast_arrays(*log_likelihoods), axis=-1)
             )
-            estimates[..., step, :] = sum(
-                probabilities[..., mode, None] * states[mode].mean for mode in range(n_modes)
-            )
-        return estimates
+            mean, covariance = _combine(probabilities, states, keep_covariances)
+            means[..., step, :] = mean
+            if covariances is not None:
+                covariances[..., step, :, :] = covariance
+            mode_probabilities[..., step, :] = probabilities
+        return IMMOutput(means, covariances, mode_probabilities)
 
     def _mix(
         self, states: Sequence[GaussianState], probabilities: FloatArray

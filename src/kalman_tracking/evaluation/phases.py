@@ -1,12 +1,37 @@
 """Step masks that split a track into flight phases."""
 
 import math
+from collections.abc import Mapping
 
-from kalman_tracking.types import BoolArray, FloatArray
+import numpy as np
+
+from kalman_tracking.types import BoolArray, FloatArray, LabelArray
 
 BEFORE_TURN = "before_turn"
 IN_TURN = "in_turn"
 AFTER_TURN = "after_turn"
+OVERALL = "overall"
+
+
+def label_masks(
+    labels: LabelArray, names: Mapping[int, str], scored: BoolArray
+) -> dict[str, BoolArray]:
+    """Masks of the scored steps, all together and per phase label.
+
+    Args:
+        labels: phase label of every step, shape (n_tracks, n_steps).
+        names: name of each label value, e.g. {0: "straight", 1: "turn", 2: "post_turn"}.
+        scored: steps that enter the metrics (those after the burn-in), shape (n_steps,).
+
+    Returns:
+        A mask of shape (n_tracks, n_steps) for OVERALL and for every name in `names`.
+    """
+    labels = np.asarray(labels)
+    scored = np.broadcast_to(np.asarray(scored, dtype=bool), labels.shape)
+    masks = {OVERALL: scored}
+    for value, name in names.items():
+        masks[name] = (labels == value) & scored
+    return masks
 
 
 def window_mask(times: FloatArray, start_s: float, end_s: float = math.inf) -> BoolArray:

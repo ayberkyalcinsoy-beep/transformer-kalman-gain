@@ -17,47 +17,19 @@ from matplotlib.ticker import MultipleLocator
 
 from kalman_tracking.datasets import POST_TURN, STRAIGHT, TURN, TrackSet
 from kalman_tracking.simulation.maneuvers import STANDARD_GRAVITY_MPS2
+from kalman_tracking.visualization.style import (
+    ALL_PAIRS_LIMIT,
+    CATEGORICAL,
+    INK,
+    INK_SECONDARY,
+    STYLE,
+    SURFACE,
+    save,
+    tidy,
+)
 
-INK = "#191919"
-INK_SECONDARY = "#666666"
-GRID = "#e7e7e7"
-AXIS = "#c2c2c2"
-SURFACE = "#ffffff"
-SERIES = ("#257de0", "#f47230", "#00b894")  # categorical colours, always in this order
+SERIES = CATEGORICAL[:ALL_PAIRS_LIMIT]  # the data card figures use the first three colours
 PHASE_COLORS = {STRAIGHT: SERIES[0], TURN: SERIES[1], POST_TURN: SERIES[2]}
-
-_STYLE = {
-    "font.size": 8.5,
-    "axes.titlesize": 9.0,
-    "axes.titlecolor": INK,
-    "axes.labelcolor": INK,
-    "axes.edgecolor": AXIS,
-    "axes.linewidth": 0.8,
-    "xtick.color": INK_SECONDARY,
-    "ytick.color": INK_SECONDARY,
-    "xtick.major.size": 2.5,
-    "ytick.major.size": 2.5,
-    "grid.color": GRID,
-    "grid.linewidth": 0.6,
-    "legend.frameon": False,
-    "figure.facecolor": SURFACE,
-    "savefig.facecolor": SURFACE,
-    "savefig.dpi": 150,
-}
-
-
-def _tidy(ax, grid_axis: str = "y") -> None:
-    for side in ("top", "right"):
-        ax.spines[side].set_visible(False)
-    ax.grid(True, axis=grid_axis)
-    ax.set_axisbelow(True)
-
-
-def _save(figure: Figure, path: str | Path) -> Path:
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    figure.savefig(path)
-    return path
 
 
 def lateral_acceleration_g(track_set: TrackSet) -> np.ndarray:
@@ -99,7 +71,7 @@ def plot_distributions(
         ),
         ("Lateral acceleration, per turn", lateral_acceleration_g(track_set), "g", "turns", 40),
     ]
-    with rc_context(_STYLE):
+    with rc_context(STYLE):
         figure = Figure(figsize=(9.6, 5.6), layout="constrained")
         axes = figure.subplots(2, 3)
         for ax, (title, values, unit, counted, bins) in zip(axes.flat, panels, strict=True):
@@ -107,7 +79,7 @@ def plot_distributions(
             ax.set_title(title, loc="left")
             ax.set_xlabel(unit)
             ax.set_ylabel(counted)
-            _tidy(ax)
+            tidy(ax)
         limit_ax = axes.flat[-1]
         limit_ax.axvline(max_lateral_accel_g, color=INK, linewidth=0.9, linestyle=(0, (3, 2)))
         limit_ax.annotate(
@@ -127,7 +99,7 @@ def plot_distributions(
             color=INK,
             fontsize=10,
         )
-        return _save(figure, path)
+        return save(figure, path)
 
 
 def plot_speed_vs_turn_rate(
@@ -139,7 +111,7 @@ def plot_speed_vs_turn_rate(
         raise ValueError(f"expected 1 to {len(SERIES)} sets, got {len(entries)}")
     speeds = np.concatenate([track_set.speeds_mps for track_set, _ in entries])
     grid = np.linspace(0.95 * speeds.min(), 1.03 * speeds.max(), 200)
-    with rc_context(_STYLE):
+    with rc_context(STYLE):
         figure = Figure(figsize=(6.6, 4.4), layout="constrained")
         ax = figure.subplots()
         top = 0.0
@@ -176,8 +148,8 @@ def plot_speed_vs_turn_rate(
             "Speed and turn rate of every turn; dashed: lateral-acceleration limit", loc="left"
         )
         figure.legend(loc="outside lower center", ncols=len(entries), markerscale=4.0)
-        _tidy(ax, grid_axis="both")
-        return _save(figure, path)
+        tidy(ax, grid_axis="both")
+        return save(figure, path)
 
 
 def plot_example_tracks(
@@ -197,7 +169,7 @@ def plot_example_tracks(
     rows = math.ceil(count / columns)
     window = float(track_set.metadata.get("post_turn_window_s", 30.0))
     turns_per_track = np.bincount(track_set.turns.track, minlength=track_set.n_tracks)
-    with rc_context(_STYLE):
+    with rc_context(STYLE):
         figure = Figure(figsize=(2.0 * columns, 2.05 * rows + 0.6), layout="constrained")
         axes = figure.subplots(rows, columns, squeeze=False).ravel()
         for ax, track, points in zip(axes, chosen, paths_km, strict=False):
@@ -246,4 +218,4 @@ def plot_example_tracks(
             color=INK,
             fontsize=10,
         )
-        return _save(figure, path)
+        return save(figure, path)

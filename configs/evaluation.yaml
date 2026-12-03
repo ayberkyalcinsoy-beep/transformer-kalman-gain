@@ -1,0 +1,39 @@
+# How every method is scored (docs/olcutler.md). The same file serves Phases 2 to 5.
+# A value changed here changes the definition of a metric: do it only before the test sets
+# are run in Phase 5, and say so in the report.
+
+filter_measurement_model:   # what every filter assumes about the radar, on every set
+  type: position
+  noise_std_m: 250.0
+initialization:             # every method starts from its first two measurements
+  type: two_point
+
+burn_in_s: 20.0             # steps up to 20 s enter no metric (10 steps at T = 2 s, 5 at T = 4 s)
+
+fixed_scenario:             # Test-E, scored in the windows of Table 1 of the proposal
+  set: test_e
+  burn_in_s: 60.0           # before the turn (60, 120] s, in it (120, 180] s, after it (180, 270] s
+  recovery:
+    threshold_factor: 1.5   # recovered: step RMSE below 1.5 x the reference's RMSE before the turn
+    consecutive_steps: 3
+    reference:              # Kalman filter with the best q on the validation set (configs/tuning.yaml)
+      type: kalman
+      motion: {type: constant_velocity, accel_std_mps2: null}
+
+aligned_curves:             # random sets: RMSE around the first and the last step of every turn
+  steps_before: 10
+  steps_after: 30
+
+bootstrap:                  # 95 % intervals over tracks; every method sees the same resamples
+  resamples: 2000
+  confidence: 0.95
+  seed: 642
+
+runtime:                    # time per step: one track on the CPU, median after warm-up runs
+  track: 0
+  warmup: 3
+  repeats: 20
+
+# Test sets that only Phase 5 may score, once per method (PLAN.md, test set discipline).
+# scripts/evaluate.py refuses them unless it is given --final.
+locked_sets: [test_a, test_b, test_c_sigma125, test_c_sigma500, test_d]

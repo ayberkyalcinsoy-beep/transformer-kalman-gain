@@ -9,9 +9,19 @@ from kalman_tracking.datasets import DatasetSpec
 from kalman_tracking.experiments.config import ConfigError, merge_specs, require
 from kalman_tracking.experiments.preliminary import PreliminaryExperiment
 from kalman_tracking.experiments.registry import Registry
-from kalman_tracking.filters import InteractingMultipleModel, KalmanFilter, StateEstimator
+from kalman_tracking.filters import (
+    Initializer,
+    InteractingMultipleModel,
+    KalmanFilter,
+    StateEstimator,
+    Tracker,
+    TwoPointInitializer,
+    sojourn_transition_matrix,
+    stationary_distribution,
+)
 from kalman_tracking.models import (
     ConstantVelocity,
+    CoordinatedTurn,
     MeasurementModel,
     MotionModel,
     PositionMeasurement,
@@ -28,11 +38,17 @@ MOTION_MODELS: Registry[MotionModel] = Registry("motion model")
 MEASUREMENT_MODELS: Registry[MeasurementModel] = Registry("measurement model")
 TRAJECTORY_GENERATORS: Registry[TrajectoryGenerator] = Registry("trajectory generator")
 ESTIMATORS: Registry[StateEstimator] = Registry("estimator")
+INITIALIZERS: Registry[Initializer] = Registry("initializer")
 
 
 @MOTION_MODELS.register("constant_velocity")
 def _constant_velocity(*, accel_std_mps2: float, dt_s: float) -> MotionModel:
     return ConstantVelocity(dt_s=dt_s, accel_std_mps2=accel_std_mps2)
+
+
+@MOTION_MODELS.register("coordinated_turn")
+def _coordinated_turn(*, turn_rate_dps: float, accel_std_mps2: float, dt_s: float) -> MotionModel:
+    return CoordinatedTurn(dt_s=dt_s, turn_rate_dps=turn_rate_dps, accel_std_mps2=accel_std_mps2)
 
 
 @MEASUREMENT_MODELS.register("position")
@@ -101,17 +117,65 @@ def _kalman(
 def _imm(
     *,
     modes: Sequence[Mapping[str, Any]],
-    transition_matrix: Sequence[Sequence[float]],
-    initial_mode_probabilities: Sequence[float],
     dt_s: float,
     measurement: MeasurementModel,
+    transition_matrix: Sequence[Sequence[float]] | None = None,
+    sojourn_s: Sequence[float] | None = None,
+    exit_probabilities: Sequence[Sequence[float]] | None = None,
+    initial_mode_probabilities: Sequence[float] | None = None,
 ) -> StateEstimator:
+    """IMM over Kalman filters, one per motion model in `modes`.
+
+    The mode switching is given either per step, as `transition_matrix`, or in seconds, as
+    the mean time `sojourn_s` spent in each mode (with optional `exit_probabilities`; see
+    `sojourn_transition_matrix`). The second form holds for every sampling interval. Without
+    `initial_mode_probabilities` the chain starts from its stationary distribution.
+    """
+    if (transition_matrix is None) == (sojourn_s is None):
+        raise ConfigError("an imm needs exactly one of 'transition_matrix' and 'sojourn_s'")
+    if transition_matrix is not None and exit_probabilities is not None:
+        raise ConfigError("'exit_probabilities' belongs with 'sojourn_s', not 'transition_matrix'")
     mode_filters = [
         KalmanFilter(MOTION_MODELS.build(mode, dt_s=dt_s), measurement) for mode in modes
     ]
-    return InteractingMultipleModel(
-        mode_filters, np.array(transition_matrix), np.array(initial_mode_probabilities)
+    if transition_matrix is not None:
+        transition = np.array(transition_matrix, dtype=float)
+    else:
+        assert sojourn_s is not None
+        transition = sojourn_transition_matrix(sojourn_s, dt_s, exit_probabilities)
+    initial = (
+        stationary_distribution(transition)
+        if initial_mode_probabilities is None
+        else np.array(initial_mode_probabilities, dtype=float)
     )
+    return InteractingMultipleModel(mode_filters, transition, initial)
+
+
+@INITIALIZERS.register("two_point")
+def _two_point(*, measurement: MeasurementModel, dt_s: float) -> Initializer:
+    return TwoPointInitializer(measurement=measurement, dt_s=dt_s)
+
+
+def build_trackers(
+    methods: Mapping[str, Mapping[str, Any]],
+    measurement: Mapping[str, Any],
+    initialization: Mapping[str, Any],
+    dt_s: float,
+) -> dict[str, Tracker]:
+    """Build every method of an experiment, by name, for tracks sampled every `dt_s` seconds.
+
+    All methods assume the same measurement model and start in the same way.
+    """
+    measurement_model = MEASUREMENT_MODELS.build(measurement)
+    initializer = INITIALIZERS.build(initialization, measurement=measurement_model, dt_s=dt_s)
+    trackers = {}
+    for name, spec in methods.items():
+        try:
+            estimator = ESTIMATORS.build(spec, dt_s=dt_s, measurement=measurement_model)
+        except (TypeError, ValueError) as error:  # ConfigError is a ValueError
+            raise ConfigError(f"method '{name}': {error}") from error
+        trackers[name] = Tracker(estimator, initializer)
+    return trackers
 
 
 def build_preliminary_experiment(config: Mapping[str, Any]) -> PreliminaryExperiment:

@@ -9,15 +9,22 @@ from kalman_tracking.datasets import simulate_track_set
 from kalman_tracking.experiments.config import ConfigError, load_yaml, merge_specs
 from kalman_tracking.experiments.factory import (
     ESTIMATORS,
+    INITIALIZERS,
     MEASUREMENT_MODELS,
     MOTION_MODELS,
     TRAJECTORY_GENERATORS,
     build_dataset_specs,
     build_preliminary_experiment,
+    build_trackers,
 )
 from kalman_tracking.experiments.registry import Registry
-from kalman_tracking.filters import InteractingMultipleModel, KalmanFilter
-from kalman_tracking.models import ConstantVelocity
+from kalman_tracking.filters import (
+    InteractingMultipleModel,
+    KalmanFilter,
+    Tracker,
+    TwoPointInitializer,
+)
+from kalman_tracking.models import ConstantVelocity, CoordinatedTurn, PositionMeasurement
 from kalman_tracking.simulation import RandomManeuverGenerator
 from kalman_tracking.simulation.maneuvers import STANDARD_GRAVITY_MPS2
 
@@ -167,3 +174,66 @@ def test_dataset_config_mistakes_are_reported(datasets_config):
     without_version = {k: v for k, v in datasets_config.items() if k != "version"}
     with pytest.raises(ConfigError, match="missing 'version'"):
         build_dataset_specs(without_version)
+
+
+def test_coordinated_turn_and_two_point_start_are_registered():
+    turn = MOTION_MODELS.build(
+        {"type": "coordinated_turn", "turn_rate_dps": -3.0, "accel_std_mps2": 1.0}, dt_s=2.0
+    )
+    assert isinstance(turn, CoordinatedTurn) and turn.turn_rate_dps == -3.0
+    start = INITIALIZERS.build(
+        {"type": "two_point"}, measurement=PositionMeasurement(250.0), dt_s=4.0
+    )
+    assert isinstance(start, TwoPointInitializer)
+    assert start.covariance[2, 2] == pytest.approx(2 * 250.0**2 / 16.0)
+
+
+IMM_MODES = [
+    {"type": "constant_velocity", "accel_std_mps2": 0.1},
+    {"type": "coordinated_turn", "turn_rate_dps": 3.0, "accel_std_mps2": 1.0},
+    {"type": "coordinated_turn", "turn_rate_dps": -3.0, "accel_std_mps2": 1.0},
+]
+
+
+def test_imm_from_sojourn_times_follows_the_sampling_interval():
+    spec = {"type": "imm", "modes": IMM_MODES, "sojourn_s": [40.0, 20.0, 20.0],
+            "exit_probabilities": [[0, 0.5, 0.5], [1, 0, 0], [1, 0, 0]]}
+    measurement = PositionMeasurement(250.0)
+    two = ESTIMATORS.build(spec, dt_s=2.0, measurement=measurement).transition_matrix
+    four = ESTIMATORS.build(spec, dt_s=4.0, measurement=measurement)
+    np.testing.assert_allclose(four.transition_matrix, two @ two, atol=1e-12)
+    # Without initial probabilities the chain starts from its stationary distribution.
+    np.testing.assert_allclose(four.initial_mode_probabilities, [2 / 3, 1 / 6, 1 / 6])
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        {},  # neither a matrix nor sojourn times
+        {"transition_matrix": np.eye(3).tolist(), "sojourn_s": [40.0, 20.0, 20.0]},
+        {"transition_matrix": np.eye(3).tolist(), "exit_probabilities": np.eye(3).tolist()},
+    ],
+)
+def test_imm_needs_one_way_of_switching(extra):
+    with pytest.raises(ConfigError):
+        ESTIMATORS.build({"type": "imm", "modes": IMM_MODES, **extra}, dt_s=2.0,
+                         measurement=PositionMeasurement(250.0))
+
+
+def test_build_trackers_names_the_failing_method():
+    measurement = {"type": "position", "noise_std_m": 250.0}
+    trackers = build_trackers(
+        {"KF": {"type": "kalman", "motion": {"type": "constant_velocity", "accel_std_mps2": 2.0}}},
+        measurement,
+        {"type": "two_point"},
+        2.0,
+    )
+    assert isinstance(trackers["KF"], Tracker)
+    with pytest.raises(ConfigError, match="method 'broken'"):
+        build_trackers(
+            {"broken": {"type": "kalman", "motion": {"type": "constant_velocity",
+                                                      "accel_std_mps2": -1.0}}},
+            measurement,
+            {"type": "two_point"},
+            2.0,
+        )

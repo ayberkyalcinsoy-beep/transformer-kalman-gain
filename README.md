@@ -32,7 +32,7 @@ python3 -m venv .venv
 .venv/bin/python -m pip install -e ".[dev]"
 ```
 
-Üçüncü satır PyTorch'un NVIDIA ekran kartı sürümünü (CUDA 13.2) kurar ve yaklaşık 2 GB indirir. Ekran kartı yoksa bu satır atlanır; son satır PyTorch'u kendisi kurar. Paket sürümleri `pyproject.toml` içinde sabittir.
+Üçüncü satır PyTorch'un NVIDIA ekran kartı sürümünü (CUDA 13.2) kurar ve yaklaşık 2 GB indirir. Ekran kartı yoksa bu satır atlanır; son satır PyTorch'u kendisi kurar. Paket sürümleri `pyproject.toml` içinde sabittir. `[dev]` eki pytest'i ve FilterPy'ı da kurar; FilterPy yalnızca testlerde, Kalman filtremizi ve IMM'imizi bağımsız bir kaynakla karşılaştırmak için kullanılır.
 
 Windows'ta proje klasörünün tam yolu 100 karakteri geçmemeli. PyTorch çok uzun dosya yolları içerir; yol uzarsa Windows'un 260 karakterlik sınırı aşılır ve üçüncü satır "No such file or directory" hatasıyla durur.
 

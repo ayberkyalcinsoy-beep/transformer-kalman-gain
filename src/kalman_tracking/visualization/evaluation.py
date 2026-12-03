@@ -1,0 +1,187 @@
+"""Figures of the evaluation: error curves of the methods and the q search of the Kalman filter.
+
+Every method keeps one colour in all figures: the colours follow the order of the methods
+in the experiment config (see `method_colors`).
+"""
+
+from collections.abc import Mapping, Sequence
+from pathlib import Path
+
+import numpy as np
+from matplotlib import rc_context
+from matplotlib.figure import Figure
+
+from kalman_tracking.datasets import PHASE_NAMES
+from kalman_tracking.experiments.evaluate import (
+    FIXED_SCENARIO,
+    RANDOM,
+    TURN_END,
+    TURN_START,
+    SetResult,
+)
+from kalman_tracking.visualization.datasets import PHASE_COLORS
+from kalman_tracking.visualization.style import (
+    CATEGORICAL,
+    INK,
+    INK_SECONDARY,
+    SHADE,
+    STYLE,
+    save,
+    tidy,
+)
+
+_DASHED = (0, (3, 2))
+
+
+def method_colors(methods: Sequence[str]) -> dict[str, str]:
+    """A fixed colour per method, in the order the methods are listed."""
+    if len(methods) > len(CATEGORICAL):
+        raise ValueError(f"at most {len(CATEGORICAL)} methods per figure, got {len(methods)}")
+    return dict(zip(methods, CATEGORICAL, strict=False))
+
+
+def zoom_limit(maxima: Sequence[float], spread: float = 2.5, margin: float = 1.1) -> float | None:
+    """Upper limit of a zoomed view that leaves out curves far above the others.
+
+    Curves whose maximum exceeds `spread` times the smallest maximum are left out of the
+    zoom; returns None when no curve is left out, so that no zoom is needed.
+    """
+    maxima = [value for value in maxima if np.isfinite(value)]
+    if not maxima:
+        return None
+    kept = [value for value in maxima if value <= spread * min(maxima)]
+    if len(kept) == len(maxima):
+        return None
+    return margin * max(kept)
+
+
+def plot_step_rmse(result: SetResult, path: str | Path, colors: Mapping[str, str]) -> Path:
+    """Step RMSE of every method on the fixed scenario, with the turn and the threshold.
+
+    When one method's error is far above the others, a second panel zooms in on the rest.
+    """
+    if result.kind != FIXED_SCENARIO or result.times is None:
+        raise ValueError(f"set '{result.name}' is not a fixed scenario")
+    details = result.details
+    times = result.times
+    scored = times > details["burn_in_s"]
+    zoom = zoom_limit([float(np.max(curve[scored])) for curve in result.step_rmse.values()])
+    threshold = details["recovery_threshold_m"]
+    with rc_context(STYLE):
+        rows = 1 if zoom is None else 2
+        figure = Figure(figsize=(7.2, 2.0 + 2.2 * rows), layout="constrained")
+        axes = np.atleast_1d(figure.subplots(rows, 1, sharex=True))
+        for row, ax in enumerate(axes):
+            ax.axvspan(details["turn_start_s"], details["turn_end_s"], color=SHADE, linewidth=0)
+            ax.axvline(details["burn_in_s"], color=INK_SECONDARY, linewidth=0.8, linestyle=":")
+            for name, curve in result.step_rmse.items():
+                ax.plot(times, curve, color=colors[name], linewidth=1.5, label=name)
+            ax.axhline(threshold, color=INK, linewidth=0.9, linestyle=_DASHED)
+            top = ax.get_ylim()[1] if row == 0 else zoom
+            ax.set_ylim(0.0, top)
+            ax.text(details["turn_start_s"] + 2.0, top * 0.97, "turn", color=INK_SECONDARY,
+                    va="top")
+            ax.text(details["burn_in_s"] - 2.0, top * 0.97, "burn-in", color=INK_SECONDARY,
+                    va="top", ha="right")
+            ax.text(times[-1], threshold, " recovery\n threshold", color=INK, va="center",
+                    ha="left", fontsize=7.5)
+            ax.set_ylabel("RMSE across runs (m)")
+            tidy(ax)
+        axes[0].set_xlim(0.0, times[-1])
+        axes[0].set_title(f"{result.name}: error at every step, {result.n_tracks} runs",
+                          loc="left")
+        if zoom is not None:
+            axes[1].set_title(f"Zoom: 0 to {zoom:.0f} m", loc="left")
+        axes[-1].set_xlabel("Time (s)")
+        axes[-1].legend(loc="upper left", bbox_to_anchor=(0.0, -0.28 if rows == 2 else -0.16),
+                        ncols=3)
+        return save(figure, path)
+
+
+def plot_aligned_curves(result: SetResult, path: str | Path, colors: Mapping[str, str]) -> Path:
+    """RMSE around the first and the last step of the turns of a random set.
+
+    When one method's error is far above the others, a second row zooms in on the rest.
+    """
+    if result.kind != RANDOM:
+        raise ValueError(f"set '{result.name}' is not a random set")
+    panels = (
+        (TURN_START, "Aligned to the first step of each turn"),
+        (TURN_END, "Aligned to the last step of each complete turn"),
+    )
+    zoom = zoom_limit(
+        [float(np.nanmax(curves[anchor].rmse)) for curves in result.aligned.values()
+         for anchor, _ in panels]
+    )
+    with rc_context(STYLE):
+        rows = 1 if zoom is None else 2
+        figure = Figure(figsize=(9.0, 1.4 + 2.4 * rows), layout="constrained")
+        axes = np.atleast_2d(figure.subplots(rows, 2, sharex=True, sharey="row"))
+        for row in range(rows):
+            for column, (anchor, title) in enumerate(panels):
+                ax = axes[row, column]
+                ax.axvline(0.0, color=INK_SECONDARY, linewidth=0.8, linestyle=":")
+                for name, curves in result.aligned.items():
+                    curve = curves[anchor]
+                    ax.plot(curve.offsets * result.dt_s, curve.rmse, color=colors[name],
+                            linewidth=1.5, label=name)
+                if row == 0:
+                    ax.set_title(title, loc="left")
+                tidy(ax)
+            axes[row, 0].set_ylabel("RMSE across turns (m)")
+            axes[row, 0].set_ylim(0.0, None if row == 0 else zoom)
+        if zoom is not None:
+            axes[1, 0].set_title(f"Zoom: 0 to {zoom:.0f} m", loc="left")
+        for ax in axes[-1]:
+            ax.set_xlabel("Time from the anchor step (s)")
+        axes[-1, 0].legend(loc="upper left", bbox_to_anchor=(0.0, -0.3 if rows == 2 else -0.18),
+                           ncols=3)
+        figure.suptitle(f"{result.name}: error around the turns", x=0.0, ha="left",
+                        fontsize=9.0, color=INK)
+        return save(figure, path)
+
+
+def plot_q_search(
+    values: Sequence[float],
+    rmse: Mapping[str, Sequence[float]],
+    best: float,
+    path: str | Path,
+    marked: Mapping[str, float] | None = None,
+) -> Path:
+    """Validation RMSE of the Kalman filter against its process noise (acceleration std).
+
+    Args:
+        values: the acceleration std values searched.
+        rmse: RMSE per phase ("overall", "straight", "turn", "post_turn") at each value.
+        best: the value with the lowest overall RMSE.
+        marked: other values to mark, by label (e.g. the low and the high q of the proposal).
+    """
+    line_colors = {"overall": INK}
+    line_colors.update({name: PHASE_COLORS[code] for code, name in PHASE_NAMES.items()})
+    labels = {"overall": "overall", "straight": "straight", "turn": "in turn",
+              "post_turn": "after turn (30 s)"}
+    values = np.asarray(values, dtype=float)
+    with rc_context(STYLE):
+        figure = Figure(figsize=(6.4, 3.8), layout="constrained")
+        ax = figure.add_subplot()
+        for phase, color in line_colors.items():
+            if phase in rmse:
+                width = 2.0 if phase == "overall" else 1.5
+                ax.plot(values, rmse[phase], color=color, linewidth=width, label=labels[phase])
+        for label, value in (marked or {}).items():
+            ax.axvline(value, color=INK_SECONDARY, linewidth=0.8, linestyle=":")
+            ax.text(value, 1.0, f" {label}", transform=ax.get_xaxis_transform(),
+                    color=INK_SECONDARY, va="top", fontsize=7.5)
+        best_rmse = float(np.interp(np.log(best), np.log(values), rmse["overall"]))
+        ax.plot([best], [best_rmse], marker="o", markersize=5.0, color=INK, linestyle="")
+        ax.annotate(f"best {best:g} m/s²: {best_rmse:.0f} m", (best, best_rmse),
+                    xytext=(6, -12), textcoords="offset points", color=INK, fontsize=7.5)
+        ax.set_xscale("log")
+        ax.set_ylim(bottom=0.0)
+        ax.set_xlabel("Acceleration std of the CV model, σa (m/s²)")
+        ax.set_ylabel("Validation position RMSE (m)")
+        ax.set_title("Kalman filter: one q for straight flight and turns", loc="left")
+        ax.legend(loc="upper right")
+        tidy(ax, grid_axis="both")
+        return save(figure, path)
+

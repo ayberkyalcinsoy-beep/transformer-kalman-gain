@@ -80,3 +80,53 @@ def test_invalid_mode_probabilities_are_rejected(transition, initial):
 def test_at_least_one_mode_is_required():
     with pytest.raises(ValueError):
         InteractingMultipleModel([], np.zeros((0, 0)), np.zeros(0))
+
+
+def test_identical_modes_give_the_kalman_covariance(measurements):
+    kalman = _kalman(1.0)
+    imm = InteractingMultipleModel([kalman] * 3, np.full((3, 3), 1 / 3), [0.2, 0.3, 0.5])
+    means, covariances = imm.estimate_gaussian(measurements, INITIAL)
+    kalman_means, kalman_covariances = kalman.estimate_gaussian(measurements, INITIAL)
+    np.testing.assert_allclose(means, kalman_means, rtol=0, atol=1e-7)
+    np.testing.assert_allclose(covariances, kalman_covariances, rtol=1e-9, atol=1e-9)
+
+
+def test_combined_covariance_includes_the_spread_of_the_modes(measurements):
+    slow, fast = _kalman(0.05), _kalman(8.0)
+    imm = InteractingMultipleModel([slow, fast], [[0.98, 0.02], [0.05, 0.95]], [0.95, 0.05])
+    output = imm.run(measurements, INITIAL, keep_covariances=True)
+    means, covariances = imm.estimate_gaussian(measurements, INITIAL)
+    np.testing.assert_array_equal(output.means, means)
+    np.testing.assert_array_equal(output.covariances, covariances)
+    np.testing.assert_allclose(output.mode_probabilities.sum(axis=-1), 1.0)
+    assert np.all(np.linalg.eigvalsh(covariances) > 0.0)
+    assert imm.run(measurements, INITIAL).covariances is None
+
+
+def test_turn_modes_take_over_in_a_turn():
+    from kalman_tracking.models import CoordinatedTurn
+    from kalman_tracking.simulation import Segment
+    from kalman_tracking.simulation.trajectory import simulate_segments
+
+    trajectory = simulate_segments(
+        [Segment(60.0), Segment(60.0, 3.0), Segment(60.0)], 150.0, 2.0, (0.0, 0.0)
+    )
+    truth = trajectory.states[1:]
+    rng = np.random.default_rng(8)
+    measurements = truth[:, :2] + rng.normal(0.0, 250.0, (200, *truth[:, :2].shape))
+    modes = [
+        KalmanFilter(ConstantVelocity(2.0, 0.1), MEASUREMENT),
+        KalmanFilter(CoordinatedTurn(2.0, 3.0, 0.5), MEASUREMENT),
+        KalmanFilter(CoordinatedTurn(2.0, -3.0, 0.5), MEASUREMENT),
+    ]
+    imm = InteractingMultipleModel(
+        modes, [[0.96, 0.02, 0.02], [0.05, 0.95, 0.0], [0.05, 0.0, 0.95]], [0.9, 0.05, 0.05]
+    )
+    initial = GaussianState(trajectory.states[0], np.diag([250.0**2] * 2 + [20.0**2] * 2))
+    probabilities = imm.run(measurements, initial).mode_probabilities.mean(axis=0)
+    times = trajectory.times[1:]
+    late_turn = (times > 90.0) & (times <= 120.0)
+    straight = (times > 30.0) & (times <= 60.0)
+    assert probabilities[late_turn, 1].mean() > 0.6  # the left-turn mode
+    assert probabilities[straight, 0].mean() > 0.6
+    assert probabilities[late_turn, 2].mean() < 0.1  # the right-turn mode stays out

@@ -22,7 +22,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest==9.2.0"]
+# FilterPy is only used by the tests, as an independent reference for our Kalman filter and IMM.
+dev = ["pytest==9.2.0", "filterpy==1.4.5"]
 
 [project.urls]
 Repository = "https://github.com/ayberkyalcinsoy-beep/transformer-kalman-tracking"
