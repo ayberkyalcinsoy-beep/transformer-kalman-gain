@@ -1,0 +1,789 @@
+{
+  "provenance": {
+    "git_commit": "2f79473eefa8dd738cbbb4874731d8fc01d68050",
+    "git_dirty": false,
+    "package_version": "0.1.0",
+    "numpy_version": "2.5.5",
+    "created_at": "2026-12-03T05:38:44+00:00"
+  },
+  "passed": true,
+  "failures": [],
+  "sets": {
+    "train": {
+      "file_matches_manifest": {
+        "passed": true,
+        "file": "data/synthetic/v1/train.npz",
+        "sha256": "1f159f80f175b0c0789d379db8911069efd290bee40b7dfb0bffd66e36a09f0f",
+        "manifest_sha256": "1f159f80f175b0c0789d379db8911069efd290bee40b7dfb0bffd66e36a09f0f"
+      },
+      "regeneration_is_byte_identical": {
+        "passed": true,
+        "regenerated_sha256": "1f159f80f175b0c0789d379db8911069efd290bee40b7dfb0bffd66e36a09f0f"
+      },
+      "trajectory_reference": {
+        "passed": true,
+        "max_gap_m": 0.0004441628746332148,
+        "worst_track": 9957,
+        "tolerance_m": 0.01,
+        "tracks": 10000
+      },
+      "geometry": {
+        "passed": true,
+        "max_speed_error_relative": 3.3306690738754696e-16,
+        "max_heading_error_rad": 2.6645352591003757e-15,
+        "max_turn_centre_spread_m": 4.425792234759297e-11,
+        "steps_turning_the_wrong_way": 0,
+        "turns_checked": 31420
+      },
+      "labels": {
+        "passed": true,
+        "mismatches": {
+          "phase": 0,
+          "table_rows": 0,
+          "turn_label_vs_rate": 0,
+          "turn_rate": 0,
+          "turn_rows": 0,
+          "unknown_label": 0
+        }
+      },
+      "measurement_noise": {
+        "passed": true,
+        "samples": 1500000,
+        "mean_m": [
+          0.002723306102335649,
+          -0.08874356060016932
+        ],
+        "std_m": [
+          250.14444050481012,
+          249.8529771697752
+        ],
+        "expected_std_m": 250.0,
+        "axis_correlation": 0.0015077617702989325,
+        "lag1_correlation": [
+          0.0006906148939864046,
+          -0.0010795887950346343
+        ],
+        "allowed": {
+          "mean_m": 0.8164965809277261,
+          "std_relative": 0.002309401076758503,
+          "axis_correlation": 0.0032659863237109042,
+          "lag1_correlation": 0.003276927682076162
+        }
+      },
+      "generator_limits": {
+        "passed": true,
+        "violations": {
+          "first_leg": 0,
+          "initial_range": 0,
+          "lateral_acceleration": 0,
+          "leg_duration": 0,
+          "legs_do_not_alternate": 0,
+          "single_leg_not_straight": 0,
+          "speed": 0,
+          "total_duration": 0,
+          "turn_rate": 0
+        },
+        "max_lateral_accel_mps2": 19.60209052727861,
+        "max_lateral_accel_g": 1.9988569518927064,
+        "limit_g": 2.0
+      },
+      "turn_share": {
+        "passed": true,
+        "turn_step_share": 0.34647266666666665,
+        "planned_turn_step_share": [
+          0.3,
+          0.4
+        ],
+        "straight_only_share": 0.1017,
+        "straight_only_expected": 0.1,
+        "straight_only_allowed_deviation": 0.012,
+        "left_turn_share": 0.4981037861070729,
+        "left_turn_allowed_deviation": 0.011243409604229261
+      }
+    },
+    "validation": {
+      "file_matches_manifest": {
+        "passed": true,
+        "file": "data/synthetic/v1/validation.npz",
+        "sha256": "01a5df54d01da5205f9ac10d74d002db54b0a093e88f704715cd84fa3eae4df9",
+        "manifest_sha256": "01a5df54d01da5205f9ac10d74d002db54b0a093e88f704715cd84fa3eae4df9"
+      },
+      "regeneration_is_byte_identical": {
+        "passed": true,
+        "regenerated_sha256": "01a5df54d01da5205f9ac10d74d002db54b0a093e88f704715cd84fa3eae4df9"
+      },
+      "trajectory_reference": {
+        "passed": true,
+        "max_gap_m": 0.00035010967128301033,
+        "worst_track": 733,
+        "tolerance_m": 0.01,
+        "tracks": 1000
+      },
+      "geometry": {
+        "passed": true,
+        "max_speed_error_relative": 2.220446049250313e-16,
+        "max_heading_error_rad": 2.220446049250313e-15,
+        "max_turn_centre_spread_m": 3.253907165344266e-11,
+        "steps_turning_the_wrong_way": 0,
+        "turns_checked": 3123
+      },
+      "labels": {
+        "passed": true,
+        "mismatches": {
+          "phase": 0,
+          "table_rows": 0,
+          "turn_label_vs_rate": 0,
+          "turn_rate": 0,
+          "turn_rows": 0,
+          "unknown_label": 0
+        }
+      },
+      "measurement_noise": {
+        "passed": true,
+        "samples": 150000,
+        "mean_m": [
+          0.3263640019774297,
+          -1.1639722345598784
+        ],
+        "std_m": [
+          250.31482756845935,
+          249.3189986848946
+        ],
+        "expected_std_m": 250.0,
+        "axis_correlation": 0.002676482642580358,
+        "lag1_correlation": [
+          0.0011398008435821796,
+          -0.0016983514558063394
+        ],
+        "allowed": {
+          "mean_m": 2.581988897471611,
+          "std_relative": 0.007302967433402215,
+          "axis_correlation": 0.010327955589886445,
+          "lag1_correlation": 0.010362555203016795
+        }
+      },
+      "generator_limits": {
+        "passed": true,
+        "violations": {
+          "first_leg": 0,
+          "initial_range": 0,
+          "lateral_acceleration": 0,
+          "leg_duration": 0,
+          "legs_do_not_alternate": 0,
+          "single_leg_not_straight": 0,
+          "speed": 0,
+          "total_duration": 0,
+          "turn_rate": 0
+        },
+        "max_lateral_accel_mps2": 19.577893336604212,
+        "max_lateral_accel_g": 1.9963895251287864,
+        "limit_g": 2.0
+      },
+      "turn_share": {
+        "passed": true,
+        "turn_step_share": 0.34468,
+        "planned_turn_step_share": [
+          0.3,
+          0.4
+        ],
+        "straight_only_share": 0.109,
+        "straight_only_expected": 0.1,
+        "straight_only_allowed_deviation": 0.03794733192202055,
+        "left_turn_share": 0.5061963775023832,
+        "left_turn_allowed_deviation": 0.035651813353049254
+      }
+    },
+    "test_a": {
+      "file_matches_manifest": {
+        "passed": true,
+        "file": "data/synthetic/v1/test_a.npz",
+        "sha256": "e9e4106e4c1e310166491fecfb27fbe2da24f18db3b3d7390c7a46c4128b04fa",
+        "manifest_sha256": "e9e4106e4c1e310166491fecfb27fbe2da24f18db3b3d7390c7a46c4128b04fa"
+      },
+      "regeneration_is_byte_identical": {
+        "passed": true,
+        "regenerated_sha256": "e9e4106e4c1e310166491fecfb27fbe2da24f18db3b3d7390c7a46c4128b04fa"
+      },
+      "trajectory_reference": {
+        "passed": true,
+        "max_gap_m": 0.0003973569352807663,
+        "worst_track": 886,
+        "tolerance_m": 0.01,
+        "tracks": 1000
+      },
+      "geometry": {
+        "passed": true,
+        "max_speed_error_relative": 2.220446049250313e-16,
+        "max_heading_error_rad": 2.220446049250313e-15,
+        "max_turn_centre_spread_m": 3.253907165344266e-11,
+        "steps_turning_the_wrong_way": 0,
+        "turns_checked": 3246
+      },
+      "labels": {
+        "passed": true,
+        "mismatches": {
+          "phase": 0,
+          "table_rows": 0,
+          "turn_label_vs_rate": 0,
+          "turn_rate": 0,
+          "turn_rows": 0,
+          "unknown_label": 0
+        }
+      },
+      "measurement_noise": {
+        "passed": true,
+        "samples": 150000,
+        "mean_m": [
+          -1.351926269906039,
+          0.822118229511614
+        ],
+        "std_m": [
+          250.48809663686154,
+          250.49473114143208
+        ],
+        "expected_std_m": 250.0,
+        "axis_correlation": 0.001143898964846697,
+        "lag1_correlation": [
+          0.0029580923218677025,
+          -0.000341686785623613
+        ],
+        "allowed": {
+          "mean_m": 2.581988897471611,
+          "std_relative": 0.007302967433402215,
+          "axis_correlation": 0.010327955589886445,
+          "lag1_correlation": 0.010362555203016795
+        }
+      },
+      "generator_limits": {
+        "passed": true,
+        "violations": {
+          "first_leg": 0,
+          "initial_range": 0,
+          "lateral_acceleration": 0,
+          "leg_duration": 0,
+          "legs_do_not_alternate": 0,
+          "single_leg_not_straight": 0,
+          "speed": 0,
+          "total_duration": 0,
+          "turn_rate": 0
+        },
+        "max_lateral_accel_mps2": 19.58557546789779,
+        "max_lateral_accel_g": 1.997172884511815,
+        "limit_g": 2.0
+      },
+      "turn_share": {
+        "passed": true,
+        "turn_step_share": 0.3582,
+        "planned_turn_step_share": [
+          0.3,
+          0.4
+        ],
+        "straight_only_share": 0.071,
+        "straight_only_expected": 0.1,
+        "straight_only_allowed_deviation": 0.03794733192202055,
+        "left_turn_share": 0.49020807833537333,
+        "left_turn_allowed_deviation": 0.03498557142706598
+      }
+    },
+    "test_b": {
+      "file_matches_manifest": {
+        "passed": true,
+        "file": "data/synthetic/v1/test_b.npz",
+        "sha256": "c7e1a5c9d0a3f7065c0a23bb1dc8960b3b9c2c0ca989000958a62427dedd7b65",
+        "manifest_sha256": "c7e1a5c9d0a3f7065c0a23bb1dc8960b3b9c2c0ca989000958a62427dedd7b65"
+      },
+      "regeneration_is_byte_identical": {
+        "passed": true,
+        "regenerated_sha256": "c7e1a5c9d0a3f7065c0a23bb1dc8960b3b9c2c0ca989000958a62427dedd7b65"
+      },
+      "trajectory_reference": {
+        "passed": true,
+        "max_gap_m": 0.0007597976717859021,
+        "worst_track": 320,
+        "tolerance_m": 0.01,
+        "tracks": 1000
+      },
+      "geometry": {
+        "passed": true,
+        "max_speed_error_relative": 2.220446049250313e-16,
+        "max_heading_error_rad": 3.552713678800501e-15,
+        "max_turn_centre_spread_m": 3.253907165344266e-11,
+        "steps_turning_the_wrong_way": 0,
+        "turns_checked": 3159
+      },
+      "labels": {
+        "passed": true,
+        "mismatches": {
+          "phase": 0,
+          "table_rows": 0,
+          "turn_label_vs_rate": 0,
+          "turn_rate": 0,
+          "turn_rows": 0,
+          "unknown_label": 0
+        }
+      },
+      "measurement_noise": {
+        "passed": true,
+        "samples": 150000,
+        "mean_m": [
+          -0.4703838803858042,
+          -0.6369835329787076
+        ],
+        "std_m": [
+          250.84232898471743,
+          250.37916026442633
+        ],
+        "expected_std_m": 250.0,
+        "axis_correlation": -0.0035515775925930807,
+        "lag1_correlation": [
+          -9.192490941793803e-06,
+          0.0027142166504320465
+        ],
+        "allowed": {
+          "mean_m": 2.581988897471611,
+          "std_relative": 0.007302967433402215,
+          "axis_correlation": 0.010327955589886445,
+          "lag1_correlation": 0.010362555203016795
+        }
+      },
+      "generator_limits": {
+        "passed": true,
+        "violations": {
+          "first_leg": 0,
+          "initial_range": 0,
+          "lateral_acceleration": 0,
+          "leg_duration": 0,
+          "legs_do_not_alternate": 0,
+          "single_leg_not_straight": 0,
+          "speed": 0,
+          "total_duration": 0,
+          "turn_rate": 0
+        },
+        "max_lateral_accel_mps2": 29.405549863440452,
+        "max_lateral_accel_g": 2.9985315947281133,
+        "limit_g": 3.0
+      },
+      "turn_share": {
+        "passed": true,
+        "turn_step_share": 0.34697333333333336,
+        "planned_turn_step_share": [
+          0.3,
+          0.4
+        ],
+        "straight_only_share": 0.108,
+        "straight_only_expected": 0.1,
+        "straight_only_allowed_deviation": 0.03794733192202055,
+        "left_turn_share": 0.49243379571248425,
+        "left_turn_allowed_deviation": 0.03551104121142175
+      }
+    },
+    "test_c_sigma125": {
+      "file_matches_manifest": {
+        "passed": true,
+        "file": "data/synthetic/v1/test_c_sigma125.npz",
+        "sha256": "3a9ce6d152ff555d9606e8ef35178b2c2cab9b6cc3e862b5660e614eec3af795",
+        "manifest_sha256": "3a9ce6d152ff555d9606e8ef35178b2c2cab9b6cc3e862b5660e614eec3af795"
+      },
+      "regeneration_is_byte_identical": {
+        "passed": true,
+        "regenerated_sha256": "3a9ce6d152ff555d9606e8ef35178b2c2cab9b6cc3e862b5660e614eec3af795"
+      },
+      "trajectory_reference": {
+        "passed": true,
+        "max_gap_m": 0.0004024804539004303,
+        "worst_track": 433,
+        "tolerance_m": 0.01,
+        "tracks": 500
+      },
+      "geometry": {
+        "passed": true,
+        "max_speed_error_relative": 3.3306690738754696e-16,
+        "max_heading_error_rad": 2.6645352591003757e-15,
+        "max_turn_centre_spread_m": 3.253907165344266e-11,
+        "steps_turning_the_wrong_way": 0,
+        "turns_checked": 1552
+      },
+      "labels": {
+        "passed": true,
+        "mismatches": {
+          "phase": 0,
+          "table_rows": 0,
+          "turn_label_vs_rate": 0,
+          "turn_rate": 0,
+          "turn_rows": 0,
+          "unknown_label": 0
+        }
+      },
+      "measurement_noise": {
+        "passed": true,
+        "samples": 75000,
+        "mean_m": [
+          -0.07289771331077956,
+          -0.4097137514963297
+        ],
+        "std_m": [
+          124.92148556449126,
+          124.49606835335318
+        ],
+        "expected_std_m": 125.0,
+        "axis_correlation": -0.0010307838410014538,
+        "lag1_correlation": [
+          -0.0029113668827647067,
+          -0.0031623919941267016
+        ],
+        "allowed": {
+          "mean_m": 1.8257418583505536,
+          "std_relative": 0.010327955589886445,
+          "axis_correlation": 0.01460593486680443,
+          "lag1_correlation": 0.014654866108946235
+        }
+      },
+      "generator_limits": {
+        "passed": true,
+        "violations": {
+          "first_leg": 0,
+          "initial_range": 0,
+          "lateral_acceleration": 0,
+          "leg_duration": 0,
+          "legs_do_not_alternate": 0,
+          "single_leg_not_straight": 0,
+          "speed": 0,
+          "total_duration": 0,
+          "turn_rate": 0
+        },
+        "max_lateral_accel_mps2": 19.56531850979751,
+        "max_lateral_accel_g": 1.995107249651768,
+        "limit_g": 2.0
+      },
+      "turn_share": {
+        "passed": true,
+        "turn_step_share": 0.3418,
+        "planned_turn_step_share": [
+          0.3,
+          0.4
+        ],
+        "straight_only_share": 0.112,
+        "straight_only_expected": 0.1,
+        "straight_only_allowed_deviation": 0.05366563145999496,
+        "left_turn_share": 0.4836643177450352,
+        "left_turn_allowed_deviation": 0.050620746355255375
+      }
+    },
+    "test_c_sigma500": {
+      "file_matches_manifest": {
+        "passed": true,
+        "file": "data/synthetic/v1/test_c_sigma500.npz",
+        "sha256": "9644a9d7fb19bff9fc23d13e1b596d8825510f72960e9a156ef916baff8be61b",
+        "manifest_sha256": "9644a9d7fb19bff9fc23d13e1b596d8825510f72960e9a156ef916baff8be61b"
+      },
+      "regeneration_is_byte_identical": {
+        "passed": true,
+        "regenerated_sha256": "9644a9d7fb19bff9fc23d13e1b596d8825510f72960e9a156ef916baff8be61b"
+      },
+      "trajectory_reference": {
+        "passed": true,
+        "max_gap_m": 0.0003316362657432898,
+        "worst_track": 397,
+        "tolerance_m": 0.01,
+        "tracks": 500
+      },
+      "geometry": {
+        "passed": true,
+        "max_speed_error_relative": 2.220446049250313e-16,
+        "max_heading_error_rad": 2.220446049250313e-15,
+        "max_turn_centre_spread_m": 3.253907165344266e-11,
+        "steps_turning_the_wrong_way": 0,
+        "turns_checked": 1600
+      },
+      "labels": {
+        "passed": true,
+        "mismatches": {
+          "phase": 0,
+          "table_rows": 0,
+          "turn_label_vs_rate": 0,
+          "turn_rate": 0,
+          "turn_rows": 0,
+          "unknown_label": 0
+        }
+      },
+      "measurement_noise": {
+        "passed": true,
+        "samples": 75000,
+        "mean_m": [
+          1.5818793359137089,
+          -0.8794826839542261
+        ],
+        "std_m": [
+          500.79926425781,
+          502.2671889532336
+        ],
+        "expected_std_m": 500.0,
+        "axis_correlation": 0.0006353975802039,
+        "lag1_correlation": [
+          0.00368138666051711,
+          -0.001885373267046248
+        ],
+        "allowed": {
+          "mean_m": 7.302967433402214,
+          "std_relative": 0.010327955589886445,
+          "axis_correlation": 0.01460593486680443,
+          "lag1_correlation": 0.014654866108946235
+        }
+      },
+      "generator_limits": {
+        "passed": true,
+        "violations": {
+          "first_leg": 0,
+          "initial_range": 0,
+          "lateral_acceleration": 0,
+          "leg_duration": 0,
+          "legs_do_not_alternate": 0,
+          "single_leg_not_straight": 0,
+          "speed": 0,
+          "total_duration": 0,
+          "turn_rate": 0
+        },
+        "max_lateral_accel_mps2": 19.472355898737355,
+        "max_lateral_accel_g": 1.985627701481888,
+        "limit_g": 2.0
+      },
+      "turn_share": {
+        "passed": true,
+        "turn_step_share": 0.346,
+        "planned_turn_step_share": [
+          0.3,
+          0.4
+        ],
+        "straight_only_share": 0.092,
+        "straight_only_expected": 0.1,
+        "straight_only_allowed_deviation": 0.05366563145999496,
+        "left_turn_share": 0.5068407960199005,
+        "left_turn_allowed_deviation": 0.049875466805381644
+      }
+    },
+    "test_d": {
+      "file_matches_manifest": {
+        "passed": true,
+        "file": "data/synthetic/v1/test_d.npz",
+        "sha256": "404b06d4b7b82bdd1563fec657e36e8da41e87030dcee03eaa2eebf3bc8a63e1",
+        "manifest_sha256": "404b06d4b7b82bdd1563fec657e36e8da41e87030dcee03eaa2eebf3bc8a63e1"
+      },
+      "regeneration_is_byte_identical": {
+        "passed": true,
+        "regenerated_sha256": "404b06d4b7b82bdd1563fec657e36e8da41e87030dcee03eaa2eebf3bc8a63e1"
+      },
+      "trajectory_reference": {
+        "passed": true,
+        "max_gap_m": 0.0003798485359175949,
+        "worst_track": 420,
+        "tolerance_m": 0.01,
+        "tracks": 500
+      },
+      "geometry": {
+        "passed": true,
+        "max_speed_error_relative": 2.220446049250313e-16,
+        "max_heading_error_rad": 2.220446049250313e-15,
+        "max_turn_centre_spread_m": 3.253907165344266e-11,
+        "steps_turning_the_wrong_way": 0,
+        "turns_checked": 1592
+      },
+      "labels": {
+        "passed": true,
+        "mismatches": {
+          "phase": 0,
+          "table_rows": 0,
+          "turn_label_vs_rate": 0,
+          "turn_rate": 0,
+          "turn_rows": 0,
+          "unknown_label": 0
+        }
+      },
+      "measurement_noise": {
+        "passed": true,
+        "samples": 37500,
+        "mean_m": [
+          -0.168207825200678,
+          -0.8923228114652907
+        ],
+        "std_m": [
+          250.1030945539818,
+          250.36980232319866
+        ],
+        "expected_std_m": 250.0,
+        "axis_correlation": -0.0022203156631725395,
+        "lag1_correlation": [
+          -0.011561505140371037,
+          0.0007292787227774418
+        ],
+        "allowed": {
+          "mean_m": 5.163977794943222,
+          "std_relative": 0.01460593486680443,
+          "axis_correlation": 0.02065591117977289,
+          "lag1_correlation": 0.02079500979640145
+        }
+      },
+      "generator_limits": {
+        "passed": true,
+        "violations": {
+          "first_leg": 0,
+          "initial_range": 0,
+          "lateral_acceleration": 0,
+          "leg_duration": 0,
+          "legs_do_not_alternate": 0,
+          "single_leg_not_straight": 0,
+          "speed": 0,
+          "total_duration": 0,
+          "turn_rate": 0
+        },
+        "max_lateral_accel_mps2": 19.56361226202329,
+        "max_lateral_accel_g": 1.9949332607998953,
+        "limit_g": 2.0
+      },
+      "turn_share": {
+        "passed": true,
+        "turn_step_share": 0.3538133333333333,
+        "planned_turn_step_share": [
+          0.3,
+          0.4
+        ],
+        "straight_only_share": 0.092,
+        "straight_only_expected": 0.1,
+        "straight_only_allowed_deviation": 0.05366563145999496,
+        "left_turn_share": 0.4873065015479876,
+        "left_turn_allowed_deviation": 0.04976726017934395
+      }
+    },
+    "test_e": {
+      "file_matches_manifest": {
+        "passed": true,
+        "file": "data/synthetic/v1/test_e.npz",
+        "sha256": "40afe4c895480e64824471375693c31a545140cff45c4067bb8803ead9d8c1a3",
+        "manifest_sha256": "40afe4c895480e64824471375693c31a545140cff45c4067bb8803ead9d8c1a3"
+      },
+      "regeneration_is_byte_identical": {
+        "passed": true,
+        "regenerated_sha256": "40afe4c895480e64824471375693c31a545140cff45c4067bb8803ead9d8c1a3"
+      },
+      "trajectory_reference": {
+        "passed": true,
+        "max_gap_m": 4.79966111505276e-05,
+        "worst_track": 0,
+        "tolerance_m": 0.01,
+        "tracks": 300
+      },
+      "geometry": {
+        "passed": true,
+        "max_speed_error_relative": 2.220446049250313e-16,
+        "max_heading_error_rad": 4.440892098500626e-16,
+        "max_turn_centre_spread_m": 7.499885442698834e-12,
+        "steps_turning_the_wrong_way": 0,
+        "turns_checked": 300
+      },
+      "labels": {
+        "passed": true,
+        "mismatches": {
+          "phase": 0,
+          "table_rows": 0,
+          "turn_label_vs_rate": 0,
+          "turn_rate": 0,
+          "turn_rows": 0,
+          "unknown_label": 0
+        }
+      },
+      "measurement_noise": {
+        "passed": true,
+        "samples": 40500,
+        "mean_m": [
+          -1.4249990544725872,
+          0.5301529722003635
+        ],
+        "std_m": [
+          249.26535921798973,
+          252.45764447692196
+        ],
+        "expected_std_m": 250.0,
+        "axis_correlation": 0.002286358376893928,
+        "lag1_correlation": [
+          0.0003709967877543082,
+          -0.0037786355749134404
+        ],
+        "allowed": {
+          "mean_m": 4.969039949999533,
+          "std_relative": 0.014054567378526131,
+          "axis_correlation": 0.01987615979999813,
+          "lag1_correlation": 0.01995018672215266
+        }
+      }
+    }
+  },
+  "across_sets": {
+    "distinct_sets": {
+      "passed": true,
+      "sets": [
+        "train",
+        "validation",
+        "test_a",
+        "test_b",
+        "test_c_sigma125",
+        "test_c_sigma500",
+        "test_d",
+        "test_e"
+      ],
+      "shared_seeds": {},
+      "tracks_shared_between_sets": {},
+      "repeated_tracks_inside_sets": {}
+    },
+    "known_scenario": {
+      "passed": true,
+      "set": "test_e",
+      "runs": 300,
+      "all_tracks_share_one_trajectory": true,
+      "max_relative_difference": 1.5351419963884831e-15,
+      "allowed_relative_difference": 1e-09,
+      "position_rmse_m": {
+        "KF, low q": {
+          "before_turn": 111.08435374942957,
+          "in_turn": 1226.196176911449,
+          "after_turn": 1009.1056432105049
+        },
+        "KF, high q": {
+          "before_turn": 189.175414971245,
+          "in_turn": 253.90043287963962,
+          "after_turn": 194.08912504286667
+        },
+        "IMM, 2 CV modes": {
+          "before_turn": 138.14595145102803,
+          "in_turn": 251.66990926540478,
+          "after_turn": 171.81277365011823
+        }
+      },
+      "reference_estimator": "KF, low q",
+      "peak_error_m": 1777.2962344361185,
+      "peak_time_after_turn_start_s": 60.0,
+      "recovery_time_s": 78.0
+    },
+    "matched_model": {
+      "passed": true,
+      "tracks": 4000,
+      "steps": 60,
+      "state_dim": 4,
+      "nees_mean": 4.020029256717725,
+      "nees_step_mean_range": [
+        3.95690571512295,
+        4.076817948905331
+      ],
+      "last_step_rmse_measured_m": 156.7194525690112,
+      "last_step_rmse_promised_m": 156.78896396667957,
+      "rmse_m": {
+        "matched": 166.90938706218964,
+        "CV, accel std 0.75": 175.30835431926513,
+        "CV, accel std 3.0": 174.14311807287274
+      },
+      "tolerances": {
+        "nees_mean_relative": 0.02,
+        "nees_step_mean_relative": 0.1,
+        "rmse_relative": 0.05
+      }
+    }
+  }
+}

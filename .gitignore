@@ -8,8 +8,9 @@ venv/
 build/
 dist/
 
-# Generated data and trained models: reproduced by code, never committed
-data/
+# Generated data and trained models: reproduced by code, never committed.
+# The leading slash keeps the rule to the top-level folder: results/data/ is committed.
+/data/
 checkpoints/
 
 # Temporary copy for the clean install check at the end of each phase

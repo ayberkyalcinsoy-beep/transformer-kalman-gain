@@ -12,14 +12,15 @@ Bu klasör, claude.ai'deki bir sohbette hazırlanan proje önerisinin devamıdı
 - Her faz bitince o fazın bitti ölçütlerini tek tek denetle ve sonucu `docs/notlar/faz-N.md` dosyasına yaz. Sonra değişiklikleri `main` dalına commit'le, `faz-N` etiketini at ve GitHub'a gönder (push). Bütün fazlar bitince genel bir son kontrol yap.
 - İşe başlamadan önce sohbette konuşulanların tamamı için `docs/sohbet_gecmisi.md` dosyasını oku. Bu dosya yalnızca yerelde durur, depoya girmez.
 
-## Durum (2 Aralık 2026)
+## Durum (3 Aralık 2026)
 
 - Öneri hazırlandı ve sisteme yüklendi (İngilizce, 3 sayfa).
 - 10 Kasım 2026'da derste 5 dakikalık sözlü sunum yapıldı; slayt açılmadı. Hocanın geri bildirimi bu klasörde yok, kullanıcıya sor.
 - Proje planı kullanıcıyla birlikte kesinleşti: `PLAN.md` (9 faz).
 - Depo GitHub'da ve herkese açık: https://github.com/ayberkyalcinsoy-beep/transformer-kalman-tracking
 - Faz 0 (hazırlık) yapıldı: sanal ortam, `kalman_tracking` paketi, ön simülasyonun pakete taşınması ve testler. Kontrol sonuçları `docs/notlar/faz-0.md` dosyasında.
-- Sıradaki iş: Faz 1 (sentetik veri seti).
+- Faz 1 (sentetik veri seti) yapıldı: 8 set, 14.800 iz, 129 MB. 65 kontrolün hepsi geçti. Veri kartı `docs/veri_karti.md`, kontrol sonuçları `docs/notlar/faz-1.md` dosyasında. Veri `data/` altında; depoya girmez, tek komutla bayt bayt aynı üretilir.
+- Sıradaki iş: Faz 2 (klasik yöntemler ve değerlendirme altyapısı).
 - Kullanıcıda bekleyenler: OpenSky veri erişim başvurusu ve hocaya sorulacaklar (aşağıda).
 
 ## Problem ve amaç
@@ -47,6 +48,11 @@ Araştırma soruları:
 - **2 Aralık:** Kod, tek seferlik betikler yerine SOLID kurallarına uyan bir Python paketi olarak yazılıyor. Taban yöntemler (Kalman filtresi, IMM) kendi kodumuz; Faz 2'de FilterPy ile karşılaştırılarak doğrulanacak.
 - **2 Aralık:** Çalışma Windows bilgisayarda yürüyor (Python 3.12, NVIDIA RTX 4050, 6 GB). Kod işletim sisteminden bağımsız; Ubuntu yalnızca isteğe bağlı ROS 2 demosu için gerekiyor.
 - **2 Aralık:** Kullanıcı her fazın bitince denetlenmesini ve GitHub'a gönderilmesini (commit + push), bütün fazlar bitince de genel bir kontrol yapılmasını istedi.
+- **3 Aralık:** Faz 1 bitti. Uygulamada verilen kararlar:
+  - Yanal ivme sınırında yalnızca dönüş hızı yeniden seçiliyor, çünkü hız iz başına sabit.
+  - Her izin kendi rastgele akışı var; bu yüzden RQ3'ün alt kümeleri eğitim setinin ilk 1.000 ve 3.000 izi.
+  - Test-E, ön simülasyonun gürültüsünü birebir tekrar ediyor.
+  - Üretilmiş setler dondurulmuş: içerik değişirse yeni sürüm adı gerekiyor.
 
 ## Ön simülasyon
 
@@ -131,7 +137,7 @@ Bu bölüm ile sonraki iki bölüm önerinin özetidir. Ayrıntılar ve onaylanm
 Önerideki 8 haftalık planın yerini `PLAN.md` aldı. Fazlar:
 
 0. Hazırlık (yapıldı)
-1. Sentetik veri seti
+1. Sentetik veri seti (yapıldı)
 2. Klasik yöntemler ve değerlendirme altyapısı
 3. Öğrenilen kazanç çerçevesi ve GRU'lu KalmanNet
 4. Transformer tabanlı kazanç
@@ -150,11 +156,14 @@ Tasarım kuralları `PLAN.md` içinde "Kod mimarisi (SOLID)" başlığındadır.
 configs/                 deney ayarları (YAML); sayılar koda gömülmez, buradan gelir
 src/kalman_tracking/     projenin Python paketi
   models/                hareket ve ölçüm modelleri (MotionModel, MeasurementModel)
-  simulation/            yörünge üreteci (TrajectoryGenerator) ve radar
+  simulation/            yörünge üreteçleri (TrajectoryGenerator: sabit senaryo, rastgele manevralar),
+                         radar, bağımsız kontrol hesabı
+  datasets/              sentetik setler: üretim, evre etiketleri, tablolar, npz dosyaları, manifest, kontroller
   filters/               Kalman filtresi ve IMM (StateEstimator)
   evaluation/            ölçütler ve evre maskeleri
-  experiments/           ayar dosyasından nesne kurma (kayıt listeleri), deney koşucuları
-  datasets/ learned/ realdata/ visualization/    sonraki fazlarda dolacak
+  experiments/           ayar dosyasından nesne kurma (kayıt listeleri), deney koşucuları, veri akışı
+  visualization/         şekiller (şimdilik veri kartı şekilleri)
+  learned/ realdata/     sonraki fazlarda dolacak
 scripts/                 ince komut satırı betikleri
   preliminary/           önerinin özgün betikleri; olduğu gibi saklanır
 tests/                   birim ve regresyon testleri (pytest)
@@ -167,6 +176,8 @@ Yeni bir filtre ya da model eklerken: sınıfı ilgili arayüzden türet, `exper
 Komutlar (kurulum README'de):
 - Testler: `.venv\Scripts\python -m pytest`
 - Ön simülasyon: `.venv\Scripts\python scripts/run_preliminary.py`
+- Veri üretimi: `.venv\Scripts\python scripts/generate_data.py` (ayarlar `configs/datasets.yaml`)
+- Veri kontrolü: `.venv\Scripts\python scripts/check_data.py` (sonuçlar ve şekiller `results/data/` altına)
 
 ## Kullanıcıya sorulacaklar
 
@@ -184,7 +195,9 @@ Cevaplananlar: Hesaplama imkânı var (NVIDIA RTX 4050, 6 GB). Taban yöntemler 
 - `docs/odev/ProjectProposal-ELEC642.pdf`: Hocanın gönderdiği ödev metni (yalnızca yerelde).
 - `docs/sohbet_gecmisi.md`: claude.ai sohbetinin tam dökümü (yalnızca yerelde).
 - `docs/proje_ozeti.md`, `docs/proje_amaci.md`, `docs/kavramlar.md`: Proje özeti, amaç ve kavram tanımları.
-- `docs/notlar/`: Faz kapanış notları (`faz-0.md`, ...).
+- `docs/notlar/`: Faz kapanış notları (`faz-0.md`, `faz-1.md`, ...).
+- `docs/veri_karti.md`: Sentetik veri setinin kartı: nasıl üretildiği, dağılımları, kontrol sonuçları, sınırlamaları ve SHA-256 özetleri.
+- `results/data/`: Veri kontrollerinin sonuçları (`checks.json`, `summary.json`) ve veri kartının şekilleri.
 - `docs/sunum/`:
   - Türkçe sunum (PDF)
   - Konuşma metni ve olası soru-cevaplar (MD, PDF)

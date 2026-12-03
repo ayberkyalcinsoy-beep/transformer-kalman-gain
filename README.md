@@ -6,8 +6,9 @@ ELEC 642 Machine Learning for Signal Processing dersi projesi: Manevra yapan uç
 - Proje bağlamı ve çalışma kuralları: [CLAUDE.md](CLAUDE.md)
 - Bağlayıcı proje tanımı: [öneri PDF'i](docs/oneri/ELEC642_Project_Proposal_Ayberk_Yalcinsoy.pdf)
 - Kavramların sade tanımları: [docs/kavramlar.md](docs/kavramlar.md)
+- Sentetik veri setinin anlatımı: [docs/veri_karti.md](docs/veri_karti.md)
 
-**Durum:** Faz 0 (hazırlık) yapıldı. Sıradaki: Faz 1 (sentetik veri seti).
+**Durum:** Faz 0 (hazırlık) ve Faz 1 (sentetik veri seti) yapıldı. Sıradaki: Faz 2 (klasik yöntemler ve değerlendirme altyapısı). Faz notları: [docs/notlar/](docs/notlar/).
 
 ## Kurulum
 
@@ -41,7 +42,18 @@ Windows'ta proje klasörünün tam yolu 100 karakteri geçmemeli. PyTorch çok u
 .venv\Scripts\python -m pytest
 ```
 
-Testler birkaç saniye sürer. Aralarında önerideki Tablo 1'i yeniden üreten regresyon testi de var.
+Testler bu bilgisayarda yaklaşık 11 saniye sürer. Aralarında önerideki Tablo 1'i yeniden üreten regresyon testi de var.
+
+## Veri seti
+
+```powershell
+.venv\Scripts\python scripts/generate_data.py
+.venv\Scripts\python scripts/check_data.py
+```
+
+İlk komut sekiz sentetik seti `data/synthetic/v1/` altına üretir: 14.800 iz, 129 MB, birkaç saniye. Manifesti de (`data/manifest.json`) yazar. İkinci komut bütün kontrolleri koşar (yaklaşık 40 saniye) ve sonuçlarla şekilleri `results/data/` altına yazar. Ayarlar `configs/datasets.yaml` dosyasındadır.
+
+Dosyalar her seferinde bayt bayt aynı üretilir. Setlerin anlatımı, dağılımları, kontrol sonuçları ve SHA-256 özetleri [veri kartında](docs/veri_karti.md).
 
 ## Ön simülasyon (önerideki Tablo 1)
 
@@ -67,19 +79,21 @@ Ayarlar `configs/preliminary.yaml` dosyasındadır. Önerideki sayıları ürete
 
 ```
 PLAN.md  README.md  CLAUDE.md  pyproject.toml  LICENSE
-configs/                 deney ayarları (YAML)
+configs/                 deney ve veri ayarları (YAML)
 src/kalman_tracking/     projenin Python paketi
   models/                hareket ve ölçüm modelleri
-  simulation/            yörünge üreteci ve radar
+  simulation/            yörünge üreteçleri (sabit senaryo, rastgele manevralar) ve radar
+  datasets/              sentetik setler: üretim, etiketler, dosya biçimi, manifest, kontroller
   filters/               Kalman filtresi ve IMM
   evaluation/            ölçütler ve evre maskeleri
-  experiments/           ayar dosyasından nesne kurma, deney koşucuları
-  datasets/ learned/ realdata/ visualization/    sonraki fazlarda dolacak
+  experiments/           ayar dosyasından nesne kurma, deney ve veri akışları
+  visualization/         şekiller
+  learned/ realdata/     sonraki fazlarda dolacak
 scripts/                 komut satırı betikleri
   preliminary/           önerideki özgün betikler (Tablo 1, Şekil 1)
 tests/                   birim ve regresyon testleri
-results/                 tablolar ve şekiller
-docs/                    öneri, sunum, kavramlar, faz notları
+results/                 tablolar ve şekiller (data/: veri seti kontrolleri ve şekilleri)
+docs/                    öneri, sunum, kavramlar, veri kartı, faz notları
 ```
 
 Üretilen veri (`data/`) ve eğitilmiş modeller (`checkpoints/`) depoya girmez; kodla yeniden üretilir.

@@ -185,6 +185,8 @@ Eğitim seti gerekirse büyütülür (bkz. Faz 5, "Daha fazla veri").
 
 **Çıktılar:** `src/kalman_tracking/simulation/`, `data/synthetic/*.npz`, `docs/veri_karti.md` (veri setinin nasıl üretildiği, dağılımlar, sınırlamalar), dağılım şekilleri. `data/manifest.json`; üretim komutu `scripts/generate_data.py`.
 
+**Durum (3 Aralık):** Bu fazın işleri yapıldı: 8 set üretildi ve bütün kontroller geçti. Hız iz başına sabit olduğu için yanal ivme sınırında yeniden seçilen, dönüş hızıdır. Veri kartı `docs/veri_karti.md`, kontrol sonuçları `docs/notlar/faz-1.md` dosyasında.
+
 **Bitti ölçütü:** Bütün kontroller geçiyor; veri kartı yazıldı; veri tek komutla yeniden üretilebiliyor.
 
 ## Faz 2 — Klasik yöntemler ve değerlendirme altyapısı (1 hafta)
@@ -363,7 +365,7 @@ Fazlar sırayla yapılır; bir faz "bitti" ölçütünü sağlamadan sonrakine g
 
 - **Bilgisayar:** Modeller küçük (on binlerce parametre). Dizüstü bilgisayarın işlemcisi yeter; bir eğitim için yaklaşık 10–40 dakika tahmin ediyorum (ölçülmedi, Faz 3'te netleşir). Toplam 30–40 eğitim koşusu olacak; GPU ya da Google Colab işi hızlandırır.
 - **Bu bilgisayar:** Windows 11, Python 3.12, NVIDIA RTX 4050 Laptop (6 GB). Bu modeller için yeterli; Colab'a gerek yok. ROS 2 demosu Ubuntu bilgisayarda yapılır; kod iki sistemde de çalışacak şekilde yazılır.
-- **Disk:** Sentetik veri 100 MB'ın altında. adsb.lol'dan indirilen ham gün dosyaları birkaç GB tutabilir; işlendikten sonra silinebilir.
+- **Disk:** Sentetik veri yaklaşık 130 MB (Faz 1'de ölçüldü: 129 MB). adsb.lol'dan indirilen ham gün dosyaları birkaç GB tutabilir; işlendikten sonra silinebilir.
 - **Yazılım:** Python 3.12+, PyTorch, numpy, scipy, matplotlib, pyyaml, pytest; gerçek veri için traffic, pyproj, pandas; karşılaştırma için filterpy; isteğe bağlı ROS 2.
 - **Hesaplar:** OpenSky (isteğe bağlı, başvuru gerekir). adsb.lol ve traffic örnekleri için hesap gerekmez.
 - **Okunacaklar:** KalmanNet makalesi [4] (özellikle öznitelikler ve eğitim bölümü), KalmanFormer [5], Li ve Jilkov'un CT modeli bölümü [2]. Numaralar CLAUDE.md'deki kaynak listesine göre.
