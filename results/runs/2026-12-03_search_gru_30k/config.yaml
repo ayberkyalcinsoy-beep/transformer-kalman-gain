@@ -1,0 +1,361 @@
+search:
+  name: search_gru_30k
+  description: 'Phase 3: GRU setting search with 30,000 training tracks, one seed per setting'
+  base: configs/train_gru.yaml
+  seed: 1
+  max_settings: 8
+  parallel: 3
+  settings:
+    h32_l1:
+      model:
+        network:
+          hidden_size: 32
+          layers: 1
+      training:
+        learning_rate: 0.001
+    h64_l1:
+      model:
+        network:
+          hidden_size: 64
+          layers: 1
+      training:
+        learning_rate: 0.001
+    h128_l1:
+      model:
+        network:
+          hidden_size: 128
+          layers: 1
+      training:
+        learning_rate: 0.001
+    h32_l2:
+      model:
+        network:
+          hidden_size: 32
+          layers: 2
+      training:
+        learning_rate: 0.001
+    h64_l2:
+      model:
+        network:
+          hidden_size: 64
+          layers: 2
+      training:
+        learning_rate: 0.001
+    h128_l2:
+      model:
+        network:
+          hidden_size: 128
+          layers: 2
+      training:
+        learning_rate: 0.001
+    h64_l1_lr3e-4:
+      model:
+        network:
+          hidden_size: 64
+          layers: 1
+      training:
+        learning_rate: 0.0003
+    h64_l1_lr3e-3:
+      model:
+        network:
+          hidden_size: 64
+          layers: 1
+      training:
+        learning_rate: 0.003
+trainings:
+  h32_l1:
+    name: gru_30k_h32_l1
+    description: 'Phase 3: KalmanNet-style GRU gain, K = K0 + dK, 30,000 training tracks'
+    datasets: configs/datasets.yaml
+    evaluation: configs/evaluation.yaml
+    train_set: train_30k
+    train_tracks: 30000
+    validation_set: validation
+    device: cpu
+    threads: 3
+    model:
+      base:
+        type: constant_velocity
+        accel_std_mps2: 11.6
+      features:
+        position_scale_m: 250.0
+        velocity_scale_mps: 125.0
+      network:
+        type: gru
+        hidden_size: 32
+        layers: 1
+    training:
+      batch_size: 64
+      learning_rate: 0.001
+      lr_decay:
+        factor: 0.5
+        patience: 5
+        minimum: 1.0e-05
+      grad_clip_norm: 1.0
+      min_improvement_m: 0.1
+      validation_batch_size: 1000
+      stages:
+      - piece_steps: 50
+        epochs: 10
+      - piece_steps: null
+        epochs: 300
+        patience: 20
+  h64_l1:
+    name: gru_30k_h64_l1
+    description: 'Phase 3: KalmanNet-style GRU gain, K = K0 + dK, 30,000 training tracks'
+    datasets: configs/datasets.yaml
+    evaluation: configs/evaluation.yaml
+    train_set: train_30k
+    train_tracks: 30000
+    validation_set: validation
+    device: cpu
+    threads: 3
+    model:
+      base:
+        type: constant_velocity
+        accel_std_mps2: 11.6
+      features:
+        position_scale_m: 250.0
+        velocity_scale_mps: 125.0
+      network:
+        type: gru
+        hidden_size: 64
+        layers: 1
+    training:
+      batch_size: 64
+      learning_rate: 0.001
+      lr_decay:
+        factor: 0.5
+        patience: 5
+        minimum: 1.0e-05
+      grad_clip_norm: 1.0
+      min_improvement_m: 0.1
+      validation_batch_size: 1000
+      stages:
+      - piece_steps: 50
+        epochs: 10
+      - piece_steps: null
+        epochs: 300
+        patience: 20
+  h128_l1:
+    name: gru_30k_h128_l1
+    description: 'Phase 3: KalmanNet-style GRU gain, K = K0 + dK, 30,000 training tracks'
+    datasets: configs/datasets.yaml
+    evaluation: configs/evaluation.yaml
+    train_set: train_30k
+    train_tracks: 30000
+    validation_set: validation
+    device: cpu
+    threads: 3
+    model:
+      base:
+        type: constant_velocity
+        accel_std_mps2: 11.6
+      features:
+        position_scale_m: 250.0
+        velocity_scale_mps: 125.0
+      network:
+        type: gru
+        hidden_size: 128
+        layers: 1
+    training:
+      batch_size: 64
+      learning_rate: 0.001
+      lr_decay:
+        factor: 0.5
+        patience: 5
+        minimum: 1.0e-05
+      grad_clip_norm: 1.0
+      min_improvement_m: 0.1
+      validation_batch_size: 1000
+      stages:
+      - piece_steps: 50
+        epochs: 10
+      - piece_steps: null
+        epochs: 300
+        patience: 20
+  h32_l2:
+    name: gru_30k_h32_l2
+    description: 'Phase 3: KalmanNet-style GRU gain, K = K0 + dK, 30,000 training tracks'
+    datasets: configs/datasets.yaml
+    evaluation: configs/evaluation.yaml
+    train_set: train_30k
+    train_tracks: 30000
+    validation_set: validation
+    device: cpu
+    threads: 3
+    model:
+      base:
+        type: constant_velocity
+        accel_std_mps2: 11.6
+      features:
+        position_scale_m: 250.0
+        velocity_scale_mps: 125.0
+      network:
+        type: gru
+        hidden_size: 32
+        layers: 2
+    training:
+      batch_size: 64
+      learning_rate: 0.001
+      lr_decay:
+        factor: 0.5
+        patience: 5
+        minimum: 1.0e-05
+      grad_clip_norm: 1.0
+      min_improvement_m: 0.1
+      validation_batch_size: 1000
+      stages:
+      - piece_steps: 50
+        epochs: 10
+      - piece_steps: null
+        epochs: 300
+        patience: 20
+  h64_l2:
+    name: gru_30k_h64_l2
+    description: 'Phase 3: KalmanNet-style GRU gain, K = K0 + dK, 30,000 training tracks'
+    datasets: configs/datasets.yaml
+    evaluation: configs/evaluation.yaml
+    train_set: train_30k
+    train_tracks: 30000
+    validation_set: validation
+    device: cpu
+    threads: 3
+    model:
+      base:
+        type: constant_velocity
+        accel_std_mps2: 11.6
+      features:
+        position_scale_m: 250.0
+        velocity_scale_mps: 125.0
+      network:
+        type: gru
+        hidden_size: 64
+        layers: 2
+    training:
+      batch_size: 64
+      learning_rate: 0.001
+      lr_decay:
+        factor: 0.5
+        patience: 5
+        minimum: 1.0e-05
+      grad_clip_norm: 1.0
+      min_improvement_m: 0.1
+      validation_batch_size: 1000
+      stages:
+      - piece_steps: 50
+        epochs: 10
+      - piece_steps: null
+        epochs: 300
+        patience: 20
+  h128_l2:
+    name: gru_30k_h128_l2
+    description: 'Phase 3: KalmanNet-style GRU gain, K = K0 + dK, 30,000 training tracks'
+    datasets: configs/datasets.yaml
+    evaluation: configs/evaluation.yaml
+    train_set: train_30k
+    train_tracks: 30000
+    validation_set: validation
+    device: cpu
+    threads: 3
+    model:
+      base:
+        type: constant_velocity
+        accel_std_mps2: 11.6
+      features:
+        position_scale_m: 250.0
+        velocity_scale_mps: 125.0
+      network:
+        type: gru
+        hidden_size: 128
+        layers: 2
+    training:
+      batch_size: 64
+      learning_rate: 0.001
+      lr_decay:
+        factor: 0.5
+        patience: 5
+        minimum: 1.0e-05
+      grad_clip_norm: 1.0
+      min_improvement_m: 0.1
+      validation_batch_size: 1000
+      stages:
+      - piece_steps: 50
+        epochs: 10
+      - piece_steps: null
+        epochs: 300
+        patience: 20
+  h64_l1_lr3e-4:
+    name: gru_30k_h64_l1_lr3e-4
+    description: 'Phase 3: KalmanNet-style GRU gain, K = K0 + dK, 30,000 training tracks'
+    datasets: configs/datasets.yaml
+    evaluation: configs/evaluation.yaml
+    train_set: train_30k
+    train_tracks: 30000
+    validation_set: validation
+    device: cpu
+    threads: 3
+    model:
+      base:
+        type: constant_velocity
+        accel_std_mps2: 11.6
+      features:
+        position_scale_m: 250.0
+        velocity_scale_mps: 125.0
+      network:
+        type: gru
+        hidden_size: 64
+        layers: 1
+    training:
+      batch_size: 64
+      learning_rate: 0.0003
+      lr_decay:
+        factor: 0.5
+        patience: 5
+        minimum: 1.0e-05
+      grad_clip_norm: 1.0
+      min_improvement_m: 0.1
+      validation_batch_size: 1000
+      stages:
+      - piece_steps: 50
+        epochs: 10
+      - piece_steps: null
+        epochs: 300
+        patience: 20
+  h64_l1_lr3e-3:
+    name: gru_30k_h64_l1_lr3e-3
+    description: 'Phase 3: KalmanNet-style GRU gain, K = K0 + dK, 30,000 training tracks'
+    datasets: configs/datasets.yaml
+    evaluation: configs/evaluation.yaml
+    train_set: train_30k
+    train_tracks: 30000
+    validation_set: validation
+    device: cpu
+    threads: 3
+    model:
+      base:
+        type: constant_velocity
+        accel_std_mps2: 11.6
+      features:
+        position_scale_m: 250.0
+        velocity_scale_mps: 125.0
+      network:
+        type: gru
+        hidden_size: 64
+        layers: 1
+    training:
+      batch_size: 64
+      learning_rate: 0.003
+      lr_decay:
+        factor: 0.5
+        patience: 5
+        minimum: 1.0e-05
+      grad_clip_norm: 1.0
+      min_improvement_m: 0.1
+      validation_batch_size: 1000
+      stages:
+      - piece_steps: 50
+        epochs: 10
+      - piece_steps: null
+        epochs: 300
+        patience: 20

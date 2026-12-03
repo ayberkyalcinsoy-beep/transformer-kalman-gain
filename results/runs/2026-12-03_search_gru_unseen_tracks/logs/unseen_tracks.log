@@ -1,0 +1,13 @@
+training tracks: 10000, unseen tracks: 20000 (train_30k a64828ae23bc)
+K0: training tracks 233.68 m, unseen 233.34 m, validation 233.99 m
+
+| Setting | Validation RMSE (m) | Unseen tracks RMSE (m) | Training tracks RMSE (m) | Memorization, validation (m) | Memorization, unseen tracks (m) |
+|---|---|---|---|---|---|
+| h32_l1 | 182.3 | 181.4 | 179.7 | +2.3 | +2.1 |
+| h64_l1 | 177.2 | 176.6 | 172.4 | +4.6 | +4.5 |
+| h128_l1 | 174.2 | 173.9 | 166.8 | +7.1 | +7.4 |
+| h32_l2 | 180.8 | 179.8 | 177.6 | +2.9 | +2.5 |
+| h64_l2 | 175.4 | 174.6 | 170.1 | +4.9 | +4.8 |
+| h128_l2 | 174.9 | 173.9 | 166.0 | +8.6 | +8.2 |
+| h64_l1_lr3e-4 | 182.7 | 181.9 | 180.0 | +2.4 | +2.2 |
+| h64_l1_lr3e-3 (selected) | 172.7 | 172.1 | 165.9 | +6.5 | +6.5 |

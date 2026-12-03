@@ -1,0 +1,103 @@
+{
+  "unseen_tracks": {
+    "set": "train_30k",
+    "sha256": "a64828ae23bcab4d8c6d238c0b756b0c48d323baa031e95417729b5eb6ea97e5",
+    "first": 10000,
+    "last": 29999
+  },
+  "before": {
+    "train": 233.67896867289477,
+    "unseen": 233.34497518861446,
+    "validation": 233.99016697161827
+  },
+  "settings": [
+    {
+      "key": "h32_l1",
+      "run": "2026-12-03_gru_h32_l1_seed1",
+      "rmse_after_burn_in_m": {
+        "train": 179.67195658973168,
+        "unseen": 181.4079053555637,
+        "validation": 182.32581200972191
+      },
+      "memorization_validation_m": 2.3426571212667398,
+      "memorization_unseen_m": 2.069942250112348
+    },
+    {
+      "key": "h64_l1",
+      "run": "2026-12-03_gru_h64_l1_seed1",
+      "rmse_after_burn_in_m": {
+        "train": 172.38064155164983,
+        "unseen": 176.5739312405903,
+        "validation": 177.2488870399414
+      },
+      "memorization_validation_m": 4.557047189568067,
+      "memorization_unseen_m": 4.5272831732207806
+    },
+    {
+      "key": "h128_l1",
+      "run": "2026-12-03_gru_h128_l1_seed1",
+      "rmse_after_burn_in_m": {
+        "train": 166.82868423558097,
+        "unseen": 173.93128044552398,
+        "validation": 174.21932071224055
+      },
+      "memorization_validation_m": 7.079438177936083,
+      "memorization_unseen_m": 7.436589694223329
+    },
+    {
+      "key": "h32_l2",
+      "run": "2026-12-03_gru_h32_l2_seed1",
+      "rmse_after_burn_in_m": {
+        "train": 177.64179595766672,
+        "unseen": 179.8331841453915,
+        "validation": 180.8300363930771
+      },
+      "memorization_validation_m": 2.877042136686896,
+      "memorization_unseen_m": 2.5253816720050963
+    },
+    {
+      "key": "h64_l2",
+      "run": "2026-12-03_gru_h64_l2_seed1",
+      "rmse_after_burn_in_m": {
+        "train": 170.13526481768378,
+        "unseen": 174.63833166002814,
+        "validation": 175.35446973361735
+      },
+      "memorization_validation_m": 4.908006617210077,
+      "memorization_unseen_m": 4.83706032662468
+    },
+    {
+      "key": "h128_l2",
+      "run": "2026-12-03_gru_h128_l2_seed1",
+      "rmse_after_burn_in_m": {
+        "train": 165.98139056802415,
+        "unseen": 173.86611059581168,
+        "validation": 174.85981318639065
+      },
+      "memorization_validation_m": 8.567224319643003,
+      "memorization_unseen_m": 8.218713512067836
+    },
+    {
+      "key": "h64_l1_lr3e-4",
+      "run": "2026-12-03_gru_h64_l1_lr3e-4_seed1",
+      "rmse_after_burn_in_m": {
+        "train": 179.9627723330572,
+        "unseen": 181.86289190861456,
+        "validation": 182.6695008697986
+      },
+      "memorization_validation_m": 2.395530238017926,
+      "memorization_unseen_m": 2.234113059837682
+    },
+    {
+      "key": "h64_l1_lr3e-3",
+      "run": "2026-12-03_gru_h64_l1_lr3e-3_seed1",
+      "rmse_after_burn_in_m": {
+        "train": 165.89441023719596,
+        "unseen": 172.07807465934604,
+        "validation": 172.74008722589963
+      },
+      "memorization_validation_m": 6.534478689980176,
+      "memorization_unseen_m": 6.517657906430401
+    }
+  ]
+}

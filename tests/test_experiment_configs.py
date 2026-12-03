@@ -2,10 +2,11 @@
 tuning run selected."""
 
 import re
+from pathlib import Path
 
 import pytest
 
-from kalman_tracking.experiments.config import load_yaml
+from kalman_tracking.experiments.config import load_yaml, merge_specs
 from kalman_tracking.experiments.evaluate import EvaluationSettings
 from kalman_tracking.experiments.factory import build_trackers
 from kalman_tracking.experiments.search import search_configs
@@ -62,6 +63,21 @@ def test_learned_filters_train_on_30000_tracks_that_start_with_the_train_set(rep
     datasets = load_yaml(repo_root / "configs" / "datasets.yaml")["sets"]
     assert datasets["train_30k"] == {"extends": "train", "tracks": 30000}
     assert datasets["train"]["tracks"] == 10000
+
+
+def test_trained_setting_is_the_one_the_search_selected(repo_root):
+    """The seeds train the config that the 30,000-track search trained for the setting it
+    selected on the validation set; only the run name differs."""
+    training = load_yaml(repo_root / "configs" / "train_gru.yaml")
+    selected = load_yaml(repo_root / training["selected_in"])
+    search = load_yaml(repo_root / Path(training["selected_in"]).parent / "config.yaml")
+    searched = search["trainings"][selected["setting"]]
+    assert searched["name"] == f"{training['name']}_{selected['setting']}"
+    ignored = {"name", "selected_in"}
+    assert {key: value for key, value in training.items() if key not in ignored} == {
+        key: value for key, value in searched.items() if key not in ignored}
+    changes = {key: value for key, value in selected.items() if key != "setting"}
+    assert merge_specs(training, changes) == training
 
 
 def test_gru_comparison_uses_the_baselines_and_the_trained_models(repo_root, baselines,

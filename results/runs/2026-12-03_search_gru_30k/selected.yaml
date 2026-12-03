@@ -1,0 +1,7 @@
+setting: h128_l1
+model:
+  network:
+    hidden_size: 128
+    layers: 1
+training:
+  learning_rate: 0.001

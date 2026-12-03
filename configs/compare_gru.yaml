@@ -40,13 +40,13 @@ methods:   # figures colour the methods in this order
       - [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
   "GRU, seed 1":
     type: learned_gain
-    checkpoint: checkpoints/2026-12-04_gru_30k_seed1/model.pt
+    checkpoint: checkpoints/2026-12-03_gru_30k_seed1/model.pt
   "GRU, seed 2":
     type: learned_gain
-    checkpoint: checkpoints/2026-12-04_gru_30k_seed2/model.pt
+    checkpoint: checkpoints/2026-12-03_gru_30k_seed2/model.pt
   "GRU, seed 3":
     type: learned_gain
-    checkpoint: checkpoints/2026-12-04_gru_30k_seed3/model.pt
+    checkpoint: checkpoints/2026-12-03_gru_30k_seed3/model.pt
 
 groups:    # mean, smallest and largest score over the seeds
   "GRU (3 seeds)": ["GRU, seed 1", "GRU, seed 2", "GRU, seed 3"]
