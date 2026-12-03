@@ -271,7 +271,7 @@ class BankResult:
         return {name: self.best.params[name] for name in self.grid}
 
 
-def _imm_grid(grid_config: Mapping[str, Any], n_rates: int) -> dict[str, list[Any]]:
+def imm_grid(grid_config: Mapping[str, Any], n_rates: int) -> dict[str, list[Any]]:
     """The search grid of a bank: shared settings plus one rate parameter per rate."""
     where = "imm.grid"
     rates = grid_values(require(grid_config, "turn_rate_dps", where))
@@ -293,7 +293,7 @@ def _imm_grid(grid_config: Mapping[str, Any], n_rates: int) -> dict[str, list[An
 _NUMERIC = ("cv_accel_std_mps2", "ct_accel_std_mps2", "straight_sojourn_s", "turn_sojourn_s")
 
 
-def _start_params(start: Mapping[str, Any], n_rates: int) -> Params:
+def start_params(start: Mapping[str, Any], n_rates: int) -> Params:
     """A start from the config, where `turn_rate_dps` lists the rates of the bank."""
     params = {
         key: float(value) if key in _NUMERIC else value
@@ -335,7 +335,7 @@ def search_imm_bank(
         search = coordinate_search(
             lambda params: objective(imm_spec(params, n_rates)),
             grid,
-            _start_params(start, n_rates),
+            start_params(start, n_rates),
             OBJECTIVE,
             valid=rates_increase,
             max_sweeps=max_sweeps,
@@ -417,7 +417,7 @@ def run_tuning(
         banks[name] = search_imm_bank(
             objective,
             n_rates,
-            _imm_grid(grid_config, n_rates),
+            imm_grid(grid_config, n_rates),
             require(bank, "starts", f"imm.banks.{name}"),
             max_sweeps,
             say,

@@ -1,0 +1,85 @@
+# Baseline table of Phase 2: the classical methods on the validation set and Test-E.
+# Run with: python scripts/evaluate.py --config configs/baselines.yaml
+# The tuned methods are copied from the tuning run named in `tuned_in`;
+# tests/test_experiment_configs.py checks that they are the same.
+
+name: baselines
+description: "Phase 2: classical methods with tuned settings, on validation and Test-E"
+datasets: configs/datasets.yaml
+evaluation: configs/evaluation.yaml
+sets: [validation, test_e]
+tuned_in: results/runs/2026-12-03_tuning_2/selected.yaml
+
+methods:   # figures colour the methods in this order
+  "KF, low q":                     # the proposal's Table 1
+    type: kalman
+    motion: {type: constant_velocity, accel_std_mps2: 0.5}
+  "KF, high q":                    # the proposal's Table 1
+    type: kalman
+    motion: {type: constant_velocity, accel_std_mps2: 6.0}
+  "KF, best q":                    # tuned on validation
+    type: kalman
+    motion: {type: constant_velocity, accel_std_mps2: 11.6}
+  "IMM, 2 CV modes (proposal)":    # the proposal's Table 1; per-step matrix for T = 2 s
+    type: imm
+    modes:
+      - {type: constant_velocity, accel_std_mps2: 0.05}
+      - {type: constant_velocity, accel_std_mps2: 8.0}
+    transition_matrix: [[0.98, 0.02], [0.05, 0.95]]
+    initial_mode_probabilities: [0.95, 0.05]
+  "IMM, CV + CT (3 modes)":        # tuned on validation; a turn mode always ends in CV
+    type: imm
+    modes:
+      - {type: constant_velocity, accel_std_mps2: 0.002}
+      - {type: coordinated_turn, turn_rate_dps: 4.0, accel_std_mps2: 2.0}
+      - {type: coordinated_turn, turn_rate_dps: -4.0, accel_std_mps2: 2.0}
+    sojourn_s: [80.0, 20.0, 20.0]
+    exit_probabilities:
+      - [0.0, 0.5, 0.5]
+      - [1.0, 0.0, 0.0]
+      - [1.0, 0.0, 0.0]
+  "IMM, CV + CT (5 modes)":        # tuned on validation
+    type: imm
+    modes:
+      - {type: constant_velocity, accel_std_mps2: 0.002}
+      - {type: coordinated_turn, turn_rate_dps: 2.5, accel_std_mps2: 1.0}
+      - {type: coordinated_turn, turn_rate_dps: -2.5, accel_std_mps2: 1.0}
+      - {type: coordinated_turn, turn_rate_dps: 4.5, accel_std_mps2: 1.0}
+      - {type: coordinated_turn, turn_rate_dps: -4.5, accel_std_mps2: 1.0}
+    sojourn_s: [80.0, 20.0, 20.0, 20.0, 20.0]
+    exit_probabilities:
+      - [0.0, 0.25, 0.25, 0.25, 0.25]
+      - [1.0, 0.0, 0.0, 0.0, 0.0]
+      - [1.0, 0.0, 0.0, 0.0, 0.0]
+      - [1.0, 0.0, 0.0, 0.0, 0.0]
+      - [1.0, 0.0, 0.0, 0.0, 0.0]
+  "IMM, CV + CT (7 modes)":        # tuned on validation; the lowest validation RMSE of the IMMs
+    type: imm
+    modes:
+      - {type: constant_velocity, accel_std_mps2: 0.002}
+      - {type: coordinated_turn, turn_rate_dps: 2.0, accel_std_mps2: 1.0}
+      - {type: coordinated_turn, turn_rate_dps: -2.0, accel_std_mps2: 1.0}
+      - {type: coordinated_turn, turn_rate_dps: 3.5, accel_std_mps2: 1.0}
+      - {type: coordinated_turn, turn_rate_dps: -3.5, accel_std_mps2: 1.0}
+      - {type: coordinated_turn, turn_rate_dps: 4.5, accel_std_mps2: 1.0}
+      - {type: coordinated_turn, turn_rate_dps: -4.5, accel_std_mps2: 1.0}
+    sojourn_s: [80.0, 40.0, 40.0, 40.0, 40.0, 40.0, 40.0]
+    exit_probabilities:            # CV ends in any of the six turn modes, 1/6 each
+      - [0.0, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666,
+         0.16666666666666666, 0.16666666666666666, 0.16666666666666666]
+      - [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+      - [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+      - [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+      - [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+      - [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+      - [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+
+# Paired differences, RMSE of the first minus the second, on the same tracks.
+comparisons:
+  - ["IMM, CV + CT (7 modes)", "KF, low q"]      # the done criterion of Phase 2
+  - ["IMM, CV + CT (7 modes)", "KF, high q"]     # the done criterion of Phase 2
+  - ["IMM, CV + CT (7 modes)", "KF, best q"]
+  - ["IMM, CV + CT (7 modes)", "IMM, 2 CV modes (proposal)"]
+  - ["IMM, CV + CT (5 modes)", "IMM, CV + CT (3 modes)"]   # does a second turn rate help?
+  - ["IMM, CV + CT (7 modes)", "IMM, CV + CT (5 modes)"]   # and a third?
+  - ["KF, best q", "KF, high q"]                 # what tuning q is worth
