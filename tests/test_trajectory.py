@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 
 from kalman_tracking.simulation import FixedScenarioGenerator, Segment, Turn, simulate_segments
+from kalman_tracking.simulation.reference import integrate_midpoint
 from kalman_tracking.state import POSITION, VELOCITY
 
 PRELIMINARY = [Segment(60.0), Segment(60.0), Segment(60.0, 3.0), Segment(90.0)]
@@ -17,26 +18,6 @@ SEVERAL_TURNS = [
 ]
 
 
-def integrate_midpoint(segments, speed_mps, dt_s, substep_s=0.01):
-    """Independent reference: small steps, each flown along the heading at its midpoint."""
-    bounds = np.cumsum([segment.duration_s for segment in segments])
-    rates = np.deg2rad([segment.turn_rate_dps for segment in segments])
-    per_sample = int(round(dt_s / substep_s))
-    x = y = heading = t = 0.0
-    positions = [(x, y)]
-    for _ in range(int(round(bounds[-1] / dt_s))):
-        for _ in range(per_sample):
-            middle_time = t + 0.5 * substep_s
-            index = min(int(np.searchsorted(bounds, middle_time, side="right")), len(segments) - 1)
-            middle_heading = heading + 0.5 * rates[index] * substep_s
-            x += speed_mps * np.cos(middle_heading) * substep_s
-            y += speed_mps * np.sin(middle_heading) * substep_s
-            heading += rates[index] * substep_s
-            t += substep_s
-        positions.append((x, y))
-    return np.array(positions)
-
-
 @pytest.mark.parametrize(
     ("segments", "speed_mps"),
     [
@@ -47,10 +28,36 @@ def integrate_midpoint(segments, speed_mps, dt_s, substep_s=0.01):
     ],
 )
 def test_matches_independent_numerical_integration(segments, speed_mps):
-    trajectory = simulate_segments(segments, speed_mps, dt_s=2.0)
-    reference = integrate_midpoint(segments, speed_mps, dt_s=2.0)
+    start, heading = (12000.0, -3000.0), 37.0
+    trajectory = simulate_segments(segments, speed_mps, 2.0, start, heading)
+    reference = integrate_midpoint(segments, speed_mps, trajectory.times, start, heading)
     gap = np.linalg.norm(trajectory.states[:, POSITION] - reference, axis=1)
     assert gap.max() < 0.01  # 1 cm; the radar noise is 250 m
+
+
+def test_reference_integration_converges_at_second_order():
+    """The reference is a genuine numerical method: halving its step quarters its error."""
+    segments = [Segment(30.0, 5.0)]
+    trajectory = simulate_segments(segments, 250.0, 2.0)
+    errors = [
+        np.abs(
+            integrate_midpoint(segments, 250.0, trajectory.times, max_step_s=step)
+            - trajectory.states[:, POSITION]
+        ).max()
+        for step in (0.4, 0.2)
+    ]
+    assert errors[0] / errors[1] == pytest.approx(4.0, rel=0.02)
+
+
+def test_reference_integration_rejects_invalid_input():
+    with pytest.raises(ValueError):
+        integrate_midpoint([], 100.0, np.array([0.0]))
+    with pytest.raises(ValueError):
+        integrate_midpoint([Segment(10.0)], 100.0, np.array([0.0]), max_step_s=0.0)
+    with pytest.raises(ValueError):
+        integrate_midpoint([Segment(10.0)], 100.0, np.array([12.0]))
+    with pytest.raises(ValueError):
+        integrate_midpoint([Segment(10.0)], 100.0, np.array([-1.0]))
 
 
 def test_straight_flight_is_a_line():

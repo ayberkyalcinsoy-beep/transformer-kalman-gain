@@ -1,18 +1,25 @@
 """Configuration loading, registries and the composition root."""
 
+import dataclasses
+
 import numpy as np
 import pytest
 
-from kalman_tracking.experiments.config import ConfigError, load_yaml
+from kalman_tracking.datasets import simulate_track_set
+from kalman_tracking.experiments.config import ConfigError, load_yaml, merge_specs
 from kalman_tracking.experiments.factory import (
     ESTIMATORS,
     MEASUREMENT_MODELS,
     MOTION_MODELS,
+    TRAJECTORY_GENERATORS,
+    build_dataset_specs,
     build_preliminary_experiment,
 )
 from kalman_tracking.experiments.registry import Registry
 from kalman_tracking.filters import InteractingMultipleModel, KalmanFilter
 from kalman_tracking.models import ConstantVelocity
+from kalman_tracking.simulation import RandomManeuverGenerator
+from kalman_tracking.simulation.maneuvers import STANDARD_GRAVITY_MPS2
 
 
 def test_registry_builds_the_named_type():
@@ -88,3 +95,75 @@ def test_config_file_must_be_a_mapping(tmp_path):
     path.write_text("- 1\n- 2\n", encoding="utf-8")
     with pytest.raises(ConfigError, match="must be a mapping"):
         load_yaml(path)
+
+
+def test_random_maneuver_generator_is_built_from_its_config(datasets_config):
+    settings = datasets_config["defaults"]["generator"]
+    generator = TRAJECTORY_GENERATORS.build(settings, sampling_interval_s=2.0)
+    assert isinstance(generator, RandomManeuverGenerator)
+    assert generator.max_lateral_accel_mps2 == pytest.approx(2.0 * STANDARD_GRAVITY_MPS2)
+
+
+def test_dataset_specs_follow_the_plan(datasets_config):
+    specs = build_dataset_specs(datasets_config)
+    sizes = {name: spec.n_tracks for name, spec in specs.items()}
+    assert sizes == {
+        "train": 10000,
+        "validation": 1000,
+        "test_a": 1000,
+        "test_b": 1000,
+        "test_c_sigma125": 500,
+        "test_c_sigma500": 500,
+        "test_d": 500,
+        "test_e": 300,
+    }
+    assert len({spec.seed for spec in specs.values()}) == len(specs)
+    merged = {name: spec.metadata["spec"] for name, spec in specs.items()}
+    assert all(spec.metadata["version"] == "v1" for spec in specs.values())
+    assert merged["test_b"]["generator"]["turn_rate_dps"] == [5.0, 8.0]
+    assert merged["test_b"]["generator"]["max_lateral_accel_g"] == 3.0
+    assert merged["test_b"]["generator"]["speed_mps"] == [100.0, 250.0]  # from the defaults
+    assert merged["test_c_sigma125"]["radar"] == {"type": "position", "noise_std_m": 125.0}
+    assert merged["test_c_sigma500"]["radar"]["noise_std_m"] == 500.0
+    assert merged["test_e"]["generator"]["type"] == "fixed"
+    assert "duration_s" not in merged["test_e"]["generator"]  # a new type replaces the section
+    assert specs["test_e"].rng_mode == "sequential" and specs["train"].rng_mode == "per_track"
+    steps = {
+        name: simulate_track_set(dataclasses.replace(specs[name], n_tracks=2)).n_steps
+        for name in ("train", "test_d", "test_e")
+    }
+    assert steps == {"train": 150, "test_d": 75, "test_e": 135}
+
+
+def test_merge_specs_merges_sections_and_replaces_a_changed_type():
+    base = {
+        "tracks": 1000,
+        "generator": {"type": "random", "a": 1, "b": {"c": 2}},
+        "radar": {"type": "position", "noise_std_m": 250.0},
+    }
+    override = {"tracks": 5, "generator": {"b": {"d": 3}}, "radar": {"noise_std_m": 125.0}}
+    assert merge_specs(base, override) == {
+        "tracks": 5,
+        "generator": {"type": "random", "a": 1, "b": {"c": 2, "d": 3}},
+        "radar": {"type": "position", "noise_std_m": 125.0},
+    }
+    replaced = merge_specs(base, {"generator": {"type": "fixed", "speed_mps": 110.0}})
+    assert replaced["generator"] == {"type": "fixed", "speed_mps": 110.0}
+    assert base["generator"]["b"] == {"c": 2}  # the inputs are not modified
+
+
+def test_dataset_config_mistakes_are_reported(datasets_config):
+    def build(sets):
+        return build_dataset_specs({**datasets_config, "sets": sets})
+
+    with pytest.raises(ConfigError, match="use the same seed 1"):
+        build({"a": {"seed": 1}, "b": {"seed": 1}})
+    with pytest.raises(ConfigError, match="missing 'seed' in set 'a'"):
+        build({"a": None})
+    with pytest.raises(ConfigError, match="set 'a': .*deg/s"):
+        build({"a": {"seed": 1, "generator": {"turn_rate_dps": [5.0, 8.0]}}})
+    with pytest.raises(ConfigError, match="unknown trajectory generator 'teleport'"):
+        build({"a": {"seed": 1, "generator": {"type": "teleport"}}})
+    without_version = {k: v for k, v in datasets_config.items() if k != "version"}
+    with pytest.raises(ConfigError, match="missing 'version'"):
+        build_dataset_specs(without_version)

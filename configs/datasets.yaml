@@ -1,0 +1,97 @@
+# Synthetic datasets of Phase 1 (PLAN.md, "Faz 1 - Sentetik veri seti").
+# Generate:  python scripts/generate_data.py      Check:  python scripts/check_data.py
+#
+# Every set is `defaults` merged with its own entries. Sets are frozen once generated: a
+# change of content needs a new `version`, which writes to a new folder.
+version: v1
+output_dir: data/synthetic          # files go to <output_dir>/<version>/<set>.npz
+manifest: data/manifest.json
+results_dir: results/data           # checks.json, summary.json and the figures of the data card
+
+defaults:
+  tracks: 1000
+  sampling_interval_s: 2.0          # radar update interval T
+  post_turn_window_s: 30.0          # steps up to 30 s after a turn are labelled post_turn
+  rng_mode: per_track               # every track has its own random streams
+  generator:
+    type: random_maneuver
+    duration_s: 300.0               # 150 steps of 2 s
+    speed_mps: [100.0, 250.0]       # one speed per track
+    turn_rate_dps: [1.0, 5.0]       # one rate per turn
+    turn_duration_s: [10.0, 60.0]
+    first_leg_s: [30.0, 60.0]       # the first turn starts 30-60 s after the start
+    straight_leg_s: [20.0, 80.0]    # straight legs between turns
+    straight_only_probability: 0.1  # about 10 % of the tracks have no turn
+    max_lateral_accel_g: 2.0        # speed x turn rate stays within 2 g
+    initial_range_m: [20000.0, 150000.0]   # start distance from the radar at the origin
+  radar: {type: position, noise_std_m: 250.0}
+
+sets:
+  train:                            # nested subsets for RQ3: its first 1,000 and 3,000 tracks
+    seed: 101
+    tracks: 10000
+  validation:
+    seed: 102
+  test_a:                           # main test set, same distribution as training
+    seed: 103
+  test_b:                           # fast turns, not seen in training
+    seed: 104
+    generator: {turn_rate_dps: [5.0, 8.0], max_lateral_accel_g: 3.0}
+  test_c_sigma125:                  # lower measurement noise
+    seed: 105
+    tracks: 500
+    radar: {noise_std_m: 125.0}
+  test_c_sigma500:                  # higher measurement noise
+    seed: 106
+    tracks: 500
+    radar: {noise_std_m: 500.0}
+  test_d:                           # sparse measurements: same 300 s, a measurement every 4 s
+    seed: 107
+    tracks: 500
+    sampling_interval_s: 4.0
+  test_e:
+    # The 180-degree turn of the proposal's preliminary simulation (Table 1): 300 runs with
+    # the same noise draws as configs/preliminary.yaml (seed 42, drawn in run order). The
+    # track starts 50 km south of the radar, which does not change position-only filtering.
+    seed: 42
+    tracks: 300
+    rng_mode: sequential
+    generator:
+      type: fixed
+      speed_mps: 110.0
+      initial_position_m: [0.0, -50000.0]
+      initial_heading_deg: 0.0
+      segments:
+        - {duration_s: 60.0, turn_rate_dps: 0.0}
+        - {duration_s: 60.0, turn_rate_dps: 0.0}
+        - {duration_s: 60.0, turn_rate_dps: 3.0}
+        - {duration_s: 90.0, turn_rate_dps: 0.0}
+
+# Checks run by scripts/check_data.py (PLAN.md, Faz 1: quality checks and simulator validation).
+checks:
+  reference_tolerance_m: 0.01       # closed form against the independent midpoint integration
+  turn_step_share: [0.30, 0.40]     # planned share of turn steps in the random sets
+  sigmas: 4.0                       # allowed deviation of the noise and share statistics,
+                                    # in standard errors
+  known_scenario:                   # this set must reproduce Table 1 of the proposal
+    set: test_e
+    preliminary_config: configs/preliminary.yaml
+    rtol: 1.0e-9
+  matched_model:                    # Kalman filter on tracks drawn from its own CV model
+    seed: 2026
+    tracks: 4000
+    steps: 60
+    sampling_interval_s: 2.0
+    motion: {type: constant_velocity, accel_std_mps2: 1.5}
+    radar: {type: position, noise_std_m: 250.0}
+    initial_mean: [0.0, 0.0, 150.0, 50.0]
+    initial_std: [250.0, 250.0, 20.0, 20.0]
+    alternatives:                   # filters with a wrong process noise must do worse
+      "CV, accel std 0.75": {type: constant_velocity, accel_std_mps2: 0.75}
+      "CV, accel std 3.0": {type: constant_velocity, accel_std_mps2: 3.0}
+
+# Figures of the data card, written to results_dir by scripts/check_data.py.
+figures:
+  distributions: train
+  speed_vs_turn_rate: [train, test_b]
+  example_tracks: {set: train, count: 20, seed: 0}

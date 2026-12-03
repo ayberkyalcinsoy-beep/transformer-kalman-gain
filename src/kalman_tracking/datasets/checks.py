@@ -1,0 +1,417 @@
+"""Quality checks of a synthetic track set (PLAN.md, Faz 1: "Kalite kontrolleri" and
+"Simülatörün doğrulanması").
+
+Every check returns a CheckResult that carries the measured values behind its verdict, so
+the numbers in the data card come straight from these functions.
+"""
+
+import math
+from collections import Counter
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+from typing import Any
+
+import numpy as np
+
+from kalman_tracking.datasets.labels import POST_TURN, STRAIGHT, TURN, label_phases
+from kalman_tracking.datasets.synthetic import TrackSet
+from kalman_tracking.evaluation import rmse, squared_position_error
+from kalman_tracking.filters import GaussianState, KalmanFilter
+from kalman_tracking.models import MeasurementModel, MotionModel
+from kalman_tracking.simulation import Radar
+from kalman_tracking.simulation.maneuvers import STANDARD_GRAVITY_MPS2
+from kalman_tracking.simulation.reference import integrate_midpoint
+from kalman_tracking.simulation.stochastic import simulate_linear_gaussian
+from kalman_tracking.state import POSITION
+
+
+@dataclass(frozen=True)
+class CheckResult:
+    name: str
+    passed: bool
+    details: dict[str, Any] = field(default_factory=dict)
+
+
+def check_trajectory_reference(track_set: TrackSet, tolerance_m: float = 0.01) -> CheckResult:
+    """Closed-form positions against the independent midpoint integration, for every track."""
+    times = np.concatenate([[0.0], track_set.times])
+    worst, worst_track = 0.0, -1
+    for track in range(track_set.n_tracks):
+        reference = integrate_midpoint(
+            track_set.segments.of_track(track),
+            float(track_set.speeds_mps[track]),
+            times,
+            track_set.initial_states[track, :2],
+            float(track_set.initial_headings_deg[track]),
+        )
+        stored = np.vstack([track_set.initial_states[track, :2], track_set.states[track, :, :2]])
+        gap = float(np.max(np.linalg.norm(reference - stored, axis=1)))
+        if gap > worst:
+            worst, worst_track = gap, track
+    return CheckResult(
+        "trajectory_reference",
+        worst < tolerance_m,
+        {"max_gap_m": worst, "worst_track": worst_track, "tolerance_m": tolerance_m,
+         "tracks": track_set.n_tracks},
+    )
+
+
+def check_geometry(track_set: TrackSet) -> CheckResult:
+    """Constant speed; every turn is a circle of radius speed / rate around a fixed centre;
+    heading change = rate x time; a positive rate turns left."""
+    speed = np.linalg.norm(track_set.states[..., 2:], axis=-1)
+    speed_error = float(np.max(np.abs(speed / track_set.speeds_mps[:, None] - 1.0)))
+    turns = track_set.turns
+    heading_error = centre_spread = 0.0
+    wrong_direction = checked = 0
+    for row in range(len(turns)):
+        track = int(turns.track[row])
+        first, last = int(turns.first_step[row]), int(turns.last_step[row])
+        if last <= first:
+            continue
+        rate = math.radians(float(turns.turn_rate_dps[row]))
+        position = track_set.states[track, first : last + 1, :2]
+        velocity = track_set.states[track, first : last + 1, 2:]
+        elapsed = track_set.times[first : last + 1] - track_set.times[first]
+        heading = np.unwrap(np.arctan2(velocity[:, 1], velocity[:, 0]))
+        turned = heading - heading[0] - rate * elapsed
+        heading_error = max(heading_error, float(np.max(np.abs(turned))))
+        centres = position + np.stack([-velocity[:, 1], velocity[:, 0]], axis=-1) / rate
+        spread = np.linalg.norm(centres - centres[0], axis=1)
+        centre_spread = max(centre_spread, float(np.max(spread)))
+        cross = velocity[:-1, 0] * velocity[1:, 1] - velocity[:-1, 1] * velocity[1:, 0]
+        wrong_direction += int(np.count_nonzero(np.sign(cross) != np.sign(rate)))
+        checked += 1
+    details = {
+        "max_speed_error_relative": speed_error,
+        "max_heading_error_rad": heading_error,
+        "max_turn_centre_spread_m": centre_spread,
+        "steps_turning_the_wrong_way": wrong_direction,
+        "turns_checked": checked,
+    }
+    passed = (
+        speed_error < 1e-12
+        and heading_error < 1e-9
+        and centre_spread < 1e-6
+        and wrong_direction == 0
+    )
+    return CheckResult("geometry", passed, details)
+
+
+def check_generator_limits(track_set: TrackSet, generator: Mapping[str, Any]) -> CheckResult:
+    """Every track respects the ranges of the random-maneuver generator."""
+    tolerance = 1e-9
+    max_accel = float(generator["max_lateral_accel_g"]) * STANDARD_GRAVITY_MPS2
+
+    def outside(value: float, interval: Any) -> bool:
+        return not interval[0] - tolerance <= value <= interval[1] + tolerance
+
+    problems: Counter[str] = Counter()
+    worst_accel = 0.0
+    ranges = np.linalg.norm(track_set.initial_states[:, :2], axis=1)
+    problems["speed"] = sum(outside(v, generator["speed_mps"]) for v in track_set.speeds_mps)
+    problems["initial_range"] = sum(outside(r, generator["initial_range_m"]) for r in ranges)
+    for track in range(track_set.n_tracks):
+        legs = track_set.segments.of_track(track)
+        speed = float(track_set.speeds_mps[track])
+        total = sum(leg.duration_s for leg in legs)
+        problems["total_duration"] += abs(total - generator["duration_s"]) > 1e-9 * total
+        if len(legs) == 1:
+            problems["single_leg_not_straight"] += legs[0].turn_rate_dps != 0.0
+            continue
+        problems["first_leg"] += outside(legs[0].duration_s, generator["first_leg_s"])
+        for index, leg in enumerate(legs):
+            is_last = index == len(legs) - 1
+            turning = index % 2 == 1
+            problems["legs_do_not_alternate"] += (leg.turn_rate_dps != 0.0) != turning
+            if turning:
+                rate = abs(leg.turn_rate_dps)
+                worst_accel = max(worst_accel, speed * math.radians(rate))
+                problems["turn_rate"] += outside(rate, generator["turn_rate_dps"])
+                accel = speed * math.radians(rate)
+                problems["lateral_acceleration"] += accel > max_accel * (1 + tolerance)
+                limits = generator["turn_duration_s"]
+            else:
+                limits = generator["straight_leg_s"]
+            if index > 0:
+                too_long = leg.duration_s > limits[1] + tolerance
+                too_short = not is_last and outside(leg.duration_s, limits)
+                problems["leg_duration"] += too_long or too_short
+    details = {
+        "violations": {key: int(value) for key, value in sorted(problems.items())},
+        "max_lateral_accel_mps2": worst_accel,
+        "max_lateral_accel_g": worst_accel / STANDARD_GRAVITY_MPS2,
+        "limit_g": float(generator["max_lateral_accel_g"]),
+    }
+    return CheckResult("generator_limits", sum(problems.values()) == 0, details)
+
+
+def check_turn_share(
+    track_set: TrackSet,
+    straight_only_probability: float,
+    share_range: tuple[float, float] = (0.30, 0.40),
+    sigmas: float = 4.0,
+) -> CheckResult:
+    """Share of turn steps in the planned range; shares of straight-only tracks and of left
+    turns close to their expected values (within `sigmas` binomial standard deviations)."""
+    n_tracks, n_turns = track_set.n_tracks, len(track_set.turns)
+    turn_share = float(np.mean(track_set.phases == TURN))
+    turns_per_track = np.bincount(track_set.turns.track, minlength=n_tracks)
+    straight_only = float(np.mean(turns_per_track == 0))
+    p = straight_only_probability
+    straight_only_limit = sigmas * math.sqrt(p * (1.0 - p) / n_tracks)
+    left_share = float(np.mean(track_set.turns.turn_rate_dps > 0.0)) if n_turns else 0.5
+    left_limit = sigmas * math.sqrt(0.25 / max(n_turns, 1))
+    details = {
+        "turn_step_share": turn_share,
+        "planned_turn_step_share": list(share_range),
+        "straight_only_share": straight_only,
+        "straight_only_expected": p,
+        "straight_only_allowed_deviation": straight_only_limit,
+        "left_turn_share": left_share,
+        "left_turn_allowed_deviation": left_limit,
+    }
+    passed = (
+        share_range[0] <= turn_share <= share_range[1]
+        and abs(straight_only - p) <= straight_only_limit
+        and abs(left_share - 0.5) <= left_limit
+    )
+    return CheckResult("turn_share", passed, details)
+
+
+def check_noise(track_set: TrackSet, noise_std_m: float, sigmas: float = 4.0) -> CheckResult:
+    """Measurement errors: zero mean, the configured standard deviation, no correlation
+    between the two axes or between consecutive steps (each within `sigmas` standard errors)."""
+    errors = track_set.measurements - track_set.states[..., :2]
+    flat = errors.reshape(-1, 2)
+    count = len(flat)
+    mean = flat.mean(axis=0)
+    std = flat.std(axis=0, ddof=1)
+    axis_correlation = float(np.corrcoef(flat.T)[0, 1])
+    before, after = errors[:, :-1, :].reshape(-1, 2), errors[:, 1:, :].reshape(-1, 2)
+    lag_correlation = [float(np.corrcoef(before[:, a], after[:, a])[0, 1]) for a in (0, 1)]
+    limits = {
+        "mean_m": sigmas * noise_std_m / math.sqrt(count),
+        "std_relative": sigmas / math.sqrt(2.0 * count),
+        "axis_correlation": sigmas / math.sqrt(count),
+        "lag1_correlation": sigmas / math.sqrt(len(before)),
+    }
+    details = {
+        "samples": count,
+        "mean_m": mean.tolist(),
+        "std_m": std.tolist(),
+        "expected_std_m": noise_std_m,
+        "axis_correlation": axis_correlation,
+        "lag1_correlation": lag_correlation,
+        "allowed": limits,
+    }
+    passed = (
+        bool(np.all(np.abs(mean) <= limits["mean_m"]))
+        and bool(np.all(np.abs(std / noise_std_m - 1.0) <= limits["std_relative"]))
+        and abs(axis_correlation) <= limits["axis_correlation"]
+        and all(abs(value) <= limits["lag1_correlation"] for value in lag_correlation)
+    )
+    return CheckResult("measurement_noise", passed, details)
+
+
+def check_matched_model(
+    motion: MotionModel,
+    measurement: MeasurementModel,
+    initial: GaussianState,
+    n_tracks: int,
+    n_steps: int,
+    rng: np.random.Generator,
+    alternatives: Mapping[str, MotionModel] | None = None,
+    nees_tolerance: float = 0.02,
+    step_nees_tolerance: float = 0.10,
+    rmse_tolerance: float = 0.05,
+) -> CheckResult:
+    """Matched-model test: the Kalman filter on tracks drawn from its own linear-Gaussian
+    model and measured by the simulated radar.
+
+    On such data the Kalman filter is the optimal estimator, so
+      - its normalised estimation error squared (NEES, e^T P^-1 e) averages the state
+        dimension: overall within `nees_tolerance`, at every step within
+        `step_nees_tolerance` (relative);
+      - the position RMSE it reaches at the last step is the one its covariance promises,
+        within `rmse_tolerance` (relative);
+      - filters that assume one of the `alternatives` motion models do worse.
+    A failure points to an error in the simulation, the radar or the filter.
+    """
+    truth = simulate_linear_gaussian(
+        motion, initial.mean, initial.covariance, n_tracks, n_steps, rng
+    )
+    measurements = Radar(measurement).measure(truth, rng)
+    kalman = KalmanFilter(motion, measurement)
+    estimates = np.empty_like(truth)
+    nees = np.empty((n_steps, n_tracks))
+    state = initial
+    for step in range(n_steps):
+        state, _ = kalman.update(kalman.predict(state), measurements[:, step])
+        error = state.mean - truth[:, step]
+        inverse = np.linalg.inv(state.covariance)
+        nees[step] = np.einsum("...i,...ij,...j->...", error, inverse, error)
+        estimates[:, step] = state.mean
+    dim = motion.state_dim
+    measured = math.sqrt(float(np.mean(np.sum(error[:, POSITION] ** 2, axis=1))))
+    position_variance = np.trace(state.covariance[..., POSITION, POSITION], axis1=-2, axis2=-1)
+    promised = math.sqrt(float(np.mean(position_variance)))
+    rmse_m = {"matched": rmse(squared_position_error(estimates, truth))}
+    for name, alternative in (alternatives or {}).items():
+        other = KalmanFilter(alternative, measurement).estimate(measurements, initial)
+        rmse_m[name] = rmse(squared_position_error(other, truth))
+    step_means = nees.mean(axis=1)
+    details = {
+        "tracks": n_tracks,
+        "steps": n_steps,
+        "state_dim": dim,
+        "nees_mean": float(nees.mean()),
+        "nees_step_mean_range": [float(step_means.min()), float(step_means.max())],
+        "last_step_rmse_measured_m": measured,
+        "last_step_rmse_promised_m": promised,
+        "rmse_m": rmse_m,
+        "tolerances": {
+            "nees_mean_relative": nees_tolerance,
+            "nees_step_mean_relative": step_nees_tolerance,
+            "rmse_relative": rmse_tolerance,
+        },
+    }
+    passed = (
+        abs(nees.mean() / dim - 1.0) <= nees_tolerance
+        and bool(np.all(np.abs(step_means / dim - 1.0) <= step_nees_tolerance))
+        and abs(measured / promised - 1.0) <= rmse_tolerance
+        and all(rmse_m["matched"] < value for name, value in rmse_m.items() if name != "matched")
+    )
+    return CheckResult("matched_model", passed, details)
+
+
+def check_labels(track_set: TrackSet) -> CheckResult:
+    """Per-step turn rates, phase labels and the turn table agree with the segment table."""
+    times = track_set.times
+    window = float(track_set.metadata["post_turn_window_s"])
+    turns = track_set.turns
+    mismatch: Counter[str] = Counter()
+    rows = 0
+    for track in range(track_set.n_tracks):
+        legs = track_set.segments.of_track(track)
+        windows = track_set.segments.turns_of_track(track)
+        ends = np.cumsum([leg.duration_s for leg in legs])
+        index = np.minimum(np.searchsorted(ends, times, side="left"), len(legs) - 1)
+        rates = np.array([leg.turn_rate_dps for leg in legs])[index]
+        mismatch["turn_rate"] += int(np.count_nonzero(rates != track_set.turn_rates_dps[track]))
+        labels = label_phases(times, windows, window)
+        mismatch["phase"] += int(np.count_nonzero(labels != track_set.phases[track]))
+        mine = np.flatnonzero(turns.track == track)
+        rows += len(mine)
+        if len(mine) != len(windows):
+            mismatch["turn_rows"] += 1
+            continue
+        for row, turn in zip(mine, windows, strict=True):
+            first = int(np.searchsorted(times, turn.start_s, side="right"))
+            last = int(np.searchsorted(times, turn.end_s, side="right")) - 1
+            mismatch["turn_rows"] += (
+                turns.start_s[row] != turn.start_s
+                or turns.end_s[row] != turn.end_s
+                or turns.turn_rate_dps[row] != turn.turn_rate_dps
+                or turns.first_step[row] != first
+                or turns.last_step[row] != last
+                or bool(turns.complete[row]) != (turn.end_s < times[-1] - 1e-9)
+            )
+    mismatch["turn_label_vs_rate"] = int(
+        np.count_nonzero((track_set.phases == TURN) != (track_set.turn_rates_dps != 0.0))
+    )
+    mismatch["unknown_label"] = int(
+        np.count_nonzero(~np.isin(track_set.phases, [STRAIGHT, TURN, POST_TURN]))
+    )
+    mismatch["table_rows"] = int(rows != len(turns))
+    details = {"mismatches": {key: int(value) for key, value in sorted(mismatch.items())}}
+    return CheckResult("labels", sum(mismatch.values()) == 0, details)
+
+
+def check_distinct(track_sets: Mapping[str, TrackSet]) -> CheckResult:
+    """No seed is used by two sets and no track appears twice, within a set or across sets.
+
+    A track is identified by its speed and initial state. The fixed scenario repeats one
+    trajectory on purpose, so repeats inside such a set are allowed.
+    """
+    owners: dict[int, list[str]] = {}
+    for name, track_set in track_sets.items():
+        owners.setdefault(int(track_set.metadata["seed"]), []).append(name)
+    shared_seeds = {str(seed): names for seed, names in owners.items() if len(names) > 1}
+
+    fingerprints: dict[str, set[bytes]] = {}
+    repeats_inside: dict[str, int] = {}
+    for name, track_set in track_sets.items():
+        keys = [
+            np.concatenate([[track_set.speeds_mps[i]], track_set.initial_states[i]]).tobytes()
+            for i in range(track_set.n_tracks)
+        ]
+        fingerprints[name] = set(keys)
+        fixed = track_set.metadata.get("spec", {}).get("generator", {}).get("type") == "fixed"
+        repeats_inside[name] = 0 if fixed else track_set.n_tracks - len(fingerprints[name])
+    names = list(track_sets)
+    shared_tracks = {
+        f"{a} & {b}": len(fingerprints[a] & fingerprints[b])
+        for i, a in enumerate(names)
+        for b in names[i + 1 :]
+        if fingerprints[a] & fingerprints[b]
+    }
+    details = {
+        "sets": names,
+        "shared_seeds": shared_seeds,
+        "tracks_shared_between_sets": shared_tracks,
+        "repeated_tracks_inside_sets": {k: v for k, v in repeats_inside.items() if v},
+    }
+    passed = not shared_seeds and not shared_tracks and not any(repeats_inside.values())
+    return CheckResult("distinct_sets", passed, details)
+
+
+def _spread(values: np.ndarray) -> dict[str, float]:
+    if len(values) == 0:
+        return {}
+    return {
+        "min": float(np.min(values)),
+        "mean": float(np.mean(values)),
+        "max": float(np.max(values)),
+    }
+
+
+def summarize(track_set: TrackSet) -> dict[str, Any]:
+    """Descriptive statistics of a set, for the data card."""
+    turns = track_set.turns
+    n_tracks = track_set.n_tracks
+    turns_per_track = np.bincount(turns.track, minlength=n_tracks)
+    rates = np.abs(turns.turn_rate_dps)
+    lateral_g = track_set.speeds_mps[turns.track] * np.radians(rates) / STANDARD_GRAVITY_MPS2
+    durations = (turns.end_s - turns.start_s)[turns.complete]
+    first_turn = np.array([turns.start_s[turns.track == t].min() for t in np.unique(turns.track)])
+    distance = np.linalg.norm(track_set.states[..., :2], axis=-1).min(axis=1)
+    phases = track_set.phases
+    spec = track_set.metadata.get("spec", {})
+    return {
+        "tracks": n_tracks,
+        "steps": track_set.n_steps,
+        "sampling_interval_s": float(track_set.metadata["sampling_interval_s"]),
+        "duration_s": float(track_set.times[-1]),
+        "noise_std_m": spec.get("radar", {}).get("noise_std_m"),
+        "speed_mps": _spread(track_set.speeds_mps),
+        "turns": len(turns),
+        "turns_per_track": {
+            "mean": float(turns_per_track.mean()),
+            "max": int(turns_per_track.max()),
+        },
+        "straight_only_share": float(np.mean(turns_per_track == 0)),
+        "left_turn_share": float(np.mean(turns.turn_rate_dps > 0.0)) if len(turns) else None,
+        "turn_rate_dps": _spread(rates),
+        "complete_turn_duration_s": _spread(durations),
+        "turns_cut_by_track_end": int(np.count_nonzero(~turns.complete)),
+        "lateral_accel_g": _spread(lateral_g),
+        "first_turn_start_s": _spread(first_turn),
+        "step_share": {
+            "straight": float(np.mean(phases == STRAIGHT)),
+            "turn": float(np.mean(phases == TURN)),
+            "post_turn": float(np.mean(phases == POST_TURN)),
+        },
+        "initial_range_km": _spread(np.linalg.norm(track_set.initial_states[:, :2], axis=1) / 1e3),
+        "closest_approach_to_radar_km": _spread(distance / 1e3),
+    }

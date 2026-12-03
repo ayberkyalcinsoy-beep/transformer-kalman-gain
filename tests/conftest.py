@@ -18,3 +18,8 @@ def repo_root() -> Path:
 @pytest.fixture(scope="session")
 def preliminary_config(repo_root: Path) -> dict[str, Any]:
     return load_yaml(repo_root / "configs" / "preliminary.yaml")
+
+
+@pytest.fixture(scope="session")
+def datasets_config(repo_root: Path) -> dict[str, Any]:
+    return load_yaml(repo_root / "configs" / "datasets.yaml")

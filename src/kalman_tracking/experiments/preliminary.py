@@ -1,6 +1,6 @@
 """The preliminary simulation of the proposal: one turn, Monte Carlo over the radar noise."""
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -19,6 +19,7 @@ from kalman_tracking.evaluation import (
 from kalman_tracking.filters.base import GaussianState, StateEstimator
 from kalman_tracking.simulation.generators import TrajectoryGenerator
 from kalman_tracking.simulation.radar import Radar
+from kalman_tracking.simulation.trajectory import Turn
 from kalman_tracking.types import FloatArray
 
 PHASE_LABELS = {BEFORE_TURN: "Before turn", IN_TURN: "In turn", AFTER_TURN: "After turn"}
@@ -72,23 +73,41 @@ class PreliminaryExperiment:
     recovery_threshold_factor: float
 
     def run(self) -> PreliminaryResult:
-        if self.reference_estimator not in self.estimators:
-            raise ValueError(f"unknown reference estimator '{self.reference_estimator}'")
+        """Simulate the scenario, measure it `monte_carlo_runs` times and evaluate."""
         rng = np.random.default_rng(self.seed)
         trajectory = self.generator.generate(rng)
-        if len(trajectory.turns) != 1:
-            raise ValueError(
-                f"the scenario must contain exactly one turn, found {len(trajectory.turns)}"
-            )
-        turn = trajectory.turns[0]
-
         # The state at t = 0 is the starting point; measurements arrive from the first step on.
-        times = trajectory.times[1:]
         truth = trajectory.states[1:]
         measurements = self.radar.measure(
             np.broadcast_to(truth, (self.monte_carlo_runs, *truth.shape)), rng
         )
-        initial = GaussianState(trajectory.states[0], self.initial_covariance)
+        return self.evaluate(
+            trajectory.times[1:], truth, measurements, trajectory.states[0], trajectory.turns
+        )
+
+    def evaluate(
+        self,
+        times: FloatArray,
+        truth: FloatArray,
+        measurements: FloatArray,
+        initial_state: FloatArray,
+        turns: Sequence[Turn],
+    ) -> PreliminaryResult:
+        """Run the estimators on given measurements and compute the Table 1 figures.
+
+        Args:
+            times: step times, shape (n_steps,).
+            truth: true states, shape (n_steps, 4) or (runs, n_steps, 4).
+            measurements: shape (runs, n_steps, 2).
+            initial_state: true state at t = 0, where all estimators start.
+            turns: the turns of the scenario; there must be exactly one.
+        """
+        if self.reference_estimator not in self.estimators:
+            raise ValueError(f"unknown reference estimator '{self.reference_estimator}'")
+        if len(turns) != 1:
+            raise ValueError(f"the scenario must contain exactly one turn, found {len(turns)}")
+        turn = turns[0]
+        initial = GaussianState(np.asarray(initial_state), self.initial_covariance)
 
         masks = single_turn_phases(times, turn.start_s, turn.end_s, self.burn_in_s)
         squared_errors = {
@@ -105,7 +124,7 @@ class PreliminaryExperiment:
         before_turn_rmse = phase_rmse[self.reference_estimator][BEFORE_TURN]
         threshold = self.recovery_threshold_factor * before_turn_rmse
         return PreliminaryResult(
-            monte_carlo_runs=self.monte_carlo_runs,
+            monte_carlo_runs=int(measurements.shape[0]),
             phase_rmse_m=phase_rmse,
             reference_estimator=self.reference_estimator,
             peak_error_m=peak.value_m,

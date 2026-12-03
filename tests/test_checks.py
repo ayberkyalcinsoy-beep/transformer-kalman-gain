@@ -1,0 +1,197 @@
+"""The quality checks of a track set: they pass on simulated data and catch deliberate errors."""
+
+import dataclasses
+
+import numpy as np
+import pytest
+
+from kalman_tracking.datasets import (
+    STRAIGHT,
+    TURN,
+    DatasetSpec,
+    TurnTable,
+    simulate_track_set,
+)
+from kalman_tracking.datasets.checks import (
+    check_distinct,
+    check_generator_limits,
+    check_geometry,
+    check_labels,
+    check_noise,
+    check_trajectory_reference,
+    check_turn_share,
+    summarize,
+)
+from kalman_tracking.experiments.factory import build_dataset_specs
+from kalman_tracking.simulation import FixedScenarioGenerator, Segment
+
+
+@pytest.fixture(scope="module")
+def spec(datasets_config) -> DatasetSpec:
+    return dataclasses.replace(build_dataset_specs(datasets_config)["validation"], n_tracks=120)
+
+
+@pytest.fixture(scope="module")
+def track_set(spec):
+    return simulate_track_set(spec)
+
+
+@pytest.fixture(scope="module")
+def generator_settings(spec):
+    return spec.metadata["spec"]["generator"]
+
+
+def changed(track_set, **fields):
+    return dataclasses.replace(track_set, **fields)
+
+
+def test_every_check_passes_on_simulated_data(track_set, generator_settings):
+    results = [
+        check_trajectory_reference(track_set),
+        check_geometry(track_set),
+        check_labels(track_set),
+        check_noise(track_set, 250.0),
+        check_generator_limits(track_set, generator_settings),
+        check_turn_share(track_set, 0.1),
+    ]
+    for result in results:
+        assert result.passed, (result.name, result.details)
+    assert results[0].details["max_gap_m"] < 0.001
+    assert results[1].details["turns_checked"] > 300
+
+
+def test_reference_check_catches_a_displaced_position(track_set):
+    states = track_set.states.copy()
+    states[3, 70, 0] += 0.05  # 5 cm
+    result = check_trajectory_reference(changed(track_set, states=states))
+    assert not result.passed and result.details["worst_track"] == 3
+
+
+def test_geometry_check_catches_speed_and_direction_errors(track_set):
+    states = track_set.states.copy()
+    states[0, 10, 2:] *= 1.0 + 1e-9
+    assert not check_geometry(changed(track_set, states=states)).passed
+    mirrored = dataclasses.replace(track_set.turns, turn_rate_dps=-track_set.turns.turn_rate_dps)
+    result = check_geometry(changed(track_set, turns=mirrored))
+    assert not result.passed and result.details["steps_turning_the_wrong_way"] > 0
+
+
+def test_limit_check_catches_violations(track_set, generator_settings):
+    stricter = {**generator_settings, "max_lateral_accel_g": 1.0}
+    violations = check_generator_limits(track_set, stricter).details["violations"]
+    assert violations["lateral_acceleration"] > 0
+
+    speeds = track_set.speeds_mps.copy()
+    speeds[0] = 99.0
+    result = check_generator_limits(changed(track_set, speeds_mps=speeds), generator_settings)
+    assert result.details["violations"]["speed"] == 1
+
+    segments = track_set.segments
+    track = next(t for t in range(track_set.n_tracks) if len(segments.of_track(t)) > 1)
+    durations = segments.durations_s.copy()
+    durations[segments.offsets[track]] = 20.0  # first turn earlier than 30 s
+    shorter = dataclasses.replace(segments, durations_s=durations)
+    violations = check_generator_limits(changed(track_set, segments=shorter), generator_settings)
+    assert violations.details["violations"]["first_leg"] == 1
+    assert violations.details["violations"]["total_duration"] == 1
+
+
+def test_turn_share_check_compares_with_the_planned_shares(track_set):
+    assert not check_turn_share(track_set, straight_only_probability=0.5).passed
+    assert not check_turn_share(track_set, 0.1, share_range=(0.5, 0.6)).passed
+
+
+def test_noise_check_catches_wrong_level_bias_and_correlation(track_set):
+    truth = track_set.states[..., :2]
+    errors = track_set.measurements - truth
+    assert not check_noise(track_set, 200.0).passed
+    biased = changed(track_set, measurements=track_set.measurements + np.array([30.0, 0.0]))
+    assert not check_noise(biased, 250.0).passed
+
+    mixed = np.stack([errors[..., 0], 0.6 * errors[..., 0] + 0.8 * errors[..., 1]], axis=-1)
+    result = check_noise(changed(track_set, measurements=truth + mixed), 250.0)
+    assert not result.passed and result.details["axis_correlation"] > 0.5
+
+    smoothed = errors.copy()
+    smoothed[:, 1:] = (errors[:, 1:] + errors[:, :-1]) / np.sqrt(2.0)
+    result = check_noise(changed(track_set, measurements=truth + smoothed), 250.0)
+    assert not result.passed and min(result.details["lag1_correlation"]) > 0.4
+
+
+def test_label_check_catches_inconsistencies(track_set):
+    track, step = np.argwhere(track_set.phases == TURN)[0]
+    phases = track_set.phases.copy()
+    phases[track, step] = STRAIGHT
+    mismatches = check_labels(changed(track_set, phases=phases)).details["mismatches"]
+    assert mismatches["phase"] == 1 and mismatches["turn_label_vs_rate"] == 1
+
+    rates = track_set.turn_rates_dps.copy()
+    rates[track, step] += 0.5
+    mismatches = check_labels(changed(track_set, turn_rates_dps=rates)).details["mismatches"]
+    assert mismatches["turn_rate"] == 1
+
+    phases = track_set.phases.copy()
+    phases[0, 0] = 7
+    mismatches = check_labels(changed(track_set, phases=phases)).details["mismatches"]
+    assert mismatches["unknown_label"] == 1
+
+    turns = dataclasses.replace(track_set.turns, last_step=track_set.turns.last_step + 1)
+    assert check_labels(changed(track_set, turns=turns)).details["mismatches"]["turn_rows"] > 0
+
+    keep = track_set.turns.track != track
+    names = [column.name for column in dataclasses.fields(TurnTable)]
+    columns = {name: getattr(track_set.turns, name)[keep] for name in names}
+    missing = check_labels(changed(track_set, turns=TurnTable(**columns))).details["mismatches"]
+    assert missing["turn_rows"] == 1
+
+    columns = {name: getattr(track_set.turns, name) for name in names}
+    columns["track"] = columns["track"].copy()
+    columns["track"][-1] = track_set.n_tracks  # a row that belongs to no track
+    extra = check_labels(changed(track_set, turns=TurnTable(**columns))).details["mismatches"]
+    assert extra["table_rows"] == 1
+
+
+def test_distinct_check(spec, track_set):
+    other = simulate_track_set(dataclasses.replace(spec, seed=spec.seed + 1, n_tracks=30))
+    assert check_distinct({"a": track_set, "b": other}).passed
+
+    twice = check_distinct({"a": track_set, "b": track_set})
+    assert not twice.passed
+    assert twice.details["shared_seeds"] == {str(spec.seed): ["a", "b"]}
+    assert twice.details["tracks_shared_between_sets"] == {"a & b": track_set.n_tracks}
+
+    n = track_set.n_tracks
+    repeated = changed(
+        track_set,
+        initial_states=np.repeat(track_set.initial_states[:1], n, axis=0),
+        speeds_mps=np.full(n, track_set.speeds_mps[0]),
+    )
+    result = check_distinct({"a": repeated})
+    assert not result.passed and result.details["repeated_tracks_inside_sets"] == {"a": n - 1}
+    fixed_spec = {"generator": {"type": "fixed"}}
+    fixed = changed(repeated, metadata={**repeated.metadata, "spec": fixed_spec})
+    assert check_distinct({"a": fixed}).passed  # the fixed scenario repeats its track on purpose
+
+
+def test_summary_describes_the_set(track_set):
+    summary = summarize(track_set)
+    assert (summary["tracks"], summary["steps"], summary["duration_s"]) == (120, 150, 300.0)
+    assert summary["sampling_interval_s"] == 2.0 and summary["noise_std_m"] == 250.0
+    assert 100.0 <= summary["speed_mps"]["min"] <= summary["speed_mps"]["max"] <= 250.0
+    assert summary["turns"] == len(track_set.turns)
+    assert sum(summary["step_share"].values()) == pytest.approx(1.0)
+    assert summary["lateral_accel_g"]["max"] <= 2.0
+    assert summary["first_turn_start_s"]["min"] >= 30.0
+    assert 20.0 <= summary["initial_range_km"]["min"] <= summary["initial_range_km"]["max"] <= 150.0
+
+
+def test_set_without_turns(spec):
+    generator = FixedScenarioGenerator([Segment(20.0)], 100.0, 2.0)
+    straight = simulate_track_set(
+        DatasetSpec("straight", generator, spec.radar, 2, 5, 30.0, rng_mode="sequential")
+    )
+    summary = summarize(straight)
+    assert summary["turns"] == 0 and summary["turn_rate_dps"] == {}
+    assert summary["left_turn_share"] is None and summary["straight_only_share"] == 1.0
+    assert check_geometry(straight).details["turns_checked"] == 0
+    assert check_turn_share(straight, 1.0, share_range=(0.0, 0.0)).passed

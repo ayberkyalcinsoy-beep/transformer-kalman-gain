@@ -50,6 +50,8 @@ class Trajectory:
         turn_rates_dps: turn rate flown up to each sample time, shape (n_steps + 1,). A sample
             on a segment boundary carries the rate of the segment that ends there.
         segments: the segments the trajectory was built from.
+        speed_mps: the constant speed.
+        initial_heading_deg: heading at t = 0, counter-clockwise from the x (east) axis.
 
     The arrays are read-only, so a trajectory can be shared safely.
     """
@@ -58,6 +60,8 @@ class Trajectory:
     states: FloatArray
     turn_rates_dps: FloatArray
     segments: tuple[Segment, ...]
+    speed_mps: float
+    initial_heading_deg: float
 
     @property
     def sampling_interval_s(self) -> float:
@@ -67,14 +71,19 @@ class Trajectory:
     @property
     def turns(self) -> tuple[Turn, ...]:
         """Turning segments in time order."""
-        turns = []
-        start = 0.0
-        for segment in self.segments:
-            end = start + segment.duration_s
-            if segment.turn_rate_dps != 0.0:
-                turns.append(Turn(start, end, segment.turn_rate_dps))
-            start = end
-        return tuple(turns)
+        return turn_windows(self.segments)
+
+
+def turn_windows(segments: Sequence[Segment]) -> tuple[Turn, ...]:
+    """Time windows of the turning segments of a flight that starts at t = 0."""
+    turns = []
+    start = 0.0
+    for segment in segments:
+        end = start + segment.duration_s
+        if segment.turn_rate_dps != 0.0:
+            turns.append(Turn(start, end, segment.turn_rate_dps))
+        start = end
+    return tuple(turns)
 
 
 def _arc_displacement(
@@ -151,5 +160,10 @@ def simulate_segments(
     for array in (times, states, turn_rates_dps):
         array.setflags(write=False)
     return Trajectory(
-        times=times, states=states, turn_rates_dps=turn_rates_dps, segments=segments
+        times=times,
+        states=states,
+        turn_rates_dps=turn_rates_dps,
+        segments=segments,
+        speed_mps=float(speed_mps),
+        initial_heading_deg=float(initial_heading_deg),
     )

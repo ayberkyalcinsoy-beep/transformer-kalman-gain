@@ -2,8 +2,8 @@
 
 Sub-packages:
     models         motion and measurement models
-    simulation     trajectory generators and the simulated radar
-    datasets       dataset storage and loading
+    simulation     trajectory generators, the simulated radar, reference integration
+    datasets       synthetic track sets: simulation, phase labels, storage, quality checks
     filters        classical estimators (Kalman filter, IMM)
     learned        learned-gain filters (GRU, transformer)
     evaluation     error metrics and phase masks

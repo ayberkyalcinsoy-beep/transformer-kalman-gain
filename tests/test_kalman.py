@@ -5,8 +5,12 @@ import pytest
 from scipy.linalg import solve_discrete_are
 from scipy.stats import multivariate_normal
 
+from kalman_tracking.datasets import checks
+from kalman_tracking.datasets.checks import check_matched_model
 from kalman_tracking.filters import GaussianState, KalmanFilter
 from kalman_tracking.models import ConstantVelocity, PositionMeasurement
+from kalman_tracking.simulation import Radar
+from kalman_tracking.simulation.stochastic import covariance_root, simulate_linear_gaussian
 
 DT_S = 2.0
 ACCEL_STD = 1.5
@@ -64,35 +68,71 @@ def test_batch_estimate_equals_track_by_track(kalman):
         )
 
 
-def test_filter_is_consistent_on_data_from_its_own_model(kalman, models):
-    """Matched-model test: on data drawn from the filter's own model the Kalman filter is
-    optimal, so its actual errors must agree with the covariance it computes."""
-    motion, _ = models
-    n_tracks, n_steps = 4000, 60
-    rng = np.random.default_rng(2026)
-    noise_gain = np.array([[DT_S**2 / 2, 0], [0, DT_S**2 / 2], [DT_S, 0], [0, DT_S]])
-
-    state = INITIAL_MEAN + rng.standard_normal((n_tracks, 4)) * np.sqrt(np.diag(INITIAL_COVARIANCE))
-    truth = []
-    for _ in range(n_steps):
-        acceleration = ACCEL_STD * rng.standard_normal((n_tracks, 2))
-        state = state @ motion.transition_matrix.T + acceleration @ noise_gain.T
-        truth.append(state)
-    truth = np.stack(truth, axis=1)
-    measurements = truth[..., :2] + NOISE_STD * rng.standard_normal((n_tracks, n_steps, 2))
-
-    estimate = GaussianState(INITIAL_MEAN, INITIAL_COVARIANCE)
-    nees = []  # normalised estimation error squared, per step and track
-    for step in range(n_steps):
-        estimate, _ = kalman.update(kalman.predict(estimate), measurements[:, step])
-        error = estimate.mean - truth[:, step]
-        nees.append(np.einsum("ni,ij,nj->n", error, np.linalg.inv(estimate.covariance), error))
-    nees = np.array(nees)
-
+def test_filter_is_consistent_and_best_on_data_from_its_own_model(models):
+    """Matched-model test (PLAN.md, Faz 1): on tracks drawn from the filter's own model and
+    measured by the simulated radar, the Kalman filter is the optimal estimator. Its actual
+    errors must agree with the covariance it computes, and filters that assume a different
+    process noise must do worse."""
+    motion, measurement = models
+    result = check_matched_model(
+        motion,
+        measurement,
+        GaussianState(INITIAL_MEAN, INITIAL_COVARIANCE),
+        n_tracks=4000,
+        n_steps=60,
+        rng=np.random.default_rng(2026),
+        alternatives={
+            "less process noise": ConstantVelocity(DT_S, ACCEL_STD / 2),
+            "more process noise": ConstantVelocity(DT_S, ACCEL_STD * 2),
+        },
+    )
+    assert result.passed, result.details
     # A consistent filter has an average NEES equal to the state dimension (4).
-    assert nees.mean() == pytest.approx(4.0, rel=0.02)
-    np.testing.assert_allclose(nees.mean(axis=1), 4.0, rtol=0.1)
-    # The position RMSE it actually achieves matches the one its covariance promises.
-    measured = np.sqrt(np.mean(np.sum(error[:, :2] ** 2, axis=1)))
-    promised = np.sqrt(estimate.covariance[0, 0] + estimate.covariance[1, 1])
-    assert measured == pytest.approx(promised, rel=0.05)
+    assert result.details["nees_mean"] == pytest.approx(4.0, rel=0.02)
+    low, high = result.details["nees_step_mean_range"]
+    assert 4.0 * 0.9 <= low <= high <= 4.0 * 1.1
+    # The position RMSE it achieves matches the one its covariance promises.
+    measured = result.details["last_step_rmse_measured_m"]
+    assert measured == pytest.approx(result.details["last_step_rmse_promised_m"], rel=0.05)
+    rmse_m = result.details["rmse_m"]
+    assert rmse_m["matched"] < min(rmse_m["less process noise"], rmse_m["more process noise"])
+
+
+def test_matched_model_check_fails_when_the_radar_is_noisier_than_assumed(models, monkeypatch):
+    motion, measurement = models
+    noisier = Radar(PositionMeasurement(2 * NOISE_STD))
+    monkeypatch.setattr(checks, "Radar", lambda model: noisier)
+    result = check_matched_model(
+        motion,
+        measurement,
+        GaussianState(INITIAL_MEAN, INITIAL_COVARIANCE),
+        n_tracks=500,
+        n_steps=30,
+        rng=np.random.default_rng(1),
+    )
+    assert not result.passed and result.details["nees_mean"] > 8.0
+
+
+def test_covariance_root_handles_singular_covariances():
+    process_noise = ConstantVelocity(DT_S, ACCEL_STD).process_noise
+    root = covariance_root(process_noise)
+    np.testing.assert_allclose(root @ root.T, process_noise, atol=1e-12)
+    with pytest.raises(ValueError, match="positive semi-definite"):
+        covariance_root(np.diag([1.0, -1.0]))
+
+
+def test_simulated_tracks_follow_the_model_statistics(models):
+    motion, _ = models
+    n_tracks = 20000
+    states = simulate_linear_gaussian(
+        motion, INITIAL_MEAN, INITIAL_COVARIANCE, n_tracks, 2, np.random.default_rng(3)
+    )
+    transition = motion.transition_matrix
+    mean = transition @ INITIAL_MEAN
+    covariance = transition @ INITIAL_COVARIANCE @ transition.T + motion.process_noise
+    standard_error = np.sqrt(np.diag(covariance) / n_tracks)
+    assert np.all(np.abs(states[:, 0].mean(axis=0) - mean) <= 4 * standard_error)
+    # Standard error of a sample covariance entry: sqrt((S_ii S_jj + S_ij^2) / n).
+    variances = np.diag(covariance)
+    entry_error = np.sqrt((np.outer(variances, variances) + covariance**2) / n_tracks)
+    assert np.all(np.abs(np.cov(states[:, 0].T) - covariance) <= 4 * entry_error)
