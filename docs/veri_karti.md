@@ -7,12 +7,12 @@ Buradaki bütün sayılar `scripts/check_data.py` koşusunun yazdığı iki dosy
 | | |
 |---|---|
 | Sürüm | `v1` |
-| Üretim | 3 Aralık 2026; commit `2f79473`; Python 3.12.10, numpy 2.5.5, Windows 11 |
+| Üretim | 3 Aralık 2026; commit `2f79473` (`train_30k`: commit `0281b56`); Python 3.12.10, numpy 2.5.5, Windows 11 |
 | Ayar dosyası | `configs/datasets.yaml` |
-| Dosyalar | `data/synthetic/v1/<set>.npz`; 8 dosya, toplam 129,0 MB |
+| Dosyalar | `data/synthetic/v1/<set>.npz`; 9 dosya, toplam 395,2 MB |
 | Manifest | `data/manifest.json`: her dosyanın SHA-256 özeti, tohumu, iz sayısı ve üretildiği commit |
-| Üretim komutu | `.venv\Scripts\python scripts/generate_data.py` (bu bilgisayarda yaklaşık 4,4 s) |
-| Denetim komutu | `.venv\Scripts\python scripts/check_data.py` (yaklaşık 38 s; bütün kontroller geçti) |
+| Üretim komutu | `.venv\Scripts\python scripts/generate_data.py` (bu bilgisayarda ilk 8 set yaklaşık 4,4 s, `train_30k` tek başına 11,7 s) |
+| Denetim komutu | `.venv\Scripts\python scripts/check_data.py` (9 set yaklaşık 102 s; 74 kontrolün hepsi geçti) |
 
 `data/` klasörü depoya girmez. Veri, yukarıdaki komutla birebir yeniden üretilir (bkz. "Yeniden üretim").
 
@@ -33,7 +33,8 @@ Buradaki bütün sayılar `scripts/check_data.py` koşusunun yazdığı iki dosy
 
 | Set | Plandaki adı | Ne için |
 |---|---|---|
-| `train` | Eğitim | Öğrenilen filtrelerin eğitimi. İlk 1.000 ve ilk 3.000 izi, RQ3'ün küçük eğitim kümeleridir. |
+| `train` | Eğitim (ilk sürüm) | Öğrenilen filtrelerin ilk eğitimleri: öğrenme kontrolleri ve 10.000 izlik ilk ayar araması (Faz 3). `train_30k` setinin ilk 10.000 izi. |
+| `train_30k` | Eğitim, 30.000 iz (3 Aralık'ta eklendi) | Öğrenilen filtrelerin eğitimi. `train` ile aynı tohum ve ayarlar; ilk 10.000 izi `train` setinin aynısı. İlk 1.000, 3.000 ve 10.000 izi RQ3'ün küçük eğitim kümeleridir. |
 | `validation` | Doğrulama | Bütün ayar ve model seçimi |
 | `test_a` | Test-A | Ana test; eğitimle aynı dağılım |
 | `test_b` | Test-B | Hızlı dönüşler (5–8 °/s, en çok 3 g); eğitimde görülmeyen koşul |
@@ -44,6 +45,7 @@ Buradaki bütün sayılar `scripts/check_data.py` koşusunun yazdığı iki dosy
 | Set | İz | Adım | T (s) | σ (m) | Dönüş hızı (°/s) | Yanal ivme sınırı | Tohum | Boyut (MB) | SHA-256 (ilk 12 hane) |
 |---|---|---|---|---|---|---|---|---|---|
 | `train` | 10.000 | 150 | 2 | 250 | 1–5 | 2 g | 101 | 88,7 | `1f159f80f175` |
+| `train_30k` | 30.000 | 150 | 2 | 250 | 1–5 | 2 g | 101 | 266,2 | `a64828ae23bc` |
 | `validation` | 1.000 | 150 | 2 | 250 | 1–5 | 2 g | 102 | 8,9 | `01a5df54d01d` |
 | `test_a` | 1.000 | 150 | 2 | 250 | 1–5 | 2 g | 103 | 8,9 | `e9e4106e4c1e` |
 | `test_b` | 1.000 | 150 | 2 | 250 | 5–8 | 3 g | 104 | 8,9 | `c7e1a5c9d0a3` |
@@ -52,7 +54,7 @@ Buradaki bütün sayılar `scripts/check_data.py` koşusunun yazdığı iki dosy
 | `test_d` | 500 | 75 | 4 | 250 | 1–5 | 2 g | 107 | 2,3 | `404b06d4b7b8` |
 | `test_e` | 300 | 135 | 2 | 250 | 3 (tek dönüş, 180°) | yok (0,59 g) | 42 | 2,4 | `40afe4c89548` |
 
-Toplam 14.800 iz. Bütün rastgele setlerde iz 300 s sürer; Test-D'de adım sayısı bu yüzden 75'tir. Tam SHA-256 özetleri kartın sonunda.
+Toplam 44.800 iz; `train_30k` setinin ilk 10.000 izi `train` setinin kendisi olduğu için farklı iz sayısı 34.800. Bütün rastgele setlerde iz 300 s sürer; Test-D'de adım sayısı bu yüzden 75'tir. Tam SHA-256 özetleri kartın sonunda.
 
 ## Nasıl üretildi
 
@@ -91,8 +93,9 @@ Her adımda gerçek konuma, her eksende ayrı, ortalaması sıfır olan Gauss g�
 ### Rastgele sayı akışları
 
 - Her izin iki ayrı rastgele sayı akışı vardır: Biri yörüngeyi (hız, başlangıç, bölümler), öbürü ölçüm gürültüsünü çeker. İki akış yalnızca setin tohumuna ve izin sıra numarasına bağlıdır (numpy `SeedSequence`).
-- Bunun sonucu: Bir setin ilk n izi, set kaç izle üretilirse üretilsin aynıdır. RQ3'ün eğitim kümeleri bu yüzden iç içedir: İlk 1.000 iz ilk 3.000 izin içindedir, o da 10.000 izin içindedir.
-- Her setin tohumu farklıdır. Setler arasında ortak iz yoktur (bkz. "Kontroller").
+- Bunun sonucu: Bir setin ilk n izi, set kaç izle üretilirse üretilsin aynıdır. RQ3'ün eğitim kümeleri bu yüzden iç içedir: İlk 1.000 iz ilk 3.000 izin içindedir, o da 10.000 izin, o da 30.000 izin içindedir.
+- `train_30k` bunu kullanır: Ayar dosyasında `extends: train` yazar ve `train` setinin tohumu ve ayarlarıyla 30.000 iz üretilir. Böyle bir set yalnızca iz sayısını değiştirebilir ve genişlettiği setten çok iz içermelidir; kurallara uymayan ayar dosyası hata verir. İlk 10.000 izinin `train` setiyle aynı olduğu ayrıca denetlenir (bkz. "Kontroller").
+- Bu genişletme dışında her setin tohumu farklıdır. Setler arasında başka ortak iz yoktur (bkz. "Kontroller").
 
 ### Test-E: bilinen senaryo
 
@@ -142,8 +145,8 @@ Okuma örneği (Python):
 ```python
 from kalman_tracking.datasets.storage import load_track_set
 
-train = load_track_set("data/synthetic/v1/train.npz")                    # 10.000 iz
-train_1k = load_track_set("data/synthetic/v1/train.npz", n_tracks=1000)  # ilk 1.000 iz
+train = load_track_set("data/synthetic/v1/train_30k.npz")                    # 30.000 iz
+train_1k = load_track_set("data/synthetic/v1/train_30k.npz", n_tracks=1000)  # ilk 1.000 iz
 ```
 
 ## Ölçülen dağılımlar
@@ -151,6 +154,8 @@ train_1k = load_track_set("data/synthetic/v1/train.npz", n_tracks=1000)  # ilk 1
 Şekiller `scripts/check_data.py` tarafından çizilir ve `results/data/` klasörüne yazılır.
 
 ### Eğitim seti
+
+Bu bölümün şekilleri ve sayıları `train` setinin, yani `train_30k` setinin ilk 10.000 izinin. `train_30k` aynı üreteçten aynı dağılımla geliyor; sayıları aşağıda, "Bütün setler" tablolarında.
 
 ![Eğitim setinin dağılımları](../results/data/distributions_train.png)
 
@@ -188,6 +193,7 @@ Eğitim setinden rastgele seçilen 20 iz (seçim tohumu 0) gözle denetlendi. B�
 | Set | Ortalama hız (m/s) | Dönüş | İz başına dönüş (ortalama / en çok) | Ortalama dönüş hızı (°/s) | Tamamlanmış dönüşün ortalama süresi (s) | İz sonunda kesilen dönüş | Ortalama yanal ivme (g) | Radara en yakın geçiş (km) |
 |---|---|---|---|---|---|---|---|---|
 | `train` | 175,1 | 31.642 | 3,16 / 5 | 2,97 | 34,3 | 3.597 | 0,924 | 0,048 |
+| `train_30k` | 174,6 | 95.044 | 3,17 / 6 | 2,98 | 34,2 | 10.715 | 0,922 | 0,048 |
 | `validation` | 173,6 | 3.147 | 3,15 / 6 | 2,98 | 34,3 | 351 | 0,918 | 0,175 |
 | `test_a` | 175,3 | 3.268 | 3,27 / 6 | 2,94 | 34,3 | 359 | 0,919 | 0,132 |
 | `test_b` | 172,9 | 3.172 | 3,17 / 6 | 6,41 | 34,1 | 372 | 1,955 | 0,745 |
@@ -196,11 +202,12 @@ Eğitim setinden rastgele seçilen 20 iz (seçim tohumu 0) gözle denetlendi. B�
 | `test_d` | 174,8 | 1.615 | 3,23 / 5 | 2,98 | 34,2 | 194 | 0,938 | 1,428 |
 | `test_e` | 110,0 | 300 | 1,00 / 1 | 3,00 | 60,0 | 0 | 0,587 | 45,917 |
 
-Altı dönüşlü iz çok seyrek: 400.000 izlik bağımsız bir denemede olasılığı %0,021 çıktı. Rastgele setlerdeki 14.500 izde beklenen sayı 3,0; bulunan da 3 (doğrulama, Test-A ve Test-B'de birer tane). Eğitim setinde hiç olmaması şanstan.
+Altı dönüşlü iz çok seyrek: 400.000 izlik bağımsız bir denemede olasılığı %0,021 çıktı. İlk 8 setin rastgele izlerinde (14.500 iz) beklenen sayı 3,0; bulunan da 3 (doğrulama, Test-A ve Test-B'de birer tane). `train` setinde hiç olmaması şanstan. `train_30k` setinin yeni 20.000 izinde beklenen sayı 4,2; bulunan 4.
 
 | Set | Dönüş adımı payı | Dönüşsüz iz payı (beklenen %10) | Sola dönüş payı (beklenen %50) | Düz / dönüşte / dönüş sonrası adım payı |
 |---|---|---|---|---|
 | `train` | %34,6 | %10,2 (±1,2 puan) | %49,8 (±1,1 puan) | %39,5 / %34,6 / %25,9 |
+| `train_30k` | %34,6 | %10,2 (±0,7 puan) | %50,1 (±0,6 puan) | %39,5 / %34,6 / %25,9 |
 | `validation` | %34,5 | %10,9 (±3,8 puan) | %50,6 (±3,6 puan) | %39,7 / %34,5 / %25,8 |
 | `test_a` | %35,8 | %7,1 (±3,8 puan) | %49,0 (±3,5 puan) | %37,3 / %35,8 / %26,9 |
 | `test_b` | %34,7 | %10,8 (±3,8 puan) | %49,2 (±3,6 puan) | %39,5 / %34,7 / %25,8 |
@@ -212,26 +219,27 @@ Parantez içindeki değerler izin verilen sapmadır (4 standart hata).
 
 ## Kontroller
 
-`scripts/check_data.py` her seti diskten okur, aşağıdaki kontrolleri koşar ve sonuçları `results/data/checks.json` dosyasına yazar. 3 Aralık 2026'daki koşuda bütün kontroller geçti.
+`scripts/check_data.py` her seti diskten okur, aşağıdaki kontrolleri koşar ve sonuçları `results/data/checks.json` dosyasına yazar. 3 Aralık 2026'daki son koşuda (`train_30k` eklendikten sonra, commit `0281b56`) 74 kontrolün hepsi geçti: 9 setin her birinde 8 kontrol (Test-E'de 6) ve setler arasında 4 kontrol.
 
 ### Her sette
 
 | Kontrol | Ne denetler? | Sonuç |
 |---|---|---|
-| Dosya ve manifest | Dosyanın SHA-256 özeti manifestteki kayıtla aynı mı? | 8 setin 8'inde aynı |
-| Yeniden üretim | Set aynı tohumla yeniden üretilince bayt bayt aynı dosya çıkıyor mu? | 8 setin 8'inde aynı |
+| Dosya ve manifest | Dosyanın SHA-256 özeti manifestteki kayıtla aynı mı? | 9 setin 9'unda aynı |
+| Yeniden üretim | Set aynı tohumla yeniden üretilince bayt bayt aynı dosya çıkıyor mu? | 9 setin 9'unda aynı |
 | Bağımsız ikinci hesap | Formülle hesaplanan rota ile 0,01 s'lik adımlarla yapılan sayısal hesap (orta nokta yöntemi) arasındaki fark 1 cm'nin altında mı? Her iz denetlenir. | En büyük fark 0,760 mm (`test_b`) |
-| Geometri | Hız sabit mi? Her dönüş sabit merkezli bir çember mi? Yön değişimi = dönüş hızı × süre mi? Uçak doğru yöne mi dönüyor? | Hızda en büyük bağıl hata 3,3 × 10⁻¹⁶; yönde 3,6 × 10⁻¹⁵ rad; merkezin kayması en çok 4,4 × 10⁻¹¹ m; ters yöne dönen adım yok |
+| Geometri | Hız sabit mi? Her dönüş sabit merkezli bir çember mi? Yön değişimi = dönüş hızı × süre mi? Uçak doğru yöne mi dönüyor? | Hızda en büyük bağıl hata 3,3 × 10⁻¹⁶; yönde 3,6 × 10⁻¹⁵ rad; merkezin kayması en çok 6,0 × 10⁻¹¹ m (`train_30k`); ters yöne dönen adım yok |
 | Etiketler | Evre etiketleri, dönüş tablosu ve adım başına dönüş hızları, bölüm tablosundan yeniden hesaplananla aynı mı? | Uyuşmazlık yok |
 | Ölçüm gürültüsü | Ortalama sıfır, σ beklenen değerde mi? Eksenler ve ardışık adımlar arasında ilişki yok mu? | Hepsi izin verilen sapma içinde (tablo aşağıda) |
 | Üreteç sınırları (rastgele setler) | Hız, başlangıç uzaklığı, bölüm süreleri, dönüş hızı ve yanal ivme aralıkta mı? Dönüşler ve düz bölümler sırayla mı geliyor? | İhlal yok |
 | Dönüş payı (rastgele setler) | Dönüş adımlarının payı %30–40 arasında mı? Dönüşsüz izler %10'a, sola dönüşler %50'ye yakın mı? | Hepsi sınır içinde (tablo yukarıda) |
 
-Geometri kontrolü, içinde en az iki adım bulunan dönüşlere uygulanabiliyor. Bütün setlerdeki 46.313 dönüşün 45.992'si denetlendi. Kalanlar izin son saniyelerinde başlayıp kesilen dönüşler.
+Geometri kontrolü, içinde en az iki adım bulunan dönüşlere uygulanabiliyor. Bütün setlerdeki 141.357 dönüşün 140.448'i denetlendi (`train` setinin dönüşleri `train_30k` içinde ikinci kez sayılıyor). Kalanlar izin son saniyelerinde başlayıp kesilen dönüşler.
 
 | Set | Bağımsız hesapla en büyük fark (mm) | Denetlenen dönüş | Etiket uyuşmazlığı | Sınır ihlali | En büyük yanal ivme (g) |
 |---|---|---|---|---|---|
 | `train` | 0,444 | 31.420 / 31.642 | 0 | 0 | 1,9989 (sınır 2 g) |
+| `train_30k` | 0,446 | 94.456 / 95.044 | 0 | 0 | 1,999994 (sınır 2 g) |
 | `validation` | 0,350 | 3.123 / 3.147 | 0 | 0 | 1,9964 (sınır 2 g) |
 | `test_a` | 0,397 | 3.246 / 3.268 | 0 | 0 | 1,9972 (sınır 2 g) |
 | `test_b` | 0,760 | 3.159 / 3.172 | 0 | 0 | 2,9985 (sınır 3 g) |
@@ -245,6 +253,7 @@ Geometri kontrolü, içinde en az iki adım bulunan dönüşlere uygulanabiliyor
 | Set | Örnek | Ortalama x / y (m) | σ x / y (m) | Eksenler arası ilişki | Ardışık adımlar arası ilişki x / y |
 |---|---|---|---|---|---|
 | `train` | 1.500.000 | 0,00 / −0,09 (±0,82) | 250,1 / 249,9 (±%0,23) | 0,0015 (±0,0033) | 0,0007 / −0,0011 (±0,0033) |
+| `train_30k` | 4.500.000 | 0,01 / 0,03 (±0,47) | 250,0 / 249,9 (±%0,13) | 0,0007 (±0,0019) | 0,0007 / −0,0009 (±0,0019) |
 | `validation` | 150.000 | 0,33 / −1,16 (±2,58) | 250,3 / 249,3 (±%0,73) | 0,0027 (±0,0103) | 0,0011 / −0,0017 (±0,0104) |
 | `test_a` | 150.000 | −1,35 / 0,82 (±2,58) | 250,5 / 250,5 (±%0,73) | 0,0011 (±0,0103) | 0,0030 / −0,0003 (±0,0104) |
 | `test_b` | 150.000 | −0,47 / −0,64 (±2,58) | 250,8 / 250,4 (±%0,73) | −0,0036 (±0,0103) | 0,0000 / 0,0027 (±0,0104) |
@@ -255,7 +264,9 @@ Geometri kontrolü, içinde en az iki adım bulunan dönüşlere uygulanabiliyor
 
 ### Setler arasında
 
-**Ayrı setler:** Setlerin tohumları farklı. Setler arasında ortak iz yok, bir setin içinde de tekrarlanan iz yok.
+**Ayrı setler:** `train_30k` ile `train` dışında setlerin tohumları farklı. Bu ikisi aynı ailenin setleri: ayar dosyasında `train_30k` için `extends: train` yazıyor ve aralarındaki ortak izler beklenen izler. Bunun dışında setler arasında ortak iz yok, bir setin içinde de tekrarlanan iz yok.
+
+**Genişletilmiş set (`train_30k`):** İlk 10.000 izinin bütün dizileri (yalnızca set adını ve ayarlarını taşıyan `metadata` hariç) `train` setiyle aynı mı? Aynı: farklı çıkan dizi yok. Kontrol, bir setin ilk n izini ayıran kodla (`TrackSet.head`) yapılıyor; RQ3 alt kümelerini okuyan `load_track_set(..., n_tracks=...)` da aynı kodu kullanıyor.
 
 **Bilinen senaryo (Test-E):** Ön simülasyonun filtreleri Test-E'nin ölçümleriyle yeniden koşuldu. Sonuçlar, ön simülasyonun kendi ürettiği sayılarla karşılaştırıldı. En büyük bağıl fark 1,5 × 10⁻¹⁵ (izin verilen 10⁻⁹), yani bilgisayarın yuvarlama hatası düzeyinde.
 
@@ -295,8 +306,8 @@ Bu sadeleştirmelerin etkisini Faz 6'daki gerçek uçuş testi ölçecek.
 
 - **Radara çok yakın geçen izler:** Başlangıç noktası radardan en az 20 km uzakta, ama bazı izler sonradan radarın yakınından geçiyor. Eğitim setinde en yakın geçiş 48 m. Konum ölçümünde (1. aşama) bunun etkisi yok. Menzil + açı ölçümünde (Faz 7) ise açı, radarın yakınında çok hızlı değişir. Bu izlerle ne yapılacağı (ör. en küçük menzil sınırı) Faz 7'de kararlaştırılacak.
 - **Test-A'da dönüşsüz izler az:** Payları %7,1. Beklenen %10, izin verilen sapma ±3,8 puan; değer bu sınırın içinde ama yaklaşık 3 standart hata aşağıda. Şanstan; üreteç bütün setlerde aynı. Test seti dondurulduğu için değiştirilmedi. Sonuçlar evre evre raporlanacağı için etkisi sınırlı. Raporda belirtilecek.
-- **Bayt bayt yeniden üretim:** Aynı bilgisayarda ve aynı yazılımla doğrulandı; projenin temiz bir kopyası da 8 dosyanın 8'ini aynı SHA-256 özetleriyle üretti. Başka bir işletim sisteminde ya da numpy sürümünde sinüs-kosinüs hesapları son hanede farklı çıkabilir. O zaman sayılar en son hanelerde değişir ve özetler bu karttaki listeden farklı çıkar. Linux'ta denenmedi.
-- **Dosya boyutu:** Toplam 129,0 MB. Dosyalar sıkıştırılmadan, 64 bitlik sayılarla yazılıyor. Plandaki ilk tahmin (100 MB'ın altında) bu yüzden aşıldı; plan ölçülen değerle güncellendi. Disk için sorun değil.
+- **Bayt bayt yeniden üretim:** Aynı bilgisayarda ve aynı yazılımla doğrulandı; projenin temiz bir kopyası da Faz 1'de 8 dosyanın 8'ini aynı SHA-256 özetleriyle üretti <<TEMİZ KOPYA: train_30k>>. Başka bir işletim sisteminde ya da numpy sürümünde sinüs-kosinüs hesapları son hanede farklı çıkabilir. O zaman sayılar en son hanelerde değişir ve özetler bu karttaki listeden farklı çıkar. Linux'ta denenmedi.
+- **Dosya boyutu:** Toplam 395,2 MB; bunun 266,2 MB'ı `train_30k`. Dosyalar sıkıştırılmadan, 64 bitlik sayılarla yazılıyor. Plandaki ilk tahmin (100 MB'ın altında) bu yüzden aşıldı; plan ölçülen değerle güncellendi. Disk için sorun değil.
 - **Hızlı izlerde dönüş hızı:** 224,75 m/s'den hızlı izlerde 2 g sınırı en yüksek dönüş hızlarını kesiyor (bkz. "Hız ile dönüş hızının birlikte dağılımı"). 2 g eğrisinin üstündeki hız–dönüş hızı çiftleri eğitim setinde yok, yalnızca Test-B'de var.
 
 ## Kullanım kuralları
@@ -304,7 +315,8 @@ Bu sadeleştirmelerin etkisini Faz 6'daki gerçek uçuş testi ölçecek.
 - **Test setleri dondurulmuştur.** İçerik değişecekse ayar dosyasında yeni bir sürüm adı verilir (ör. `v2`) ve set yeni bir klasöre yazılır. `scripts/generate_data.py`, içeriği farklı çıkan bir setin dosyasının üstüne yazmayı reddeder.
 - **Ayar ve model seçimi yalnızca `validation` setiyle yapılır.** Test-A, B, C ve D yalnızca Faz 5'te, her yöntem için bir kez çalıştırılır. Test-E istisnadır; geliştirme sırasında da bakılabilir (raporda belirtilir).
 - **Oturma süresi:** Her izin ilk 10 adımı (T = 2 s'de 20 s) ölçütlere girmez. Test-D'de (T = 4 s) bunun karşılığı Faz 2'de ölçüt tanımlarıyla birlikte yazılacak.
-- **RQ3 alt kümeleri:** `load_track_set(..., n_tracks=1000)` ve `n_tracks=3000`.
+- **Eğitim seti:** Öğrenilen filtreler 3 Aralık'tan beri `train_30k` ile eğitiliyor (PLAN.md, "Öneriden sapmalar"). `train` seti, onunla yapılmış kayıtlar yeniden üretilebilsin diye duruyor.
+- **RQ3 alt kümeleri:** `train_30k` setinden `load_track_set(..., n_tracks=1000)`, `n_tracks=3000` ve `n_tracks=10000`.
 
 ## Yeniden üretim
 
@@ -322,6 +334,7 @@ Dosyalar her seferinde bayt bayt aynı yazılır: Diziler ad sırasıyla, sıkı
 | Set | Bayt | SHA-256 |
 |---|---|---|
 | `train` | 88.734.294 | `1f159f80f175b0c0789d379db8911069efd290bee40b7dfb0bffd66e36a09f0f` |
+| `train_30k` | 266.196.064 | `a64828ae23bcab4d8c6d238c0b756b0c48d323baa031e95417729b5eb6ea97e5` |
 | `validation` | 8.880.147 | `01a5df54d01da5205f9ac10d74d002db54b0a093e88f704715cd84fa3eae4df9` |
 | `test_a` | 8.889.804 | `e9e4106e4c1e310166491fecfb27fbe2da24f18db3b3d7390c7a46c4128b04fa` |
 | `test_b` | 8.881.820 | `c7e1a5c9d0a3f7065c0a23bb1dc8960b3b9c2c0ca989000958a62427dedd7b65` |

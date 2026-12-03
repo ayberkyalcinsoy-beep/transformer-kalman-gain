@@ -240,6 +240,7 @@ Eğitim seti 3 Aralık'ta 30.000 ize büyütüldü (bkz. Faz 3, "Eğitim verisi"
 - Adlandırma: Bu çerçevedeki GRU, orijinal KalmanNet'in birebir kopyası değildir (K₀ + ΔK ve ölçekleme farklı). Raporda "KalmanNet tarzı GRU" denir. İsteğe bağlı: resmi KalmanNet kodunu aynı veride bir kez koşup sonucu yanına koymak.
 
 **Hesap bütçesi** (fazın ilk işi): Öğrenilen filtre adım adım ilerler; her adımın özniteliği bir önceki tahmine bağlıdır. Bu yüzden ağ zaman boyunca paralel çalışamaz, 150 adım sırayla hesaplanır. Önce tek epok süresi işlemcide ve GPU'da ölçülür. Planlanan 30–40 eğitim koşusu bu süreyle çarpılır; toplam bir haftayı aşıyorsa ayar araması ya da tohum sayısı küçültülür.
+Ölçüm (3 Aralık, `results/runs/2026-12-03_compute_budget`): 10.000 izlik bir epok GPU'da 45 s, işlemcide 3 iş parçacığıyla 25 s; üç eğitim aynı anda koşunca her biri 33 s. Bu küçük ağlarda GPU işlemciden yavaş çıktı. Bu yüzden eğitimler işlemcide koşuyor, ayar aramasında üçü aynı anda. 30.000 izde bir epok, üç eğitim aynı anda, ağ boyutuna göre 75–105 s.
 
 **Önce küçük kontroller:**
 1. Ağ kapalıyken (ΔK = 0) sonuç, sabit kazançlı Kalman filtresiyle aynı mı?
@@ -368,7 +369,7 @@ Fazlar sırayla yapılır; bir faz "bitti" ölçütünü sağlamadan sonrakine g
 
 ## Gerekenler
 
-- **Bilgisayar:** Modeller küçük (on binlerce parametre). Dizüstü bilgisayarın işlemcisi yeter; bir eğitim için yaklaşık 10–40 dakika tahmin ediyorum (ölçülmedi, Faz 3'te netleşir). Toplam 30–40 eğitim koşusu olacak; GPU ya da Google Colab işi hızlandırır.
+- **Bilgisayar:** Modeller küçük (on binlerce parametre). Dizüstü bilgisayarın işlemcisi yeter. Faz 3'te ölçüldü: bu modellerde GPU işlemciden yavaş, eğitimler işlemcide koşuyor (bkz. Faz 3, "Hesap bütçesi"). 10.000 izle bir eğitim, üçü aynı anda koşarken 38–129 dakika sürdü.
 - **Bu bilgisayar:** Windows 11, Python 3.12, NVIDIA RTX 4050 Laptop (6 GB). Bu modeller için yeterli; Colab'a gerek yok. ROS 2 demosu Ubuntu bilgisayarda yapılır; kod iki sistemde de çalışacak şekilde yazılır.
 - **Disk:** Sentetik veri yaklaşık 400 MB: Faz 1'deki setler 129 MB, 3 Aralık'ta eklenen 30.000 izlik eğitim seti 266 MB. adsb.lol'dan indirilen ham gün dosyaları birkaç GB tutabilir; işlendikten sonra silinebilir.
 - **Yazılım:** Python 3.12+, PyTorch, numpy, scipy, matplotlib, pyyaml, pytest; gerçek veri için traffic, pyproj, pandas; karşılaştırma için filterpy; isteğe bağlı ROS 2.
@@ -385,7 +386,7 @@ Fazlar sırayla yapılır; bir faz "bitti" ölçütünü sağlamadan sonrakine g
 | Ağ, eğitim koşullarının dışında bozuluyor | Test-B, C, D ve gerçek veri testi tam bunu ölçer; gerekirse eğitimde gürültü seviyesi rastgele değiştirilir (ek deney) |
 | Gerçek veri erişimi gecikir | adsb.lol ve traffic örnekleri başvuru gerektirmez; OpenSky yalnızca ek seçenek |
 | Sonuçlar yeniden üretilemez | Sabit tohumlar, YAML ayar dosyaları, sonuç günlüğü, git |
-| Eğitim beklenenden yavaş (filtre adım adım ilerliyor) | Faz 3'ün başında epok süresi ölçülür; GPU kullanılır; gerekirse ayar araması ve tohum sayısı azaltılır |
+| Eğitim beklenenden yavaş (filtre adım adım ilerliyor) | Faz 3'ün başında epok süresi ölçüldü; GPU bu modellerde işlemciden yavaş çıktı, eğitimler işlemcide ve aynı anda üç tane koşuyor. Gerekirse ayar araması ve tohum sayısı azaltılır. |
 | Farkında olmadan test setinde ayar yapılır | Test seti disiplini: seçimler doğrulama setinde, test setleri Faz 5'te bir kez |
 | Teslim tarihi planın bitişinden önce çıkar | "Kısaltılmış yol" bölümündeki sıra uygulanır |
 | Gerçek veri kütüphanesi Windows'ta kurulamaz | Faz 0'da denenir; yedek yol pandas + pyproj |
