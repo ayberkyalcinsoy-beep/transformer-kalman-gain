@@ -90,6 +90,15 @@ Adım başına süre: setin ilk izi tek başına (parti boyutu 1) işlemcide fil
 
 Kovaryans hesaplayan yöntemlerde (Kalman filtresi, IMM) her adımda NEES = eᵀ P⁻¹ e hesaplanır; e, 4 boyutlu durum hatasıdır (konum ve hız), P filtrenin kovaryansıdır. Doğrulama setinde, oturma süresi dışındaki adımların ortalaması evre bazında raporlanır. Ortalama 4'ten çok büyükse filtre kendine fazla güveniyor, çok küçükse fazla temkinli demektir. Öğrenilen filtreler kovaryans hesaplamadığı için bu ölçüt yalnızca klasik yöntemlerde vardır.
 
+## Ezberleme (öğrenilen filtreler)
+
+Öğrenilen bir filtre, eğitim izlerine özgü ayrıntıları da öğrenebilir; örneğin her epokta aynı kalan ölçüm gürültüsünü. O zaman eğitim izlerinde, hiç görmediği izlerden daha iyi sonuç verir. Bunu ölçmek için her eğitimde genel RMSE (oturma süresinden sonra) hem eğitim izlerinde hem doğrulama izlerinde hesaplanır. Hesap iki kez yapılır: eğitimden önce (ağ henüz bir şey öğrenmemişken filtre, sabit kazançlı K₀ filtresidir) ve saklanan ağırlıklarla.
+
+- **Fark:** Doğrulama RMSE'si eksi eğitim RMSE'si. Eğitimden önce yalnızca iki setin birbirinden ne kadar farklı olduğunu gösterir.
+- **Ezberleme:** Farkın eğitim boyunca ne kadar büyüdüğü: eğitimden sonraki fark eksi eğitimden önceki fark. Ağın öğrendiklerinden yalnızca eğitim izlerinde işe yarayan kısmı ölçer.
+- Ezberleme bir seçim ölçütü değildir; ayar ve epok seçimi yine doğrulama RMSE'siyle yapılır. Her eğitim kaydında raporlanır (`summary.md`, `metrics.json`, `results/LOG.md`). RQ3'te eğitim izi sayısıyla (1.000, 3.000, 10.000) nasıl değiştiği de gösterilir.
+- Kod: `experiments/training.py` (`GeneralizationGap`). Sayılar değerlendirmeyle aynı yoldan çıkar; bunu bir test denetler.
+
 ## Hangi set, hangi fazda
 
 | Set | Ne zaman | Amaç |

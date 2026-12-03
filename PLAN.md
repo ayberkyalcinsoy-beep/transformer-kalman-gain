@@ -231,6 +231,7 @@ Eğitim seti gerekirse büyütülür (bkz. Faz 5, "Daha fazla veri").
 - Kayıp: konum için ortalama karesel hata (isteğe bağlı küçük bir hız terimi).
 - Eğitim: Adam, öğrenme hızı 1e-3 civarı, gradyan kırpma, parti boyutu 32–64, doğrulama kaybına göre erken durdurma. İzler önce kısa parçalarla (ör. 50 adım), sonra tam uzunlukta kullanılır.
 - Her model 3 farklı tohumla eğitilir; raporda ortalama ve yayılım verilir.
+- Ezberleme ölçümü (3 Aralık'ta proje sahibinin isteğiyle eklendi): Her eğitimde RMSE hem eğitim hem doğrulama izlerinde, eğitimden önce ve sonra hesaplanır. İki set arasındaki farkın eğitim boyunca büyümesi "ezberleme" olarak raporlanır. Seçim yine doğrulama RMSE'siyle yapılır (tanım: `docs/olcutler.md`).
 - K₀'ın seçimi: doğrulamada en iyi q'lu Kalman filtresinin oturmuş (durağan) kazancı. Seçimde yalnızca doğrulama seti kullanılır.
 - Ölçekleme kuralı: Öznitelikler eğitimdeki σ = 250 m ile ölçeklenir. Test setinde gerçek gürültü farklı olsa da (Test-C) ağ bunu bilmez; klasik filtreler de R'yi 250 m'ye göre tutar.
 - Adlandırma: Bu çerçevedeki GRU, orijinal KalmanNet'in birebir kopyası değildir (K₀ + ΔK ve ölçekleme farklı). Raporda "KalmanNet tarzı GRU" denir. İsteğe bağlı: resmi KalmanNet kodunu aynı veride bir kez koşup sonucu yanına koymak.
@@ -275,7 +276,7 @@ Eğitim seti gerekirse büyütülür (bkz. Faz 5, "Daha fazla veri").
 
 - **RQ1, başarım:** Bütün yöntemler Test-A ve Test-E'de. Tablo: evre bazında RMSE, tepe hata, toparlanma süresi, çalışma süresi. Şekil: dönüş başlangıcına hizalanmış zaman–hata eğrileri.
 - **RQ2, genelleme:** Test-B (hızlı dönüş), Test-C (gürültü), Test-D (seyrek ölçüm). Klasik filtreler eğitim koşullarındaki ayarlarıyla kalır; öğrenilen filtreler yeniden eğitilmez. Şekil: dönüş hızına göre hata.
-- **RQ3, veri ihtiyacı:** Transformer ve KalmanNet 1.000, 3.000 ve 10.000 izle eğitilir (her biri 3 tohum; toplam 18 eğitim). Şekil: eğitim izi sayısına göre test hatası.
+- **RQ3, veri ihtiyacı:** Transformer ve KalmanNet 1.000, 3.000 ve 10.000 izle eğitilir (her biri 3 tohum; toplam 18 eğitim). Şekil: eğitim izi sayısına göre test hatası. Her eğitimin ezberleme değeri de verilir; eğitim izi azaldıkça büyümesi beklenir.
 - **Daha fazla veri:** Hata, 10.000 izde hâlâ düşüyorsa 30.000 izlik ek bir eğitim kümesi üretilir ve eğriye eklenir. Simülatör bizim olduğu için veri miktarında sınır yoktur.
 - **Ek analiz:** Pencere uzunluğu L'nin etkisi; "düzeltme öğrenme" (K₀ + ΔK) açık ve kapalıyken fark.
 - Analiz planı test setlerine bakmadan önce yazılır: birincil ölçüt, karşılaştırılacak yöntem çiftleri, tablo ve şekil listesi. Böylece sonuç çıktıktan sonra işe yarayan ölçütü seçme riski kalmaz.

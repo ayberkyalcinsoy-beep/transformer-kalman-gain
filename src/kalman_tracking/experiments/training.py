@@ -36,6 +36,7 @@ from kalman_tracking.filters import Initializer
 from kalman_tracking.learned import (
     EpochRecord,
     FilterData,
+    LearnedGainFilter,
     LearningRateDecay,
     Stage,
     TrainingResult,
@@ -44,6 +45,7 @@ from kalman_tracking.learned import (
     fit,
     parameter_count,
     save_checkpoint,
+    validation_rmse,
 )
 from kalman_tracking.models import MeasurementModel
 from kalman_tracking.visualization.training import plot_training_curve
@@ -186,6 +188,56 @@ def load_training_data(experiment: Experiment, config: Mapping[str, Any]) -> Tra
     )
 
 
+@dataclass(frozen=True)
+class GeneralizationGap:
+    """RMSE after the burn-in on the training tracks and on the validation tracks, before
+    training (the Kalman filter with the fixed gain K0) and with the kept weights
+    (docs/olcutler.md, "Ezberleme").
+
+    The gap is the validation RMSE minus the training RMSE. Before training it only shows
+    how much the two sets differ; how much it grows during training is what the network
+    learned that holds on its training tracks only: memorization.
+    """
+
+    train_before_m: float
+    train_after_m: float
+    validation_before_m: float
+    validation_after_m: float
+
+    @property
+    def before_m(self) -> float:
+        return self.validation_before_m - self.train_before_m
+
+    @property
+    def after_m(self) -> float:
+        return self.validation_after_m - self.train_after_m
+
+    @property
+    def memorization_m(self) -> float:
+        return self.after_m - self.before_m
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "rmse_after_burn_in_m": {
+                "train": {"before": self.train_before_m, "after": self.train_after_m},
+                "validation": {
+                    "before": self.validation_before_m,
+                    "after": self.validation_after_m,
+                },
+            },
+            "gap_m": {"before": self.before_m, "after": self.after_m},
+            "memorization_m": self.memorization_m,
+        }
+
+
+def tracks_rmse(
+    model: LearnedGainFilter, tracks: FilterData, device: str, batch_size: int
+) -> float:
+    """Pooled RMSE of the model over the scored steps of whole tracks, as in the validation."""
+    model.to(device)
+    return validation_rmse(model, tracks.to(device, model.base_gain.dtype), batch_size)
+
+
 def _history_table(history: tuple[EpochRecord, ...]) -> tuple[list[str], list[list[Any]]]:
     header = list(EpochRecord.__dataclass_fields__)
     return header, [[getattr(record, name) for name in header] for record in history]
@@ -211,10 +263,11 @@ def run_training(
 ) -> tuple[Path, TrainingResult]:
     """Train the learned filter of a training config with one seed and record the run.
 
-    Writes results_dir/runs/<day>_<name>_seed<seed>/ (config, metrics with the git commit and
-    the history, history.csv, the learning curve, summary.md) and the trained model with its
-    config to checkpoints_dir/<the same folder name>/ (model.pt, config.yaml); with `log`,
-    adds a line to results_dir/LOG.md. `device` overrides the device of the config.
+    Writes results_dir/runs/<day>_<name>_seed<seed>/ (config, metrics with the git commit,
+    the history and the memorization, history.csv, the learning curve, summary.md) and the
+    trained model with its config to checkpoints_dir/<the same folder name>/ (model.pt,
+    config.yaml); with `log`, adds a line to results_dir/LOG.md. `device` overrides the
+    device of the config.
     """
     root = Path(root)
     results_dir = Path(results_dir)
@@ -231,8 +284,19 @@ def run_training(
     weights_seed, order_seed = training_seeds(seed)
     torch.manual_seed(weights_seed)
     model = build_learned_filter(model_spec, data.dt_s, data.measurement)
+    # The training tracks are scored like the validation tracks, before and after training,
+    # to measure memorization; scoring changes nothing in the training itself.
+    train_tracks = data.scored(data.train.measurements, data.train.states)
+    batch_size = training.validation_batch_size
+    train_before = tracks_rmse(model, train_tracks, device, batch_size)
     result = fit(
         model, pieces, validation, training, np.random.default_rng(order_seed), device, progress
+    )
+    gap = GeneralizationGap(
+        train_before_m=train_before,
+        train_after_m=tracks_rmse(model, train_tracks, device, batch_size),
+        validation_before_m=result.initial_validation_rmse_m,
+        validation_after_m=result.best_validation_rmse_m,
     )
 
     run_dir = new_run_directory(results_dir / "runs", f"{experiment.name}_seed{seed}", day)
@@ -276,6 +340,7 @@ def run_training(
             "initial_validation_rmse_m": result.initial_validation_rmse_m,
             "best_epoch": result.best_epoch,
             "best_validation_rmse_m": result.best_validation_rmse_m,
+            "generalization": gap.as_dict(),
             "epochs": len(result.history),
             "training_seconds": seconds,
             "checkpoint": {"file": show(checkpoint), "sha256": sha256_of_file(checkpoint)},
@@ -301,6 +366,10 @@ def run_training(
         "Parameters": f"{parameters:,}",
         "Validation RMSE before training (K0)": f"{result.initial_validation_rmse_m:.1f} m",
         "Best validation RMSE": found,
+        "Training tracks, RMSE after the burn-in": f"{gap.train_before_m:.1f} m before training "
+        f"(K0), {gap.train_after_m:.1f} m with the kept weights",
+        "Memorization": f"{gap.memorization_m:.1f} m: validation minus training RMSE "
+        f"{gap.after_m:+.1f} m with the kept weights, {gap.before_m:+.1f} m before training",
         "Learning rate": f"{result.history[0].learning_rate:.2g} at the start, "
         f"{result.history[-1].learning_rate:.2g} in the last epoch",
         "Training time": f"{seconds / 60:.1f} min",
@@ -318,7 +387,8 @@ def run_training(
             f"[{run_dir.name}](runs/{run_dir.name}/summary.md)",
             f"{description}, seed {seed}",
             f"validation RMSE after the burn-in (m): {result.initial_validation_rmse_m:.0f} "
-            f"before training (K0), {found}; {parameters:,} parameters; "
+            f"before training (K0), {found}; training tracks {gap.train_after_m:.1f} m, "
+            f"memorization {gap.memorization_m:.1f} m; {parameters:,} parameters; "
             f"{seconds / 60:.0f} min on {device}",
         )
     return run_dir, result

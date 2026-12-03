@@ -14,9 +14,11 @@ import pytest
 import torch
 import yaml
 
+from kalman_tracking.evaluation.metrics import rmse, squared_position_error
 from kalman_tracking.experiments import training as training_pipeline
 from kalman_tracking.experiments.config import ConfigError, load_yaml
 from kalman_tracking.experiments.data_pipeline import generate_datasets
+from kalman_tracking.experiments.factory import build_trackers
 from kalman_tracking.experiments.learning_checks import (
     Tracks,
     check_memorize,
@@ -130,6 +132,53 @@ def test_training_run_writes_its_record_and_checkpoint(workspace, repo_root):
     assert "Best validation RMSE" in summary and "before training (K0)" in summary
     log = (workspace / "results" / "LOG.md").read_text(encoding="utf-8")
     assert "Phase 3: KalmanNet-style GRU gain, K = K0 + dK, seed 1" in log
+
+
+def test_training_run_measures_memorization(workspace, repo_root):
+    """The training tracks are scored like the validation tracks, before training (the
+    fixed gain K0) and with the kept weights; the numbers are those of the evaluation path."""
+    config = _config(workspace, repo_root, name="memorization")
+    run_dir, result = _train(workspace, config)
+    recorded = json.loads((run_dir / "metrics.json").read_text(encoding="utf-8"))
+    recorded = recorded["generalization"]
+    errors = recorded["rmse_after_burn_in_m"]
+    assert errors["validation"] == {
+        "before": pytest.approx(result.initial_validation_rmse_m),
+        "after": pytest.approx(result.best_validation_rmse_m),
+    }
+
+    experiment = Experiment.load(config, workspace)
+    data = training_pipeline.load_training_data(experiment, config)
+    checkpoint = workspace / "checkpoints" / run_dir.name / "model.pt"
+    methods = {
+        "K0": {"type": "fixed_gain_kalman", "motion": config["model"]["base"]},
+        "trained": {"type": "learned_gain", "checkpoint": str(checkpoint)},
+    }
+    settings = experiment.settings
+    trackers = build_trackers(
+        methods, settings.filter_measurement_model, settings.initialization, data.dt_s
+    )
+    scored = data.train.times > data.burn_in_s
+    found = {
+        name: rmse(
+            squared_position_error(tracker.track(data.train.measurements), data.train.states),
+            scored,
+        )
+        for name, tracker in trackers.items()
+    }
+    assert errors["train"]["before"] == pytest.approx(found["K0"], abs=0.05)
+    assert errors["train"]["after"] == pytest.approx(found["trained"], rel=1e-5)
+    assert errors["train"]["after"] != pytest.approx(errors["train"]["before"])
+
+    gap = recorded["gap_m"]
+    validation, train = errors["validation"], errors["train"]
+    assert gap["before"] == pytest.approx(validation["before"] - train["before"])
+    assert gap["after"] == pytest.approx(validation["after"] - train["after"])
+    assert recorded["memorization_m"] == pytest.approx(gap["after"] - gap["before"])
+    summary = (run_dir / "summary.md").read_text(encoding="utf-8")
+    assert f"| Memorization | {recorded['memorization_m']:.1f} m: validation minus" in summary
+    log = (workspace / "results" / "LOG.md").read_text(encoding="utf-8")
+    assert f"memorization {recorded['memorization_m']:.1f} m" in log
 
 
 def test_one_seed_gives_one_model(workspace, repo_root):
