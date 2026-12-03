@@ -43,6 +43,34 @@ def test_git_state_of_this_repository(repo_root):
     assert len(state["commit"]) == 40 and isinstance(state["dirty"], bool)
 
 
+def test_run_outputs_do_not_mark_the_code_dirty(tmp_path, monkeypatch):
+    # A git setup of its own, so that the test does not depend on the user's git config.
+    config = tmp_path / "gitconfig"
+    config.write_text("[user]\n\tname = test\n\temail = test@example.com\n", encoding="utf-8")
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(config))
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    repo = tmp_path / "repo"
+    (repo / "results").mkdir(parents=True)
+    (repo / "results" / "LOG.md").write_text("runs\n", encoding="utf-8")
+    (repo / "code.py").write_text("x = 1\n", encoding="utf-8")
+
+    def git(*args):
+        subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True)
+
+    try:
+        git("init", "-q")
+        git("add", ".")
+        git("commit", "-q", "-m", "start")
+    except (OSError, subprocess.CalledProcessError):
+        pytest.skip("git is not available")
+    assert git_state(repo)["dirty"] is False
+    with open(repo / "results" / "LOG.md", "a", encoding="utf-8") as log:
+        log.write("the line of a run\n")  # every run does this
+    assert git_state(repo)["dirty"] is False
+    (repo / "code.py").write_text("x = 2\n", encoding="utf-8")
+    assert git_state(repo)["dirty"] is True
+
+
 def test_git_state_without_git(tmp_path, monkeypatch):
     assert git_state(tmp_path / "missing") == {"commit": None, "dirty": None}
 
