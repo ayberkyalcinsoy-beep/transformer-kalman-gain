@@ -472,7 +472,7 @@ def gain_markdown(
         ]
         for name in swept[starts[0]]:
             cells = [
-                f"{swept[s][name][BEFORE_TURN]['velocity_cross']:.4f} → "
+                f"{swept[s][name][BEFORE_TURN]['velocity_cross']:.4f} -> "
                 f"{swept[s][name][IN_TURN]['velocity_cross']:.4f}"
                 for s in starts
             ]

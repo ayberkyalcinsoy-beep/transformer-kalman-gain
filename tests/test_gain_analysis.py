@@ -343,6 +343,7 @@ def test_the_analysis_run_writes_its_record(workspace):
     for text in ("Position gain, mean over each window:", "| K0 |", "| GRU (2 seeds) |",
                  "Mean age read", "turn at 100 s"):
         assert text in summary_text, text
+    assert summary_text.isascii()  # the script prints it; a Windows console may lack "→"
     log = (results / "LOG.md").read_text(encoding="utf-8")
     assert "velocity gain across the track, mean before -> in the turn" in log
     config = yaml.safe_load((run_dir / "config.yaml").read_text(encoding="utf-8"))
