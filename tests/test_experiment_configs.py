@@ -197,6 +197,22 @@ def test_the_v2_turn_sweep_repeats_the_sweep_of_phase_3(repo_root, baselines_v2)
     assert sweep["figure"]["dashed"] == old
 
 
+def test_the_gain_analysis_of_phase_3_reads_the_models_of_phase_3(repo_root):
+    """The GRU models of configs/compare_gru.yaml on data v1, with the turn moved as in the
+    turn-start sweep of Phase 3."""
+    analysis = load_yaml(repo_root / "configs" / "gain_analysis_gru_v1.yaml")
+    record = json.loads((repo_root / "results" / "runs" / "2026-12-04_gru_turn_start_sweep"
+                         / "sweep.json").read_text(encoding="utf-8"))["scenario"]
+    assert analysis["sweep"] == {key: record[key] for key in ("start_times_s", "seed", "runs")}
+    assert analysis["datasets"] == "configs/datasets.yaml"
+    compare = load_yaml(repo_root / "configs" / "compare_gru.yaml")["methods"]
+    names = [f"GRU v1, seed {seed}" for seed in (1, 2, 3)]
+    assert list(analysis["methods"]) == names
+    for seed, name in enumerate(names, start=1):
+        assert analysis["methods"][name] == compare[f"GRU, seed {seed}"]
+    assert analysis["groups"] == {"GRU v1 (3 seeds)": names}
+
+
 @pytest.mark.parametrize("config", ["search_gru.yaml", "search_gru_v2.yaml"])
 def test_search_settings_name_every_searched_value(repo_root, config):
     """Each setting of the GRU search names the hidden size, the layers and the learning
