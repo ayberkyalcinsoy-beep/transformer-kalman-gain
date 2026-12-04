@@ -130,10 +130,11 @@ def test_learned_filters_train_on_30000_tracks_that_start_with_the_train_set(rep
     assert datasets["train"]["tracks"] == 10000
 
 
-def test_trained_setting_is_the_one_the_search_selected(repo_root):
+@pytest.mark.parametrize("config", ["train_gru.yaml", "train_gru_v2.yaml"])
+def test_trained_setting_is_the_one_the_search_selected(repo_root, config):
     """The seeds train the config that the 30,000-track search trained for the setting it
     selected on the validation set; only the run name differs."""
-    training = load_yaml(repo_root / "configs" / "train_gru.yaml")
+    training = load_yaml(repo_root / "configs" / config)
     selected = load_yaml(repo_root / training["selected_in"])
     search = load_yaml(repo_root / Path(training["selected_in"]).parent / "config.yaml")
     searched = search["trainings"][selected["setting"]]
