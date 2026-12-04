@@ -1,12 +1,20 @@
 """Learned-gain filters: the shared filter, its features, the gain networks and training."""
 
+from kalman_tracking.learned.attention import AttentionRecorder
 from kalman_tracking.learned.checkpoints import read_checkpoint, save_checkpoint
 from kalman_tracking.learned.data import FilterData, FilterTensors, filter_data
 from kalman_tracking.learned.estimator import LearnedGainEstimator
 from kalman_tracking.learned.features import FeatureScales, KalmanNetFeatures
 from kalman_tracking.learned.filter import FilterOutput, LearnedGainFilter, parameter_count
 from kalman_tracking.learned.frame import shift_positions, track_origins
-from kalman_tracking.learned.networks import GainNetwork, GRUGainNetwork, zero_last_layer
+from kalman_tracking.learned.networks import (
+    EncoderLayer,
+    GainNetwork,
+    GRUGainNetwork,
+    TransformerGainNetwork,
+    age_encoding,
+    zero_last_layer,
+)
 from kalman_tracking.learned.training import (
     EpochRecord,
     LearningRateDecay,
@@ -20,6 +28,8 @@ from kalman_tracking.learned.training import (
 )
 
 __all__ = [
+    "AttentionRecorder",
+    "EncoderLayer",
     "EpochRecord",
     "FeatureScales",
     "FilterData",
@@ -35,6 +45,8 @@ __all__ = [
     "TrainingDiverged",
     "TrainingResult",
     "TrainingSettings",
+    "TransformerGainNetwork",
+    "age_encoding",
     "filter_data",
     "fit",
     "parameter_count",

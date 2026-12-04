@@ -58,7 +58,14 @@ from kalman_tracking.visualization.training import plot_step_curves, plot_traini
 
 FIXED_GAIN = "KF, fixed gain K0"
 LOW_Q = "KF, low q"
-NO_TURNS = "GRU, trained without turns"
+NETWORK_NAMES = {"gru": "GRU", "transformer": "Transformer"}  # by the type in the model config
+
+
+def no_turns_name(model_spec: Mapping[str, Any]) -> str:
+    """The name of the filter that check 3 trains without turns, after its network: "GRU,
+    trained without turns" as in the records of Phase 3."""
+    kind = str(require(require(model_spec, "network", "the model config"), "type", "model.network"))
+    return f"{NETWORK_NAMES.get(kind, kind)}, trained without turns"
 
 
 class Tracks(NamedTuple):
@@ -236,20 +243,21 @@ def check_straight(
         "check 3", train, validation, replace(setup.training, stages=stages), setup.seed
     )
     trackers = setup.trackers({LOW_Q: low_q_spec, FIXED_GAIN: setup.fixed_gain_spec()})
-    trackers[NO_TURNS] = setup.learned_tracker(model)
+    learned = no_turns_name(setup.model_spec)
+    trackers[learned] = setup.learned_tracker(model)
     squared = {
         name: squared_position_error(tracker.track(validation.measurements), validation.states)
         for name, tracker in trackers.items()
     }
     errors = {name: rmse(values, setup.scored_steps) for name, values in squared.items()}
-    share = (errors[FIXED_GAIN] - errors[NO_TURNS]) / (errors[FIXED_GAIN] - errors[LOW_Q])
+    share = (errors[FIXED_GAIN] - errors[learned]) / (errors[FIXED_GAIN] - errors[LOW_Q])
     n_tracks = (len(train.measurements), len(validation.measurements))
     outcome = CheckOutcome(
         number=3,
         question="Trained on tracks without turns, does it approach the low-q Kalman filter?",
         passed=share >= pass_share,
         finding=f"RMSE after the burn-in on {n_tracks[1]} validation tracks without turns: "
-        f"{errors[NO_TURNS]:.1f} m, against {errors[LOW_Q]:.1f} m ({LOW_Q}) and "
+        f"{errors[learned]:.1f} m, against {errors[LOW_Q]:.1f} m ({LOW_Q}) and "
         f"{errors[FIXED_GAIN]:.1f} m ({FIXED_GAIN}); it closes {share:.0%} of the gap "
         f"(needed: {pass_share:.0%})",
         details={
@@ -262,7 +270,7 @@ def check_straight(
             "epochs": len(result.history),
         },
     )
-    order = (NO_TURNS, LOW_Q, FIXED_GAIN)
+    order = (learned, LOW_Q, FIXED_GAIN)
     return outcome, result, {name: stepwise_rmse(squared[name]) for name in order}
 
 

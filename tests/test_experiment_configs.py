@@ -1,6 +1,7 @@
 """The committed experiment configs: they build, and the tuned settings are the ones the
 tuning run selected."""
 
+import json
 import re
 from pathlib import Path
 
@@ -8,9 +9,14 @@ import pytest
 
 from kalman_tracking.experiments.config import load_yaml, merge_specs
 from kalman_tracking.experiments.evaluate import EvaluationSettings
-from kalman_tracking.experiments.factory import build_trackers
+from kalman_tracking.experiments.factory import (
+    MEASUREMENT_MODELS,
+    build_learned_filter,
+    build_trackers,
+)
 from kalman_tracking.experiments.search import search_configs
 from kalman_tracking.experiments.tuning import grid_values, imm_grid, start_params
+from kalman_tracking.learned import parameter_count
 
 
 @pytest.fixture(scope="module")
@@ -82,6 +88,19 @@ def test_learned_filters_start_from_the_tuned_kalman_filter(repo_root, baselines
     assert checks["training_config"] == "configs/train_gru.yaml"
 
 
+def test_the_transformer_learning_checks_are_those_of_phase_3(repo_root):
+    """The same checks and pass rules as the GRU's, with the transformer's training config,
+    on the data of the GRU's checks: the first 10,000 training tracks of data v1."""
+    gru = load_yaml(repo_root / "configs" / "learning_checks.yaml")
+    transformer = load_yaml(repo_root / "configs" / "learning_checks_transformer.yaml")
+    assert transformer["checks"] == gru["checks"] and transformer["seed"] == gru["seed"]
+    assert transformer["training_config"] == "configs/train_transformer_v2.yaml"
+    assert transformer["training_changes"] == {
+        "datasets": "configs/datasets.yaml", "train_set": "train", "train_tracks": 10000}
+    assert {gru["training_changes"][key] for key in ("train_set", "train_tracks")} == {
+        "train", 10000}
+
+
 def test_learning_checks_redo_their_record(repo_root):
     """The learning checks ran on 3 Dec with the first 10,000 tracks and the 64-unit GRU of
     that day. They keep that setting whatever configs/train_gru.yaml trains now, so the same
@@ -126,25 +145,72 @@ def test_trained_setting_is_the_one_the_search_selected(repo_root):
     assert merge_specs(training, changes) == training
 
 
+@pytest.mark.parametrize("version", ["v1", "v2"])
 def test_gru_comparison_uses_the_baselines_and_the_trained_models(repo_root, baselines,
-                                                                 evaluation):
-    compare = load_yaml(repo_root / "configs" / "compare_gru.yaml")
-    training = load_yaml(repo_root / "configs" / "train_gru.yaml")
+                                                                 baselines_v2, evaluation,
+                                                                 version):
+    suffix = "" if version == "v1" else "_v2"
+    compare = load_yaml(repo_root / "configs" / f"compare_gru{suffix}.yaml")
+    training = load_yaml(repo_root / "configs" / f"train_gru{suffix}.yaml")
+    classical = (baselines if version == "v1" else baselines_v2)
+    assert compare["datasets"] == classical["datasets"] == training["datasets"]
     methods = compare["methods"]
     for name in ("KF, best q", "IMM, CV + CT (7 modes)"):
-        assert methods[name] == baselines["methods"][name], name
+        assert methods[name] == classical["methods"][name], name
     assert methods["KF, fixed gain K0"]["motion"] == training["model"]["base"]
     learned = [name for name, spec in methods.items() if spec["type"] == "learned_gain"]
     for seed, name in enumerate(learned, 1):
         pattern = rf"checkpoints/\d{{4}}-\d{{2}}-\d{{2}}_{training['name']}_seed{seed}/model\.pt"
         assert re.fullmatch(pattern, methods[name]["checkpoint"]), name
     assert compare["groups"] == {"GRU (3 seeds)": learned} and len(learned) == 3
-    assert set(compare["sets"]) <= {"validation", "test_e"}  # Phase 3 never scores test sets
+    assert set(compare["sets"]) <= {"validation", "test_e"}  # test sets only in Phase 5
     settings = EvaluationSettings.from_config(evaluation)
-    classical = {name: spec for name, spec in methods.items() if name not in learned}
-    trackers = build_trackers(classical, settings.filter_measurement_model,
+    fixed = {name: spec for name, spec in methods.items() if name not in learned}
+    trackers = build_trackers(fixed, settings.filter_measurement_model,
                               settings.initialization, 2.0)
-    assert list(trackers) == list(classical)
+    assert list(trackers) == list(fixed)
+    if version == "v2":
+        assert compare["comparisons"] == load_yaml(
+            repo_root / "configs" / "compare_gru.yaml")["comparisons"]
+
+
+def test_the_v2_turn_sweep_repeats_the_sweep_of_phase_3(repo_root, baselines_v2):
+    """PLAN.md, Faz 4, step 5: the start times, seed and runs of the sweep of Phase 3, the
+    criterion written before the GRU was trained on v2, the classical methods of v2, the GRU
+    seeds of configs/compare_gru_v2.yaml, and those of Phase 3 drawn dashed."""
+    sweep = load_yaml(repo_root / "configs" / "sweep_gru_v2.yaml")
+    record = json.loads((repo_root / "results" / "runs" / "2026-12-04_gru_turn_start_sweep"
+                         / "sweep.json").read_text(encoding="utf-8"))["scenario"]
+    assert sweep["sweep"] == {key: record[key] for key in ("start_times_s", "seed", "runs")}
+    assert sweep["datasets"] == "configs/datasets_v2.yaml"
+    compare_v2 = load_yaml(repo_root / "configs" / "compare_gru_v2.yaml")["methods"]
+    compare_v1 = load_yaml(repo_root / "configs" / "compare_gru.yaml")["methods"]
+    methods = sweep["methods"]
+    for name in ("KF, best q", "IMM, CV + CT (7 modes)"):
+        assert methods[name] == baselines_v2["methods"][name], name
+    seeds = [f"GRU, seed {seed}" for seed in (1, 2, 3)]
+    old = [f"GRU v1, seed {seed}" for seed in (1, 2, 3)]
+    for new_name, old_name in zip(seeds, old, strict=True):
+        assert methods[new_name] == compare_v2[new_name]
+        assert methods[old_name] == compare_v1[new_name]
+    assert sweep["criterion"] == {"max_spread": 0.05, "methods": seeds}
+    assert sweep["figure"]["dashed"] == old
+
+
+def test_the_gain_analysis_of_phase_3_reads_the_models_of_phase_3(repo_root):
+    """The GRU models of configs/compare_gru.yaml on data v1, with the turn moved as in the
+    turn-start sweep of Phase 3."""
+    analysis = load_yaml(repo_root / "configs" / "gain_analysis_gru_v1.yaml")
+    record = json.loads((repo_root / "results" / "runs" / "2026-12-04_gru_turn_start_sweep"
+                         / "sweep.json").read_text(encoding="utf-8"))["scenario"]
+    assert analysis["sweep"] == {key: record[key] for key in ("start_times_s", "seed", "runs")}
+    assert analysis["datasets"] == "configs/datasets.yaml"
+    compare = load_yaml(repo_root / "configs" / "compare_gru.yaml")["methods"]
+    names = [f"GRU v1, seed {seed}" for seed in (1, 2, 3)]
+    assert list(analysis["methods"]) == names
+    for seed, name in enumerate(names, start=1):
+        assert analysis["methods"][name] == compare[f"GRU, seed {seed}"]
+    assert analysis["groups"] == {"GRU v1 (3 seeds)": names}
 
 
 @pytest.mark.parametrize("config", ["search_gru.yaml", "search_gru_v2.yaml"])
@@ -190,6 +256,58 @@ def test_v2_search_repeats_the_search_of_phase_3(repo_root):
     changed = {"name", "description", "base"}
     assert {k: v for k, v in new.items() if k not in changed} == {
         k: v for k, v in old.items() if k not in changed}
+
+
+def test_the_transformer_trains_as_the_gru_with_only_the_network_changed(repo_root):
+    """PLAN.md, Faz 4: the same filter, features, training code and training data (v2, 30,000
+    tracks) as the GRU; only the network changes (and the device, which changes the time)."""
+    gru = load_yaml(repo_root / "configs" / "train_gru_v2.yaml")
+    transformer = load_yaml(repo_root / "configs" / "train_transformer_v2.yaml")
+    assert transformer["name"] == "transformer_v2_30k"
+    assert transformer["datasets"] == gru["datasets"] == "configs/datasets_v2.yaml"
+    assert transformer["training"] == gru["training"]
+    run = {"device", "threads"}
+    assert _unsearched({k: v for k, v in transformer.items() if k not in run}) == _unsearched(
+        {k: v for k, v in gru.items() if k not in run})
+    assert transformer["model"]["network"]["type"] == "transformer"
+
+
+def test_the_transformer_search_has_the_budget_and_the_grid_of_the_plan(repo_root):
+    """At most 8 settings and one seed each, as for the GRU; the window, the model size and
+    the layers from the grid of PLAN.md (Faz 4), 2 to 4 heads, and the learning rates of the
+    GRU search. Every setting names all the values searched and a device of `parallel`."""
+    search = load_yaml(repo_root / "configs" / "search_transformer_v2.yaml")
+    gru = load_yaml(repo_root / "configs" / "search_gru_v2.yaml")
+    base = load_yaml(repo_root / search["base"])
+    configs = search_configs(search, repo_root)
+    assert search["base"] == "configs/train_transformer_v2.yaml"
+    assert search["max_settings"] == gru["max_settings"] == 8 and search["seed"] == gru["seed"]
+    rates = {setting["training"]["learning_rate"] for setting in gru["settings"].values()}
+    for key, changes in search["settings"].items():
+        network = changes["model"]["network"]
+        assert set(network) == {"window", "d_model", "layers", "heads"}, key
+        assert network["window"] in {8, 16, 32} and network["d_model"] in {32, 64}, key
+        assert network["layers"] in {1, 2} and network["heads"] in {2, 4}, key
+        assert network["d_model"] // network["heads"] == 16, key
+        assert set(changes["training"]) == {"learning_rate"}, key
+        assert changes["training"]["learning_rate"] in rates, key
+        assert changes["device"] in search["parallel"], key
+        assert configs[key]["name"] == f"{base['name']}_{key}"
+        assert configs[key]["train_set"] == "train_30k"
+    assert search["parallel"]["cuda"] <= 4  # GPU memory (6 GB) fits four trainings
+
+
+def test_the_main_transformer_setting_is_near_the_gru_in_size(repo_root):
+    """PLAN.md, Faz 4: a parameter count near the GRU's (118,280 for the GRU chosen in
+    Phase 3); the start of the plan, L = 16 with 2 layers of d = 64, is within 15 %."""
+    measurement = MEASUREMENT_MODELS.build({"type": "position", "noise_std_m": 250.0})
+    sizes = {
+        name: parameter_count(build_learned_filter(
+            load_yaml(repo_root / "configs" / name)["model"], 2.0, measurement))
+        for name in ("train_gru.yaml", "train_transformer_v2.yaml")
+    }
+    assert sizes["train_gru.yaml"] == 118_280
+    assert abs(sizes["train_transformer_v2.yaml"] / sizes["train_gru.yaml"] - 1) < 0.15
 
 
 def test_v2_tuning_repeats_the_search_of_phase_2_on_data_v2(repo_root):

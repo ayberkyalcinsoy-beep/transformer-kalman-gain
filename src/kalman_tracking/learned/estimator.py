@@ -25,6 +25,21 @@ class LearnedGainEstimator(StateEstimator):
         return self._model
 
     def estimate(self, measurements: FloatArray, initial: GaussianState) -> FloatArray:
+        return self._run(measurements, initial, keep_gains=False)[0]
+
+    def estimate_with_gains(
+        self, measurements: FloatArray, initial: GaussianState
+    ) -> tuple[FloatArray, FloatArray]:
+        """As `estimate`, and the gain K0 + dK of every step, shape (..., n_steps, state_dim,
+        measurement_dim). The gain comes from differences of positions only, so the local
+        frame does not change it (PLAN.md, Faz 4, "Analiz")."""
+        estimates, gains = self._run(measurements, initial, keep_gains=True)
+        assert gains is not None
+        return estimates, gains
+
+    def _run(
+        self, measurements: FloatArray, initial: GaussianState, keep_gains: bool
+    ) -> tuple[FloatArray, FloatArray | None]:
         measurements = np.asarray(measurements, dtype=float)
         batch_shape = batch_shape_of(measurements, initial)
         n_steps, measurement_dim = measurements.shape[-2:]
@@ -39,6 +54,12 @@ class LearnedGainEstimator(StateEstimator):
             output = self._model(
                 torch.as_tensor(shift_positions(tracks, origins, -1.0), dtype=dtype),
                 torch.as_tensor(shift_positions(starts, origins, -1.0), dtype=dtype),
+                keep_gains=keep_gains,
             )
         estimates = shift_positions(output.estimates.double().numpy(), origins, 1.0)
-        return estimates.reshape(*batch_shape, n_steps, state_dim)
+        gains = None
+        if output.gains is not None:
+            gains = output.gains.double().numpy().reshape(
+                *batch_shape, n_steps, state_dim, measurement_dim
+            )
+        return estimates.reshape(*batch_shape, n_steps, state_dim), gains

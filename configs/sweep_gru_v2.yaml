@@ -1,0 +1,81 @@
+# Phase 4: the turn-start sweep of the GRU retrained on data v2 (PLAN.md, Faz 4, step 5): the
+# Test-E scenario with its turn moved to start after 40 to 140 s of straight flight, scored
+# like Test-E (docs/olcutler.md, "Dönüş zamanı taraması"). The sweep of Phase 3
+# (results/runs/2026-12-04_gru_turn_start_sweep): the same start times, seed and runs.
+# Run with: python scripts/sweep_turn_start.py --config configs/sweep_gru_v2.yaml
+# The classical methods are those of configs/baselines_v2.yaml, the GRU models those of
+# configs/compare_gru_v2.yaml; the GRUs of Phase 3 (trained on data v1) are drawn dashed.
+
+name: gru_v2_turn_start_sweep
+description: "Phase 4: the Test-E turn started after 40–140 s of straight flight, the GRU trained on data v2"
+datasets: configs/datasets_v2.yaml
+evaluation: configs/evaluation.yaml
+
+sweep:
+  start_times_s: [40, 60, 80, 100, 120, 140]
+  seed: 4242
+  runs: 300
+
+# Written on 4 Dec before the GRU was trained on v2 (PLAN.md, Faz 4, step 5): for every seed,
+# the worst RMSE in the turn over the start times is at most 5 % above the best. On v1 it was
+# 51 to 77 %; the Kalman filter and the IMM are within about 1 %.
+criterion:
+  max_spread: 0.05
+  methods: ["GRU, seed 1", "GRU, seed 2", "GRU, seed 3"]
+
+figure:
+  marker: {at_s: 120, label: "Test-E"}
+  dashed: ["GRU v1, seed 1", "GRU v1, seed 2", "GRU v1, seed 3"]
+
+methods:   # figures colour the methods in this order
+  "KF, best q":
+    type: kalman
+    motion: {type: constant_velocity, accel_std_mps2: 11.6}
+  "IMM, CV + CT (7 modes)":        # tuned on validation of v2
+    type: imm
+    modes:
+      - {type: constant_velocity, accel_std_mps2: 0.002}
+      - {type: coordinated_turn, turn_rate_dps: 1.5, accel_std_mps2: 0.5}
+      - {type: coordinated_turn, turn_rate_dps: -1.5, accel_std_mps2: 0.5}
+      - {type: coordinated_turn, turn_rate_dps: 2.5, accel_std_mps2: 0.5}
+      - {type: coordinated_turn, turn_rate_dps: -2.5, accel_std_mps2: 0.5}
+      - {type: coordinated_turn, turn_rate_dps: 4.5, accel_std_mps2: 0.5}
+      - {type: coordinated_turn, turn_rate_dps: -4.5, accel_std_mps2: 0.5}
+    sojourn_s: [160.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0]
+    exit_probabilities:            # every mode ends in any of the six others, 1/6 each
+      - [0.0, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666,
+         0.16666666666666666, 0.16666666666666666, 0.16666666666666666]
+      - [0.16666666666666666, 0.0, 0.16666666666666666, 0.16666666666666666,
+         0.16666666666666666, 0.16666666666666666, 0.16666666666666666]
+      - [0.16666666666666666, 0.16666666666666666, 0.0, 0.16666666666666666,
+         0.16666666666666666, 0.16666666666666666, 0.16666666666666666]
+      - [0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.0,
+         0.16666666666666666, 0.16666666666666666, 0.16666666666666666]
+      - [0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666,
+         0.0, 0.16666666666666666, 0.16666666666666666]
+      - [0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666,
+         0.16666666666666666, 0.0, 0.16666666666666666]
+      - [0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666,
+         0.16666666666666666, 0.16666666666666666, 0.0]
+  "GRU, seed 1":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-04_gru_v2_30k_seed1/model.pt
+  "GRU, seed 2":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-04_gru_v2_30k_seed2/model.pt
+  "GRU, seed 3":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-04_gru_v2_30k_seed3/model.pt
+  "GRU v1, seed 1":                # Phase 3: trained on data v1 (configs/compare_gru.yaml)
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-03_gru_30k_seed1/model.pt
+  "GRU v1, seed 2":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-03_gru_30k_seed2/model.pt
+  "GRU v1, seed 3":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-03_gru_30k_seed3/model.pt
+
+groups:    # mean, smallest and largest score over the seeds
+  "GRU (3 seeds)": ["GRU, seed 1", "GRU, seed 2", "GRU, seed 3"]
+  "GRU v1 (3 seeds)": ["GRU v1, seed 1", "GRU v1, seed 2", "GRU v1, seed 3"]

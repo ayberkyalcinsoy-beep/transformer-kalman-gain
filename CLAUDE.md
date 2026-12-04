@@ -17,7 +17,7 @@ Bu klasör, claude.ai'deki bir sohbette hazırlanan proje önerisinin devamıdı
 - Öneri hazırlandı ve sisteme yüklendi (İngilizce, 3 sayfa).
 - 10 Kasım 2026'da derste 5 dakikalık sözlü sunum yapıldı; slayt açılmadı.
 - Proje planı kullanıcıyla birlikte kesinleşti: `PLAN.md` (9 faz).
-- Depo GitHub'da ve herkese açık: https://github.com/ayberkyalcinsoy-beep/transformer-kalman-tracking
+- Depo GitHub'da ve herkese açık: https://github.com/ayberkyalcinsoy-beep/transformer-kalman-gain (4 Aralık'a kadar adı `transformer-kalman-tracking` idi; eski adres yeni adrese yönlenir)
 - Faz 0 (hazırlık) yapıldı: sanal ortam, `kalman_tracking` paketi, ön simülasyonun pakete taşınması ve testler. Kontrol sonuçları `docs/notlar/faz-0.md` dosyasında.
 - Faz 1 (sentetik veri seti) yapıldı: 8 set, 14.800 iz, 129 MB. 65 kontrolün hepsi geçti. Veri kartı `docs/veri_karti.md`, kontrol sonuçları `docs/notlar/faz-1.md` dosyasında. Veri `data/` altında; depoya girmez, tek komutla bayt bayt aynı üretilir.
 - Faz 2 (klasik yöntemler ve değerlendirme altyapısı) yapıldı. Ayarlar doğrulama setinde arandı. En iyisi 7 modlu IMM: bir CV modu ve üç dönüş hızında sola ve sağa CT modları. Doğrulamada genel RMSE'ler:
@@ -33,7 +33,7 @@ Bu klasör, claude.ai'deki bir sohbette hazırlanan proje önerisinin devamıdı
   - Kalman filtresi, en iyi q: 234 m
 
   Test-E'nin dönüşünde ise GRU geride: 264–307 m, IMM 198 m. Sebep: Ağ, eğitim verisindeki dönüş zamanlamasını öğrenmiş (dönüş zamanı taraması, `results/runs/2026-12-04_gru_turn_start_sweep`). Kontrol sonuçları `docs/notlar/faz-3.md` dosyasında.
-- Faz 4 sürüyor. İlk iş veri v2: dönüşün ne zaman geleceğini ele vermeyen yeni veri. Tasarımı 4 Aralık'ta onaylandı (karar 17). 9 set üretildi ve 82 kontrolün hepsi geçti; veri kartında "Sürüm v2" bölümü. Sırada klasik yöntemlerin v2'de yeniden ayarlanması var; sonra GRU yeniden eğitilir, transformer eğitilir.
+- Faz 4 sürüyor. İlk iş veri v2: dönüşün ne zaman geleceğini ele vermeyen yeni veri. Tasarımı 4 Aralık'ta onaylandı (karar 17). 9 set üretildi ve 82 kontrolün hepsi geçti; veri kartında "Sürüm v2" bölümü. Klasik yöntemler v2'de yeniden ayarlandı; en iyi q yine σa 11,6. Doğrulamada genel RMSE'ler: 7 modlu IMM 182 m, Kalman filtresi en iyi q 232 m (`results/runs/2026-12-04_baselines_v2`). GRU araması v2'de sürüyor. Transformer ağı, arama ayarları, öğrenme kontrolleri ve kazanç/dikkat analizi `faz4-transformer` dalında hazır; dal, GRU araması bitince `main` ile birleşir. Sıra: GRU'nun üç tohumu, dönüş zamanı taraması (%5 ölçütü), sonra transformer araması ve üç tohumu.
 - OpenSky: Kullanıcının hesabı var. Veri erişimi Faz 6'da denetlenecek (isteğe bağlı; aşağıda).
 
 ## Problem ve amaç
@@ -74,12 +74,12 @@ Araştırma soruları:
   - CV modunun gürültüsü ızgaranın alt ucunda (0,002 m/s²), ama orada sonuç değişmiyor. Seçim kuralı (en düşük doğrulama RMSE'si) korundu; gerçek veride (Faz 6) risk olarak not edildi.
   - Toparlanma eşiği bütün yöntemlerde ortak: 326,7 m. Bu, en iyi q'lu Kalman filtresinin Test-E'deki dönüş öncesi RMSE'sinin 1,5 katı.
   - Çalışma süresi yalnızca kaba bir gösterge; iki koşu arasında %35'e kadar değişti.
-  - Üst sınır referansı (gerçek dönüş hızını bilen filtre) yapılmadı; isteğe bağlıydı.
+  - Üst sınır referansı (gerçek dönüş hızını bilen filtre) yapılmadı; isteğe bağlıydı. 4 Aralık'ta Faz 5'e eklendi (karar 20, aşağıda).
 - **3 Aralık (Faz 3):** Ezberleme ölçülüyor. Ezberleme, bir ağın eğitim izlerinde görmediği izlerden ne kadar daha iyi olduğudur (tanım: `docs/olcutler.md`). Her eğitim kaydında raporlanır; seçim yine doğrulama RMSE'siyle yapılır.
 - **3 Aralık (Faz 3):** Eğitim verisi 10.000 izden 30.000 ize çıkarıldı (proje sahibinin kararı; öneriden sapma, `PLAN.md`). 10.000 izlik ayar aramasında ağ büyüdükçe hem doğrulama hatası düştü hem de ezberleme arttı. Bu kararın ayrıntıları:
   - Yeni set (`train_30k`) eski setin tohumunu kullanıyor. İlk 10.000 izi eski setin aynısı; veri kontrolü bunu bayt bayt denetliyor.
   - GRU ve transformer 30.000 izle eğitilir. GRU araması aynı 8 ayarla yeniden yapılır; 10.000 izlik arama kayıt olarak kalır.
-  - RQ3: 1.000, 3.000, 10.000 ve 30.000 iz.
+  - RQ3: 1.000, 3.000, 10.000 ve 30.000 iz (4 Aralık'ta 60.000 eklendi, karar 19).
   - Faz 3'ün öğrenme kontrolleri 10.000 izle yapıldı ve öyle kalıyor.
 - **4 Aralık:** Faz 3 bitti. Uygulamada verilen kararlar:
   - Seçilen GRU: 128 gizli birim, 1 katman, öğrenme hızı 0,001. Üç tohumla eğitildi.
@@ -95,7 +95,13 @@ Araştırma soruları:
   - İz, uçuşun rastgele bir anında başlar; izlerin yaklaşık %35'i dönüşün ortasında başlar. Hiç dönmeyen iz türü kalkar. Geri kalan her şey v1 ile aynı; Test-E aynen kalır.
   - v2'nin ayarları `configs/datasets_v2.yaml` dosyasında, tohumlar 201–207. v1 (`configs/datasets.yaml`) olduğu gibi kalır.
   - Başarı ölçütü, eğitimden önce yazıldı: v2'de eğitilen her GRU tohumunda, dönüş zamanı taramasındaki en kötü dönüş RMSE'si en iyisinden en çok %5 fazla olmalı.
-  - Gerçek uçuş verisi (ADS-B) eğitime katılmıyor; önerideki gibi Faz 6'da yalnızca test için (proje sahibinin kararı).
+  - Gerçek uçuş verisi (ADS-B) eğitime katılmıyor; önerideki gibi Faz 6'da yalnızca test için (proje sahibinin kararı). Karar 19 bunu koşullu olarak değiştirdi (aşağıda).
+- **4 Aralık:** Depo adı değişti (proje sahibinin kararı, karar 18): GitHub'da `transformer-kalman-gain`; README'nin başlığı "Transformer-Based Kalman Gain for Maneuvering Aircraft Tracking". GitHub'daki açıklama düzenlendi, konu etiketleri eklendi. Python paketi (`kalman_tracking`) ve bilgisayardaki klasör eski adlarıyla kaldı. Dosyalardaki değişiklik Faz 4 sonunda push edilir.
+- **4 Aralık:** Veriyi büyütme kararı (proje sahibi, karar 19; ayrıntılar `PLAN.md`, Faz 5 ve Faz 6). Model önemli; veri modeli iyileştiriyorsa büyütülür:
+  - Faz 5: RQ3'e 60.000 iz eklenir (v2, `train_60k`; ilk 30.000 izi `train_30k`'nın aynısı). GRU ve transformer aynı veriyle, üçer tohumla eğitilir. Bir yöntemin 60.000 izlik modelleri doğrulamada daha iyiyse ana tablolarda onlar kullanılır.
+  - Faz 6: Öğrenilen filtreler gerçek rotalarda belirgin kötüleşirse gerçek rotalarla ince ayar yapılır (eğitilmiş modeli az sayıda yeni veriyle biraz daha eğitmek). Eğitim, doğrulama ve test uçuşları farklı günlerden gelir. Klasik yöntemler de aynı gerçek veride yeniden ayarlanır. Yalnızca sentetik veriyle eğitilenler de tabloda kalır. "Belirgin"in eşiği gerçek veriye bakmadan önce yazılır.
+  - İki adımda da karar doğrulama verisinde verilir; test setleri bir kez koşulur.
+- **4 Aralık:** Üst sınır referansı Faz 5'e eklendi (proje sahibinin kararı, karar 20; ayrıntılar `PLAN.md`, Faz 5). Dönüşlerin ne zaman başlayıp bittiğini ve dönüş hızını bilen bir Kalman filtresi. Gerçekte kullanılamaz; bu ölçümlerle ulaşılabilecek en düşük hatayı gösterir. Sebep: Hata sıfıra inemez (radar gürültüsü ve önceden bilinmeyen dönüşler); öğrenilen filtrelerin bu sınıra ne kadar yaklaştığı görülsün. Tablolarda yarışan yöntemlerden ayrı satırda; her yöntem için en iyi q'lu Kalman filtresiyle bu sınır arasındaki farkın kapanan payı da verilir.
 
 ## Ön simülasyon
 
@@ -207,10 +213,13 @@ src/kalman_tracking/     projenin Python paketi
                          Kalman filtresi, IMM, mod geçiş zinciri, iki nokta başlatma, Tracker
   evaluation/            ölçütler, evre maskeleri, bootstrap, hizalanmış eğriler, çalışma süresi, NEES
   experiments/           ayar dosyasından nesne kurma (kayıt listeleri); veri akışı, değerlendirme
-                         (evaluate, pipeline, reporting), koşu kaydı (runs), ayar araması (tuning)
-  visualization/         şekiller: veri kartı, değerlendirme, eğitim; ortak stil (style.py)
+                         (evaluate, pipeline, reporting), koşu kaydı (runs), ayar araması (tuning),
+                         dönüş zamanı taraması (turn_sweep), kazanç ve dikkat analizi (gain_analysis)
+  visualization/         şekiller: veri kartı, değerlendirme, eğitim, kazanç ve dikkat (gains.py);
+                         ortak stil (style.py)
   learned/               öğrenilen kazançlı filtre (K = K₀ + ΔK), öznitelikler, yerel çerçeve, ağlar
-                         (GainNetwork; GRU), eğitim döngüsü, kayıtlı modeller (checkpoints)
+                         (GainNetwork; GRU, transformer), dikkat kaydedici (attention.py), eğitim
+                         döngüsü, kayıtlı modeller (checkpoints)
   realdata/              sonraki fazlarda dolacak
 scripts/                 ince komut satırı betikleri
   preliminary/           önerinin özgün betikleri; olduğu gibi saklanır
@@ -232,7 +241,10 @@ Komutlar (kurulum README'de):
 - Öğrenme kontrolleri: `.venv\Scripts\python scripts/check_learning.py` (ayarlar `configs/learning_checks.yaml`)
 - Ağ ayar araması: `.venv\Scripts\python scripts/search.py --config configs/search_gru.yaml` (en çok 8 ayar, birer tohum; yalnızca doğrulama seti)
 - Eğitim: `.venv\Scripts\python scripts/train.py --config configs/train_gru.yaml --seed 1` (model `checkpoints/` altına; işlemcide, 3 iş parçacığıyla)
-- GRU karşılaştırması: `.venv\Scripts\python scripts/evaluate.py --config configs/compare_gru.yaml` (model yolları eğitimin tarihini taşır)
+- GRU karşılaştırması: `.venv\Scripts\python scripts/evaluate.py --config configs/compare_gru.yaml` (model yolları eğitimin tarihini taşır). v2 için `configs/compare_gru_v2.yaml`.
+- Dönüş zamanı taraması: `.venv\Scripts\python scripts/sweep_turn_start.py --config configs/sweep_gru_v2.yaml` (Test-E'nin dönüşü 40–140 s'ye kaydırılır; %5 ölçütü ayar dosyasında)
+- Transformer: öğrenme kontrolleri `scripts/check_learning.py --config configs/learning_checks_transformer.yaml`; arama `scripts/search.py --config configs/search_transformer_v2.yaml` (aynı anda işlemcide 3, GPU'da 4 eğitim); eğitim `configs/train_transformer_v2.yaml` (GPU'da)
+- Kazanç ve dikkat analizi: `.venv\Scripts\python scripts/analyze_gain.py --config <ayar>` (Test-E'de kazancın zaman içindeki değişimi ve transformer'ın dikkat ağırlıkları; `sweep` bölümü varsa dönüş kaydırılarak da)
 - Eğitimler sürerken `main` dalına commit atma: her eğitim, başladığı andaki commit'i kaydeder.
 
 ## Kullanıcıya sorulacaklar

@@ -1,0 +1,26 @@
+{
+ "tf_L16_d32_l1": {
+  "parameters": 14504,
+  "train_batch_s": 0.6349912800011225,
+  "validation_s": 0.18599294999148697,
+  "epoch_estimate_s": 297.9969032705179
+ },
+ "tf_L16_d64_l1": {
+  "parameters": 55624,
+  "train_batch_s": 0.6391994599951432,
+  "validation_s": 0.26133895000384655,
+  "epoch_estimate_s": 300.045885687726
+ },
+ "tf_L16_d64_l2": {
+  "parameters": 105608,
+  "train_batch_s": 0.8681837199954316,
+  "validation_s": 0.48827595000329893,
+  "epoch_estimate_s": 407.66644062786077
+ },
+ "tf_L32_d64_l2": {
+  "parameters": 105608,
+  "train_batch_s": 0.9157408999977633,
+  "validation_s": 0.630863850004971,
+  "epoch_estimate_s": 430.11334594895595
+ }
+}

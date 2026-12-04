@@ -1,0 +1,32 @@
+{
+ "tf_L8_d64_l2": {
+  "parameters": 105608,
+  "train_batch_s": 0.8371142800024245,
+  "validation_s": 2.165270199999213,
+  "epoch_estimate_s": 394.7718675211363
+ },
+ "tf_L16_d32_l1": {
+  "parameters": 14504,
+  "train_batch_s": 0.3628323199984152,
+  "validation_s": 0.5307707999891136,
+  "epoch_estimate_s": 170.69912887924585
+ },
+ "tf_L16_d32_l2": {
+  "parameters": 27208,
+  "train_batch_s": 0.7660188799956813,
+  "validation_s": 1.7487899499974446,
+  "epoch_estimate_s": 361.01164466797195
+ },
+ "tf_L16_d64_l1": {
+  "parameters": 55624,
+  "train_batch_s": 0.5113812800031156,
+  "validation_s": 1.085539849998895,
+  "epoch_estimate_s": 240.9233601714601
+ },
+ "tf_L16_d64_l2": {
+  "parameters": 105608,
+  "train_batch_s": 1.083575720002409,
+  "validation_s": 4.114462799989269,
+  "epoch_estimate_s": 512.311475481119
+ }
+}

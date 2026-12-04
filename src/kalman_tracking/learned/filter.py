@@ -93,6 +93,21 @@ class LearnedGainFilter(nn.Module):
         self.features = features
         self.network = network
 
+    def with_network(self, network: GainNetwork) -> "LearnedGainFilter":
+        """This filter with another gain network, e.g. one that records what the trained
+        network computes. F, H, K0, T and the features are shared, not copied."""
+        twin = LearnedGainFilter(
+            self.transition.detach().cpu().numpy(),
+            self.measurement_matrix.detach().cpu().numpy(),
+            self.base_gain.detach().cpu().numpy(),
+            self.dt_s,
+            self.features,
+            network,
+        )
+        for name, buffer in self.named_buffers(recurse=False):
+            twin.register_buffer(name, buffer, persistent=False)
+        return twin.train(self.training)
+
     def forward(
         self, measurements: Tensor, initial: Tensor, keep_gains: bool = False
     ) -> FilterOutput:

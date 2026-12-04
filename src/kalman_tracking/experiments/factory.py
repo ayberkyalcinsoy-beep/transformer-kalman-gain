@@ -29,6 +29,7 @@ from kalman_tracking.learned import (
     KalmanNetFeatures,
     LearnedGainEstimator,
     LearnedGainFilter,
+    TransformerGainNetwork,
     read_checkpoint,
 )
 from kalman_tracking.models import (
@@ -203,6 +204,28 @@ def _fixed_gain_kalman(
 def _gru(*, hidden_size: int, n_features: int, n_outputs: int, layers: int = 1) -> GainNetwork:
     return GRUGainNetwork(
         n_features=n_features, n_outputs=n_outputs, hidden_size=int(hidden_size), layers=int(layers)
+    )
+
+
+@NETWORKS.register("transformer")
+def _transformer(
+    *,
+    d_model: int,
+    layers: int,
+    heads: int,
+    window: int,
+    n_features: int,
+    n_outputs: int,
+    feedforward: int | None = None,
+) -> GainNetwork:
+    return TransformerGainNetwork(
+        n_features=n_features,
+        n_outputs=n_outputs,
+        d_model=int(d_model),
+        layers=int(layers),
+        heads=int(heads),
+        window=int(window),
+        feedforward=None if feedforward is None else int(feedforward),
     )
 
 

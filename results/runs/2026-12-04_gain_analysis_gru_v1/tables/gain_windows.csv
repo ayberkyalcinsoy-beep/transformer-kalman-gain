@@ -1,0 +1,121 @@
+method,window,part,value
+K0,before_turn,position_along,0.454979
+K0,before_turn,position_cross,0.454979
+K0,before_turn,position_along_from_cross,0
+K0,before_turn,position_cross_from_along,0
+K0,before_turn,velocity_along,0.0685101
+K0,before_turn,velocity_cross,0.0685101
+K0,before_turn,velocity_along_from_cross,0
+K0,before_turn,velocity_cross_from_along,0
+K0,in_turn,position_along,0.454979
+K0,in_turn,position_cross,0.454979
+K0,in_turn,position_along_from_cross,1.39144e-18
+K0,in_turn,position_cross_from_along,-1.14855e-18
+K0,in_turn,velocity_along,0.0685101
+K0,in_turn,velocity_cross,0.0685101
+K0,in_turn,velocity_along_from_cross,2.22459e-19
+K0,in_turn,velocity_cross_from_along,-3.95484e-20
+K0,after_turn,position_along,0.454979
+K0,after_turn,position_cross,0.454979
+K0,after_turn,position_along_from_cross,0
+K0,after_turn,position_cross_from_along,-1.20131e-33
+K0,after_turn,velocity_along,0.0685101
+K0,after_turn,velocity_cross,0.0685101
+K0,after_turn,velocity_along_from_cross,0
+K0,after_turn,velocity_cross_from_along,-1.75795e-34
+"GRU v1, seed 1",before_turn,position_along,0.10292
+"GRU v1, seed 1",before_turn,position_cross,0.216439
+"GRU v1, seed 1",before_turn,position_along_from_cross,-0.000979893
+"GRU v1, seed 1",before_turn,position_cross_from_along,-0.000360501
+"GRU v1, seed 1",before_turn,velocity_along,0.00314533
+"GRU v1, seed 1",before_turn,velocity_cross,0.0120344
+"GRU v1, seed 1",before_turn,velocity_along_from_cross,-0.000266086
+"GRU v1, seed 1",before_turn,velocity_cross_from_along,0.000111704
+"GRU v1, seed 1",in_turn,position_along,0.129102
+"GRU v1, seed 1",in_turn,position_cross,0.269969
+"GRU v1, seed 1",in_turn,position_along_from_cross,0.0840371
+"GRU v1, seed 1",in_turn,position_cross_from_along,0.0877932
+"GRU v1, seed 1",in_turn,velocity_along,0.0075911
+"GRU v1, seed 1",in_turn,velocity_cross,0.0285033
+"GRU v1, seed 1",in_turn,velocity_along_from_cross,0.0115211
+"GRU v1, seed 1",in_turn,velocity_cross_from_along,0.0114772
+"GRU v1, seed 1",after_turn,position_along,0.0763094
+"GRU v1, seed 1",after_turn,position_cross,0.3032
+"GRU v1, seed 1",after_turn,position_along_from_cross,0.00105856
+"GRU v1, seed 1",after_turn,position_cross_from_along,0.00147885
+"GRU v1, seed 1",after_turn,velocity_along,0.00140545
+"GRU v1, seed 1",after_turn,velocity_cross,0.0200758
+"GRU v1, seed 1",after_turn,velocity_along_from_cross,0.000149761
+"GRU v1, seed 1",after_turn,velocity_cross_from_along,0.000806195
+"GRU v1, seed 2",before_turn,position_along,0.0986031
+"GRU v1, seed 2",before_turn,position_cross,0.200765
+"GRU v1, seed 2",before_turn,position_along_from_cross,-0.00172043
+"GRU v1, seed 2",before_turn,position_cross_from_along,-0.00176798
+"GRU v1, seed 2",before_turn,velocity_along,0.00273996
+"GRU v1, seed 2",before_turn,velocity_cross,0.00929309
+"GRU v1, seed 2",before_turn,velocity_along_from_cross,1.71223e-05
+"GRU v1, seed 2",before_turn,velocity_cross_from_along,-0.000224149
+"GRU v1, seed 2",in_turn,position_along,0.1212
+"GRU v1, seed 2",in_turn,position_cross,0.254278
+"GRU v1, seed 2",in_turn,position_along_from_cross,0.0675591
+"GRU v1, seed 2",in_turn,position_cross_from_along,0.0748763
+"GRU v1, seed 2",in_turn,velocity_along,0.00706247
+"GRU v1, seed 2",in_turn,velocity_cross,0.0282948
+"GRU v1, seed 2",in_turn,velocity_along_from_cross,0.00957884
+"GRU v1, seed 2",in_turn,velocity_cross_from_along,0.00961563
+"GRU v1, seed 2",after_turn,position_along,0.0722756
+"GRU v1, seed 2",after_turn,position_cross,0.349969
+"GRU v1, seed 2",after_turn,position_along_from_cross,-0.000777179
+"GRU v1, seed 2",after_turn,position_cross_from_along,0.00595238
+"GRU v1, seed 2",after_turn,velocity_along,0.00183658
+"GRU v1, seed 2",after_turn,velocity_cross,0.0243035
+"GRU v1, seed 2",after_turn,velocity_along_from_cross,-0.000322963
+"GRU v1, seed 2",after_turn,velocity_cross_from_along,-0.000544453
+"GRU v1, seed 3",before_turn,position_along,0.0955826
+"GRU v1, seed 3",before_turn,position_cross,0.209436
+"GRU v1, seed 3",before_turn,position_along_from_cross,-0.00359177
+"GRU v1, seed 3",before_turn,position_cross_from_along,-0.00400119
+"GRU v1, seed 3",before_turn,velocity_along,0.00312633
+"GRU v1, seed 3",before_turn,velocity_cross,0.00965377
+"GRU v1, seed 3",before_turn,velocity_along_from_cross,-0.000578636
+"GRU v1, seed 3",before_turn,velocity_cross_from_along,5.51437e-05
+"GRU v1, seed 3",in_turn,position_along,0.137475
+"GRU v1, seed 3",in_turn,position_cross,0.280263
+"GRU v1, seed 3",in_turn,position_along_from_cross,0.0702273
+"GRU v1, seed 3",in_turn,position_cross_from_along,0.0698114
+"GRU v1, seed 3",in_turn,velocity_along,0.00805089
+"GRU v1, seed 3",in_turn,velocity_cross,0.0333221
+"GRU v1, seed 3",in_turn,velocity_along_from_cross,0.00951185
+"GRU v1, seed 3",in_turn,velocity_cross_from_along,0.0100007
+"GRU v1, seed 3",after_turn,position_along,0.0760738
+"GRU v1, seed 3",after_turn,position_cross,0.28468
+"GRU v1, seed 3",after_turn,position_along_from_cross,0.00496885
+"GRU v1, seed 3",after_turn,position_cross_from_along,0.0113997
+"GRU v1, seed 3",after_turn,velocity_along,0.00194842
+"GRU v1, seed 3",after_turn,velocity_cross,0.0186853
+"GRU v1, seed 3",after_turn,velocity_along_from_cross,0.000726409
+"GRU v1, seed 3",after_turn,velocity_cross_from_along,0.0017342
+GRU v1 (3 seeds),before_turn,position_along,0.0990353
+GRU v1 (3 seeds),before_turn,position_cross,0.20888
+GRU v1 (3 seeds),before_turn,position_along_from_cross,-0.00209737
+GRU v1 (3 seeds),before_turn,position_cross_from_along,-0.00204322
+GRU v1 (3 seeds),before_turn,velocity_along,0.00300388
+GRU v1 (3 seeds),before_turn,velocity_cross,0.0103271
+GRU v1 (3 seeds),before_turn,velocity_along_from_cross,-0.000275867
+GRU v1 (3 seeds),before_turn,velocity_cross_from_along,-1.91003e-05
+GRU v1 (3 seeds),in_turn,position_along,0.129259
+GRU v1 (3 seeds),in_turn,position_cross,0.26817
+GRU v1 (3 seeds),in_turn,position_along_from_cross,0.0739412
+GRU v1 (3 seeds),in_turn,position_cross_from_along,0.0774937
+GRU v1 (3 seeds),in_turn,velocity_along,0.00756815
+GRU v1 (3 seeds),in_turn,velocity_cross,0.03004
+GRU v1 (3 seeds),in_turn,velocity_along_from_cross,0.0102039
+GRU v1 (3 seeds),in_turn,velocity_cross_from_along,0.0103645
+GRU v1 (3 seeds),after_turn,position_along,0.0748862
+GRU v1 (3 seeds),after_turn,position_cross,0.312616
+GRU v1 (3 seeds),after_turn,position_along_from_cross,0.00175008
+GRU v1 (3 seeds),after_turn,position_cross_from_along,0.00627697
+GRU v1 (3 seeds),after_turn,velocity_along,0.00173015
+GRU v1 (3 seeds),after_turn,velocity_cross,0.0210215
+GRU v1 (3 seeds),after_turn,velocity_along_from_cross,0.000184402
+GRU v1 (3 seeds),after_turn,velocity_cross_from_along,0.000665314

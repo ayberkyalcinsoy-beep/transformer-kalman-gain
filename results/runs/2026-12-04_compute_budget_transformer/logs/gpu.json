@@ -1,0 +1,80 @@
+{
+ "gru_h128_l1": {
+  "parameters": 118280,
+  "train_batch_s": 0.4459982600004878,
+  "validation_s": 0.14791115000844002,
+  "epoch_estimate_s": 209.32109509023724
+ },
+ "tf_L8_d32_l1": {
+  "parameters": 14504,
+  "train_batch_s": 0.8614934799959884,
+  "validation_s": 0.28058984999370296,
+  "epoch_estimate_s": 404.32103196811227
+ },
+ "tf_L8_d32_l2": {
+  "parameters": 27208,
+  "train_batch_s": 1.1368593199993484,
+  "validation_s": 0.3360165500052972,
+  "epoch_estimate_s": 533.5230376296997
+ },
+ "tf_L8_d64_l1": {
+  "parameters": 55624,
+  "train_batch_s": 0.7995755999989342,
+  "validation_s": 0.215318649992696,
+  "epoch_estimate_s": 375.2162750494929
+ },
+ "tf_L8_d64_l2": {
+  "parameters": 105608,
+  "train_batch_s": 1.1075695999956223,
+  "validation_s": 0.38907274999655783,
+  "epoch_estimate_s": 519.8392151479434
+ },
+ "tf_L16_d32_l1": {
+  "parameters": 14504,
+  "train_batch_s": 0.7619290800008457,
+  "validation_s": 0.25819740000588354,
+  "epoch_estimate_s": 357.6029359204025
+ },
+ "tf_L16_d32_l2": {
+  "parameters": 27208,
+  "train_batch_s": 1.0642430400010199,
+  "validation_s": 0.39023815000837203,
+  "epoch_estimate_s": 499.5202239104867
+ },
+ "tf_L16_d64_l1": {
+  "parameters": 55624,
+  "train_batch_s": 0.6947220400033984,
+  "validation_s": 0.2249965999944834,
+  "epoch_estimate_s": 326.04963336158835
+ },
+ "tf_L16_d64_l2": {
+  "parameters": 105608,
+  "train_batch_s": 1.2776844200037885,
+  "validation_s": 0.3892207500030054,
+  "epoch_estimate_s": 599.6232137317797
+ },
+ "tf_L32_d32_l1": {
+  "parameters": 14504,
+  "train_batch_s": 0.773633660003543,
+  "validation_s": 0.2960694499925012,
+  "epoch_estimate_s": 363.13025599165417
+ },
+ "tf_L32_d32_l2": {
+  "parameters": 27208,
+  "train_batch_s": 1.167665139999008,
+  "validation_s": 0.46745584999735,
+  "epoch_estimate_s": 548.1024065095321
+ },
+ "tf_L32_d64_l1": {
+  "parameters": 55624,
+  "train_batch_s": 0.7947829000011553,
+  "validation_s": 0.26427200000034645,
+  "epoch_estimate_s": 373.0174521005422
+ },
+ "tf_L32_d64_l2": {
+  "parameters": 105608,
+  "train_batch_s": 1.1900520799972583,
+  "validation_s": 0.7334159000020009,
+  "epoch_estimate_s": 558.8678414187161
+ }
+}
