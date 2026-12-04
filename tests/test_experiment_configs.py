@@ -19,16 +19,23 @@ def baselines(repo_root):
 
 
 @pytest.fixture(scope="module")
+def baselines_v2(repo_root):
+    return load_yaml(repo_root / "configs" / "baselines_v2.yaml")
+
+
+@pytest.fixture(scope="module")
 def evaluation(repo_root):
     return load_yaml(repo_root / "configs" / "evaluation.yaml")
 
 
 @pytest.mark.parametrize("dt_s", [2.0, 4.0])
-def test_every_baseline_builds(baselines, evaluation, dt_s):
+@pytest.mark.parametrize("version", ["v1", "v2"])
+def test_every_baseline_builds(baselines, baselines_v2, evaluation, dt_s, version):
+    methods = (baselines if version == "v1" else baselines_v2)["methods"]
     settings = EvaluationSettings.from_config(evaluation)
-    trackers = build_trackers(baselines["methods"], settings.filter_measurement_model,
+    trackers = build_trackers(methods, settings.filter_measurement_model,
                               settings.initialization, dt_s)
-    assert list(trackers) == list(baselines["methods"])
+    assert list(trackers) == list(methods)
     reference = build_trackers({"reference": settings.reference},
                                settings.filter_measurement_model, settings.initialization, dt_s)
     assert reference["reference"].reports_covariance
@@ -41,6 +48,28 @@ def test_tuned_settings_are_those_of_the_tuning_run(repo_root, baselines, evalua
     reference = evaluation["fixed_scenario"]["recovery"]["reference"]
     assert reference == selected["KF, best q"]
     assert set(baselines["sets"]) <= {"validation", "test_e"}  # Phase 2 never scores test sets
+
+
+def test_v2_baselines_are_those_of_phase_2_retuned_on_data_v2(repo_root, baselines,
+                                                               baselines_v2, evaluation):
+    """PLAN.md, Faz 4, step 3: the same methods and comparisons as in Phase 2; the tuned ones
+    come from the tuning run on data v2, the methods of the proposal keep their values."""
+    selected = load_yaml(repo_root / baselines_v2["tuned_in"])
+    for name, spec in selected.items():
+        assert baselines_v2["methods"][name] == spec, name
+    assert list(baselines_v2["methods"]) == list(baselines["methods"])
+    for name in set(baselines["methods"]) - set(selected):
+        assert baselines_v2["methods"][name] == baselines["methods"][name], name
+    assert baselines_v2["comparisons"] == baselines["comparisons"]
+    assert baselines_v2["datasets"] == "configs/datasets_v2.yaml"
+    assert set(baselines_v2["sets"]) <= {"validation", "test_e"}
+    # the reference of the recovery threshold is the best q of v2 as well
+    assert evaluation["fixed_scenario"]["recovery"]["reference"] == selected["KF, best q"]
+
+
+def test_v2_learned_filters_start_from_the_kalman_filter_tuned_on_v2(repo_root, baselines_v2):
+    training = load_yaml(repo_root / "configs" / "train_gru_v2.yaml")
+    assert training["model"]["base"] == baselines_v2["methods"]["KF, best q"]["motion"]
 
 
 def test_learned_filters_start_from_the_tuned_kalman_filter(repo_root, baselines):

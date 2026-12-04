@@ -17,7 +17,8 @@ fixed_scenario:             # Test-E, scored in the windows of Table 1 of the pr
     threshold_factor: 1.5   # recovered: step RMSE below 1.5 x the reference's RMSE before the turn
     consecutive_steps: 3
     # Kalman filter with the best q on the validation set: "KF, best q" of the tuning run
-    # results/runs/2026-12-03_tuning_2 (tests/test_experiment_configs.py checks that they match)
+    # results/runs/2026-12-03_tuning_2; on data v2, results/runs/2026-12-04_tuning_v2 chose
+    # the same q (tests/test_experiment_configs.py checks that they match)
     reference:
       type: kalman
       motion: {type: constant_velocity, accel_std_mps2: 11.6}
