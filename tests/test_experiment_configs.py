@@ -51,8 +51,24 @@ def test_learned_filters_start_from_the_tuned_kalman_filter(repo_root, baselines
     checks = load_yaml(repo_root / "configs" / "learning_checks.yaml")
     assert checks["checks"]["straight"]["compare"] == baselines["methods"]["KF, low q"]
     assert checks["training_config"] == "configs/train_gru.yaml"
-    # the checks keep the tracks they ran with, the first 10,000
-    assert checks["training_changes"] == {"train_set": "train", "train_tracks": 10000}
+
+
+def test_learning_checks_redo_their_record(repo_root):
+    """The learning checks ran on 3 Dec with the first 10,000 tracks and the 64-unit GRU of
+    that day. They keep that setting whatever configs/train_gru.yaml trains now, so the same
+    command redoes the record."""
+    checks = load_yaml(repo_root / "configs" / "learning_checks.yaml")
+    training = merge_specs(load_yaml(repo_root / checks["training_config"]),
+                           checks["training_changes"])
+    record = load_yaml(repo_root / "results" / "runs" / "2026-12-03_learning_checks_2"
+                       / "config.yaml")
+    assert {key: value for key, value in checks.items() if key != "training_changes"} == (
+        record["checks"])
+    recorded = record["training"]
+    recorded["training"].setdefault("min_improvement_m", 0.0)  # not a setting yet: every gain
+    ignored = {"name", "description", "selected_in"}
+    assert {key: value for key, value in training.items() if key not in ignored} == {
+        key: value for key, value in recorded.items() if key not in ignored}
 
 
 def test_learned_filters_train_on_30000_tracks_that_start_with_the_train_set(repo_root):
