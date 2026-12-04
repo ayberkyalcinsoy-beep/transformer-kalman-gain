@@ -1,0 +1,47 @@
+# Phase 4: the KalmanNet-style GRU gain retrained on data v2 (PLAN.md, Faz 4, step 4). The
+# gain is K = K0 + dK. Everything but the data and the run name is configs/train_gru.yaml
+# (Phase 3), the network and the learning rate once the search on v2 has chosen them;
+# tests/test_experiment_configs.py checks this.
+# Train with: python scripts/train.py --config configs/train_gru_v2.yaml --seed 1
+# The model goes to checkpoints/, the run record to results/runs/.
+
+name: gru_v2_30k
+description: "Phase 4: KalmanNet-style GRU gain on data v2, K = K0 + dK, 30,000 training tracks"
+datasets: configs/datasets_v2.yaml
+evaluation: configs/evaluation.yaml   # the filters' measurement model, the start, the burn-in
+train_set: train_30k                  # since 3 Dec (PLAN.md, Faz 3, "Eğitim verisi"); its
+train_tracks: 30000                   # first 1,000, 3,000 and 10,000 tracks are the RQ3 subsets
+validation_set: validation
+device: cpu                           # measured in Phase 3 with 10,000 tracks: 25 s per epoch
+threads: 3                            # on 3 CPU threads, 45 s on the GPU; three trainings at
+                                      # once take 33 s each. On the CPU the rounding depends
+                                      # on the thread count.
+
+model:
+  base:                               # prediction model and K0: "KF, best q" of baselines_v2.yaml
+    type: constant_velocity
+    accel_std_mps2: 11.6
+  features:                           # positions / the training sigma, velocities / (sigma / T)
+    position_scale_m: 250.0
+    velocity_scale_mps: 125.0
+  network:                           # until the search on v2 chooses: the choice of Phase 3
+    type: gru
+    hidden_size: 128
+    layers: 1
+
+training:
+  batch_size: 64
+  learning_rate: 1.0e-3
+  lr_decay:                 # halve the learning rate after every 5 epochs without a better
+    factor: 0.5             # validation RMSE, down to 1e-5
+    patience: 5
+    minimum: 1.0e-5
+  grad_clip_norm: 1.0
+  min_improvement_m: 0.1    # for the patience and the decay, a validation RMSE counts as better
+                            # only 0.1 m below the last one that did (since the 30,000-track
+                            # search; the first search with 10,000 tracks counted every gain)
+  validation_batch_size: 1000
+  stages:
+    - {piece_steps: 50, epochs: 10}                    # three 50-step pieces of every track
+    - {piece_steps: null, epochs: 300, patience: 20}   # whole tracks until 20 epochs bring
+                                                       # no improvement (three halvings)

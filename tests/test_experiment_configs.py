@@ -71,12 +71,13 @@ def test_learning_checks_redo_their_record(repo_root):
         key: value for key, value in recorded.items() if key not in ignored}
 
 
-def test_learned_filters_train_on_30000_tracks_that_start_with_the_train_set(repo_root):
+@pytest.mark.parametrize("config", ["train_gru.yaml", "train_gru_v2.yaml"])
+def test_learned_filters_train_on_30000_tracks_that_start_with_the_train_set(repo_root, config):
     """Since 3 Dec the training set has 30,000 tracks (PLAN.md, Faz 3, "Eğitim verisi");
     its first 10,000 are the train set of Phase 1, so the RQ3 subsets stay nested."""
-    training = load_yaml(repo_root / "configs" / "train_gru.yaml")
+    training = load_yaml(repo_root / "configs" / config)
     assert (training["train_set"], training["train_tracks"]) == ("train_30k", 30000)
-    datasets = load_yaml(repo_root / "configs" / "datasets.yaml")["sets"]
+    datasets = load_yaml(repo_root / training["datasets"])["sets"]
     assert datasets["train_30k"] == {"extends": "train", "tracks": 30000}
     assert datasets["train"]["tracks"] == 10000
 
@@ -117,17 +118,49 @@ def test_gru_comparison_uses_the_baselines_and_the_trained_models(repo_root, bas
     assert list(trackers) == list(classical)
 
 
-def test_search_settings_name_every_searched_value(repo_root):
+@pytest.mark.parametrize("config", ["search_gru.yaml", "search_gru_v2.yaml"])
+def test_search_settings_name_every_searched_value(repo_root, config):
     """Each setting of the GRU search names the hidden size, the layers and the learning
     rate, so the search does not depend on what the base config holds for them."""
-    search = load_yaml(repo_root / "configs" / "search_gru.yaml")
+    search = load_yaml(repo_root / "configs" / config)
+    base = load_yaml(repo_root / search["base"])
     configs = search_configs(search, repo_root)
     assert len(configs) <= search["max_settings"] == 8  # PLAN.md, Faz 4: the same budget
     for key, changes in search["settings"].items():
         assert set(changes["model"]["network"]) == {"hidden_size", "layers"}, key
         assert set(changes["training"]) == {"learning_rate"}, key
-        assert configs[key]["name"] == f"gru_30k_{key}"
+        assert configs[key]["name"] == f"{base['name']}_{key}"
         assert configs[key]["train_set"] == "train_30k"
+        assert configs[key]["datasets"] == base["datasets"]
+
+
+def _unsearched(training):
+    """A training config without what the search of a GRU chooses and what names the run."""
+    kept = {key: value for key, value in training.items()
+            if key not in {"name", "description", "selected_in", "datasets"}}
+    kept["model"] = {key: value for key, value in kept["model"].items() if key != "network"}
+    kept["training"] = {key: value for key, value in kept["training"].items()
+                        if key != "learning_rate"}
+    return kept
+
+
+def test_v2_training_repeats_phase_3_on_data_v2(repo_root):
+    """PLAN.md, Faz 4, step 4: the GRU is retrained on data v2 with the filter, the features
+    and the training of Phase 3; the network and the learning rate are left to the v2 search."""
+    old = load_yaml(repo_root / "configs" / "train_gru.yaml")
+    new = load_yaml(repo_root / "configs" / "train_gru_v2.yaml")
+    assert new["datasets"] == "configs/datasets_v2.yaml" and new["name"] == "gru_v2_30k"
+    assert _unsearched(new) == _unsearched(old)
+
+
+def test_v2_search_repeats_the_search_of_phase_3(repo_root):
+    """The same 8 settings, seed and budget as in Phase 3, on the training config of v2."""
+    old = load_yaml(repo_root / "configs" / "search_gru.yaml")
+    new = load_yaml(repo_root / "configs" / "search_gru_v2.yaml")
+    assert new["base"] == "configs/train_gru_v2.yaml"
+    changed = {"name", "description", "base"}
+    assert {k: v for k, v in new.items() if k not in changed} == {
+        k: v for k, v in old.items() if k not in changed}
 
 
 def test_v2_tuning_repeats_the_search_of_phase_2_on_data_v2(repo_root):
