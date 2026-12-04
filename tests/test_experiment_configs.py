@@ -87,6 +87,19 @@ def test_learned_filters_start_from_the_tuned_kalman_filter(repo_root, baselines
     assert checks["training_config"] == "configs/train_gru.yaml"
 
 
+def test_the_transformer_learning_checks_are_those_of_phase_3(repo_root):
+    """The same checks and pass rules as the GRU's, with the transformer's training config,
+    on the data of the GRU's checks: the first 10,000 training tracks of data v1."""
+    gru = load_yaml(repo_root / "configs" / "learning_checks.yaml")
+    transformer = load_yaml(repo_root / "configs" / "learning_checks_transformer.yaml")
+    assert transformer["checks"] == gru["checks"] and transformer["seed"] == gru["seed"]
+    assert transformer["training_config"] == "configs/train_transformer_v2.yaml"
+    assert transformer["training_changes"] == {
+        "datasets": "configs/datasets.yaml", "train_set": "train", "train_tracks": 10000}
+    assert {gru["training_changes"][key] for key in ("train_set", "train_tracks")} == {
+        "train", 10000}
+
+
 def test_learning_checks_redo_their_record(repo_root):
     """The learning checks ran on 3 Dec with the first 10,000 tracks and the 64-unit GRU of
     that day. They keep that setting whatever configs/train_gru.yaml trains now, so the same

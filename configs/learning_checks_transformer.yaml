@@ -1,0 +1,39 @@
+# Learning checks 1, 2, 3 and 6 of Phase 3 with the transformer gain (PLAN.md, Faz 3, "Önce
+# küçük kontroller"; Faz 4: the same filter and training code, only the network changes), on
+# the device it trains on. Checks 4 and 5 are unit tests that run with every network
+# (tests/test_learned_filter.py). The checks and their pass rules are those of
+# configs/learning_checks.yaml, fixed before its first run; tests/test_experiment_configs.py
+# checks that they are the same.
+# Run with: python scripts/check_learning.py --config configs/learning_checks_transformer.yaml
+#
+# The data are those of the GRU's checks, the first 10,000 training tracks of data v1: check 3
+# trains on the tracks without turns, about 10 % of v1, while data v2 has almost none (its
+# timing is memoryless: about 0.6 % of its tracks do not turn).
+
+name: learning_checks_transformer
+description: "Phase 4: learning checks 1, 2, 3 and 6 with the transformer gain"
+training_config: configs/train_transformer_v2.yaml   # the model, the training, the device
+training_changes:
+  datasets: configs/datasets.yaml
+  train_set: train
+  train_tracks: 10000
+seed: 1
+
+checks:
+  fixed_gain:               # 1: the untrained filter (dK = 0) against the fixed-gain K0 filter
+    tolerance_m: 0.1        # largest position difference: float32 network, float64 filter
+  memorize:                 # 2: train on the first training tracks, score on the same tracks,
+    tracks: 16              #    with a constant learning rate (no decay)
+    epochs: 2000
+    pass_ratio: 0.5         # RMSE at most half of the K0 filter's: no causal filter gets
+                            # there on new tracks (the 7-mode IMM is at about 0.8)
+  straight:                 # 3: train and validate on the tracks without turns (about 10 %)
+    compare:                # "KF, low q" of configs/baselines.yaml
+      type: kalman
+      motion: {type: constant_velocity, accel_std_mps2: 0.5}
+    pass_share: 0.8         # close at least 80 % of the gap from the K0 filter to "KF, low q"
+    stages:
+      - {piece_steps: 50, epochs: 10}
+      - {piece_steps: null, epochs: 150, patience: 15}
+  repeat:                   # 6: seed 1 twice and seed 2 once; one epoch of each stage
+    tracks: 2000            # the first training tracks
