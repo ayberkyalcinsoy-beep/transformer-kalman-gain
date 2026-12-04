@@ -1,0 +1,118 @@
+checks:
+  name: learning_checks_transformer
+  description: 'Phase 4: learning checks 1, 2, 3 and 6 with the transformer gain'
+  training_config: configs/train_transformer_v2.yaml
+  training_changes:
+    datasets: configs/datasets.yaml
+    train_set: train
+    train_tracks: 10000
+  seed: 1
+  checks:
+    fixed_gain:
+      tolerance_m: 0.1
+    memorize:
+      tracks: 16
+      epochs: 2000
+      pass_ratio: 0.5
+    straight:
+      compare:
+        type: kalman
+        motion:
+          type: constant_velocity
+          accel_std_mps2: 0.5
+      pass_share: 0.8
+      stages:
+      - piece_steps: 50
+        epochs: 10
+      - piece_steps: null
+        epochs: 150
+        patience: 15
+    repeat:
+      tracks: 2000
+training:
+  name: transformer_v2_30k
+  description: 'Phase 4: transformer gain on data v2, K = K0 + dK, 30,000 training tracks'
+  datasets: configs/datasets.yaml
+  evaluation: configs/evaluation.yaml
+  train_set: train
+  train_tracks: 10000
+  validation_set: validation
+  device: cuda
+  threads: 1
+  model:
+    base:
+      type: constant_velocity
+      accel_std_mps2: 11.6
+    features:
+      position_scale_m: 250.0
+      velocity_scale_mps: 125.0
+    network:
+      type: transformer
+      window: 16
+      d_model: 64
+      layers: 2
+      heads: 4
+  training:
+    batch_size: 64
+    learning_rate: 0.001
+    lr_decay:
+      factor: 0.5
+      patience: 5
+      minimum: 1.0e-05
+    grad_clip_norm: 1.0
+    min_improvement_m: 0.1
+    validation_batch_size: 1000
+    stages:
+    - piece_steps: 50
+      epochs: 10
+    - piece_steps: null
+      epochs: 300
+      patience: 20
+evaluation:
+  filter_measurement_model:
+    type: position
+    noise_std_m: 250.0
+  initialization:
+    type: two_point
+  burn_in_s: 20.0
+  fixed_scenario:
+    set: test_e
+    burn_in_s: 60.0
+    recovery:
+      threshold_factor: 1.5
+      consecutive_steps: 3
+      reference:
+        type: kalman
+        motion:
+          type: constant_velocity
+          accel_std_mps2: 11.6
+  aligned_curves:
+    steps_before: 10
+    steps_after: 30
+  bootstrap:
+    resamples: 2000
+    confidence: 0.95
+    seed: 642
+  runtime:
+    track: 0
+    warmup: 3
+    repeats: 20
+  locked_sets:
+  - test_a
+  - test_b
+  - test_c_sigma125
+  - test_c_sigma500
+  - test_d
+data:
+  version: v1
+  sets:
+    train:
+      file: data/synthetic/v1/train.npz
+      sha256: 1f159f80f175b0c0789d379db8911069efd290bee40b7dfb0bffd66e36a09f0f
+      tracks: 10000
+    validation:
+      file: data/synthetic/v1/validation.npz
+      sha256: 01a5df54d01da5205f9ac10d74d002db54b0a093e88f704715cd84fa3eae4df9
+      tracks: 1000
+device: cuda
+threads: 1
