@@ -130,6 +130,17 @@ def test_search_settings_name_every_searched_value(repo_root):
         assert configs[key]["train_set"] == "train_30k"
 
 
+def test_v2_tuning_repeats_the_search_of_phase_2_on_data_v2(repo_root):
+    """PLAN.md, Faz 4, step 3: the same grids and starts as in Phase 2, on the validation set
+    of data v2."""
+    old = load_yaml(repo_root / "configs" / "tuning.yaml")
+    new = load_yaml(repo_root / "configs" / "tuning_v2.yaml")
+    assert new["datasets"] == "configs/datasets_v2.yaml" and new["set"] == "validation"
+    changed = {"name", "description", "datasets"}
+    assert {k: v for k, v in new.items() if k not in changed} == {
+        k: v for k, v in old.items() if k not in changed}
+
+
 def test_tuning_starts_are_on_the_grid(repo_root):
     tuning = load_yaml(repo_root / "configs" / "tuning.yaml")
     assert len(grid_values(tuning["kalman"]["accel_std_mps2"])) > 1

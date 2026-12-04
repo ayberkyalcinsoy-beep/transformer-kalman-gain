@@ -1,0 +1,59 @@
+# Tuning of the classical filters on the validation set of data v2 (PLAN.md, Faz 4, step 3).
+# Run with: python scripts/tune_baselines.py --config configs/tuning_v2.yaml
+# The search of Phase 2 (configs/tuning.yaml, data v1) with the same grids and starts; only
+# the data differ. tests/test_experiment_configs.py checks that.
+# Objective: the overall position RMSE on the validation set (docs/olcutler.md). The test
+# sets are never used here.
+
+name: tuning_v2
+description: "Phase 4: q of the Kalman filter and the IMM settings, searched on validation of data v2"
+datasets: configs/datasets_v2.yaml
+evaluation: configs/evaluation.yaml
+set: validation
+
+kalman:                       # CV model; one process noise for straight flight and turns
+  accel_std_mps2: {geomspace: [0.1, 30.0, 31]}
+
+imm:
+  # One CV mode plus coordinated-turn (CT) modes that turn left and right at fixed rates.
+  # The settings are searched one at a time on the grid until no single change helps
+  # (coordinate search), from several starts; the best result of all starts is kept.
+  # The first run (results/runs/2026-12-03_tuning) had the CV-mode noise grid start at 0.02,
+  # and both banks chose 0.02: the edge of the grid. The grid now reaches 0.002.
+  max_sweeps: 20
+  grid:
+    cv_accel_std_mps2: [0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0]   # CV mode
+    ct_accel_std_mps2: [0.5, 1.0, 2.0, 3.0, 4.0, 6.0]     # process noise of every CT mode
+    turn_rate_dps: [1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0]   # CT rates (each direction)
+    straight_sojourn_s: [10.0, 20.0, 40.0, 80.0, 160.0]   # mean time in the CV mode
+    turn_sojourn_s: [5.0, 10.0, 20.0, 40.0, 80.0]         # mean time in a CT mode
+    turn_exit: [to_straight, uniform]   # a CT mode switches to CV only, or to any other mode
+  banks:
+    "IMM, CV + CT (3 modes)":   # CV, CT(+w), CT(-w)
+      turn_rates: 1
+      starts:
+        - {cv_accel_std_mps2: 0.1, ct_accel_std_mps2: 2.0, turn_rate_dps: [3.0],
+           straight_sojourn_s: 40.0, turn_sojourn_s: 20.0, turn_exit: to_straight}
+        - {cv_accel_std_mps2: 0.5, ct_accel_std_mps2: 4.0, turn_rate_dps: [2.0],
+           straight_sojourn_s: 80.0, turn_sojourn_s: 40.0, turn_exit: uniform}
+        - {cv_accel_std_mps2: 0.05, ct_accel_std_mps2: 1.0, turn_rate_dps: [4.0],
+           straight_sojourn_s: 20.0, turn_sojourn_s: 10.0, turn_exit: uniform}
+    "IMM, CV + CT (5 modes)":   # CV, CT(+w1), CT(-w1), CT(+w2), CT(-w2), with w1 < w2
+      turn_rates: 2
+      starts:
+        - {cv_accel_std_mps2: 0.1, ct_accel_std_mps2: 1.0, turn_rate_dps: [2.0, 4.0],
+           straight_sojourn_s: 40.0, turn_sojourn_s: 20.0, turn_exit: to_straight}
+        - {cv_accel_std_mps2: 0.5, ct_accel_std_mps2: 2.0, turn_rate_dps: [1.5, 3.5],
+           straight_sojourn_s: 80.0, turn_sojourn_s: 40.0, turn_exit: uniform}
+        - {cv_accel_std_mps2: 0.05, ct_accel_std_mps2: 0.5, turn_rate_dps: [2.5, 4.5],
+           straight_sojourn_s: 20.0, turn_sojourn_s: 10.0, turn_exit: uniform}
+    # Added after the first run, where 5 modes beat 3 by 3.6 m: does a third rate still help?
+    "IMM, CV + CT (7 modes)":   # CV and CT(±w1), CT(±w2), CT(±w3), with w1 < w2 < w3
+      turn_rates: 3
+      starts:
+        - {cv_accel_std_mps2: 0.1, ct_accel_std_mps2: 1.0, turn_rate_dps: [2.0, 3.5, 5.0],
+           straight_sojourn_s: 40.0, turn_sojourn_s: 20.0, turn_exit: to_straight}
+        - {cv_accel_std_mps2: 0.5, ct_accel_std_mps2: 2.0, turn_rate_dps: [1.5, 3.0, 4.5],
+           straight_sojourn_s: 80.0, turn_sojourn_s: 40.0, turn_exit: uniform}
+        - {cv_accel_std_mps2: 0.05, ct_accel_std_mps2: 0.5, turn_rate_dps: [2.5, 4.0, 5.0],
+           straight_sojourn_s: 20.0, turn_sojourn_s: 10.0, turn_exit: uniform}
