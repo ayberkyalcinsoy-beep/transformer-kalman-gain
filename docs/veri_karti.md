@@ -1,8 +1,17 @@
-# Veri kartı: sentetik iz setleri (sürüm v1)
+# Veri kartı: sentetik iz setleri (sürüm v1 ve v2)
 
 Veri kartı, bir veri setinin nasıl üretildiğini, içinde ne olduğunu, nasıl denetlendiğini ve sınırlarını anlatan belgedir. Bu kart, projenin eğitimde, doğrulamada ve testte kullandığı sentetik (simülasyonla üretilmiş) veriyi anlatır.
 
-Buradaki bütün sayılar `scripts/check_data.py` koşusunun yazdığı iki dosyadan alındı: `results/data/checks.json` ve `results/data/summary.json`.
+Verinin iki sürümü var. İkisi yalnızca dönüşlerin zamanlamasında ve rastgele tohumlarda ayrılıyor:
+
+| Sürüm | Kullanıldığı fazlar | Ayar dosyası | Dönüşlerin zamanlaması |
+|---|---|---|---|
+| `v1` | Faz 1–3 | `configs/datasets.yaml` | İlk dönüş izin 30.–60. saniyesinde başlar. Dönüşler 10–60 s, aradaki düz bölümler 20–80 s sürer. İzlerin %10'u hiç dönmez. |
+| `v2` | Faz 4'ten itibaren | `configs/datasets_v2.yaml` | Hafızasız: Geçen süre, dönüşün ne zaman başlayacağını ya da biteceğini ele vermez. İz, uçuşun rastgele bir anında başlar. |
+
+v2, Faz 3'te ortaya çıkan bir kısayol yüzünden üretildi: GRU, v1'in zamanlama kuralını öğrenmişti (bkz. "Sürüm v2"). Kartın "Sürüm v2" bölümüne kadarki kısmı v1'i anlatır; v2'nin yalnızca farklı olan yanları "Sürüm v2" bölümündedir. Radar, dosya biçimi, evre etiketleri, Test-E ve bilinen sadeleştirmeler iki sürümde aynıdır.
+
+Buradaki bütün sayılar `scripts/check_data.py` koşularının yazdığı dosyalardan alındı: v1 için `results/data/checks.json` ve `results/data/summary.json`, v2 için `results/data/v2/` altındaki aynı adlı dosyalar. Formülle hesaplanan birkaç değerin formülü yanında verildi.
 
 | | |
 |---|---|
@@ -12,7 +21,7 @@ Buradaki bütün sayılar `scripts/check_data.py` koşusunun yazdığı iki dosy
 | Dosyalar | `data/synthetic/v1/<set>.npz`; 9 dosya, toplam 395,2 MB |
 | Manifest | `data/manifest.json`: her dosyanın SHA-256 özeti, tohumu, iz sayısı ve üretildiği commit |
 | Üretim komutu | `.venv\Scripts\python scripts/generate_data.py` (bu bilgisayarda ilk 8 set yaklaşık 4,4 s, `train_30k` tek başına 11,7 s) |
-| Denetim komutu | `.venv\Scripts\python scripts/check_data.py` (9 set yaklaşık 102 s; 74 kontrolün hepsi geçti) |
+| Denetim komutu | `.venv\Scripts\python scripts/check_data.py` (9 set yaklaşık 95 s; 74 kontrolün hepsi geçti) |
 
 `data/` klasörü depoya girmez. Veri, yukarıdaki komutla birebir yeniden üretilir (bkz. "Yeniden üretim").
 
@@ -28,6 +37,8 @@ Buradaki bütün sayılar `scripts/check_data.py` koşusunun yazdığı iki dosy
 - **Tohum:** Rastgele sayı üretecinin başlangıç değeri. Aynı tohum her seferinde aynı sayıları verir.
 - **SHA-256 özeti:** Dosyanın içeriğinden hesaplanan 64 haneli bir parmak izi. Tek bir bayt değişirse özet tamamen değişir. İki dosyanın birebir aynı olduğu böyle anlaşılır.
 - **Standart hata:** Sonlu bir örnekten hesaplanan bir değerin (ör. bir ortalamanın) şans yüzünden ne kadar oynayabileceği. Kontrollerde izin verilen sapma 4 standart hatadır. Doğru üretilmiş veride bir değerin bu sınırı şans eseri aşma olasılığı yaklaşık 16.000'de birdir.
+- **Üstel dağılım (v2):** Süreler için bir olasılık dağılımı: Kısa süreler en sık, uzun süreler giderek seyrektir. Ortalaması μ olan bir sürenin t'den uzun olma olasılığı e^(−t/μ)'dür.
+- **Hafızasızlık (v2):** Üstel dağılımın özelliği: Bir bölüm ne kadar sürmüş olursa olsun, sonraki 2 s içinde bitme olasılığı aynıdır. Geçen süre, bölümün ne zaman biteceği hakkında bilgi vermez.
 
 ## Setler
 
@@ -219,7 +230,7 @@ Parantez içindeki değerler izin verilen sapmadır (4 standart hata).
 
 ## Kontroller
 
-`scripts/check_data.py` her seti diskten okur, aşağıdaki kontrolleri koşar ve sonuçları `results/data/checks.json` dosyasına yazar. 3 Aralık 2026'daki son koşuda (`train_30k` eklendikten sonra, commit `0281b56`) 74 kontrolün hepsi geçti: 9 setin her birinde 8 kontrol (Test-E'de 6) ve setler arasında 4 kontrol.
+`scripts/check_data.py` her seti diskten okur, aşağıdaki kontrolleri koşar ve sonuçları `results/data/checks.json` dosyasına yazar. 4 Aralık 2026'daki son koşuda (v2'nin kodu eklendikten sonra, commit `c6e3eb9`) 74 kontrolün hepsi geçti: 9 setin her birinde 8 kontrol (Test-E'de 6) ve setler arasında 4 kontrol. Sonuçlar, 3 Aralık'taki koşunun (`train_30k` eklendikten sonra, commit `0281b56`) sonuçlarıyla aynı; yalnızca özet dosyasına v2 için eklenen alanlar yeni.
 
 ### Her sette
 
@@ -306,7 +317,7 @@ Bu sadeleştirmelerin etkisini Faz 6'daki gerçek uçuş testi ölçecek.
 
 - **Radara çok yakın geçen izler:** Başlangıç noktası radardan en az 20 km uzakta, ama bazı izler sonradan radarın yakınından geçiyor. Eğitim setinde en yakın geçiş 48 m. Konum ölçümünde (1. aşama) bunun etkisi yok. Menzil + açı ölçümünde (Faz 7) ise açı, radarın yakınında çok hızlı değişir. Bu izlerle ne yapılacağı (ör. en küçük menzil sınırı) Faz 7'de kararlaştırılacak.
 - **Test-A'da dönüşsüz izler az:** Payları %7,1. Beklenen %10, izin verilen sapma ±3,8 puan; değer bu sınırın içinde ama yaklaşık 3 standart hata aşağıda. Şanstan; üreteç bütün setlerde aynı. Test seti dondurulduğu için değiştirilmedi. Sonuçlar evre evre raporlanacağı için etkisi sınırlı. Raporda belirtilecek.
-- **Bayt bayt yeniden üretim:** Aynı bilgisayarda ve aynı yazılımla doğrulandı; projenin temiz bir kopyası da Faz 1'de 8 dosyanın 8'ini, Faz 3'te `train_30k` ile birlikte 9 dosyanın 9'unu aynı SHA-256 özetleriyle üretti. Başka bir işletim sisteminde ya da numpy sürümünde sinüs-kosinüs hesapları son hanede farklı çıkabilir. O zaman sayılar en son hanelerde değişir ve özetler bu karttaki listeden farklı çıkar. Linux'ta denenmedi.
+- **Bayt bayt yeniden üretim:** Aynı bilgisayarda ve aynı yazılımla doğrulandı; projenin temiz bir kopyası da Faz 1'de 8 dosyanın 8'ini, Faz 3'te `train_30k` ile birlikte 9 dosyanın 9'unu aynı SHA-256 özetleriyle üretti. Faz 4'te üreteç kodu v2 için yeniden düzenlendi; denetimin yeniden üretim kontrolü 9 dosyanın 9'unu yine aynı özetlerle üretti. Başka bir işletim sisteminde ya da numpy sürümünde sinüs-kosinüs hesapları son hanede farklı çıkabilir. O zaman sayılar en son hanelerde değişir ve özetler bu karttaki listeden farklı çıkar. Linux'ta denenmedi.
 - **Dosya boyutu:** Toplam 395,2 MB; bunun 266,2 MB'ı `train_30k`. Dosyalar sıkıştırılmadan, 64 bitlik sayılarla yazılıyor. Plandaki ilk tahmin (100 MB'ın altında) bu yüzden aşıldı; plan ölçülen değerle güncellendi. Disk için sorun değil.
 - **Hızlı izlerde dönüş hızı:** 224,75 m/s'den hızlı izlerde 2 g sınırı en yüksek dönüş hızlarını kesiyor (bkz. "Hız ile dönüş hızının birlikte dağılımı"). 2 g eğrisinin üstündeki hız–dönüş hızı çiftleri eğitim setinde yok, yalnızca Test-B'de var.
 
@@ -315,7 +326,7 @@ Bu sadeleştirmelerin etkisini Faz 6'daki gerçek uçuş testi ölçecek.
 - **Test setleri dondurulmuştur.** İçerik değişecekse ayar dosyasında yeni bir sürüm adı verilir (ör. `v2`) ve set yeni bir klasöre yazılır. `scripts/generate_data.py`, içeriği farklı çıkan bir setin dosyasının üstüne yazmayı reddeder.
 - **Ayar ve model seçimi yalnızca `validation` setiyle yapılır.** Test-A, B, C ve D yalnızca Faz 5'te, her yöntem için bir kez çalıştırılır. Test-E istisnadır; geliştirme sırasında da bakılabilir (raporda belirtilir).
 - **Oturma süresi:** Her izin ilk 10 adımı (T = 2 s'de 20 s) ölçütlere girmez. Test-D'de (T = 4 s) bunun karşılığı Faz 2'de ölçüt tanımlarıyla birlikte yazılacak.
-- **Eğitim seti:** Öğrenilen filtreler 3 Aralık'tan beri `train_30k` ile eğitiliyor (PLAN.md, "Öneriden sapmalar"). `train` seti, onunla yapılmış kayıtlar yeniden üretilebilsin diye duruyor.
+- **Eğitim seti:** Öğrenilen filtreler 3 Aralık'tan beri `train_30k` ile eğitiliyor (PLAN.md, "Öneriden sapmalar"); Faz 4'ten itibaren v2'nin `train_30k` setiyle (bkz. "Kullanım (v2)"). `train` seti, onunla yapılmış kayıtlar yeniden üretilebilsin diye duruyor.
 - **RQ3 alt kümeleri:** `train_30k` setinden `load_track_set(..., n_tracks=1000)`, `n_tracks=3000` ve `n_tracks=10000`.
 
 ## Yeniden üretim
@@ -342,3 +353,231 @@ Dosyalar her seferinde bayt bayt aynı yazılır: Diziler ad sırasıyla, sıkı
 | `test_c_sigma500` | 4.447.204 | `9644a9d7fb19bff9fc23d13e1b596d8825510f72960e9a156ef916baff8be61b` |
 | `test_d` | 2.309.439 | `404b06d4b7b82bdd1563fec657e36e8da41e87030dcee03eaa2eebf3bc8a63e1` |
 | `test_e` | 2.367.880 | `40afe4c895480e64824471375693c31a545140cff45c4067bb8803ead9d8c1a3` |
+
+## Sürüm v2
+
+| | |
+|---|---|
+| Sürüm | `v2` (PLAN.md, Faz 4; karar 17) |
+| Üretim | 4 Aralık 2026; commit `64461eb`; Python 3.12.10, numpy 2.5.5, Windows 11 |
+| Ayar dosyası | `configs/datasets_v2.yaml` |
+| Dosyalar | `data/synthetic/v2/<set>.npz`; 9 dosya, toplam 395,6 MB |
+| Manifest | `data/manifest.json`, v1 ile ortak; v2'nin kayıtları `v2/<set>` adını taşır |
+| Üretim komutu | `.venv\Scripts\python scripts/generate_data.py --config configs/datasets_v2.yaml` (bu bilgisayarda ilk 8 set yaklaşık 4,7 s, `train_30k` tek başına 9,6 s) |
+| Denetim komutu | `.venv\Scripts\python scripts/check_data.py --config configs/datasets_v2.yaml` (9 set 94 s; 82 kontrolün hepsi geçti) |
+| Sonuçlar | `results/data/v2/`: `checks.json`, `summary.json` ve bu bölümün şekilleri |
+
+### Neden yeni bir sürüm?
+
+Faz 3'te GRU'lu KalmanNet doğrulama setinde IMM'i geçti, ama Test-E'nin dönüşünde IMM'in gerisinde kaldı. Dönüş zamanı taraması sebebi gösterdi (`results/runs/2026-12-04_gru_turn_start_sweep`): Test-E'nin dönüşü 40. ya da 60. saniyede başlayınca GRU'nun dönüşteki RMSE'si IMM'inkinden düşüktü (yaklaşık 180 m'ye karşı 196 m). Dönüş 80. saniyeden sonra başlayınca GRU'nun hatası, başlangıç geciktikçe büyüdü: 140. saniyede 271–316 m. Ağ, v1'in zamanlama kuralını öğrenmişti. Buna kısayol öğrenme denir: Ağ görevin kendisi yerine, verideki tesadüfi bir düzeni öğrenir. Doğrulama seti aynı üreteçten geldiği için bunu göstermedi.
+
+v1'de geçen süre, dönüşün ne zaman geleceğini ele veriyordu:
+
+- İlk dönüş izin 30.–60. saniyesinde başlıyordu. 60. saniyeye kadar dönmeyen bir iz hiç dönmüyordu (dönüşsüz izler, %10).
+- Dönüşler arasındaki düz bölümler 20–80 s sürüyordu: Düz uçuşun ilk 20 saniyesinde dönüş başlamıyor, en geç 80. saniyesinde mutlaka başlıyordu.
+- Dönüşler 10–60 s sürüyordu: Dönüş ilk 10 saniyesinde bitmiyor, en geç 60. saniyesinde bitiyordu.
+
+v2 bu ipuçlarını kaldırır. Tasarım 4 Aralık'ta onaylandı (karar 17).
+
+### Ne değişti?
+
+Yalnızca rastgele setlerin (Test-E dışındaki bütün setler) bölüm zamanlaması değişti:
+
+1. **Hafızasız süreler:** Düz bölümler ortalama 65 s, dönüşler ortalama 35 s süren üstel dağılımdan çekilir. Bir bölüm ne kadar sürmüş olursa olsun, sonraki 2 s içinde bitme olasılığı aynıdır: Düz uçuşta dönüşün başlama olasılığı %3,0 (1 − e^(−2/65)), dönüşte dönüşün bitme olasılığı %5,6 (1 − e^(−2/35)).
+2. **Uçuşun ortasından başlayan iz:** İz, uzun bir uçuşun rastgele bir anında başlar. Uçak o anda %35 olasılıkla bir dönüşün içindedir; uzun bir uçuşta zamanın bu kadarı dönüşte geçer: 35 / (65 + 35). İzin ilk bölümünün kalan süresi de aynı dağılımdan çekilir. Hafızasızlık bunu doğru kılar: Rastgele bir anda yakalanan bölümün kalan süresi, yeni başlayan bir bölümün süresiyle aynı dağılımdadır.
+3. **Dönüşsüz iz türü yok:** Bir iz ancak şans eseri hiç dönmez: İz düz başlamalı ve ilk düz bölümü 300 s'den uzun sürmeli. Olasılığı %0,64 (0,65 × e^(−300/65)). v1'de bu pay %10'du.
+
+Dönüşteki adımların payı v1'deki gibi yaklaşık %35 kalır; ortalama süreler bunun için seçildi. Bir bölüm için önce süre çekilir; bölüm dönüşse sonra yön ve dönüş hızı. Yön, dönüş hızı (1–5 °/s; Test-B'de 5–8 °/s), yanal ivme sınırı (2 g; Test-B'de 3 g), hız, başlangıç uzaklığı ve yönleri, iz süresi, radar, set boyutları, dosya biçimi ve evre etiketleri v1 ile aynıdır.
+
+Her rastgele setin tohumu yenidir: 201–207 (v1'de 101–107). Test-E v1'in aynısıdır: Ayarları v1'dekiyle aynı (`tests/test_factory.py` bunu ve ilk izlerin aynı üretildiğini denetler). İki dosya karşılaştırıldı: Bütün diziler aynı, yalnızca `metadata` içindeki sürüm adı farklı. SHA-256 özeti bu yüzden v1'inkinden farklı.
+
+| Set | İz | Adım | T (s) | σ (m) | Dönüş hızı (°/s) | Yanal ivme sınırı | Tohum | Boyut (MB) | SHA-256 (ilk 12 hane) |
+|---|---|---|---|---|---|---|---|---|---|
+| `train` | 10.000 | 150 | 2 | 250 | 1–5 | 2 g | 201 | 88,8 | `1666b222a957` |
+| `train_30k` | 30.000 | 150 | 2 | 250 | 1–5 | 2 g | 201 | 266,5 | `a6bf4df64a1f` |
+| `validation` | 1.000 | 150 | 2 | 250 | 1–5 | 2 g | 202 | 8,9 | `2a798ef86a8a` |
+| `test_a` | 1.000 | 150 | 2 | 250 | 1–5 | 2 g | 203 | 8,9 | `ce73db0784a3` |
+| `test_b` | 1.000 | 150 | 2 | 250 | 5–8 | 3 g | 204 | 8,9 | `1fce167f2c5c` |
+| `test_c_sigma125` | 500 | 150 | 2 | 125 | 1–5 | 2 g | 205 | 4,5 | `b0cbe774e0f0` |
+| `test_c_sigma500` | 500 | 150 | 2 | 500 | 1–5 | 2 g | 206 | 4,4 | `ce820e64bc6c` |
+| `test_d` | 500 | 75 | 4 | 250 | 1–5 | 2 g | 207 | 2,3 | `d19fefe3b013` |
+| `test_e` | 300 | 135 | 2 | 250 | 3 (tek dönüş, 180°) | yok (0,59 g) | 42 | 2,4 | `61bca933ff53` |
+
+`train_30k` yine `train` setini genişletir: İlk 10.000 izi `train` setinin aynısıdır (bkz. "Kontroller (v2)").
+
+### Dönüşlerin zamanlaması
+
+![Dönüşün başlama ve bitme olasılığı, geçen süreye göre](../results/data/v2/turn_timing_train.png)
+
+Şekil eğitim setinin (`train`) bölümlerinden çizildi. Sol panel, bir süredir düz uçan uçağın sonraki 2 s içinde dönüşe başlama olasılığını gösteriyor; sağ panel, bir süredir dönen uçağın sonraki 2 s içinde dönüşü bitirme olasılığını. Süre 10 s'lik aralıklara bölündü. Her noktanın olasılığı, o aralıkta biten bölüm sayısının, bölümlerin o aralıkta geçirdiği toplam süreye oranından hesaplandı. İzin ilk bölümünün süresi izin başından sayılır, çünkü izden önceki uçuş görünmez. Kesikli çizgi, hafızasız zamanlamanın beklediği değerdir.
+
+Noktalar, şansın açıklayabileceği aralıkta çizginin üstünde: Geçen süre, sonraki 2 saniyede olacakları değiştirmiyor. Uzun sürelerde aralıklar genişliyor, çünkü o kadar uzun süren bölüm az.
+
+Bu özellik her rastgele sette ayrıca denetlenir (**dönüş zamanlaması kontrolü**):
+
+- Dönüşte başlayan izlerin payı %35'e yeterince yakın mı?
+- Ortalama süreler 65 s ve 35 s'ye yeterince yakın mı? Ortalama, izin sonunda kesilen bölümler de hesaba katılarak tahmin edilir: bölümlerin toplam süresi bölü biten bölüm sayısı. Yalnızca biten bölümlerin ortalaması ortalamayı küçük gösterirdi, çünkü uzun bölümler izin sonunda daha sık kesilir.
+- Bitme olasılığı geçen süreye bağlı mı? Süre 20 s'lik aralıklara bölünür ve iki türlü sayılır: bölümün başından ve izin başından. Her aralıkta biten bölüm sayısı, sabit olasılığın beklediği sayıyla karşılaştırılır. Beklenen sayısı 10'dan az olan aralıklar sınanmaz.
+
+Hepsinde izin verilen sapma 4 standart hatadır. v1 setleri bu kontrolden geçemez; testlerde v1 verisindeki sapma 10 standart hatanın üstünde çıkıyor.
+
+| Set | Düz bölüm ortalaması (s; ayar 65) | Dönüş ortalaması (s; ayar 35) | En büyük sapma, düz bölüm: bölüm / iz başından | En büyük sapma, dönüş: bölüm / iz başından |
+|---|---|---|---|---|
+| `train` | 64,8 (±1,5) | 35,0 (±0,8) | 1,00 / 1,73 | 1,70 / 2,25 |
+| `train_30k` | 64,9 (±0,9) | 34,9 (±0,5) | 0,78 / 1,55 | 1,86 / 1,90 |
+| `validation` | 63,8 (±4,7) | 34,8 (±2,5) | 1,81 / 2,24 | 1,54 / 2,53 |
+| `test_a` | 64,8 (±4,7) | 34,9 (±2,5) | 1,04 / 1,91 | 1,35 / 3,27 |
+| `test_b` | 64,1 (±4,7) | 34,7 (±2,5) | 1,65 / 1,85 | 1,12 / 1,16 |
+| `test_c_sigma125` | 65,3 (±6,7) | 33,8 (±3,6) | 0,78 / 1,86 | 1,62 / 2,22 |
+| `test_c_sigma500` | 64,2 (±6,7) | 36,4 (±3,6) | 1,46 / 1,62 | 2,29 / 2,17 |
+| `test_d` | 67,9 (±6,8) | 35,8 (±3,7) | 1,70 / 1,41 | 2,04 / 1,63 |
+
+Parantez içindeki değerler izin verilen sapmadır. Sapmalar standart hata cinsindendir; sınır 4. Her sette ve her bölüm türünde, bölüm başından sayılınca 7, iz başından sayılınca 15 aralık sınandı. Dönüşte başlayan izlerin payı aşağıdaki tabloda.
+
+### Ölçülen dağılımlar (v2)
+
+![Eğitim setinin dağılımları (v2)](../results/data/v2/distributions_train.png)
+
+| Büyüklük (`train`) | En küçük | Ortalama | En büyük |
+|---|---|---|---|
+| Hız (m/s) | 100,0 | 175,3 | 250,0 |
+| Dönüş hızı (°/s) | 1,000 | 2,982 | 5,000 |
+| Bütünüyle görülen dönüşün süresi (s) | 0,0002 | 30,22 | 273,41 |
+| Bütünüyle görülen dönüşte yön değişimi (°) | 0,0008 | 90,1 | 1.207 |
+| Yanal ivme (g) | 0,182 | 0,928 | 1,9996 |
+| İlk dönüşün başlangıcı, düz başlayan izlerde (s) | 0,01 | 63,15 | 299,76 |
+| Radara başlangıç uzaklığı (km) | 20,0 | 85,2 | 150,0 |
+
+Bütünüyle görülen dönüş, izin içinde başlayıp izin içinde biten dönüştür. v2'de bir dönüş iki yerden kesilebilir: izin sonunda ve, iz dönüşün ortasında başlarsa, izin başında. Süre ve yön değişimi istatistikleri yalnızca bütünüyle görülen dönüşlerden hesaplanır.
+
+- **Dönüş sayısı:** 33.529 dönüş, iz başına ortalama 3,35. İzlerin %0,6'sında dönüş yok, %6,5'inde 1, %20,7'sinde 2, %28,8'inde 3, %24,6'sında 4, %12,4'ünde 5, %6,4'ünde 6 ile 10 arası dönüş var. v1'de dönüş içeren her izde en az iki dönüş vardı; v2'de tek dönüşlü izler de var.
+- **Dönüşte başlayan izler:** %34,1 (beklenen %35).
+- **Adım payları:** Adımların %42,1'i düz, %35,0'ı dönüşte, %22,9'u dönüş sonrası. Plan, dönüş payı için %30–40 istiyor.
+- **Dönüş süresi:** Üstel dağılım: Kısa dönüşler en sık, uzun dönüşler giderek seyrek. Ayardaki dağılımda dönüşlerin %25'i 10 s'den kısa (1 − e^(−10/35); v1'in en kısa dönüşü 10 s'ydi), %18'i 60 s'den uzun (e^(−60/35); v1'in en uzunu 60 s'ydi), %3,2'si 120 s'den uzun. Bütünüyle görülen dönüşlerin ortalaması 30,2 s, ayardaki 35 s'den kısa: Uzun dönüşler izin sonunda daha sık kesilir ve bu ortalamaya girmez. Kesilenleri de hesaba katan tahmin 35,0 s (bkz. "Dönüşlerin zamanlaması").
+- **Yön değişimi:** Bir dönüşte yön, dönüş hızı × süre kadar değişir. Ortalama 90°; v1'de 102°. 704 dönüşte (bütünüyle görülen dönüşlerin %2,6'sı) uçak tam bir turdan fazla dönüyor; en büyük yön değişimi 1.207°, yani 3,4 tur. v1'in eğitim setinde en büyük yön değişimi 298°'ydi.
+- **İlk dönüş:** Düz başlayan izlerde ilk dönüş ortalama 63,1. saniyede başlıyor. Ayardaki dağılımda bu izlerin %40'ında ilk dönüş 60. saniyeden sonra gelir (e^(−60/65)); v1'de hiçbirinde gelmiyordu.
+- **Bir izdeki dönüş adımlarının payı:** v1'de dönüş içeren izlerde 0,2 ile 0,55 arasında toplanıyordu. v2'de 0 ile 1 arasında geniş bir dağılım; tepe yaklaşık 0,3'te. Dönüş payı izden ize çok daha fazla değişiyor.
+- **Hız, başlangıç yönü, dönüş hızı ve yanal ivme:** v1 ile aynı dağılımlar.
+
+![Hız ve dönüş hızı (v2)](../results/data/v2/speed_vs_turn_rate.png)
+
+Hız ile dönüş hızının birlikte dağılımı v1'deki gibi: Eğitim seti 100–250 m/s × 1–5 °/s dikdörtgenini, 2 g eğrisinin üstünde kalan köşe dışında dolduruyor; Test-B 5–8 °/s arasında 3 g eğrisinin altını dolduruyor.
+
+![Eğitim setinden 20 iz (v2)](../results/data/v2/example_tracks_train.png)
+
+Eğitim setinden rastgele seçilen 20 iz (seçim tohumu 0) gözle denetlendi. Dönüşler düzgün çember yayları, renkler etiketlerle uyumlu. v1'den farklar şekilde de görülüyor: Bazı izler dönüşün ortasında başlıyor, bazı dönüşler tam bir tur ya da daha fazlası (#5032, #5102, #6320, #8490), bazı dönüşlerde yön çok az değişiyor (#6062, #9702).
+
+### Bütün setler (v2)
+
+| Set | Ortalama hız (m/s) | Dönüş | İz başına dönüş (ortalama / en çok) | Ortalama dönüş hızı (°/s) | Bütünüyle görülen dönüşün ortalama süresi (s) | İz sonunda kesilen dönüş | Dönüşte başlayan iz | Ortalama yanal ivme (g) | Radara en yakın geçiş (km) |
+|---|---|---|---|---|---|---|---|---|---|
+| `train` | 175,3 | 33.529 | 3,35 / 10 | 2,98 | 30,2 | 3.544 | 3.409 | 0,928 | 0,095 |
+| `train_30k` | 175,4 | 100.569 | 3,35 / 10 | 2,98 | 30,3 | 10.590 | 10.369 | 0,926 | 0,060 |
+| `validation` | 172,1 | 3.392 | 3,39 / 9 | 2,95 | 30,6 | 334 | 360 | 0,899 | 0,214 |
+| `test_a` | 175,8 | 3.361 | 3,36 / 8 | 2,99 | 30,7 | 344 | 355 | 0,932 | 0,634 |
+| `test_b` | 176,6 | 3.372 | 3,37 / 8 | 6,39 | 30,3 | 353 | 322 | 2,000 | 0,619 |
+| `test_c_sigma125` | 176,7 | 1.691 | 3,38 / 8 | 2,97 | 29,7 | 169 | 181 | 0,928 | 0,895 |
+| `test_c_sigma500` | 174,5 | 1.659 | 3,32 / 8 | 2,95 | 31,5 | 176 | 162 | 0,911 | 1,027 |
+| `test_d` | 178,3 | 1.605 | 3,21 / 7 | 2,96 | 31,1 | 154 | 161 | 0,935 | 0,601 |
+| `test_e` | 110,0 | 300 | 1,00 / 1 | 3,00 | 60,0 | 0 | 0 | 0,587 | 45,917 |
+
+| Set | Dönüş adımı payı | Dönüşte başlayan iz payı (beklenen %35) | Dönüşsüz iz payı (beklenen %0,64) | Sola dönüş payı (beklenen %50) | Düz / dönüşte / dönüş sonrası adım payı |
+|---|---|---|---|---|---|
+| `train` | %35,0 | %34,1 (±1,9 puan) | %0,61 (±0,32 puan) | %49,8 (±1,1 puan) | %42,1 / %35,0 / %22,9 |
+| `train_30k` | %34,9 | %34,6 (±1,1 puan) | %0,65 (±0,18 puan) | %49,9 (±0,6 puan) | %42,1 / %34,9 / %23,0 |
+| `validation` | %35,5 | %36,0 (±6,0 puan) | %0,50 (±1,01 puan) | %50,5 (±3,4 puan) | %40,9 / %35,5 / %23,6 |
+| `test_a` | %35,1 | %35,5 (±6,0 puan) | %0,50 (±1,01 puan) | %51,5 (±3,4 puan) | %41,8 / %35,1 / %23,1 |
+| `test_b` | %34,9 | %32,2 (±6,0 puan) | %0,50 (±1,01 puan) | %48,7 (±3,4 puan) | %42,1 / %34,9 / %23,0 |
+| `test_c_sigma125` | %34,3 | %36,2 (±8,5 puan) | %0,20 (±1,43 puan) | %50,4 (±4,9 puan) | %42,2 / %34,3 / %23,5 |
+| `test_c_sigma500` | %36,0 | %32,4 (±8,5 puan) | %0,80 (±1,43 puan) | %50,1 (±4,9 puan) | %41,4 / %36,0 / %22,6 |
+| `test_d` | %34,6 | %32,2 (±8,5 puan) | %1,60 (±1,43 puan) | %50,0 (±5,0 puan) | %42,9 / %34,6 / %22,5 |
+
+Parantez içindeki değerler izin verilen sapmadır (4 standart hata).
+
+| Set | Bütünüyle görülen dönüşte ortalama / en büyük yön değişimi (°) | Tam turdan fazla dönen dönüş | İki adım arasında kalan dönüş |
+|---|---|---|---|
+| `train` | 90,1 / 1.207 | 704 | 1.043 (%3,1) |
+| `train_30k` | 90,1 / 1.207 | 2.107 | 3.172 (%3,2) |
+| `validation` | 89,8 / 865 | 65 | 99 (%2,9) |
+| `test_a` | 90,8 / 860 | 69 | 101 (%3,0) |
+| `test_b` | 194,1 / 1.648 | 445 | 117 (%3,5) |
+| `test_c_sigma125` | 87,6 / 952 | 33 | 52 (%3,1) |
+| `test_c_sigma500` | 94,0 / 786 | 40 | 50 (%3,0) |
+| `test_d` | 91,5 / 710 | 33 | 100 (%6,2) |
+| `test_e` | 180,0 / 180 | 0 | 0 |
+
+İki adım arasında kalan dönüş, iki ölçüm zamanı arasında başlayıp biten dönüştür; parantez içinde bütün dönüşlere oranı (bkz. "Dikkat edilecekler (v2)"). v1'de böyle dönüş yoktu. v1'in Test-B'sinde de tam turdan fazla dönen dönüşler vardı (241 dönüş; 8 °/s ile 60 s 480° eder).
+
+### Kontroller (v2)
+
+`scripts/check_data.py --config configs/datasets_v2.yaml`, v1'in bütün kontrollerini v2 setlerinde koşar ve rastgele setlere dönüş zamanlaması kontrolünü ekler. Üreteç sınırları kontrolü v2'de bölüm sürelerinin aralığını denetlemez, çünkü üstel sürelerin üst sınırı yok. Onun yerine bölüm sürelerinin toplamının iz süresine eşit olduğunu ve dönüşlerle düz bölümlerin sırayla geldiğini denetler: İz dönüşle başlayabilir, ama iki dönüş art arda gelmez.
+
+4 Aralık 2026'daki koşuda (commit `c6e3eb9`) 82 kontrolün hepsi geçti: 8 rastgele setin her birinde 9 kontrol, Test-E'de 6 ve setler arasında 4.
+
+| Set | Bağımsız hesapla en büyük fark (mm) | Denetlenen dönüş (geometri) | Etiket uyuşmazlığı | Sınır ihlali | En büyük yanal ivme (g) |
+|---|---|---|---|---|---|
+| `train` | 0,481 | 30.456 / 33.529 | 0 | 0 | 1,9996 (sınır 2 g) |
+| `train_30k` | 0,481 | 91.423 / 100.569 | 0 | 0 | 1,9998 (sınır 2 g) |
+| `validation` | 0,435 | 3.083 / 3.392 | 0 | 0 | 1,9992 (sınır 2 g) |
+| `test_a` | 0,353 | 3.061 / 3.361 | 0 | 0 | 1,9933 (sınır 2 g) |
+| `test_b` | 0,895 | 3.064 / 3.372 | 0 | 0 | 2,9992 (sınır 3 g) |
+| `test_c_sigma125` | 0,376 | 1.531 / 1.691 | 0 | 0 | 1,9927 (sınır 2 g) |
+| `test_c_sigma500` | 0,455 | 1.520 / 1.659 | 0 | 0 | 1,9771 (sınır 2 g) |
+| `test_d` | 0,372 | 1.308 / 1.605 | 0 | 0 | 1,9918 (sınır 2 g) |
+| `test_e` | 0,048 | 300 / 300 | 0 | — | 0,5873 |
+
+- **Geometri:** Hızda en büyük bağıl hata 3,3 × 10⁻¹⁶; yönde 3,8 × 10⁻¹⁵ rad; merkezin kayması en çok 5,8 × 10⁻¹¹ m; ters yöne dönen adım yok. Geometri kontrolü içinde en az iki adım bulunan dönüşlere uygulanabiliyor. v2'de kısa dönüşler çok olduğu için 149.478 dönüşün 135.746'sı (%90,8) denetlenebildi; Test-D'de (T = 4 s) %81,5. Kalan dönüşler de bağımsız ikinci hesaptan geçiyor; o kontrol her izin her adımına bakar.
+- **Ölçüm gürültüsü:** Hepsi izin verilen sapma içinde (tablo aşağıda).
+- **Setler arasında:** Tohumlar farklı (`train_30k` ile `train` dışında); setler arasında ortak iz, bir setin içinde tekrarlanan iz yok. `train_30k` setinin ilk 10.000 izinin bütün dizileri `train` setiyle aynı. Test-E, ön simülasyonun Tablo 1'ini v1'deki gibi yeniden üretiyor (en büyük bağıl fark 1,5 × 10⁻¹⁵). Eşleşen model testi v1'deki sayıları veriyor (NEES ortalaması 4,020); o test kendi kontrol setini üretir ve v1 ile v2'de aynıdır.
+
+**Ölçüm gürültüsü** (parantez içinde izin verilen sapma, 4 standart hata):
+
+| Set | Örnek | Ortalama x / y (m) | σ x / y (m) | Eksenler arası ilişki | Ardışık adımlar arası ilişki x / y |
+|---|---|---|---|---|---|
+| `train` | 1.500.000 | 0,01 / 0,14 (±0,82) | 250,0 / 249,9 (±%0,23) | 0,0007 (±0,0033) | −0,0010 / −0,0003 (±0,0033) |
+| `train_30k` | 4.500.000 | 0,04 / 0,04 (±0,47) | 250,0 / 250,0 (±%0,13) | −0,0006 (±0,0019) | −0,0003 / 0,0002 (±0,0019) |
+| `validation` | 150.000 | −0,56 / −1,18 (±2,58) | 249,9 / 249,9 (±%0,73) | −0,0012 (±0,0103) | −0,0031 / 0,0016 (±0,0104) |
+| `test_a` | 150.000 | 0,04 / 0,36 (±2,58) | 250,1 / 249,4 (±%0,73) | 0,0026 (±0,0103) | 0,0030 / 0,0003 (±0,0104) |
+| `test_b` | 150.000 | −1,12 / 1,12 (±2,58) | 250,5 / 249,3 (±%0,73) | 0,0001 (±0,0103) | −0,0013 / 0,0008 (±0,0104) |
+| `test_c_sigma125` | 75.000 | −0,30 / 0,15 (±1,83) | 125,0 / 125,7 (±%1,03) | −0,0017 (±0,0146) | 0,0007 / 0,0037 (±0,0147) |
+| `test_c_sigma500` | 75.000 | −0,78 / −0,40 (±7,30) | 500,1 / 501,3 (±%1,03) | −0,0016 (±0,0146) | 0,0030 / −0,0053 (±0,0147) |
+| `test_d` | 37.500 | −1,16 / 0,91 (±5,16) | 249,4 / 250,5 (±%1,46) | 0,0026 (±0,0207) | −0,0022 / −0,0002 (±0,0208) |
+| `test_e` | 40.500 | −1,42 / 0,53 (±4,97) | 249,3 / 252,5 (±%1,41) | 0,0023 (±0,0199) | 0,0004 / −0,0038 (±0,0200) |
+
+### Dikkat edilecekler (v2)
+
+- **Kısa dönüşler ve etiketler:** Bir adım, zamanı dönüşün başlangıcından sonra ve bitişinde ya da bitişinden önce ise "dönüşte" etiketi alır. İki ölçüm zamanı arasında başlayıp biten bir dönüş bu yüzden hiçbir adıma "dönüşte" etiketi vermez; ardından gelen 30 s "dönüş sonrası" sayılır. Eğitim setinde dönüşlerin %3,1'i böyledir (Test-D'de, T = 4 s, %6,2). Bu dönüşler bir ölçüm aralığından kısadır, bu yüzden yön en çok 10° değişir (5 °/s × 2 s; Test-B'de 16°, Test-D'de 20°). Küçük olsa da bu bir yön değişimidir: 250 m/s'de 10°, yaklaşık 43 m/s'lik yanal hız eder ve filtre yeni yöne uymak zorundadır. Ama hiçbir adım "dönüşte" sayılmaz. Sonuç: v2'de bu küçük dönüşler "dönüşte" evresine girmez, ardlarından gelen pencereler "dönüş sonrası" evresine girer. Evre RMSE'leri v1 ile doğrudan karşılaştırılmamalıdır.
+- **Uzun dönüşler:** Dönüşlerin bir kısmı birkaç dakika sürer; uçak tam bir turdan fazla döner (eğitim setinde 704 dönüş, en çok 3,4 tur). Gerçek uçuşta bu kadar uzun dönüşler seyrektir. Bu, hafızasızlığın bedelidir: Dönüşün bitişi de geçen süreden kestirilemesin diye dönüş süreleri üstel. En uzun süre sınırlansaydı, uzun bir dönüşte sınır yaklaştıkça bitme olasılığı artardı ve ipucu geri gelirdi.
+- **İzin başında kesilen dönüşler:** İzlerin %35'i bir dönüşün ortasında başlar; o dönüşün başı izde görünmez. Dönüş başlangıcına hizalanmış hata eğrileri bu yüzden yalnızca izin içinde başlayan dönüşleri kullanır (`experiments/evaluate.py`).
+- **Test-D'de dönüşsüz izler fazla:** 500 izin 8'i (%1,6). Beklenen %0,64, izin verilen sapma ±1,43 puan; değer sınırın içinde ama yaklaşık 2,7 standart hata yukarıda. Şanstan; üreteç bütün setlerde aynı. Test seti dondurulduğu için değiştirilmedi.
+- **v1 ile karşılaştırma:** v1 ve v2'nin setleri farklı olduğu için sonuçlar doğrudan karşılaştırılamaz. Faz 4'ten itibaren bütün ayar, eğitim ve değerlendirme v2 ile yeniden yapılır; v1 kayıtları Faz 1–3'ün kaydı olarak kalır.
+- **Bayt bayt yeniden üretim:** Denetimin yeniden üretim kontrolü, v2'nin 9 setini aynı SHA-256 özetleriyle yeniden üretti. Paket v1'in üretecini de korur: v2'nin kodu eklendikten sonra v1'in 9 seti de aynı özetlerle yeniden üretildi (bkz. "Kontroller"). Başka bir işletim sistemi ya da numpy sürümü için v1'deki uyarı geçerli.
+
+### Kullanım (v2)
+
+- Faz 4'ten itibaren eğitim seti v2'nin `train_30k` setidir; RQ3'ün alt kümeleri onun ilk 1.000, 3.000 ve 10.000 izidir: `load_track_set("data/synthetic/v2/train_30k.npz", n_tracks=1000)`.
+- v2 ile koşan deneylerin ayar dosyaları `_v2` ekini taşır (ör. `configs/tuning_v2.yaml`). v1 ayar dosyaları Faz 1–3 kayıtlarını yeniden üretmek için olduğu gibi durur.
+- v1'in kuralları v2'de de geçerli: Seçim yalnızca `validation` setiyle yapılır; Test-A, B, C ve D yalnızca Faz 5'te, her yöntem için bir kez çalıştırılır.
+
+### Yeniden üretim (v2)
+
+```powershell
+.venv\Scripts\python scripts/generate_data.py --config configs/datasets_v2.yaml
+.venv\Scripts\python scripts/check_data.py --config configs/datasets_v2.yaml
+```
+
+Sonuçlar ve şekiller `results/data/v2/` klasörüne yazılır.
+
+**Tam SHA-256 özetleri** (`data/manifest.json` ile aynı):
+
+| Set | Bayt | SHA-256 |
+|---|---|---|
+| `train` | 88.833.133 | `1666b222a957cc92debb4840256955ff79a1d7befd40bb0fee680918158dec8b` |
+| `train_30k` | 266.479.373 | `a6bf4df64a1fa744e557c202d08c77c2dc5ad06333e81907e20b5014295978c9` |
+| `validation` | 8.894.192 | `2a798ef86a8a8deaa439ffd5f2f4983063284dd3bbb3418ca6391375ffb49d2b` |
+| `test_a` | 8.891.585 | `ce73db0784a38192702693dda63b062dbc4ea6342e7acb5e8d010a7793413494` |
+| `test_b` | 8.892.860 | `1fce167f2c5c0318159a9bc4480c3f2eb4fffedae992ef0949028a1f33d7e394` |
+| `test_c_sigma125` | 4.450.927 | `b0cbe774e0f0fe9e94d120f347cebda6ef043aaa79e8e0bf32995e54e405ebe5` |
+| `test_c_sigma500` | 4.448.527 | `ce820e64bc6cc57d225f04aca8388bb0f6b9420a0b303896816bcaf273ce6626` |
+| `test_d` | 2.306.381 | `d19fefe3b0132e390f91da943fe7c146ff655062c842d3108496a3e1c0b07f78` |
+| `test_e` | 2.367.880 | `61bca933ff53cf0678edf5816baaed5ac419245a82959cb7577baedfa744a19f` |

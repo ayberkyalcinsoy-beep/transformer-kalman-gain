@@ -33,7 +33,7 @@ Bu klasör, claude.ai'deki bir sohbette hazırlanan proje önerisinin devamıdı
   - Kalman filtresi, en iyi q: 234 m
 
   Test-E'nin dönüşünde ise GRU geride: 264–307 m, IMM 198 m. Sebep: Ağ, eğitim verisindeki dönüş zamanlamasını öğrenmiş (dönüş zamanı taraması, `results/runs/2026-12-04_gru_turn_start_sweep`). Kontrol sonuçları `docs/notlar/faz-3.md` dosyasında.
-- Faz 4 sürüyor. İlk iş veri v2: dönüşün ne zaman geleceğini ele vermeyen yeni veri. Tasarımı 4 Aralık'ta onaylandı (karar 17). Sonra klasik yöntemler yeniden ayarlanır, GRU yeniden eğitilir, transformer eğitilir.
+- Faz 4 sürüyor. İlk iş veri v2: dönüşün ne zaman geleceğini ele vermeyen yeni veri. Tasarımı 4 Aralık'ta onaylandı (karar 17). 9 set üretildi ve 82 kontrolün hepsi geçti; veri kartında "Sürüm v2" bölümü. Sırada klasik yöntemlerin v2'de yeniden ayarlanması var; sonra GRU yeniden eğitilir, transformer eğitilir.
 - OpenSky: Kullanıcının hesabı var. Veri erişimi Faz 6'da denetlenecek (isteğe bağlı; aşağıda).
 
 ## Problem ve amaç
@@ -199,9 +199,10 @@ Tasarım kuralları `PLAN.md` içinde "Kod mimarisi (SOLID)" başlığındadır.
 configs/                 deney ayarları (YAML); sayılar koda gömülmez, buradan gelir
 src/kalman_tracking/     projenin Python paketi
   models/                hareket ve ölçüm modelleri (MotionModel, MeasurementModel)
-  simulation/            yörünge üreteçleri (TrajectoryGenerator: sabit senaryo, rastgele manevralar),
-                         radar, bağımsız kontrol hesabı
-  datasets/              sentetik setler: üretim, evre etiketleri, tablolar, npz dosyaları, manifest, kontroller
+  simulation/            yörünge üreteçleri (TrajectoryGenerator: sabit senaryo, rastgele manevralar;
+                         v2 için hafızasız manevralar), radar, bağımsız kontrol hesabı
+  datasets/              sentetik setler: üretim, evre etiketleri, tablolar, npz dosyaları, manifest, kontroller,
+                         dönüş zamanlaması (timing.py, v2)
   filters/               tahminciler (StateEstimator; kovaryans da verenler GaussianEstimator):
                          Kalman filtresi, IMM, mod geçiş zinciri, iki nokta başlatma, Tracker
   evaluation/            ölçütler, evre maskeleri, bootstrap, hizalanmış eğriler, çalışma süresi, NEES
@@ -223,9 +224,10 @@ Yeni bir filtre ya da model eklerken: sınıfı ilgili arayüzden türet, `exper
 Komutlar (kurulum README'de):
 - Testler: `.venv\Scripts\python -m pytest`
 - Ön simülasyon: `.venv\Scripts\python scripts/run_preliminary.py`
-- Veri üretimi: `.venv\Scripts\python scripts/generate_data.py` (ayarlar `configs/datasets.yaml`)
-- Veri kontrolü: `.venv\Scripts\python scripts/check_data.py` (sonuçlar ve şekiller `results/data/` altına)
-- Ayar araması: `.venv\Scripts\python scripts/tune_baselines.py` (ayarlar `configs/tuning.yaml`; yalnızca doğrulama seti)
+- Veri üretimi: `.venv\Scripts\python scripts/generate_data.py` (ayarlar `configs/datasets.yaml`, v1). v2 için `--config configs/datasets_v2.yaml`.
+- Veri kontrolü: `.venv\Scripts\python scripts/check_data.py` (sonuçlar ve şekiller `results/data/` altına). v2 için `--config configs/datasets_v2.yaml`; sonuçlar `results/data/v2/` altına.
+- Ayar araması: `.venv\Scripts\python scripts/tune_baselines.py` (ayarlar `configs/tuning.yaml`; yalnızca doğrulama seti). v2 için `--config configs/tuning_v2.yaml`.
+- Faz 4'ten itibaren deneyler v2 verisiyle yapılır; v2'nin ayar dosyaları `_v2` ekini taşır. v1 ayar dosyaları Faz 1–3 kayıtları için olduğu gibi durur.
 - Değerlendirme: `.venv\Scripts\python scripts/evaluate.py --config configs/baselines.yaml` (ölçüm ayarları `configs/evaluation.yaml`). Test-A, B, C ve D yalnızca Faz 5'te, `--final` bayrağıyla.
 - Öğrenme kontrolleri: `.venv\Scripts\python scripts/check_learning.py` (ayarlar `configs/learning_checks.yaml`)
 - Ağ ayar araması: `.venv\Scripts\python scripts/search.py --config configs/search_gru.yaml` (en çok 8 ayar, birer tohum; yalnızca doğrulama seti)
@@ -249,9 +251,9 @@ Cevaplananlar: Hesaplama imkânı var (NVIDIA RTX 4050, 6 GB). Taban yöntemler 
 - `docs/sohbet_gecmisi.md`: claude.ai sohbetinin tam dökümü (yalnızca yerelde).
 - `docs/proje_ozeti.md`, `docs/proje_amaci.md`, `docs/kavramlar.md`: Proje özeti, amaç ve kavram tanımları.
 - `docs/notlar/`: Faz kapanış notları (`faz-0.md`, `faz-1.md`, ...).
-- `docs/veri_karti.md`: Sentetik veri setinin kartı: nasıl üretildiği, dağılımları, kontrol sonuçları, sınırlamaları ve SHA-256 özetleri.
+- `docs/veri_karti.md`: Sentetik veri setinin kartı (v1 ve v2): nasıl üretildiği, dağılımları, kontrol sonuçları, sınırlamaları ve SHA-256 özetleri.
 - `docs/olcutler.md`: Ölçüt tanımları (oturma süresi, evre RMSE'si, Test-E pencereleri, tepe hata, toparlanma, bootstrap, çalışma süresi, NEES). Ayarları `configs/evaluation.yaml` içinde.
-- `results/data/`: Veri kontrollerinin sonuçları (`checks.json`, `summary.json`) ve veri kartının şekilleri.
+- `results/data/`: Veri kontrollerinin sonuçları (`checks.json`, `summary.json`) ve veri kartının şekilleri; v2'ninkiler `results/data/v2/` altında.
 - `results/runs/`: Her deney koşusunun klasörü (ayarlar, git commit'i, veri özetleri, `metrics.json`, CSV tabloları, şekiller, `summary.md`). `results/LOG.md`: her koşu için bir satır.
 - `docs/sunum/`:
   - Türkçe sunum (PDF)

@@ -48,14 +48,25 @@ Testler bu bilgisayarda yaklaşık 1 dakika sürer. Aralarında önerideki Tablo
 
 ## Veri seti
 
+Verinin iki sürümü var. v1, Faz 1–3'ün verisidir; Faz 4'ten itibaren v2 kullanılır. İkisi yalnızca dönüşlerin zamanlamasında ve rastgele tohumlarda ayrılır: v2'de geçen süre, dönüşün ne zaman başlayacağını ya da biteceğini ele vermez.
+
+```powershell
+.venv\Scripts\python scripts/generate_data.py --config configs/datasets_v2.yaml
+.venv\Scripts\python scripts/check_data.py --config configs/datasets_v2.yaml
+```
+
+İlk komut v2'nin dokuz setini `data/synthetic/v2/` altına üretir: 44.800 iz, 396 MB; bu bilgisayarda yaklaşık 15 saniye sürer. Manifesti de (`data/manifest.json`) yazar. İkinci komut bütün kontrolleri koşar (yaklaşık 95 saniye) ve sonuçlarla şekilleri `results/data/v2/` altına yazar. Ayarlar `configs/datasets_v2.yaml` dosyasındadır.
+
+v1 için aynı komutlar `--config` olmadan koşulur (ayarlar `configs/datasets.yaml`):
+
 ```powershell
 .venv\Scripts\python scripts/generate_data.py
 .venv\Scripts\python scripts/check_data.py
 ```
 
-İlk komut dokuz sentetik seti `data/synthetic/v1/` altına üretir: 44.800 iz, 395 MB; bu bilgisayarda yaklaşık 20 saniye sürer. Bunların 10.000'i iki kez yer alıyor: 30.000 izlik eğitim seti `train_30k`'nın ilk 10.000 izi, `train` setinin aynısı. Manifesti de (`data/manifest.json`) yazar. İkinci komut bütün kontrolleri koşar (yaklaşık 100 saniye) ve sonuçlarla şekilleri `results/data/` altına yazar. Ayarlar `configs/datasets.yaml` dosyasındadır.
+v1 setleri `data/synthetic/v1/` altına üretilir: 44.800 iz, 395 MB; bu bilgisayarda yaklaşık 20 saniye sürer. Kontroller yaklaşık 95 saniye sürer ve sonuçları `results/data/` altına yazar. Faz 1–3'ün kayıtları bu setlerle yeniden üretilir.
 
-Dosyalar her seferinde bayt bayt aynı üretilir. Setlerin anlatımı, dağılımları, kontrol sonuçları ve SHA-256 özetleri [veri kartında](docs/veri_karti.md).
+İki sürümde de 10.000 iz iki kez yer alıyor: 30.000 izlik eğitim seti `train_30k`'nın ilk 10.000 izi, `train` setinin aynısı. Manifest iki sürüm için ortaktır. Dosyalar her seferinde bayt bayt aynı üretilir. Setlerin anlatımı, dağılımları, kontrol sonuçları ve SHA-256 özetleri [veri kartında](docs/veri_karti.md).
 
 ## Taban yöntemler (Faz 2)
 

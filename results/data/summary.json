@@ -1,10 +1,10 @@
 {
   "provenance": {
-    "git_commit": "0281b568c27515e4efc7dd744a65c079796713a8",
+    "git_commit": "c6e3eb947d3c1dc65371b09679a67a1235ad1977",
     "git_dirty": false,
     "package_version": "0.1.0",
     "numpy_version": "2.5.5",
-    "created_at": "2026-12-03T13:15:16+00:00"
+    "created_at": "2026-12-04T07:36:36+00:00"
   },
   "sets": {
     "train": {
@@ -23,7 +23,16 @@
         "mean": 3.1642,
         "max": 5
       },
+      "tracks_by_turn_count": [
+        1017,
+        0,
+        21,
+        4523,
+        4164,
+        275
+      ],
       "straight_only_share": 0.1017,
+      "starts_in_turn_share": 0.0,
       "left_turn_share": 0.4981037861070729,
       "turn_rate_dps": {
         "min": 1.0001059444127445,
@@ -35,6 +44,13 @@
         "mean": 34.28910262342512,
         "max": 59.997905780479385
       },
+      "heading_change_deg": {
+        "min": 10.182174684123483,
+        "mean": 101.9439530834391,
+        "max": 297.80187928117795
+      },
+      "turns_over_full_circle": 0,
+      "turns_between_two_steps": 0,
       "turns_cut_by_track_end": 3597,
       "lateral_accel_g": {
         "min": 0.1806515714418192,
@@ -78,7 +94,17 @@
         "mean": 3.1681333333333335,
         "max": 6
       },
+      "tracks_by_turn_count": [
+        3051,
+        0,
+        82,
+        13473,
+        12513,
+        877,
+        4
+      ],
       "straight_only_share": 0.1017,
+      "starts_in_turn_share": 0.0,
       "left_turn_share": 0.500852236858718,
       "turn_rate_dps": {
         "min": 1.0000063474483887,
@@ -90,6 +116,13 @@
         "mean": 34.243609210074425,
         "max": 59.99982040858447
       },
+      "heading_change_deg": {
+        "min": 10.182174684123483,
+        "mean": 102.00701888205128,
+        "max": 297.80187928117795
+      },
+      "turns_over_full_circle": 0,
+      "turns_between_two_steps": 0,
       "turns_cut_by_track_end": 10715,
       "lateral_accel_g": {
         "min": 0.17832263465955445,
@@ -133,7 +166,17 @@
         "mean": 3.147,
         "max": 6
       },
+      "tracks_by_turn_count": [
+        109,
+        0,
+        4,
+        434,
+        429,
+        23,
+        1
+      ],
       "straight_only_share": 0.109,
+      "starts_in_turn_share": 0.0,
       "left_turn_share": 0.5061963775023832,
       "turn_rate_dps": {
         "min": 1.0015410410883252,
@@ -145,6 +188,13 @@
         "mean": 34.27031798530457,
         "max": 59.985851017691715
       },
+      "heading_change_deg": {
+        "min": 11.431195102745885,
+        "mean": 102.50957849032206,
+        "max": 298.06156229165487
+      },
+      "turns_over_full_circle": 0,
+      "turns_between_two_steps": 0,
       "turns_cut_by_track_end": 351,
       "lateral_accel_g": {
         "min": 0.18523129134630636,
@@ -188,7 +238,17 @@
         "mean": 3.268,
         "max": 6
       },
+      "tracks_by_turn_count": [
+        71,
+        0,
+        3,
+        472,
+        425,
+        28,
+        1
+      ],
       "straight_only_share": 0.071,
+      "starts_in_turn_share": 0.0,
       "left_turn_share": 0.49020807833537333,
       "turn_rate_dps": {
         "min": 1.0002386343954783,
@@ -200,6 +260,13 @@
         "mean": 34.303741426835686,
         "max": 59.99707781231592
       },
+      "heading_change_deg": {
+        "min": 11.63857325384605,
+        "mean": 100.9227422617938,
+        "max": 292.97515758606033
+      },
+      "turns_over_full_circle": 0,
+      "turns_between_two_steps": 0,
       "turns_cut_by_track_end": 359,
       "lateral_accel_g": {
         "min": 0.1915114539093137,
@@ -243,7 +310,17 @@
         "mean": 3.172,
         "max": 6
       },
+      "tracks_by_turn_count": [
+        108,
+        0,
+        3,
+        421,
+        438,
+        29,
+        1
+      ],
       "straight_only_share": 0.108,
+      "starts_in_turn_share": 0.0,
       "left_turn_share": 0.49243379571248425,
       "turn_rate_dps": {
         "min": 5.00115624488407,
@@ -255,6 +332,13 @@
         "mean": 34.14308873902909,
         "max": 59.99858411224133
       },
+      "heading_change_deg": {
+        "min": 51.52315302825978,
+        "mean": 218.42052556893142,
+        "max": 477.83659746626086
+      },
+      "turns_over_full_circle": 241,
+      "turns_between_two_steps": 0,
       "turns_cut_by_track_end": 372,
       "lateral_accel_g": {
         "min": 0.9077731590336867,
@@ -298,7 +382,16 @@
         "mean": 3.122,
         "max": 5
       },
+      "tracks_by_turn_count": [
+        56,
+        0,
+        0,
+        227,
+        205,
+        12
+      ],
       "straight_only_share": 0.112,
+      "starts_in_turn_share": 0.0,
       "left_turn_share": 0.4836643177450352,
       "turn_rate_dps": {
         "min": 1.0071387459417993,
@@ -310,6 +403,13 @@
         "mean": 34.23127439090799,
         "max": 59.91410844532899
       },
+      "heading_change_deg": {
+        "min": 11.41747913151801,
+        "mean": 101.67129063957593,
+        "max": 296.07986015078586
+      },
+      "turns_over_full_circle": 0,
+      "turns_between_two_steps": 0,
       "turns_cut_by_track_end": 169,
       "lateral_accel_g": {
         "min": 0.19218809856930416,
@@ -353,7 +453,16 @@
         "mean": 3.216,
         "max": 5
       },
+      "tracks_by_turn_count": [
+        46,
+        0,
+        1,
+        217,
+        225,
+        11
+      ],
       "straight_only_share": 0.092,
+      "starts_in_turn_share": 0.0,
       "left_turn_share": 0.5068407960199005,
       "turn_rate_dps": {
         "min": 1.0000036257886222,
@@ -365,6 +474,13 @@
         "mean": 33.63090803979061,
         "max": 59.9885483674887
       },
+      "heading_change_deg": {
+        "min": 10.72048402338206,
+        "mean": 100.29032524399301,
+        "max": 296.8899669481927
+      },
+      "turns_over_full_circle": 0,
+      "turns_between_two_steps": 0,
       "turns_cut_by_track_end": 182,
       "lateral_accel_g": {
         "min": 0.18672445482102826,
@@ -408,7 +524,16 @@
         "mean": 3.23,
         "max": 5
       },
+      "tracks_by_turn_count": [
+        46,
+        0,
+        4,
+        211,
+        221,
+        18
+      ],
       "straight_only_share": 0.092,
+      "starts_in_turn_share": 0.0,
       "left_turn_share": 0.4873065015479876,
       "turn_rate_dps": {
         "min": 1.0061653248042592,
@@ -420,6 +545,13 @@
         "mean": 34.23481315673075,
         "max": 59.9715558480358
       },
+      "heading_change_deg": {
+        "min": 11.259087378855176,
+        "mean": 103.07959165248474,
+        "max": 287.6055497341115
+      },
+      "turns_over_full_circle": 0,
+      "turns_between_two_steps": 0,
       "turns_cut_by_track_end": 194,
       "lateral_accel_g": {
         "min": 0.2007552396160536,
@@ -463,7 +595,12 @@
         "mean": 1.0,
         "max": 1
       },
+      "tracks_by_turn_count": [
+        0,
+        300
+      ],
       "straight_only_share": 0.0,
+      "starts_in_turn_share": 0.0,
       "left_turn_share": 1.0,
       "turn_rate_dps": {
         "min": 3.0,
@@ -475,6 +612,13 @@
         "mean": 60.0,
         "max": 60.0
       },
+      "heading_change_deg": {
+        "min": 180.0,
+        "mean": 180.0,
+        "max": 180.0
+      },
+      "turns_over_full_circle": 0,
+      "turns_between_two_steps": 0,
       "turns_cut_by_track_end": 0,
       "lateral_accel_g": {
         "min": 0.5873143766302752,

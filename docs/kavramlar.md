@@ -71,6 +71,7 @@ Faz 3'ten itibaren öğrenilen filtreler eğitiliyor. Notlarda ve raporda geçen
 - **Öğrenme hızı:** Her güncellemede parametrelerin ne kadar değiştiği. Büyükse eğitim hızlı ama sıçramalı, küçükse yavaş ama düzgün ilerler.
 - **Erken durdurma:** Doğrulama hatası bir süre iyileşmeyince eğitimi bitirmek. Saklanan model, doğrulama hatasının en düşük olduğu epoğun modelidir.
 - **Ezberleme (aşırı uyum):** Ağın eğitimde gördüğü izlerde, görmediği izlerden belirgin biçimde daha iyi olması. Ağ genel kuralların yanında eğitim izlerine özgü ayrıntıları da (ör. o izlerin ölçüm gürültüsünü) öğrenmiş olur. Ölçüsü `docs/olcutler.md` içinde.
+- **Kısayol öğrenme:** Ağın görevin kendisi yerine, eğitim verisindeki tesadüfi bir düzeni öğrenmesi. Faz 3'te GRU, v1 verisinde ilk dönüşün hep izin 30. ile 60. saniyeleri arasında geldiğini öğrendi ve Test-E'nin 120. saniyede başlayan dönüşünde geride kaldı. Ezberlemeden farkı: Düzen doğrulama setinde de aynı olduğu için doğrulama hatası kısayolu göstermez. Ancak düzenin bozulduğu bir sınamada ortaya çıkar; burada bu sınama dönüş zamanı taramasıdır. Veri v2 bu yüzden üretildi (`docs/veri_karti.md`, "Sürüm v2").
 - **Tohum:** Rastgele sayı üretecinin başlangıç değeri. Aynı tohum aynı başlangıç ağırlıklarını ve aynı iz sırasını verir. Bir sonucun şansa bağlı olup olmadığını görmek için aynı model farklı tohumlarla (burada üç) eğitilir.
 - **Ayar araması:** Ağ boyutu, katman sayısı ve öğrenme hızı gibi eğitimle öğrenilmeyen ayarların doğrulama setinde denenerek seçilmesi.
 
