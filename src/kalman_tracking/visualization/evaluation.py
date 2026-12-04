@@ -150,6 +150,52 @@ def plot_aligned_curves(result: SetResult, path: str | Path, colors: Mapping[str
         return save(figure, path)
 
 
+def plot_turn_sweep(
+    start_times_s: Sequence[float],
+    panels: Mapping[str, Mapping[str, Sequence[float]]],
+    path: str | Path,
+    colors: Mapping[str, str],
+    dashed: Sequence[str] = (),
+    band: tuple[float, float, str] | None = None,
+    marker: tuple[float, str] | None = None,
+) -> Path:
+    """Scores of every method against the start of the turn, one panel per score.
+
+    Args:
+        start_times_s: when the turn starts, in seconds after the start of the track.
+        panels: by panel title, the values of every method at the start times.
+        dashed: methods drawn dashed, e.g. models trained on other data.
+        band: a span of start times to shade, with its label.
+        marker: a start time to mark with a dotted line, with its label (e.g. that of Test-E).
+    """
+    with rc_context(STYLE):
+        figure = Figure(figsize=(3.7 * len(panels), 3.6), layout="constrained")
+        axes = np.atleast_1d(figure.subplots(1, len(panels), sharex=True))
+        for ax, (title, values) in zip(axes, panels.items(), strict=True):
+            if band is not None:
+                ax.axvspan(band[0], band[1], color=SHADE, linewidth=0)
+            if marker is not None:
+                ax.axvline(marker[0], color=INK_SECONDARY, linewidth=0.8, linestyle=":")
+            for name, points in values.items():
+                ax.plot(start_times_s, points, color=colors[name], linewidth=1.5,
+                        linestyle=_DASHED if name in dashed else "-", marker="o",
+                        markersize=4.0, label=name)
+            ax.set_ylim(0.0, None)
+            top = ax.get_ylim()[1]
+            if band is not None:
+                ax.text((band[0] + band[1]) / 2.0, top * 0.97, band[2], ha="center", va="top",
+                        fontsize=7.0, color=INK_SECONDARY)
+            if marker is not None:
+                ax.text(marker[0] + 2.0, top * 0.03, marker[1], ha="left", va="bottom",
+                        fontsize=7.0, color=INK_SECONDARY)
+            ax.set_xticks(list(start_times_s))
+            ax.set_title(title, loc="left")
+            ax.set_xlabel("Start of the turn (s after the start of the track)")
+            tidy(ax)
+        _legend_below(figure, axes[0])
+        return save(figure, path)
+
+
 def plot_q_search(
     values: Sequence[float],
     rmse: Mapping[str, Sequence[float]],
