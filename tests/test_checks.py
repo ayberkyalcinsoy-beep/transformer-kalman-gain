@@ -212,6 +212,8 @@ def test_extended_sets(spec, track_set):
     assert not extension(track_set).passed  # not more tracks
     alone = check_extensions({"big": larger}, extends)
     assert alone.passed and alone.details == {"pairs": {}, "not_compared": {"big": "small"}}
+    without = check_extensions({"small": track_set}, extends)  # the larger set is not loaded
+    assert without.passed and without.details == {"pairs": {}, "not_compared": {}}
 
 
 def test_summary_describes_the_set(track_set):
