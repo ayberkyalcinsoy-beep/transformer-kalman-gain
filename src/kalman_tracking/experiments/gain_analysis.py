@@ -372,12 +372,16 @@ def _sweep_curves(
     swept: Mapping[float, SetAnalysis], groups: Mapping[str, Sequence[str]], part: str
 ) -> dict[str, dict[float, tuple[FloatArray, FloatArray]]]:
     """By entity, by the start of the turn: the time from the start of the turn and the mean
-    of a part over the runs."""
+    of a part over the runs, at the steps after the burn-in."""
     curves: dict[str, dict[float, tuple[FloatArray, FloatArray]]] = {}
     for start_s, result in swept.items():
+        scored = result.times > result.burn_in_s
         lines = lines_of({name: means[part] for name, means in result.means.items()}, groups)
         for name, line in lines.items():
-            curves.setdefault(name, {})[start_s] = (result.times - start_s, line.values)
+            curves.setdefault(name, {})[start_s] = (
+                result.times[scored] - start_s,
+                line.values[scored],
+            )
     return curves
 
 
@@ -421,7 +425,8 @@ def gain_markdown(
         "every direction. A group is the mean over its methods, with their range shaded. "
         f"Windows: before the turn ({analysis.burn_in_s:g}, {start:g}] s, in it "
         f"({start:g}, {end:g}] s, after it ({end:g}, {analysis.times[-1]:g}] s. The tables "
-        "are means over the windows; tables/gains.csv has every step.",
+        "are means over the windows; tables/gains.csv has every step. The y axes hold the steps "
+        "after the burn-in: the first steps, where the gain falls from its start, run off them.",
         "",
         f"![The gain over time]({figures['gains']})",
         "",
@@ -462,8 +467,8 @@ def gain_markdown(
     if swept:
         starts = list(swept)
         lines += [
-            "With the turn moved (the scenario of the turn-start sweep): the velocity gain across "
-            "the track, mean before the turn and in it (1/s).",
+            "With the turn moved (the scenario of the turn-start sweep, the steps after its "
+            "burn-in): the velocity gain across the track, mean before the turn and in it (1/s).",
             "",
             f"![The gain with the turn moved]({figures['sweep']})",
             "",

@@ -58,6 +58,15 @@ def ramp_colors(n: int) -> list[str]:
     return [to_hex(RAMP(x)) for x in np.linspace(0.35, 1.0, n)]
 
 
+def _limits_after(values: Sequence[FloatArray], scored: FloatArray) -> tuple[float, float]:
+    """y limits that hold the values at the scored steps, with a margin."""
+    kept = np.concatenate([np.asarray(value, dtype=float)[scored] for value in values])
+    kept = kept[np.isfinite(kept)]
+    low, high = float(kept.min()), float(kept.max())
+    margin = 0.08 * (high - low) if high > low else 0.05 * max(abs(high), 1e-3)
+    return low - margin, high + margin
+
+
 def _label_turn(ax: Axes, start_s: float, burn_in_s: float | None = None) -> None:
     """Name the shaded turn and the dotted burn-in at the foot of a panel."""
     bottom = ax.get_ylim()[0]
@@ -86,7 +95,8 @@ def plot_gain_parts(
         base: by panel title, the part of K0 at every step, drawn dashed in ink.
         turn: the start and the end of the turn (s), shaded.
         dashed: methods or groups drawn dashed, e.g. models trained on other data.
-        burn_in_s: drawn dotted: steps up to it enter no window.
+        burn_in_s: drawn dotted: steps up to it enter no window. The y axis holds the steps
+            after it; the first steps, where the gain falls from its start, may run off it.
     """
     rows = (len(panels) + 1) // 2
     with rc_context(STYLE):
@@ -105,6 +115,12 @@ def plot_gain_parts(
             if panel in base:
                 ax.plot(times, base[panel], color=INK, linewidth=0.9, linestyle=_DASHED,
                         label="K0")
+            if burn_in_s is not None:
+                drawn = [line.values for line in lines.values()]
+                drawn += [band for line in lines.values() for band in (line.low, line.high)
+                          if band is not None]
+                drawn += [base[panel]] if panel in base else []
+                ax.set_ylim(*_limits_after(drawn, times > burn_in_s))
             ax.set_title(panel, loc="left")
             tidy(ax)
             _label_turn(ax, turn[0], burn_in_s)
@@ -211,7 +227,7 @@ def plot_gain_by_turn_start(
     starts = sorted({start for row in curves.values() for lines in row.values() for start in lines})
     colors = dict(zip(starts, ramp_colors(len(starts)), strict=True))
     with rc_context(STYLE):
-        figure = Figure(figsize=(1.0 + 3.3 * len(columns), 1.0 + 2.4 * len(curves)),
+        figure = Figure(figsize=(max(7.0, 1.0 + 3.3 * len(columns)), 1.0 + 2.4 * len(curves)),
                         layout="constrained")
         axes = figure.subplots(len(curves), len(columns), sharex=True, sharey="row",
                                squeeze=False)
