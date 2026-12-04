@@ -353,6 +353,13 @@ def test_learning_checks_record_every_check(workspace, repo_root):
     assert memorized.passed == (memorized.details["ratio"] <= 0.5)
     errors = straight.details["rmse_after_burn_in_m"]
     assert set(errors) == {"GRU, trained without turns", "KF, low q", "KF, fixed gain K0"}
+    trained, low_q, fixed_gain = (
+        errors[name] for name in ("GRU, trained without turns", "KF, low q", "KF, fixed gain K0")
+    )
+    # the share of the gap from the fixed-gain filter to the low-q filter that training closes
+    assert straight.details["gap_closed"] == pytest.approx(
+        (fixed_gain - trained) / (fixed_gain - low_q)
+    )
     assert straight.passed == (straight.details["gap_closed"] >= 0.8)
     assert seen.count("check 2") == 3 and seen.count("check 3") == 2
     assert seen.count("check 6, run 1 (seed 1)") == 2

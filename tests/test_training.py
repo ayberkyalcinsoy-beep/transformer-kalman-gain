@@ -150,6 +150,28 @@ def test_check_6_the_same_seed_gives_the_same_training():
     assert curve(other_seed) != curve(result_1)
 
 
+def test_every_epoch_takes_the_pieces_in_a_random_order():
+    """The generator passed to `fit` decides the order of the pieces: the same first weights
+    with another order give another training, with the same order the same one."""
+    measurements, states = _tracks(n_tracks=8, n_steps=20)
+    settings = _settings(Stage(None, 2), batch_size=2)
+
+    def losses(order_seed):
+        torch.manual_seed(5)
+        model = build_learned_filter(SPEC, DT_S, MEASUREMENT)
+        result = fit(
+            model,
+            lambda steps: filter_data(measurements, states, INITIALIZER, steps),
+            filter_data(measurements, states, INITIALIZER),
+            settings,
+            np.random.default_rng(order_seed),
+        )
+        return [record.train_rmse_m for record in result.history]
+
+    assert losses(1) == losses(1)
+    assert losses(1) != losses(2)
+
+
 def test_stages_patience_and_the_best_weights(monkeypatch):
     """Stage 1 (pieces) runs all its epochs; stage 2 stops after `patience` epochs without a
     better validation RMSE; the weights of the best epoch are kept. The first value is the

@@ -84,6 +84,36 @@ def test_feature_values_and_order():
             FeatureScales(position_m=bad, velocity_mps=1.0)
 
 
+def test_the_network_gets_the_four_kalmannet_features_at_every_step():
+    """At step k the network gets F1 = z_k - z_(k-1), F2 = z_k - H F x_(k-1) (the innovation),
+    F3 = x_(k-1) - x_(k-2) (the change of the estimate) and F4 = x_(k-1) - F x_(k-2) (the last
+    update), scaled. At the first step the measurement before is H x_0, and F3 = F4 = 0."""
+    model = _model().double()
+    seen = []
+    step = model.network.step
+
+    def recording(features, memory):
+        seen.append(features)
+        return step(features, memory)
+
+    model.network.step = recording
+    measurements, states = _tracks(n_tracks=3, n_steps=6)
+    z = torch.as_tensor(measurements - states[:, :1, :2])
+    start = torch.as_tensor(np.concatenate([np.zeros((3, 2)), states[:, 0, 2:]], axis=-1))
+    with torch.no_grad():
+        estimates = model(z, start).estimates
+    x = torch.cat([start[:, None], estimates], dim=1)  # x[:, k]: the estimate after k steps
+    f, h = model.transition, model.measurement_matrix
+    zero = torch.zeros_like(start)
+    assert len(seen) == 6
+    for k in range(6):
+        before = z[:, k - 1] if k else x[:, 0] @ h.T
+        change = x[:, k] - x[:, k - 1] if k else zero
+        update = x[:, k] - x[:, k - 1] @ f.T if k else zero
+        expected = model.features(z[:, k] - before, z[:, k] - x[:, k] @ f.T @ h.T, change, update)
+        torch.testing.assert_close(seen[k], expected, rtol=0, atol=1e-9)
+
+
 def test_gru_network_starts_at_zero_and_keeps_a_memory():
     network = GRUGainNetwork(n_features=12, n_outputs=8, hidden_size=16, layers=2)
     features = torch.randn(5, 12)
