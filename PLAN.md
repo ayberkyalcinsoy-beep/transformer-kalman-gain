@@ -240,7 +240,7 @@ Eğitim seti 3 Aralık'ta 30.000 ize büyütüldü (bkz. Faz 3, "Eğitim verisi"
 - Adlandırma: Bu çerçevedeki GRU, orijinal KalmanNet'in birebir kopyası değildir (K₀ + ΔK ve ölçekleme farklı). Raporda "KalmanNet tarzı GRU" denir. İsteğe bağlı: resmi KalmanNet kodunu aynı veride bir kez koşup sonucu yanına koymak.
 
 **Hesap bütçesi** (fazın ilk işi): Öğrenilen filtre adım adım ilerler; her adımın özniteliği bir önceki tahmine bağlıdır. Bu yüzden ağ zaman boyunca paralel çalışamaz, 150 adım sırayla hesaplanır. Önce tek epok süresi işlemcide ve GPU'da ölçülür. Planlanan 30–40 eğitim koşusu bu süreyle çarpılır; toplam bir haftayı aşıyorsa ayar araması ya da tohum sayısı küçültülür.
-Ölçüm (3 Aralık, `results/runs/2026-12-03_compute_budget`): 10.000 izlik bir epok GPU'da 45 s, işlemcide 3 iş parçacığıyla 25 s; üç eğitim aynı anda koşunca her biri 33 s. Bu küçük ağlarda GPU işlemciden yavaş çıktı. Bu yüzden eğitimler işlemcide koşuyor, ayar aramasında üçü aynı anda. 30.000 izde bir epok, üç eğitim aynı anda, ağ boyutuna göre 75–105 s.
+Ölçüm (3 Aralık, `results/runs/2026-12-03_compute_budget`): 10.000 izlik bir epok GPU'da 45 s, işlemcide 3 iş parçacığıyla 25 s; üç eğitim aynı anda koşunca her biri 33 s. Bu küçük ağlarda GPU işlemciden yavaş çıktı. Bu yüzden eğitimler işlemcide koşuyor, ayar aramasında üçü aynı anda. 30.000 izle, üç eğitim aynı anda, tam iz aşamasında bir epok (ortanca) 1 katmanlı ağlarda 73–101 s, 2 katmanlılarda 95–160 s. 30.000 izlik arama 6 saat 35 dakika sürdü.
 
 **Önce küçük kontroller:**
 1. Ağ kapalıyken (ΔK = 0) sonuç, sabit kazançlı Kalman filtresiyle aynı mı?
@@ -252,14 +252,23 @@ Eğitim seti 3 Aralık'ta 30.000 ize büyütüldü (bkz. Faz 3, "Eğitim verisi"
 
 **Çıktılar:** `src/kalman_tracking/learned/` (ortak filtre, GRU ağı), `scripts/train.py`, eğitim eğrileri, kaydedilmiş modeller. Her model; ağırlıkları, ayar dosyası ve tohumuyla `checkpoints/` altına yazılır.
 
+**Durum (4 Aralık):** Bu fazın işleri yapıldı; isteğe bağlı resmi KalmanNet kodu koşulmadı. 30.000 izlik aramada seçilen ayar: 128 gizli birim, 1 katman, öğrenme hızı 0,001. Üç tohumun doğrulamada genel RMSE'si 168,2–168,5 m; "KF, best q" 234 m, 7 modlu IMM 188 m. Test-E'nin dönüşünde ise GRU geride kaldı (264–307 m; IMM 198 m). Sebebi dönüş zamanı taramasıyla bulundu: Ağ, eğitim verisinde ilk dönüşün izin 30. ile 60. saniyeleri arasında gelmesini öğrenmiş. Veri bu yüzden Faz 4'ün başında düzeltilecek (karar 16). Kontrol sonuçları `docs/notlar/faz-3.md` dosyasında.
+
 **Bitti ölçütü:** GRU'lu KalmanNet doğrulama setinde, doğrulamada en iyi q'lu Kalman filtresini geçiyor; eğitim üç tohumda da kararlı.
 
 ## Faz 4 — Transformer tabanlı kazanç (1 hafta)
 
 **Amaç:** Projenin ana yöntemi.
 
+**İlk iş: veri v2 (4 Aralık'ta eklendi, karar 16).** Faz 3'te GRU, eğitim verisinin zamanlamasını öğrendi: İlk dönüş izin 30. ile 60. saniyeleri arasında başlıyor; ilk 60 saniyede dönmeyen iz hiç dönmüyor. Bu yüzden Test-E'deki geç dönüşte geride kaldı. Transformer'dan önce sırasıyla:
+1. Yeni veri tasarımı: Düz bölümlerin ve dönüşlerin zamanlaması, dönüşün ne zaman geleceğini ele vermemeli. Tasarım uygulanmadan önce proje sahibinin onayına sunulur.
+2. Rastgele setler yeni bir sürüm adıyla (v2) üretilir ve Faz 1'in kontrollerinden geçer; veri kartı güncellenir. v1 setleri donmuş; olduğu gibi kalır.
+3. Kalman filtresi ve IMM'in ayarları v2 doğrulama setinde yeniden aranır.
+4. GRU araması (aynı 8 ayar) ve seçilen ayarın üç tohumu v2'de yeniden eğitilir.
+5. Öğrenilen her model, doğrulama seti ve Test-E'nin yanında dönüş zamanı taramasıyla da ölçülür (Faz 3'teki tarama).
+
 **Tasarım:**
-- Aynı filtre, aynı öznitelikler, aynı eğitim kodu, aynı eğitim verisi (30.000 iz); yalnızca ağ değişir.
+- Aynı filtre, aynı öznitelikler, aynı eğitim kodu, aynı eğitim verisi (v2, 30.000 iz); yalnızca ağ değişir.
 - Girdi: son L adımın öznitelikleri (başlangıç L = 16; izin başında eksik adımlar maskelenir).
 - Ağ: doğrusal gömme + konum kodlaması, 2 katmanlı kodlayıcı, 2–4 dikkat başlığı, model boyutu 32–64. Son adımın çıktısından ΔK üretilir. Yalnızca geçmiş adımlar kullanılır (nedensel).
 - Adil karşılaştırma: GRU ile yakın parametre sayısı ve aynı ayar arama bütçesi (ör. her model için en çok 8 ayar denemesi).
@@ -272,7 +281,7 @@ Eğitim seti 3 Aralık'ta 30.000 ize büyütüldü (bkz. Faz 3, "Eğitim verisi"
 
 **Çıktılar:** Transformer ağı, seçilmiş ayarlar, ilk karşılaştırma tablosu, kazanç ve dikkat şekilleri.
 
-**Bitti ölçütü:** Transformer'lı filtre üç tohumda eğitildi; doğrulama seti ve Test-E sonuçları tabloda.
+**Bitti ölçütü:** Veri v2 kontrollerden geçti; klasik yöntemler v2'de yeniden ayarlandı, GRU yeniden eğitildi. Transformer'lı filtre üç tohumda eğitildi; doğrulama seti, Test-E ve dönüş zamanı taraması sonuçları tabloda.
 
 ## Faz 5 — Ana deneyler (1 hafta)
 
@@ -369,7 +378,7 @@ Fazlar sırayla yapılır; bir faz "bitti" ölçütünü sağlamadan sonrakine g
 
 ## Gerekenler
 
-- **Bilgisayar:** Modeller küçük (on binlerce parametre). Dizüstü bilgisayarın işlemcisi yeter. Faz 3'te ölçüldü: bu modellerde GPU işlemciden yavaş, eğitimler işlemcide koşuyor (bkz. Faz 3, "Hesap bütçesi"). 10.000 izle bir eğitim, üçü aynı anda koşarken 38–129 dakika sürdü.
+- **Bilgisayar:** Modeller küçük (on binlerce parametre). Dizüstü bilgisayarın işlemcisi yeter. Faz 3'te ölçüldü: bu modellerde GPU işlemciden yavaş, eğitimler işlemcide koşuyor (bkz. Faz 3, "Hesap bütçesi"). Üçü aynı anda koşarken bir eğitim 10.000 izle 38–129 dakika, 30.000 izle 77–172 dakika sürdü.
 - **Bu bilgisayar:** Windows 11, Python 3.12, NVIDIA RTX 4050 Laptop (6 GB). Bu modeller için yeterli; Colab'a gerek yok. ROS 2 demosu Ubuntu bilgisayarda yapılır; kod iki sistemde de çalışacak şekilde yazılır.
 - **Disk:** Sentetik veri yaklaşık 400 MB: Faz 1'deki setler 129 MB, 3 Aralık'ta eklenen 30.000 izlik eğitim seti 266 MB. adsb.lol'dan indirilen ham gün dosyaları birkaç GB tutabilir; işlendikten sonra silinebilir.
 - **Yazılım:** Python 3.12+, PyTorch, numpy, scipy, matplotlib, pyyaml, pytest; gerçek veri için traffic, pyproj, pandas; karşılaştırma için filterpy; isteğe bağlı ROS 2.
@@ -384,6 +393,7 @@ Fazlar sırayla yapılır; bir faz "bitti" ölçütünü sağlamadan sonrakine g
 | Transformer, IMM'i ya da KalmanNet'i geçemiyor | Sonuç dürüstçe raporlanır; farkın hangi evrede ve hangi dönüş hızında çıktığı analiz edilir. Öneri zaten "adil karşılaştırma" olarak yazıldı. |
 | IMM zayıf ayarlanır ve karşılaştırma haksız olur | IMM ayarları doğrulama setinde sistemli aranır; arama aralıkları raporda verilir |
 | Ağ, eğitim koşullarının dışında bozuluyor | Test-B, C, D ve gerçek veri testi tam bunu ölçer; gerekirse eğitimde gürültü seviyesi rastgele değiştirilir (ek deney) |
+| Ağ, verinin üretim kuralındaki bir kısayolu öğreniyor (Faz 3'te oldu: dönüşlerin zamanı) | Doğrulama seti aynı üreteçten geldiği için bunu göremez. Eğitimdeki dağılımın dışına çıkan kontrollü testler (dönüş zamanı taraması); veri tasarımında zamanlama ipucu bırakılmaz (Faz 4, veri v2) |
 | Gerçek veri erişimi gecikir | adsb.lol ve traffic örnekleri başvuru gerektirmez; OpenSky yalnızca ek seçenek |
 | Sonuçlar yeniden üretilemez | Sabit tohumlar, YAML ayar dosyaları, sonuç günlüğü, git |
 | Eğitim beklenenden yavaş (filtre adım adım ilerliyor) | Faz 3'ün başında epok süresi ölçüldü; GPU bu modellerde işlemciden yavaş çıktı, eğitimler işlemcide ve aynı anda üç tane koşuyor. Gerekirse ayar araması ve tohum sayısı azaltılır. |
@@ -408,6 +418,7 @@ Fazlar sırayla yapılır; bir faz "bitti" ölçütünü sağlamadan sonrakine g
 13. **Kısaltma sırası:** Teslim tarihi erken çıkarsa "Kısaltılmış yol" bölümündeki sıra uygulanır.
 14. **Lisans:** Depoya MIT lisansı eklenir.
 15. **Yörünge hesabı:** Gerçek yörünge kesin formülle hesaplanır; sayısal hesap yalnızca kontrol içindir.
+16. **Eğitim verisinin zamanlaması (4 Aralık, proje sahibinin kararı):** Faz 3'te GRU, v1 verisindeki bir zamanlama kuralını öğrendi: İlk dönüş izin 30. ile 60. saniyeleri arasında; ilk 60 saniyede dönmeyen iz hiç dönmüyor. Veri, dönüşün ne zaman geleceğini ele vermeyecek şekilde yeniden tasarlanır (v2). Rastgele setler yeniden üretilir, klasik yöntemler yeniden ayarlanır, GRU yeniden eğitilir, transformer v2'de eğitilir (Faz 4'ün ilk işi). Eğitim verisi 30.000 izde kalır; sonraki fazlarda gerekirse 50.000–60.000 izle de eğitilir.
 
 ## Kısaltılmış yol
 

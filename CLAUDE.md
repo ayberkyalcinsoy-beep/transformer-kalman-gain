@@ -12,7 +12,7 @@ Bu klasör, claude.ai'deki bir sohbette hazırlanan proje önerisinin devamıdı
 - Her faz bitince o fazın bitti ölçütlerini tek tek denetle ve sonucu `docs/notlar/faz-N.md` dosyasına yaz. Sonra değişiklikleri `main` dalına commit'le, `faz-N` etiketini at ve GitHub'a gönder (push). Bütün fazlar bitince genel bir son kontrol yap.
 - İşe başlamadan önce sohbette konuşulanların tamamı için `docs/sohbet_gecmisi.md` dosyasını oku. Bu dosya yalnızca yerelde durur, depoya girmez.
 
-## Durum (3 Aralık 2026)
+## Durum (4 Aralık 2026)
 
 - Öneri hazırlandı ve sisteme yüklendi (İngilizce, 3 sayfa).
 - 10 Kasım 2026'da derste 5 dakikalık sözlü sunum yapıldı; slayt açılmadı.
@@ -27,7 +27,13 @@ Bu klasör, claude.ai'deki bir sohbette hazırlanan proje önerisinin devamıdı
   - Kalman filtresi, en iyi q (σa 11,6): 234 m
 
   Taban tablosu `results/runs/2026-12-03_baselines_2` klasöründe, kontrol sonuçları `docs/notlar/faz-2.md` dosyasında.
-- Sıradaki iş: Faz 3 (öğrenilen kazanç çerçevesi ve GRU'lu KalmanNet).
+- Faz 3 (öğrenilen kazanç çerçevesi ve GRU'lu KalmanNet) yapıldı. 30.000 izlik aramada seçilen GRU (128 gizli birim, 1 katman) üç tohumla eğitildi. Doğrulamada genel RMSE'ler:
+  - GRU: 168 m (üç tohum 168,2–168,5 m)
+  - 7 modlu IMM: 188 m
+  - Kalman filtresi, en iyi q: 234 m
+
+  Test-E'nin dönüşünde ise GRU geride: 264–307 m, IMM 198 m. Sebep: Ağ, eğitim verisindeki dönüş zamanlamasını öğrenmiş (dönüş zamanı taraması, `results/runs/2026-12-04_gru_turn_start_sweep`). Kontrol sonuçları `docs/notlar/faz-3.md` dosyasında.
+- Sıradaki iş: Faz 4. Önce veri v2: dönüşün ne zaman geleceğini ele vermeyen yeni veri. Tasarımı uygulamadan önce kullanıcının onayına sun. Sonra klasik yöntemler yeniden ayarlanır, GRU yeniden eğitilir, transformer eğitilir.
 - OpenSky: Kullanıcının hesabı var. Veri erişimi Faz 6'da denetlenecek (isteğe bağlı; aşağıda).
 
 ## Problem ve amaç
@@ -75,6 +81,15 @@ Araştırma soruları:
   - GRU ve transformer 30.000 izle eğitilir. GRU araması aynı 8 ayarla yeniden yapılır; 10.000 izlik arama kayıt olarak kalır.
   - RQ3: 1.000, 3.000, 10.000 ve 30.000 iz.
   - Faz 3'ün öğrenme kontrolleri 10.000 izle yapıldı ve öyle kalıyor.
+- **4 Aralık:** Faz 3 bitti. Uygulamada verilen kararlar:
+  - Seçilen GRU: 128 gizli birim, 1 katman, öğrenme hızı 0,001. Üç tohumla eğitildi.
+  - "Eğitim üç tohumda kararlı" ölçütü tohumlar eğitilmeden önce yazıldı: Her tohum doğrulamada en iyi q'lu Kalman filtresini geçmeli, hiçbiri ıraksamamalı, tohumlar arasındaki fark ortalama kazançtan küçük olmalı.
+  - Öğrenme kontrolleri, kaydedildikleri ayarda (64 birimlik GRU, ilk 10.000 iz) kalıyor; aynı komut kaydı yeniden üretiyor.
+- **4 Aralık:** Veri v2 kararı (proje sahibi). GRU, Test-E'nin geç dönüşünde geride kaldı, çünkü eğitim verisindeki bir zamanlama kuralını öğrenmişti: İlk dönüş izin 30. ile 60. saniyeleri arasında; ilk 60 saniyede dönmeyen iz hiç dönmüyor. Bu bir kısayol: ağ, görevin kendisi yerine verideki tesadüfi bir düzeni öğreniyor. Doğrulama seti aynı üreteçten geldiği için bunu göremiyor. Faz 4'ün ilk işi:
+  - Veri, dönüşün ne zaman geleceğini ele vermeyecek şekilde yeniden tasarlanır. Tasarım önce kullanıcının onayına sunulur.
+  - Rastgele setler yeni bir sürüm adıyla üretilir; v1 olduğu gibi kalır.
+  - Klasik yöntemler yeniden ayarlanır, GRU yeniden eğitilir, transformer v2'de eğitilir.
+- **4 Aralık:** Eğitim verisi 30.000 izde kalıyor; sonraki fazlarda gerekirse 50.000–60.000 izle de eğitilir (proje sahibinin kararı).
 
 ## Ön simülasyon
 
@@ -161,8 +176,8 @@ Bu bölüm ile sonraki iki bölüm önerinin özetidir. Ayrıntılar ve onaylanm
 0. Hazırlık (yapıldı)
 1. Sentetik veri seti (yapıldı)
 2. Klasik yöntemler ve değerlendirme altyapısı (yapıldı)
-3. Öğrenilen kazanç çerçevesi ve GRU'lu KalmanNet
-4. Transformer tabanlı kazanç
+3. Öğrenilen kazanç çerçevesi ve GRU'lu KalmanNet (yapıldı)
+4. Transformer tabanlı kazanç (önce veri v2)
 5. Ana deneyler
 6. Gerçek uçuş verisiyle test (ADS-B)
 7. Menzil + açı ölçümü ve ekler
@@ -186,8 +201,10 @@ src/kalman_tracking/     projenin Python paketi
   evaluation/            ölçütler, evre maskeleri, bootstrap, hizalanmış eğriler, çalışma süresi, NEES
   experiments/           ayar dosyasından nesne kurma (kayıt listeleri); veri akışı, değerlendirme
                          (evaluate, pipeline, reporting), koşu kaydı (runs), ayar araması (tuning)
-  visualization/         şekiller: veri kartı, değerlendirme; ortak stil (style.py)
-  learned/ realdata/     sonraki fazlarda dolacak
+  visualization/         şekiller: veri kartı, değerlendirme, eğitim; ortak stil (style.py)
+  learned/               öğrenilen kazançlı filtre (K = K₀ + ΔK), öznitelikler, yerel çerçeve, ağlar
+                         (GainNetwork; GRU), eğitim döngüsü, kayıtlı modeller (checkpoints)
+  realdata/              sonraki fazlarda dolacak
 scripts/                 ince komut satırı betikleri
   preliminary/           önerinin özgün betikleri; olduğu gibi saklanır
 tests/                   birim ve regresyon testleri (pytest)
@@ -204,6 +221,11 @@ Komutlar (kurulum README'de):
 - Veri kontrolü: `.venv\Scripts\python scripts/check_data.py` (sonuçlar ve şekiller `results/data/` altına)
 - Ayar araması: `.venv\Scripts\python scripts/tune_baselines.py` (ayarlar `configs/tuning.yaml`; yalnızca doğrulama seti)
 - Değerlendirme: `.venv\Scripts\python scripts/evaluate.py --config configs/baselines.yaml` (ölçüm ayarları `configs/evaluation.yaml`). Test-A, B, C ve D yalnızca Faz 5'te, `--final` bayrağıyla.
+- Öğrenme kontrolleri: `.venv\Scripts\python scripts/check_learning.py` (ayarlar `configs/learning_checks.yaml`)
+- Ağ ayar araması: `.venv\Scripts\python scripts/search.py --config configs/search_gru.yaml` (en çok 8 ayar, birer tohum; yalnızca doğrulama seti)
+- Eğitim: `.venv\Scripts\python scripts/train.py --config configs/train_gru.yaml --seed 1` (model `checkpoints/` altına; işlemcide, 3 iş parçacığıyla)
+- GRU karşılaştırması: `.venv\Scripts\python scripts/evaluate.py --config configs/compare_gru.yaml` (model yolları eğitimin tarihini taşır)
+- Eğitimler sürerken `main` dalına commit atma: her eğitim, başladığı andaki commit'i kaydeder.
 
 ## Kullanıcıya sorulacaklar
 
