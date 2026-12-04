@@ -33,7 +33,7 @@ Bu klasör, claude.ai'deki bir sohbette hazırlanan proje önerisinin devamıdı
   - Kalman filtresi, en iyi q: 234 m
 
   Test-E'nin dönüşünde ise GRU geride: 264–307 m, IMM 198 m. Sebep: Ağ, eğitim verisindeki dönüş zamanlamasını öğrenmiş (dönüş zamanı taraması, `results/runs/2026-12-04_gru_turn_start_sweep`). Kontrol sonuçları `docs/notlar/faz-3.md` dosyasında.
-- Faz 4 sürüyor. İlk iş veri v2: dönüşün ne zaman geleceğini ele vermeyen yeni veri. Tasarımı 4 Aralık'ta onaylandı (karar 17). 9 set üretildi ve 82 kontrolün hepsi geçti; veri kartında "Sürüm v2" bölümü. Sırada klasik yöntemlerin v2'de yeniden ayarlanması var; sonra GRU yeniden eğitilir, transformer eğitilir.
+- Faz 4 sürüyor. İlk iş veri v2: dönüşün ne zaman geleceğini ele vermeyen yeni veri. Tasarımı 4 Aralık'ta onaylandı (karar 17). 9 set üretildi ve 82 kontrolün hepsi geçti; veri kartında "Sürüm v2" bölümü. Klasik yöntemler v2'de yeniden ayarlandı; en iyi q yine σa 11,6. Doğrulamada genel RMSE'ler: 7 modlu IMM 182 m, Kalman filtresi en iyi q 232 m (`results/runs/2026-12-04_baselines_v2`). GRU araması v2'de sürüyor. Transformer ağı, arama ayarları, öğrenme kontrolleri ve kazanç/dikkat analizi `faz4-transformer` dalında hazır; dal, GRU araması bitince `main` ile birleşir. Sıra: GRU'nun üç tohumu, dönüş zamanı taraması (%5 ölçütü), sonra transformer araması ve üç tohumu.
 - OpenSky: Kullanıcının hesabı var. Veri erişimi Faz 6'da denetlenecek (isteğe bağlı; aşağıda).
 
 ## Problem ve amaç
@@ -208,10 +208,13 @@ src/kalman_tracking/     projenin Python paketi
                          Kalman filtresi, IMM, mod geçiş zinciri, iki nokta başlatma, Tracker
   evaluation/            ölçütler, evre maskeleri, bootstrap, hizalanmış eğriler, çalışma süresi, NEES
   experiments/           ayar dosyasından nesne kurma (kayıt listeleri); veri akışı, değerlendirme
-                         (evaluate, pipeline, reporting), koşu kaydı (runs), ayar araması (tuning)
-  visualization/         şekiller: veri kartı, değerlendirme, eğitim; ortak stil (style.py)
+                         (evaluate, pipeline, reporting), koşu kaydı (runs), ayar araması (tuning),
+                         dönüş zamanı taraması (turn_sweep), kazanç ve dikkat analizi (gain_analysis)
+  visualization/         şekiller: veri kartı, değerlendirme, eğitim, kazanç ve dikkat (gains.py);
+                         ortak stil (style.py)
   learned/               öğrenilen kazançlı filtre (K = K₀ + ΔK), öznitelikler, yerel çerçeve, ağlar
-                         (GainNetwork; GRU), eğitim döngüsü, kayıtlı modeller (checkpoints)
+                         (GainNetwork; GRU, transformer), dikkat kaydedici (attention.py), eğitim
+                         döngüsü, kayıtlı modeller (checkpoints)
   realdata/              sonraki fazlarda dolacak
 scripts/                 ince komut satırı betikleri
   preliminary/           önerinin özgün betikleri; olduğu gibi saklanır
@@ -233,7 +236,10 @@ Komutlar (kurulum README'de):
 - Öğrenme kontrolleri: `.venv\Scripts\python scripts/check_learning.py` (ayarlar `configs/learning_checks.yaml`)
 - Ağ ayar araması: `.venv\Scripts\python scripts/search.py --config configs/search_gru.yaml` (en çok 8 ayar, birer tohum; yalnızca doğrulama seti)
 - Eğitim: `.venv\Scripts\python scripts/train.py --config configs/train_gru.yaml --seed 1` (model `checkpoints/` altına; işlemcide, 3 iş parçacığıyla)
-- GRU karşılaştırması: `.venv\Scripts\python scripts/evaluate.py --config configs/compare_gru.yaml` (model yolları eğitimin tarihini taşır)
+- GRU karşılaştırması: `.venv\Scripts\python scripts/evaluate.py --config configs/compare_gru.yaml` (model yolları eğitimin tarihini taşır). v2 için `configs/compare_gru_v2.yaml`.
+- Dönüş zamanı taraması: `.venv\Scripts\python scripts/sweep_turn_start.py --config configs/sweep_gru_v2.yaml` (Test-E'nin dönüşü 40–140 s'ye kaydırılır; %5 ölçütü ayar dosyasında)
+- Transformer: öğrenme kontrolleri `scripts/check_learning.py --config configs/learning_checks_transformer.yaml`; arama `scripts/search.py --config configs/search_transformer_v2.yaml` (aynı anda işlemcide 3, GPU'da 4 eğitim); eğitim `configs/train_transformer_v2.yaml` (GPU'da)
+- Kazanç ve dikkat analizi: `.venv\Scripts\python scripts/analyze_gain.py --config <ayar>` (Test-E'de kazancın zaman içindeki değişimi ve transformer'ın dikkat ağırlıkları; `sweep` bölümü varsa dönüş kaydırılarak da)
 - Eğitimler sürerken `main` dalına commit atma: her eğitim, başladığı andaki commit'i kaydeder.
 
 ## Kullanıcıya sorulacaklar

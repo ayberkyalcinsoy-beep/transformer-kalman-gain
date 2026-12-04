@@ -329,7 +329,7 @@ def score_random_set(
     return result
 
 
-def _single_turn(track_set: TrackSet) -> tuple[float, float]:
+def single_turn(track_set: TrackSet) -> tuple[float, float]:
     """Start and end of the one turn that every run of a fixed scenario flies."""
     turns = track_set.turns
     if len(turns) != track_set.n_tracks or not np.array_equal(
@@ -356,7 +356,7 @@ def score_fixed_scenario(
     """
     pairs = _check_pairs(pairs, trackers)
     times = np.asarray(track_set.times, dtype=float)
-    turn_start, turn_end = _single_turn(track_set)
+    turn_start, turn_end = single_turn(track_set)
     burn_in = settings.fixed_burn_in_s
     scored = times > burn_in
     windows = single_turn_phases(times, turn_start, turn_end, burn_in)

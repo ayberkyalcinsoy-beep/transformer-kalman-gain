@@ -1,5 +1,6 @@
 """Learned-gain filters: the shared filter, its features, the gain networks and training."""
 
+from kalman_tracking.learned.attention import AttentionRecorder
 from kalman_tracking.learned.checkpoints import read_checkpoint, save_checkpoint
 from kalman_tracking.learned.data import FilterData, FilterTensors, filter_data
 from kalman_tracking.learned.estimator import LearnedGainEstimator
@@ -27,6 +28,7 @@ from kalman_tracking.learned.training import (
 )
 
 __all__ = [
+    "AttentionRecorder",
     "EncoderLayer",
     "EpochRecord",
     "FeatureScales",
