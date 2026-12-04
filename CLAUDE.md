@@ -17,7 +17,7 @@ Bu klasör, claude.ai'deki bir sohbette hazırlanan proje önerisinin devamıdı
 - Öneri hazırlandı ve sisteme yüklendi (İngilizce, 3 sayfa).
 - 10 Kasım 2026'da derste 5 dakikalık sözlü sunum yapıldı; slayt açılmadı.
 - Proje planı kullanıcıyla birlikte kesinleşti: `PLAN.md` (9 faz).
-- Depo GitHub'da ve herkese açık: https://github.com/ayberkyalcinsoy-beep/transformer-kalman-tracking
+- Depo GitHub'da ve herkese açık: https://github.com/ayberkyalcinsoy-beep/transformer-kalman-gain (4 Aralık'a kadar adı `transformer-kalman-tracking` idi; eski adres yeni adrese yönlenir)
 - Faz 0 (hazırlık) yapıldı: sanal ortam, `kalman_tracking` paketi, ön simülasyonun pakete taşınması ve testler. Kontrol sonuçları `docs/notlar/faz-0.md` dosyasında.
 - Faz 1 (sentetik veri seti) yapıldı: 8 set, 14.800 iz, 129 MB. 65 kontrolün hepsi geçti. Veri kartı `docs/veri_karti.md`, kontrol sonuçları `docs/notlar/faz-1.md` dosyasında. Veri `data/` altında; depoya girmez, tek komutla bayt bayt aynı üretilir.
 - Faz 2 (klasik yöntemler ve değerlendirme altyapısı) yapıldı. Ayarlar doğrulama setinde arandı. En iyisi 7 modlu IMM: bir CV modu ve üç dönüş hızında sola ve sağa CT modları. Doğrulamada genel RMSE'ler:
@@ -96,6 +96,7 @@ Araştırma soruları:
   - v2'nin ayarları `configs/datasets_v2.yaml` dosyasında, tohumlar 201–207. v1 (`configs/datasets.yaml`) olduğu gibi kalır.
   - Başarı ölçütü, eğitimden önce yazıldı: v2'de eğitilen her GRU tohumunda, dönüş zamanı taramasındaki en kötü dönüş RMSE'si en iyisinden en çok %5 fazla olmalı.
   - Gerçek uçuş verisi (ADS-B) eğitime katılmıyor; önerideki gibi Faz 6'da yalnızca test için (proje sahibinin kararı).
+- **4 Aralık:** Depo adı değişti (proje sahibinin kararı, karar 18): GitHub'da `transformer-kalman-gain`; README'nin başlığı "Transformer-Based Kalman Gain for Maneuvering Aircraft Tracking". GitHub'daki açıklama düzenlendi, konu etiketleri eklendi. Python paketi (`kalman_tracking`) ve bilgisayardaki klasör eski adlarıyla kaldı. Dosyalardaki değişiklik Faz 4 sonunda push edilir.
 
 ## Ön simülasyon
 

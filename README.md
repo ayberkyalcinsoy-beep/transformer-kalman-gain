@@ -1,4 +1,4 @@
-# transformer-kalman-tracking
+# Transformer-Based Kalman Gain for Maneuvering Aircraft Tracking
 
 ELEC 642 Machine Learning for Signal Processing dersi projesi: Manevra yapan uçak takibinde Kalman kazancını bir transformer ile öğrenmek. Önerilen yöntem; GRU'lu KalmanNet, klasik Kalman filtresi ve IMM ile karşılaştırılacak.
 

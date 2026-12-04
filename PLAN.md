@@ -55,7 +55,7 @@ Proje, tek seferlik betikler yerine düzgün klasör yapılı bir Python paketi 
 **Klasör yapısı:**
 
 ```
-transformer-kalman-tracking/
+transformer-kalman-gain/
   PLAN.md  README.md  CLAUDE.md  pyproject.toml  LICENSE
   configs/                ayar dosyaları (YAML): veri, filtre, eğitim, deney
   src/kalman_tracking/    projenin Python paketi
@@ -426,6 +426,7 @@ Fazlar sırayla yapılır; bir faz "bitti" ölçütünü sağlamadan sonrakine g
 15. **Yörünge hesabı:** Gerçek yörünge kesin formülle hesaplanır; sayısal hesap yalnızca kontrol içindir.
 16. **Eğitim verisinin zamanlaması (4 Aralık, proje sahibinin kararı):** Faz 3'te GRU, v1 verisindeki bir zamanlama kuralını öğrendi: İlk dönüş izin 30. ile 60. saniyeleri arasında; ilk 60 saniyede dönmeyen iz hiç dönmüyor. Veri, dönüşün ne zaman geleceğini ele vermeyecek şekilde yeniden tasarlanır (v2). Rastgele setler yeniden üretilir, klasik yöntemler yeniden ayarlanır, GRU yeniden eğitilir, transformer v2'de eğitilir (Faz 4'ün ilk işi). Eğitim verisi 30.000 izde kalır; sonraki fazlarda gerekirse 50.000–60.000 izle de eğitilir.
 17. **Veri v2'nin tasarımı (4 Aralık, proje sahibinin onayı):** Hafızasız zamanlama. Düz bölümler (ortalama 65 s) ve dönüşler (ortalama 35 s) üstel dağılımdan çekilir; iz, uçuşun rastgele bir anında başlar; hiç dönmeyen iz türü kalkar. Geri kalan her şey v1 ile aynıdır (ayrıntılar Faz 4'te). Bu tasarım, IMM'in varsayımıyla (modlar arası geçiş olasılığı sabit) örtüşür ve IMM'e avantaj sağlayabilir; ama gerçek uçuşta da dönüşün ne zaman geleceği bilinmez. Gerçek uçuş verisi eğitime katılmaz; önerideki gibi Faz 6'da yalnızca test için kullanılır.
+18. **Depo adı (4 Aralık, proje sahibinin kararı):** GitHub'daki depo `transformer-kalman-tracking` yerine `transformer-kalman-gain` adını aldı; README'nin başlığı "Transformer-Based Kalman Gain for Maneuvering Aircraft Tracking". GitHub'daki açıklama düzenlendi ve konu etiketleri eklendi. Python paketinin adı (`kalman_tracking`) ve bilgisayardaki klasörün adı değişmedi. GitHub eski adresi yeni adrese yönlendirir.
 
 ## Kısaltılmış yol
 
