@@ -79,7 +79,7 @@ Araştırma soruları:
 - **3 Aralık (Faz 3):** Eğitim verisi 10.000 izden 30.000 ize çıkarıldı (proje sahibinin kararı; öneriden sapma, `PLAN.md`). 10.000 izlik ayar aramasında ağ büyüdükçe hem doğrulama hatası düştü hem de ezberleme arttı. Bu kararın ayrıntıları:
   - Yeni set (`train_30k`) eski setin tohumunu kullanıyor. İlk 10.000 izi eski setin aynısı; veri kontrolü bunu bayt bayt denetliyor.
   - GRU ve transformer 30.000 izle eğitilir. GRU araması aynı 8 ayarla yeniden yapılır; 10.000 izlik arama kayıt olarak kalır.
-  - RQ3: 1.000, 3.000, 10.000 ve 30.000 iz.
+  - RQ3: 1.000, 3.000, 10.000 ve 30.000 iz (4 Aralık'ta 60.000 eklendi, karar 19).
   - Faz 3'ün öğrenme kontrolleri 10.000 izle yapıldı ve öyle kalıyor.
 - **4 Aralık:** Faz 3 bitti. Uygulamada verilen kararlar:
   - Seçilen GRU: 128 gizli birim, 1 katman, öğrenme hızı 0,001. Üç tohumla eğitildi.
@@ -95,8 +95,12 @@ Araştırma soruları:
   - İz, uçuşun rastgele bir anında başlar; izlerin yaklaşık %35'i dönüşün ortasında başlar. Hiç dönmeyen iz türü kalkar. Geri kalan her şey v1 ile aynı; Test-E aynen kalır.
   - v2'nin ayarları `configs/datasets_v2.yaml` dosyasında, tohumlar 201–207. v1 (`configs/datasets.yaml`) olduğu gibi kalır.
   - Başarı ölçütü, eğitimden önce yazıldı: v2'de eğitilen her GRU tohumunda, dönüş zamanı taramasındaki en kötü dönüş RMSE'si en iyisinden en çok %5 fazla olmalı.
-  - Gerçek uçuş verisi (ADS-B) eğitime katılmıyor; önerideki gibi Faz 6'da yalnızca test için (proje sahibinin kararı).
+  - Gerçek uçuş verisi (ADS-B) eğitime katılmıyor; önerideki gibi Faz 6'da yalnızca test için (proje sahibinin kararı). Karar 19 bunu koşullu olarak değiştirdi (aşağıda).
 - **4 Aralık:** Depo adı değişti (proje sahibinin kararı, karar 18): GitHub'da `transformer-kalman-gain`; README'nin başlığı "Transformer-Based Kalman Gain for Maneuvering Aircraft Tracking". GitHub'daki açıklama düzenlendi, konu etiketleri eklendi. Python paketi (`kalman_tracking`) ve bilgisayardaki klasör eski adlarıyla kaldı. Dosyalardaki değişiklik Faz 4 sonunda push edilir.
+- **4 Aralık:** Veriyi büyütme kararı (proje sahibi, karar 19; ayrıntılar `PLAN.md`, Faz 5 ve Faz 6). Model önemli; veri modeli iyileştiriyorsa büyütülür:
+  - Faz 5: RQ3'e 60.000 iz eklenir (v2, `train_60k`; ilk 30.000 izi `train_30k`'nın aynısı). GRU ve transformer aynı veriyle, üçer tohumla eğitilir. Bir yöntemin 60.000 izlik modelleri doğrulamada daha iyiyse ana tablolarda onlar kullanılır.
+  - Faz 6: Öğrenilen filtreler gerçek rotalarda belirgin kötüleşirse gerçek rotalarla ince ayar yapılır (eğitilmiş modeli az sayıda yeni veriyle biraz daha eğitmek). Eğitim, doğrulama ve test uçuşları farklı günlerden gelir. Klasik yöntemler de aynı gerçek veride yeniden ayarlanır. Yalnızca sentetik veriyle eğitilenler de tabloda kalır. "Belirgin"in eşiği gerçek veriye bakmadan önce yazılır.
+  - İki adımda da karar doğrulama verisinde verilir; test setleri bir kez koşulur.
 
 ## Ön simülasyon
 

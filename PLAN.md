@@ -295,8 +295,8 @@ Bu bölüm v1 verisini anlatır. 4 Aralık'ta zamanlaması değişen v2 verisi F
 
 - **RQ1, başarım:** Bütün yöntemler Test-A ve Test-E'de. Tablo: evre bazında RMSE, tepe hata, toparlanma süresi, çalışma süresi. Şekil: dönüş başlangıcına hizalanmış zaman–hata eğrileri.
 - **RQ2, genelleme:** Test-B (hızlı dönüş), Test-C (gürültü), Test-D (seyrek ölçüm). Klasik filtreler eğitim koşullarındaki ayarlarıyla kalır; öğrenilen filtreler yeniden eğitilmez. Şekil: dönüş hızına göre hata.
-- **RQ3, veri ihtiyacı:** Transformer ve KalmanNet 1.000, 3.000, 10.000 ve 30.000 izle eğitilir (her biri 3 tohum). 30.000 izlik eğitimler Faz 3–4'teki ana modellerdir; yeni eğitim sayısı 18'dir. Küçük kümeler 30.000 izlik setin ilk izleridir. Şekil: eğitim izi sayısına göre test hatası. Her eğitimin ezberleme değeri de verilir; eğitim izi azaldıkça büyümesi beklenir.
-- **Daha fazla veri:** 30.000 izlik set 3 Aralık'ta eklendi ve ana eğitim seti oldu. Hata 30.000 izde hâlâ belirgin düşüyorsa daha büyük bir set ek deney olabilir; hesap süresine bağlı olduğu için önce proje sahibine sorulur. Simülatör bizim olduğu için veri miktarında sınır yoktur.
+- **RQ3, veri ihtiyacı:** Transformer ve KalmanNet 1.000, 3.000, 10.000, 30.000 ve 60.000 izle eğitilir (her biri 3 tohum, v2 verisi). 30.000 izlik eğitimler Faz 4'teki ana modellerdir; yeni eğitim sayısı 24'tür. Küçük kümeler büyük setlerin ilk izleridir: 60.000 izlik setin ilk 30.000 izi ana eğitim seti `train_30k`'nın, onun ilk 10.000 izi de `train`'in aynısıdır. Şekil: eğitim izi sayısına göre test hatası. Her eğitimin ezberleme değeri de verilir; eğitim izi azaldıkça büyümesi beklenir.
+- **Daha fazla veri (4 Aralık, karar 19):** 30.000 izlik set 3 Aralık'ta eklendi ve ana eğitim seti oldu. 60.000 izlik set (`train_60k`, v2) Faz 5'te üretilir ve Faz 1'in kontrollerinden geçer; ilk 30.000 izinin `train_30k` ile bayt bayt aynı olduğu da denetlenir. Ayar aramaları 30.000 izde yapıldığı gibi kalır; 60.000 izle seçilmiş ayarlar eğitilir. Ana tablolarda (RQ1, RQ2) her öğrenilen yöntem, üç tohumunun ortalama doğrulama RMSE'si daha düşük olan boyutla (30.000 ya da 60.000 iz) yer alır; iki boyutun sonuçları RQ3'te yan yana verilir. Bir 60.000 izlik eğitim, 30.000 izlik eğitimin yaklaşık iki katı sürer. Hata 60.000 izde de belirgin düşüyorsa daha büyük bir set yine önce proje sahibine sorulur.
 - **Ek analiz:** Pencere uzunluğu L'nin etkisi; "düzeltme öğrenme" (K₀ + ΔK) açık ve kapalıyken fark.
 - Analiz planı test setlerine bakmadan önce yazılır: birincil ölçüt, karşılaştırılacak yöntem çiftleri, tablo ve şekil listesi. Böylece sonuç çıktıktan sonra işe yarayan ölçütü seçme riski kalmaz.
 - Test-C ve Test-D kuralı: Bütün filtreler gerçek T'yi bilir (ölçümün zaman damgası pratikte bilinir). q, R ve ağ ağırlıkları eğitim koşullarındaki gibi kalır; K₀ aynı q ile yeni T için yeniden hesaplanır.
@@ -317,7 +317,7 @@ Veri indirme ve işlem hattı Faz 2 bittikten sonra, model fazlarıyla paralel h
 3. Enlem ve boylamı yerel doğu–kuzey koordinatlarına (metre) çevir.
 4. 1 s'ye enterpole et, hafifçe yumuşat ve 2 s'de bir örnekle. Sonuç "yaklaşık gerçek konum" olur.
 5. 300 s'lik kesitlere böl; dönüş hızını yön değişiminden hesapla ve evre etiketlerini üret (ör. 0,5 °/s üstü = dönüş).
-6. Hızı eğitim aralığında (100–250 m/s) olan kesitleri ana gerçek test setine al; hedef 200–500 kesit. Daha yavaş olanlar ayrı bir "dağılım dışı" set olur.
+6. Hızı eğitim aralığında (100–250 m/s) olan kesitleri ana gerçek sete al ve günlere göre üçe ayır: ince ayar eğitimi, gerçek doğrulama ve gerçek test (aşağıda, "Gerçek rotalarla ince ayar"); gerçek testin hedefi 200–500 kesit. Daha yavaş olanlar ayrı bir "dağılım dışı" set olur.
 7. Aynı radar gürültüsünü (σ = 250 m) ekle ve bütün filtreleri çalıştır.
 
 - İşlem hattı önce 2–3 uçuşluk küçük bir örnekte uçtan uca denenir; her adımın (temizleme, koordinat dönüşümü, enterpolasyon, etiketleme) birim testi yazılır.
@@ -325,7 +325,7 @@ Veri indirme ve işlem hattı Faz 2 bittikten sonra, model fazlarıyla paralel h
 - `traffic` notu (2 Aralık'ta denendi): `traffic` 2.13 Windows'ta kuruluyor, ama pandas 3 ile açılmıyor; `pandas<3` ile açılıyor ve örnek uçuşlar okunuyor. Bu yüzden gerçek veri araçları ana ortamdan ayrı bir sanal ortama kurulur. pip ayrıca `pyopensky` 2.20'nin pandas 3.1.1 ve üstünü istediğini bildiriyor; OpenSky'dan veri indirme bu yüzden erişim gelince ayrıca denenecek.
 - Yedek yol: `traffic` sorun çıkarırsa adsb.lol dosyaları doğrudan pandas + pyproj ile işlenir.
 - Sentetik ve gerçek verinin karşılaştırması: Hız, dönüş hızı, dönüş süresi ve yanal ivme dağılımları yan yana çizilir. Simülatörün gerçek uçuşlara ne kadar benzediği böyle görülür; büyük fark çıkarsa simülatörün aralıkları gözden geçirilir.
-- Gerçek rotalarla ince ayar (isteğe bağlı): Sentetik veride eğitilmiş ağ, gerçek rotaların bir bölümüyle kısa bir ek eğitim alır. Eğitimde ve testte kullanılan uçuşlar farklı günlerden seçilir.
+- **Gerçek rotalarla ince ayar (4 Aralık, karar 19):** Gerçek kesitlerin üç parçası farklı günlerden gelir; bir uçuş yalnızca bir parçada bulunur, böylece test ezberi değil genellemeyi ölçer. Öğrenilen filtreler gerçek doğrulama günlerinde, sentetik doğrulamaya göre belirgin kötüleşirse, sentetik veride eğitilmiş ağlar (GRU ve transformer) gerçek eğitim kesitleriyle kısa bir ek eğitim alır. "Belirgin"in sayısal eşiği gerçek veriye bakmadan, Faz 6'nın başında yazılır. Adil karşılaştırma için klasik yöntemlerin ayarları da aynı gerçek eğitim ve doğrulama günlerinde yeniden aranır. Yalnızca sentetik veriyle eğitilmiş ve ayarlanmış yöntemler de tabloda kalır; ikisi yan yana raporlanır. Gerçek test bir kez koşulur.
 
 **Dikkat edilecekler:** ADS-B konumu kusursuz değildir (birkaç on metre hata, zaman damgası kayması olabilir); bu yüzden "yaklaşık gerçek" denir ve raporda sınırlama olarak yazılır. Veri kaynağı ve lisansı (adsb.lol: ODbL) raporda belirtilir.
 
@@ -386,7 +386,7 @@ Fazlar sırayla yapılır; bir faz "bitti" ölçütünü sağlamadan sonrakine g
 
 - **Bilgisayar:** Modeller küçük (on binlerce parametre). Dizüstü bilgisayarın işlemcisi yeter. Faz 3'te ölçüldü: bu modellerde GPU işlemciden yavaş, eğitimler işlemcide koşuyor (bkz. Faz 3, "Hesap bütçesi"). Üçü aynı anda koşarken bir eğitim 10.000 izle 38–129 dakika, 30.000 izle 77–172 dakika sürdü.
 - **Bu bilgisayar:** Windows 11, Python 3.12, NVIDIA RTX 4050 Laptop (6 GB). Bu modeller için yeterli; Colab'a gerek yok. ROS 2 demosu Ubuntu bilgisayarda yapılır; kod iki sistemde de çalışacak şekilde yazılır.
-- **Disk:** Sentetik veri yaklaşık 400 MB: Faz 1'deki setler 129 MB, 3 Aralık'ta eklenen 30.000 izlik eğitim seti 266 MB. adsb.lol'dan indirilen ham gün dosyaları birkaç GB tutabilir; işlendikten sonra silinebilir.
+- **Disk:** Sentetik veri yaklaşık 790 MB: v1 395 MB (Faz 1'deki setler 129 MB, 3 Aralık'ta eklenen 30.000 izlik eğitim seti 266 MB), v2 396 MB. Faz 5'te eklenecek 60.000 izlik set yaklaşık 530 MB daha tutar. adsb.lol'dan indirilen ham gün dosyaları birkaç GB tutabilir; işlendikten sonra silinebilir.
 - **Yazılım:** Python 3.12+, PyTorch, numpy, scipy, matplotlib, pyyaml, pytest; gerçek veri için traffic, pyproj, pandas; karşılaştırma için filterpy; isteğe bağlı ROS 2.
 - **Hesaplar:** OpenSky (isteğe bağlı, başvuru gerekir). adsb.lol ve traffic örnekleri için hesap gerekmez.
 - **Okunacaklar:** KalmanNet makalesi [4] (özellikle öznitelikler ve eğitim bölümü), KalmanFormer [5], Li ve Jilkov'un CT modeli bölümü [2]. Numaralar CLAUDE.md'deki kaynak listesine göre.
@@ -425,8 +425,12 @@ Fazlar sırayla yapılır; bir faz "bitti" ölçütünü sağlamadan sonrakine g
 14. **Lisans:** Depoya MIT lisansı eklenir.
 15. **Yörünge hesabı:** Gerçek yörünge kesin formülle hesaplanır; sayısal hesap yalnızca kontrol içindir.
 16. **Eğitim verisinin zamanlaması (4 Aralık, proje sahibinin kararı):** Faz 3'te GRU, v1 verisindeki bir zamanlama kuralını öğrendi: İlk dönüş izin 30. ile 60. saniyeleri arasında; ilk 60 saniyede dönmeyen iz hiç dönmüyor. Veri, dönüşün ne zaman geleceğini ele vermeyecek şekilde yeniden tasarlanır (v2). Rastgele setler yeniden üretilir, klasik yöntemler yeniden ayarlanır, GRU yeniden eğitilir, transformer v2'de eğitilir (Faz 4'ün ilk işi). Eğitim verisi 30.000 izde kalır; sonraki fazlarda gerekirse 50.000–60.000 izle de eğitilir.
-17. **Veri v2'nin tasarımı (4 Aralık, proje sahibinin onayı):** Hafızasız zamanlama. Düz bölümler (ortalama 65 s) ve dönüşler (ortalama 35 s) üstel dağılımdan çekilir; iz, uçuşun rastgele bir anında başlar; hiç dönmeyen iz türü kalkar. Geri kalan her şey v1 ile aynıdır (ayrıntılar Faz 4'te). Bu tasarım, IMM'in varsayımıyla (modlar arası geçiş olasılığı sabit) örtüşür ve IMM'e avantaj sağlayabilir; ama gerçek uçuşta da dönüşün ne zaman geleceği bilinmez. Gerçek uçuş verisi eğitime katılmaz; önerideki gibi Faz 6'da yalnızca test için kullanılır.
+17. **Veri v2'nin tasarımı (4 Aralık, proje sahibinin onayı):** Hafızasız zamanlama. Düz bölümler (ortalama 65 s) ve dönüşler (ortalama 35 s) üstel dağılımdan çekilir; iz, uçuşun rastgele bir anında başlar; hiç dönmeyen iz türü kalkar. Geri kalan her şey v1 ile aynıdır (ayrıntılar Faz 4'te). Bu tasarım, IMM'in varsayımıyla (modlar arası geçiş olasılığı sabit) örtüşür ve IMM'e avantaj sağlayabilir; ama gerçek uçuşta da dönüşün ne zaman geleceği bilinmez. Gerçek uçuş verisi eğitime katılmaz; önerideki gibi Faz 6'da yalnızca test için kullanılır. (Karar 19 ile koşullu olarak değişti: Öğrenilen filtreler gerçek rotalarda belirgin kötüleşirse gerçek rotalar ince ayar için de kullanılır.)
 18. **Depo adı (4 Aralık, proje sahibinin kararı):** GitHub'daki depo `transformer-kalman-tracking` yerine `transformer-kalman-gain` adını aldı; README'nin başlığı "Transformer-Based Kalman Gain for Maneuvering Aircraft Tracking". GitHub'daki açıklama düzenlendi ve konu etiketleri eklendi. Python paketinin adı (`kalman_tracking`) ve bilgisayardaki klasörün adı değişmedi. GitHub eski adresi yeni adrese yönlendirir.
+19. **Veriyi büyütme (4 Aralık, proje sahibinin kararı):** Modelin başarımı önemli; veri modeli iyileştiriyorsa büyütülür. İki adımda:
+    - Faz 5'te RQ3'e 60.000 iz eklenir. GRU ve transformer aynı veriyle, üçer tohumla eğitilir. Bir yöntemin 60.000 izlik modelleri doğrulamada daha iyiyse ana tablolarda onlar kullanılır.
+    - Faz 6'da öğrenilen filtreler gerçek rotalarda belirgin kötüleşirse gerçek rotalarla ince ayar yapılır. Eğitim, doğrulama ve test uçuşları farklı günlerden gelir; klasik yöntemler de aynı gerçek veride yeniden ayarlanır. Yalnızca sentetik veriyle eğitilen modeller de tabloda kalır.
+    - İki adımda da karar doğrulama verisinde verilir; test setleri bir kez koşulur. Ayrıntılar Faz 5 ve Faz 6'da.
 
 ## Kısaltılmış yol
 
@@ -453,7 +457,8 @@ Bağlayıcı tanım öneri PDF'idir. Bu plan şu noktalarda ondan ayrılıyor; h
 | Gerçek veri | OpenSky, isteğe bağlı | adsb.lol ve `traffic` örnekleri, çekirdek; OpenSky onay gelirse | Başvuru beklememek |
 | Toparlanma süresi | "Manevra başladıktan sonra" | Dönüş bitişinden, ortak eşikle | Yöntemler karşılaştırılabilsin diye |
 | Takvim | 10 Kasım'dan itibaren 8 hafta | 2 Aralık'tan itibaren 8–9 hafta | Geç başlangıç |
-| Eğitim verisi | 10.000 iz; RQ3'te 1.000, 3.000 ve 10.000 | 30.000 iz (ilk 10.000'i öneri boyutundaki set); RQ3'te 1.000, 3.000, 10.000 ve 30.000 | Faz 3'te ölçülen ezberleme; proje sahibinin 3 Aralık kararı |
+| Eğitim verisi | 10.000 iz; RQ3'te 1.000, 3.000 ve 10.000 | 30.000 iz (ilk 10.000'i öneri boyutundaki set); RQ3'te 1.000, 3.000, 10.000, 30.000 ve 60.000; ana tablolarda 30.000 ya da 60.000, doğrulamada hangisi iyiyse | Faz 3'te ölçülen ezberleme; proje sahibinin 3 ve 4 Aralık kararları (karar 19) |
+| Gerçek verinin rolü | Yalnızca kontrol | Test; öğrenilen filtreler gerçek rotalarda belirgin kötüleşirse ince ayar da (koşullu) | Modelin gerçek uçuşta da iyi olması; proje sahibinin 4 Aralık kararı (karar 19) |
 
 ## Kaynaklar (veri erişimi)
 
