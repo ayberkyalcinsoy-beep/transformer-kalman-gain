@@ -1,0 +1,108 @@
+{
+  "provenance": {
+    "git_commit": "f407484cbe00e2c672db6638fbda926b7e639423",
+    "git_dirty": false,
+    "package_version": "0.1.0",
+    "numpy_version": "2.5.5",
+    "created_at": "2026-12-04T08:05:50+00:00"
+  },
+  "selected": "h128_l1",
+  "settings": [
+    {
+      "key": "h32_l1",
+      "run": "2026-12-04_gru_v2_30k_h32_l1_seed1",
+      "parameters": 8072,
+      "initial_validation_rmse_m": 232.29828866248081,
+      "best_validation_rmse_m": 173.9145454788945,
+      "best_epoch": 78,
+      "epochs": 91,
+      "minutes": 128.10561626333802,
+      "train_rmse_m": 172.96331913647242,
+      "memorization_m": 2.03173253781992
+    },
+    {
+      "key": "h64_l1",
+      "run": "2026-12-04_gru_v2_30k_h64_l1_seed1",
+      "parameters": 30472,
+      "initial_validation_rmse_m": 232.29828866248081,
+      "best_validation_rmse_m": 170.9930645202342,
+      "best_epoch": 79,
+      "epochs": 79,
+      "minutes": 129.5630556116647,
+      "train_rmse_m": 168.94486872418375,
+      "memorization_m": 3.1287019914483096
+    },
+    {
+      "key": "h128_l1",
+      "run": "2026-12-04_gru_v2_30k_h128_l1_seed1",
+      "parameters": 118280,
+      "initial_validation_rmse_m": 232.29828866248081,
+      "best_validation_rmse_m": 167.35745267462488,
+      "best_epoch": 46,
+      "epochs": 65,
+      "minutes": 128.77398564333512,
+      "train_rmse_m": 161.9277555712972,
+      "memorization_m": 6.510203298725514
+    },
+    {
+      "key": "h32_l2",
+      "run": "2026-12-04_gru_v2_30k_h32_l2_seed1",
+      "parameters": 14408,
+      "initial_validation_rmse_m": 232.29828866248081,
+      "best_validation_rmse_m": 173.01526628844417,
+      "best_epoch": 78,
+      "epochs": 78,
+      "minutes": 136.99896116333306,
+      "train_rmse_m": 171.42770658982226,
+      "memorization_m": 2.6680658940197475
+    },
+    {
+      "key": "h64_l2",
+      "run": "2026-12-04_gru_v2_30k_h64_l2_seed1",
+      "parameters": 55432,
+      "initial_validation_rmse_m": 232.29828866248081,
+      "best_validation_rmse_m": 170.20004625655233,
+      "best_epoch": 78,
+      "epochs": 79,
+      "minutes": 165.31149294666733,
+      "train_rmse_m": 167.4477094587071,
+      "memorization_m": 3.8328429932430765
+    },
+    {
+      "key": "h128_l2",
+      "run": "2026-12-04_gru_v2_30k_h128_l2_seed1",
+      "parameters": 217352,
+      "initial_validation_rmse_m": 232.29828866248081,
+      "best_validation_rmse_m": 169.0019755229551,
+      "best_epoch": 26,
+      "epochs": 46,
+      "minutes": 131.10177345666548,
+      "train_rmse_m": 164.41049850678664,
+      "memorization_m": 5.6719832115663
+    },
+    {
+      "key": "h64_l1_lr3e-4",
+      "run": "2026-12-04_gru_v2_30k_h64_l1_lr3e-4_seed1",
+      "parameters": 30472,
+      "initial_validation_rmse_m": 232.29828866248081,
+      "best_validation_rmse_m": 173.42877083829617,
+      "best_epoch": 82,
+      "epochs": 89,
+      "minutes": 112.38572849833484,
+      "train_rmse_m": 172.0987722498086,
+      "memorization_m": 2.410504783885415
+    },
+    {
+      "key": "h64_l1_lr3e-3",
+      "run": "2026-12-04_gru_v2_30k_h64_l1_lr3e-3_seed1",
+      "parameters": 30472,
+      "initial_validation_rmse_m": 232.29828866248081,
+      "best_validation_rmse_m": 167.6639170541984,
+      "best_epoch": 59,
+      "epochs": 79,
+      "minutes": 100.45516043333434,
+      "train_rmse_m": 164.58569312886698,
+      "memorization_m": 4.158730120729274
+    }
+  ]
+}

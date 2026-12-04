@@ -1,0 +1,89 @@
+training:
+  name: gru_v2_30k_h64_l1_lr3e-4
+  description: 'Phase 4: KalmanNet-style GRU gain on data v2, K = K0 + dK, 30,000 training tracks'
+  datasets: configs/datasets_v2.yaml
+  evaluation: configs/evaluation.yaml
+  train_set: train_30k
+  train_tracks: 30000
+  validation_set: validation
+  device: cpu
+  threads: 3
+  model:
+    base:
+      type: constant_velocity
+      accel_std_mps2: 11.6
+    features:
+      position_scale_m: 250.0
+      velocity_scale_mps: 125.0
+    network:
+      type: gru
+      hidden_size: 64
+      layers: 1
+  training:
+    batch_size: 64
+    learning_rate: 0.0003
+    lr_decay:
+      factor: 0.5
+      patience: 5
+      minimum: 1.0e-05
+    grad_clip_norm: 1.0
+    min_improvement_m: 0.1
+    validation_batch_size: 1000
+    stages:
+    - piece_steps: 50
+      epochs: 10
+    - piece_steps: null
+      epochs: 300
+      patience: 20
+evaluation:
+  filter_measurement_model:
+    type: position
+    noise_std_m: 250.0
+  initialization:
+    type: two_point
+  burn_in_s: 20.0
+  fixed_scenario:
+    set: test_e
+    burn_in_s: 60.0
+    recovery:
+      threshold_factor: 1.5
+      consecutive_steps: 3
+      reference:
+        type: kalman
+        motion:
+          type: constant_velocity
+          accel_std_mps2: 11.6
+  aligned_curves:
+    steps_before: 10
+    steps_after: 30
+  bootstrap:
+    resamples: 2000
+    confidence: 0.95
+    seed: 642
+  runtime:
+    track: 0
+    warmup: 3
+    repeats: 20
+  locked_sets:
+  - test_a
+  - test_b
+  - test_c_sigma125
+  - test_c_sigma500
+  - test_d
+data:
+  version: v2
+  sets:
+    train_30k:
+      file: data/synthetic/v2/train_30k.npz
+      sha256: a6bf4df64a1fa744e557c202d08c77c2dc5ad06333e81907e20b5014295978c9
+      tracks: 30000
+    validation:
+      file: data/synthetic/v2/validation.npz
+      sha256: 2a798ef86a8a8deaa439ffd5f2f4983063284dd3bbb3418ca6391375ffb49d2b
+      tracks: 1000
+seed: 1
+seeds:
+  weights: 1835504127
+  order: 1731038949
+device: cpu
+threads: 3
