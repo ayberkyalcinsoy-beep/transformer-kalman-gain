@@ -22,6 +22,7 @@ from kalman_tracking.experiments.factory import build_trackers
 from kalman_tracking.experiments.learning_checks import (
     Tracks,
     check_memorize,
+    no_turns_name,
     run_learning_checks,
     without_turns,
 )
@@ -412,6 +413,17 @@ def test_check_2_trains_with_a_constant_learning_rate():
     assert settings.batch_size == settings.validation_batch_size == 3
     assert settings.stages == (Stage(None, 7),)
     assert outcome.passed and outcome.details["ratio"] == pytest.approx(0.4)
+
+
+def test_check_3_names_the_filter_after_its_network(repo_root):
+    """The records of Phase 3 name it "GRU, ..."; the transformer's must not."""
+    for config, name in (("train_gru.yaml", "GRU"), ("train_gru_v2.yaml", "GRU"),
+                         ("train_transformer_v2.yaml", "Transformer")):
+        model = load_yaml(repo_root / "configs" / config)["model"]
+        assert no_turns_name(model) == f"{name}, trained without turns", config
+    assert no_turns_name({"network": {"type": "cnn"}}) == "cnn, trained without turns"
+    with pytest.raises(ConfigError, match="missing 'type'"):
+        no_turns_name({"network": {}})
 
 
 def test_tracks_without_turns(workspace):
