@@ -1,0 +1,958 @@
+{
+  "provenance": {
+    "git_commit": "d8e689ef30de2bb48b7e918b9f72624a69add604",
+    "git_dirty": false,
+    "package_version": "0.1.0",
+    "numpy_version": "2.5.5",
+    "created_at": "2026-12-04T07:42:22+00:00"
+  },
+  "set": "validation",
+  "objective": "overall position RMSE",
+  "evaluations": 811,
+  "kalman": {
+    "best_accel_std_mps2": 11.6,
+    "best_rmse_m": {
+      "overall": 232.28657621522785,
+      "straight": 214.8799872807677,
+      "turn": 254.87985566401508,
+      "post_turn": 225.1321418971974
+    },
+    "best_on_grid_edge": false,
+    "search": [
+      {
+        "accel_std_mps2": 0.1,
+        "rmse_m": {
+          "overall": 3158.511079006724,
+          "straight": 2648.209362654616,
+          "turn": 3368.0594903094525,
+          "post_turn": 3583.339283402563
+        }
+      },
+      {
+        "accel_std_mps2": 0.121,
+        "rmse_m": {
+          "overall": 2912.8553433924944,
+          "straight": 2341.3341879861578,
+          "turn": 3154.89055392158,
+          "post_turn": 3356.616842701339
+        }
+      },
+      {
+        "accel_std_mps2": 0.146,
+        "rmse_m": {
+          "overall": 2675.2726930239783,
+          "straight": 2046.3012021922714,
+          "turn": 2946.8321588874373,
+          "post_turn": 3130.5399410357227
+        }
+      },
+      {
+        "accel_std_mps2": 0.177,
+        "rmse_m": {
+          "overall": 2438.974014424142,
+          "straight": 1757.2109663827175,
+          "turn": 2736.891926140734,
+          "post_turn": 2896.737690327959
+        }
+      },
+      {
+        "accel_std_mps2": 0.214,
+        "rmse_m": {
+          "overall": 2214.9804097788747,
+          "straight": 1489.86307949579,
+          "turn": 2533.9444289119965,
+          "post_turn": 2665.070255077312
+        }
+      },
+      {
+        "accel_std_mps2": 0.259,
+        "rmse_m": {
+          "overall": 2000.302426118846,
+          "straight": 1242.3376521311175,
+          "turn": 2334.745821768838,
+          "post_turn": 2432.5970591574996
+        }
+      },
+      {
+        "accel_std_mps2": 0.313,
+        "rmse_m": {
+          "overall": 1799.053051725029,
+          "straight": 1020.4845793376662,
+          "turn": 2142.8841364505356,
+          "post_turn": 2204.5759667494976
+        }
+      },
+      {
+        "accel_std_mps2": 0.378,
+        "rmse_m": {
+          "overall": 1611.1660348204573,
+          "straight": 824.6513658039545,
+          "turn": 1958.4492640318592,
+          "post_turn": 1982.4360839989195
+        }
+      },
+      {
+        "accel_std_mps2": 0.458,
+        "rmse_m": {
+          "overall": 1433.5363470181828,
+          "straight": 652.046245743363,
+          "turn": 1778.5762046507032,
+          "post_turn": 1764.0699567260592
+        }
+      },
+      {
+        "accel_std_mps2": 0.554,
+        "rmse_m": {
+          "overall": 1271.135273532534,
+          "straight": 507.5846070749858,
+          "turn": 1608.6944072398637,
+          "post_turn": 1557.4876124583043
+        }
+      },
+      {
+        "accel_std_mps2": 0.669,
+        "rmse_m": {
+          "overall": 1123.5186974007313,
+          "straight": 390.2643544813063,
+          "turn": 1449.085862575387,
+          "post_turn": 1364.3950944473972
+        }
+      },
+      {
+        "accel_std_mps2": 0.81,
+        "rmse_m": {
+          "overall": 987.1289110858786,
+          "straight": 297.0876780121245,
+          "turn": 1296.5699506682347,
+          "post_turn": 1182.1675651281082
+        }
+      },
+      {
+        "accel_std_mps2": 0.979,
+        "rmse_m": {
+          "overall": 864.7759537570452,
+          "straight": 229.69379364361038,
+          "turn": 1155.0295523591915,
+          "post_turn": 1016.4423815580845
+        }
+      },
+      {
+        "accel_std_mps2": 1.18,
+        "rmse_m": {
+          "overall": 756.2125394079396,
+          "straight": 186.29844351236025,
+          "turn": 1025.1529333896897,
+          "post_turn": 868.5899754464317
+        }
+      },
+      {
+        "accel_std_mps2": 1.43,
+        "rmse_m": {
+          "overall": 656.4844123968339,
+          "straight": 162.33605775464622,
+          "turn": 901.7249599547231,
+          "post_turn": 733.1822358399928
+        }
+      },
+      {
+        "accel_std_mps2": 1.73,
+        "rmse_m": {
+          "overall": 569.2200450483848,
+          "straight": 153.64065337413743,
+          "turn": 789.8814101768331,
+          "post_turn": 616.0953694331341
+        }
+      },
+      {
+        "accel_std_mps2": 2.09,
+        "rmse_m": {
+          "overall": 493.6240004951573,
+          "straight": 153.57758854008904,
+          "turn": 689.4178962025615,
+          "post_turn": 516.7274668547285
+        }
+      },
+      {
+        "accel_std_mps2": 2.53,
+        "rmse_m": {
+          "overall": 428.0481908963166,
+          "straight": 157.5963981560204,
+          "turn": 598.7646642136361,
+          "post_turn": 433.0317521270765
+        }
+      },
+      {
+        "accel_std_mps2": 3.06,
+        "rmse_m": {
+          "overall": 373.255223738848,
+          "straight": 163.28444198113422,
+          "turn": 519.5117935001063,
+          "post_turn": 365.7778893988467
+        }
+      },
+      {
+        "accel_std_mps2": 3.71,
+        "rmse_m": {
+          "overall": 328.0655128734835,
+          "straight": 169.77605608328355,
+          "turn": 450.4664772925691,
+          "post_turn": 313.0459310243713
+        }
+      },
+      {
+        "accel_std_mps2": 4.48,
+        "rmse_m": {
+          "overall": 293.40609676195226,
+          "straight": 176.54042527070115,
+          "turn": 393.72179680647287,
+          "post_turn": 275.1574754260803
+        }
+      },
+      {
+        "accel_std_mps2": 5.42,
+        "rmse_m": {
+          "overall": 267.37998652483634,
+          "straight": 183.6999556023058,
+          "turn": 347.0851651056337,
+          "post_turn": 249.05681636358264
+        }
+      },
+      {
+        "accel_std_mps2": 6.55,
+        "rmse_m": {
+          "overall": 249.55763482774606,
+          "straight": 191.11070148710894,
+          "turn": 310.9226600687883,
+          "post_turn": 233.24105941442758
+        }
+      },
+      {
+        "accel_std_mps2": 7.93,
+        "rmse_m": {
+          "overall": 238.55093214408134,
+          "straight": 198.85409385299593,
+          "turn": 284.02543081419424,
+          "post_turn": 225.29073091087395
+        }
+      },
+      {
+        "accel_std_mps2": 9.59,
+        "rmse_m": {
+          "overall": 233.2575191022769,
+          "straight": 206.77301150521166,
+          "turn": 265.84067423680403,
+          "post_turn": 223.21716973401539
+        }
+      },
+      {
+        "accel_std_mps2": 11.6,
+        "rmse_m": {
+          "overall": 232.28657621522785,
+          "straight": 214.8799872807677,
+          "turn": 254.87985566401508,
+          "post_turn": 225.1321418971974
+        }
+      },
+      {
+        "accel_std_mps2": 14.0,
+        "rmse_m": {
+          "overall": 234.43284630030254,
+          "straight": 223.02695870686483,
+          "turn": 249.7508860556104,
+          "post_turn": 229.58441998846422
+        }
+      },
+      {
+        "accel_std_mps2": 17.0,
+        "rmse_m": {
+          "overall": 238.9045732949723,
+          "straight": 231.53684185751882,
+          "turn": 248.94252098595993,
+          "post_turn": 235.84829741373295
+        }
+      },
+      {
+        "accel_std_mps2": 20.5,
+        "rmse_m": {
+          "overall": 244.67097828973277,
+          "straight": 239.79756459233886,
+          "turn": 251.25467645011958,
+          "post_turn": 242.85477708710465
+        }
+      },
+      {
+        "accel_std_mps2": 24.8,
+        "rmse_m": {
+          "overall": 251.47585187913216,
+          "straight": 248.21601458611246,
+          "turn": 255.72738310623103,
+          "post_turn": 250.5380685094451
+        }
+      },
+      {
+        "accel_std_mps2": 30.0,
+        "rmse_m": {
+          "overall": 258.85271820604555,
+          "straight": 256.6070912745441,
+          "turn": 261.58984289514143,
+          "post_turn": 258.5096221154347
+        }
+      }
+    ]
+  },
+  "imm": {
+    "selected_bank": "IMM, CV + CT (7 modes)",
+    "banks": {
+      "IMM, CV + CT (3 modes)": {
+        "turn_rates": 1,
+        "grid": {
+          "cv_accel_std_mps2": [
+            0.002,
+            0.005,
+            0.01,
+            0.02,
+            0.05,
+            0.1,
+            0.2,
+            0.5,
+            1.0
+          ],
+          "ct_accel_std_mps2": [
+            0.5,
+            1.0,
+            2.0,
+            3.0,
+            4.0,
+            6.0
+          ],
+          "turn_rate_1_dps": [
+            1.0,
+            1.5,
+            2.0,
+            2.5,
+            3.0,
+            3.5,
+            4.0,
+            4.5,
+            5.0
+          ],
+          "straight_sojourn_s": [
+            10.0,
+            20.0,
+            40.0,
+            80.0,
+            160.0
+          ],
+          "turn_sojourn_s": [
+            5.0,
+            10.0,
+            20.0,
+            40.0,
+            80.0
+          ],
+          "turn_exit": [
+            "to_straight",
+            "uniform"
+          ]
+        },
+        "best_params": {
+          "cv_accel_std_mps2": 0.002,
+          "ct_accel_std_mps2": 3.0,
+          "turn_rate_1_dps": 4.0,
+          "straight_sojourn_s": 80.0,
+          "turn_sojourn_s": 20.0,
+          "turn_exit": "to_straight"
+        },
+        "best_rmse_m": {
+          "overall": 189.17967040249195,
+          "straight": 154.7195944137662,
+          "turn": 217.27592379543987,
+          "post_turn": 196.41613531638743
+        },
+        "starts": [
+          {
+            "best_params": {
+              "cv_accel_std_mps2": 0.002,
+              "ct_accel_std_mps2": 3.0,
+              "straight_sojourn_s": 80.0,
+              "turn_sojourn_s": 20.0,
+              "turn_exit": "to_straight",
+              "turn_rate_1_dps": 4.0
+            },
+            "best_rmse_m": {
+              "overall": 189.17967040249195,
+              "straight": 154.7195944137662,
+              "turn": 217.27592379543987,
+              "post_turn": 196.41613531638743
+            },
+            "sweeps": 3,
+            "new_settings": 85
+          },
+          {
+            "best_params": {
+              "cv_accel_std_mps2": 0.002,
+              "ct_accel_std_mps2": 4.0,
+              "straight_sojourn_s": 160.0,
+              "turn_sojourn_s": 40.0,
+              "turn_exit": "to_straight",
+              "turn_rate_1_dps": 3.5
+            },
+            "best_rmse_m": {
+              "overall": 189.52013971740308,
+              "straight": 141.1812509436808,
+              "turn": 224.05482708046048,
+              "post_turn": 203.26165040835002
+            },
+            "sweeps": 3,
+            "new_settings": 67
+          },
+          {
+            "best_params": {
+              "cv_accel_std_mps2": 0.002,
+              "ct_accel_std_mps2": 3.0,
+              "straight_sojourn_s": 80.0,
+              "turn_sojourn_s": 20.0,
+              "turn_exit": "to_straight",
+              "turn_rate_1_dps": 4.0
+            },
+            "best_rmse_m": {
+              "overall": 189.17967040249195,
+              "straight": 154.7195944137662,
+              "turn": 217.27592379543987,
+              "post_turn": 196.41613531638743
+            },
+            "sweeps": 5,
+            "new_settings": 105
+          }
+        ]
+      },
+      "IMM, CV + CT (5 modes)": {
+        "turn_rates": 2,
+        "grid": {
+          "cv_accel_std_mps2": [
+            0.002,
+            0.005,
+            0.01,
+            0.02,
+            0.05,
+            0.1,
+            0.2,
+            0.5,
+            1.0
+          ],
+          "ct_accel_std_mps2": [
+            0.5,
+            1.0,
+            2.0,
+            3.0,
+            4.0,
+            6.0
+          ],
+          "turn_rate_1_dps": [
+            1.0,
+            1.5,
+            2.0,
+            2.5,
+            3.0,
+            3.5,
+            4.0,
+            4.5,
+            5.0
+          ],
+          "turn_rate_2_dps": [
+            1.0,
+            1.5,
+            2.0,
+            2.5,
+            3.0,
+            3.5,
+            4.0,
+            4.5,
+            5.0
+          ],
+          "straight_sojourn_s": [
+            10.0,
+            20.0,
+            40.0,
+            80.0,
+            160.0
+          ],
+          "turn_sojourn_s": [
+            5.0,
+            10.0,
+            20.0,
+            40.0,
+            80.0
+          ],
+          "turn_exit": [
+            "to_straight",
+            "uniform"
+          ]
+        },
+        "best_params": {
+          "cv_accel_std_mps2": 0.002,
+          "ct_accel_std_mps2": 0.5,
+          "turn_rate_1_dps": 2.0,
+          "turn_rate_2_dps": 4.5,
+          "straight_sojourn_s": 160.0,
+          "turn_sojourn_s": 20.0,
+          "turn_exit": "uniform"
+        },
+        "best_rmse_m": {
+          "overall": 183.07721459964844,
+          "straight": 141.18350321427351,
+          "turn": 210.86371403219283,
+          "post_turn": 199.5950552264859
+        },
+        "starts": [
+          {
+            "best_params": {
+              "cv_accel_std_mps2": 0.002,
+              "ct_accel_std_mps2": 0.5,
+              "straight_sojourn_s": 160.0,
+              "turn_sojourn_s": 20.0,
+              "turn_exit": "uniform",
+              "turn_rate_1_dps": 2.0,
+              "turn_rate_2_dps": 4.5
+            },
+            "best_rmse_m": {
+              "overall": 183.07721459964844,
+              "straight": 141.18350321427351,
+              "turn": 210.86371403219283,
+              "post_turn": 199.5950552264859
+            },
+            "sweeps": 5,
+            "new_settings": 136
+          },
+          {
+            "best_params": {
+              "cv_accel_std_mps2": 0.002,
+              "ct_accel_std_mps2": 3.0,
+              "straight_sojourn_s": 160.0,
+              "turn_sojourn_s": 40.0,
+              "turn_exit": "to_straight",
+              "turn_rate_1_dps": 2.5,
+              "turn_rate_2_dps": 4.0
+            },
+            "best_rmse_m": {
+              "overall": 184.3555706654315,
+              "straight": 140.29537181099528,
+              "turn": 214.565143720742,
+              "post_turn": 199.69532831217828
+            },
+            "sweeps": 3,
+            "new_settings": 74
+          },
+          {
+            "best_params": {
+              "cv_accel_std_mps2": 0.002,
+              "ct_accel_std_mps2": 0.5,
+              "straight_sojourn_s": 160.0,
+              "turn_sojourn_s": 20.0,
+              "turn_exit": "uniform",
+              "turn_rate_1_dps": 2.0,
+              "turn_rate_2_dps": 4.5
+            },
+            "best_rmse_m": {
+              "overall": 183.07721459964844,
+              "straight": 141.18350321427351,
+              "turn": 210.86371403219283,
+              "post_turn": 199.5950552264859
+            },
+            "sweeps": 5,
+            "new_settings": 62
+          }
+        ]
+      },
+      "IMM, CV + CT (7 modes)": {
+        "turn_rates": 3,
+        "grid": {
+          "cv_accel_std_mps2": [
+            0.002,
+            0.005,
+            0.01,
+            0.02,
+            0.05,
+            0.1,
+            0.2,
+            0.5,
+            1.0
+          ],
+          "ct_accel_std_mps2": [
+            0.5,
+            1.0,
+            2.0,
+            3.0,
+            4.0,
+            6.0
+          ],
+          "turn_rate_1_dps": [
+            1.0,
+            1.5,
+            2.0,
+            2.5,
+            3.0,
+            3.5,
+            4.0,
+            4.5,
+            5.0
+          ],
+          "turn_rate_2_dps": [
+            1.0,
+            1.5,
+            2.0,
+            2.5,
+            3.0,
+            3.5,
+            4.0,
+            4.5,
+            5.0
+          ],
+          "turn_rate_3_dps": [
+            1.0,
+            1.5,
+            2.0,
+            2.5,
+            3.0,
+            3.5,
+            4.0,
+            4.5,
+            5.0
+          ],
+          "straight_sojourn_s": [
+            10.0,
+            20.0,
+            40.0,
+            80.0,
+            160.0
+          ],
+          "turn_sojourn_s": [
+            5.0,
+            10.0,
+            20.0,
+            40.0,
+            80.0
+          ],
+          "turn_exit": [
+            "to_straight",
+            "uniform"
+          ]
+        },
+        "best_params": {
+          "cv_accel_std_mps2": 0.002,
+          "ct_accel_std_mps2": 0.5,
+          "turn_rate_1_dps": 1.5,
+          "turn_rate_2_dps": 2.5,
+          "turn_rate_3_dps": 4.5,
+          "straight_sojourn_s": 160.0,
+          "turn_sojourn_s": 20.0,
+          "turn_exit": "uniform"
+        },
+        "best_rmse_m": {
+          "overall": 181.63731031672387,
+          "straight": 141.4875484419797,
+          "turn": 207.68958620920827,
+          "post_turn": 198.69951649268612
+        },
+        "starts": [
+          {
+            "best_params": {
+              "cv_accel_std_mps2": 0.002,
+              "ct_accel_std_mps2": 1.0,
+              "straight_sojourn_s": 80.0,
+              "turn_sojourn_s": 40.0,
+              "turn_exit": "to_straight",
+              "turn_rate_1_dps": 2.0,
+              "turn_rate_2_dps": 3.0,
+              "turn_rate_3_dps": 4.5
+            },
+            "best_rmse_m": {
+              "overall": 181.8245300041043,
+              "straight": 147.9133695026453,
+              "turn": 205.90429106918313,
+              "post_turn": 194.3914825149284
+            },
+            "sweeps": 3,
+            "new_settings": 81
+          },
+          {
+            "best_params": {
+              "cv_accel_std_mps2": 0.002,
+              "ct_accel_std_mps2": 1.0,
+              "straight_sojourn_s": 160.0,
+              "turn_sojourn_s": 40.0,
+              "turn_exit": "uniform",
+              "turn_rate_1_dps": 1.5,
+              "turn_rate_2_dps": 3.0,
+              "turn_rate_3_dps": 4.5
+            },
+            "best_rmse_m": {
+              "overall": 181.9348062629471,
+              "straight": 140.17138132892347,
+              "turn": 205.39058398747247,
+              "post_turn": 204.7307890683202
+            },
+            "sweeps": 2,
+            "new_settings": 55
+          },
+          {
+            "best_params": {
+              "cv_accel_std_mps2": 0.002,
+              "ct_accel_std_mps2": 0.5,
+              "straight_sojourn_s": 160.0,
+              "turn_sojourn_s": 20.0,
+              "turn_exit": "uniform",
+              "turn_rate_1_dps": 1.5,
+              "turn_rate_2_dps": 2.5,
+              "turn_rate_3_dps": 4.5
+            },
+            "best_rmse_m": {
+              "overall": 181.63731031672387,
+              "straight": 141.4875484419797,
+              "turn": 207.68958620920827,
+              "post_turn": 198.69951649268612
+            },
+            "sweeps": 4,
+            "new_settings": 115
+          }
+        ]
+      }
+    }
+  },
+  "selected": {
+    "KF, best q": {
+      "type": "kalman",
+      "motion": {
+        "type": "constant_velocity",
+        "accel_std_mps2": 11.6
+      }
+    },
+    "IMM, CV + CT (3 modes)": {
+      "type": "imm",
+      "modes": [
+        {
+          "type": "constant_velocity",
+          "accel_std_mps2": 0.002
+        },
+        {
+          "type": "coordinated_turn",
+          "turn_rate_dps": 4.0,
+          "accel_std_mps2": 3.0
+        },
+        {
+          "type": "coordinated_turn",
+          "turn_rate_dps": -4.0,
+          "accel_std_mps2": 3.0
+        }
+      ],
+      "sojourn_s": [
+        80.0,
+        20.0,
+        20.0
+      ],
+      "exit_probabilities": [
+        [
+          0.0,
+          0.5,
+          0.5
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    "IMM, CV + CT (5 modes)": {
+      "type": "imm",
+      "modes": [
+        {
+          "type": "constant_velocity",
+          "accel_std_mps2": 0.002
+        },
+        {
+          "type": "coordinated_turn",
+          "turn_rate_dps": 2.0,
+          "accel_std_mps2": 0.5
+        },
+        {
+          "type": "coordinated_turn",
+          "turn_rate_dps": -2.0,
+          "accel_std_mps2": 0.5
+        },
+        {
+          "type": "coordinated_turn",
+          "turn_rate_dps": 4.5,
+          "accel_std_mps2": 0.5
+        },
+        {
+          "type": "coordinated_turn",
+          "turn_rate_dps": -4.5,
+          "accel_std_mps2": 0.5
+        }
+      ],
+      "sojourn_s": [
+        160.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0
+      ],
+      "exit_probabilities": [
+        [
+          0.0,
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ],
+        [
+          0.25,
+          0.0,
+          0.25,
+          0.25,
+          0.25
+        ],
+        [
+          0.25,
+          0.25,
+          0.0,
+          0.25,
+          0.25
+        ],
+        [
+          0.25,
+          0.25,
+          0.25,
+          0.0,
+          0.25
+        ],
+        [
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.0
+        ]
+      ]
+    },
+    "IMM, CV + CT (7 modes)": {
+      "type": "imm",
+      "modes": [
+        {
+          "type": "constant_velocity",
+          "accel_std_mps2": 0.002
+        },
+        {
+          "type": "coordinated_turn",
+          "turn_rate_dps": 1.5,
+          "accel_std_mps2": 0.5
+        },
+        {
+          "type": "coordinated_turn",
+          "turn_rate_dps": -1.5,
+          "accel_std_mps2": 0.5
+        },
+        {
+          "type": "coordinated_turn",
+          "turn_rate_dps": 2.5,
+          "accel_std_mps2": 0.5
+        },
+        {
+          "type": "coordinated_turn",
+          "turn_rate_dps": -2.5,
+          "accel_std_mps2": 0.5
+        },
+        {
+          "type": "coordinated_turn",
+          "turn_rate_dps": 4.5,
+          "accel_std_mps2": 0.5
+        },
+        {
+          "type": "coordinated_turn",
+          "turn_rate_dps": -4.5,
+          "accel_std_mps2": 0.5
+        }
+      ],
+      "sojourn_s": [
+        160.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0
+      ],
+      "exit_probabilities": [
+        [
+          0.0,
+          0.16666666666666666,
+          0.16666666666666666,
+          0.16666666666666666,
+          0.16666666666666666,
+          0.16666666666666666,
+          0.16666666666666666
+        ],
+        [
+          0.16666666666666666,
+          0.0,
+          0.16666666666666666,
+          0.16666666666666666,
+          0.16666666666666666,
+          0.16666666666666666,
+          0.16666666666666666
+        ],
+        [
+          0.16666666666666666,
+          0.16666666666666666,
+          0.0,
+          0.16666666666666666,
+          0.16666666666666666,
+          0.16666666666666666,
+          0.16666666666666666
+        ],
+        [
+          0.16666666666666666,
+          0.16666666666666666,
+          0.16666666666666666,
+          0.0,
+          0.16666666666666666,
+          0.16666666666666666,
+          0.16666666666666666
+        ],
+        [
+          0.16666666666666666,
+          0.16666666666666666,
+          0.16666666666666666,
+          0.16666666666666666,
+          0.0,
+          0.16666666666666666,
+          0.16666666666666666
+        ],
+        [
+          0.16666666666666666,
+          0.16666666666666666,
+          0.16666666666666666,
+          0.16666666666666666,
+          0.16666666666666666,
+          0.0,
+          0.16666666666666666
+        ],
+        [
+          0.16666666666666666,
+          0.16666666666666666,
+          0.16666666666666666,
+          0.16666666666666666,
+          0.16666666666666666,
+          0.16666666666666666,
+          0.0
+        ]
+      ]
+    }
+  }
+}
