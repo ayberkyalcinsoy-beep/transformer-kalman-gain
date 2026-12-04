@@ -34,7 +34,7 @@ Bütün yöntemler ilk iki ölçümden başlar (iki nokta farkı yöntemi):
 
 ## Rastgele izlerde ölçütler (doğrulama, Test-A, B, C, D)
 
-**Oturma süresi:** t ≤ 20 s olan adımlar ölçütlere girmez. T = 2 s'de bu ilk 10 adımdır; Test-D'de (T = 4 s) ilk 5 adım. Süre adım sayısıyla değil zamanla tanımlıdır, çünkü filtrenin oturması zamana bağlıdır ve ilk dönüş her sette en erken 30. saniyede başlar.
+**Oturma süresi:** t ≤ 20 s olan adımlar ölçütlere girmez. T = 2 s'de bu ilk 10 adımdır; Test-D'de (T = 4 s) ilk 5 adım. Süre adım sayısıyla değil zamanla tanımlıdır, çünkü filtrenin oturması zamana bağlıdır. v1'de ilk dönüş her sette en erken 30. saniyede başlıyordu. v2'de iz bir dönüşün ortasında da başlayabilir; oturma süresindeki adımlar yine hiçbir ölçüte girmez.
 
 **Genel RMSE:** Oturma süresi dışındaki bütün adımlar ve bütün izler birlikte:
 
@@ -54,7 +54,7 @@ Toplam, bütün izlerin seçilen adımları üzerindendir. İz başına RMSE'ler
 
 **Ayar ölçütü:** Ayar aramalarında (q değeri, IMM ayarları, ağ boyutları) en küçük yapılan sayı, doğrulama setindeki genel RMSE'dir. "Doğrulamada en iyi q", arama ızgarasında bu sayıyı en küçük yapan q'dur.
 
-**Hizalanmış RMSE eğrileri (şekil):** Her dönüş için, dönüşün ilk adımından 10 adım öncesinden 30 adım sonrasına kadar hatalar alınır. Bütün dönüşler bu ortak zaman eksenine dizilir ve her kaydırma (ofset) için RMSE hesaplanır. Aynı hesap dönüşün son adımına göre de yapılır; burada yalnızca iz bitmeden tamamlanan dönüşler kullanılır. Oturma süresindeki ve iz dışında kalan adımlar hesaba girmez; her ofsette kaç dönüşün kullanıldığı da kaydedilir. Pencere başka bir dönüşe taşabilir; eğri, dönüşlerin ortalama etkisini gösterir. Bu eğriler tepe hata ve toparlanma süresinin rastgele izlerdeki karşılığıdır.
+**Hizalanmış RMSE eğrileri (şekil):** Her dönüş için, dönüşün ilk adımından 10 adım öncesinden 30 adım sonrasına kadar hatalar alınır. Bütün dönüşler bu ortak zaman eksenine dizilir ve her kaydırma (ofset) için RMSE hesaplanır. Aynı hesap dönüşün son adımına göre de yapılır; burada yalnızca iz bitmeden tamamlanan dönüşler kullanılır. v2'de izden önce başlamış dönüşler de vardır: iz, o dönüşün ortasında başlar. Bu dönüşlerin ilk adımı izde olmadığı için ilk adıma göre hizalamaya girmezler. Oturma süresindeki ve iz dışında kalan adımlar hesaba girmez; her ofsette kaç dönüşün kullanıldığı da kaydedilir. Pencere başka bir dönüşe taşabilir; eğri, dönüşlerin ortalama etkisini gösterir. Bu eğriler tepe hata ve toparlanma süresinin rastgele izlerdeki karşılığıdır.
 
 ## Sabit senaryoda ölçütler (Test-E)
 
@@ -100,12 +100,24 @@ Kovaryans hesaplayan yöntemlerde (Kalman filtresi, IMM) her adımda NEES = eᵀ
 - Ezberleme bir seçim ölçütü değildir; ayar ve epok seçimi yine doğrulama RMSE'siyle yapılır. Her eğitim kaydında raporlanır (`summary.md`, `metrics.json`, `results/LOG.md`). RQ3'te eğitim izi sayısıyla (1.000, 3.000, 10.000, 30.000) nasıl değiştiği de gösterilir.
 - Kod: `experiments/training.py` (`GeneralizationGap`). Sayılar değerlendirmeyle aynı yoldan çıkar; bunu bir test denetler.
 
+## Dönüş zamanı taraması (öğrenilen filtreler)
+
+Faz 3'te GRU, eğitim verisindeki dönüşlerin zamanlamasını öğrendi: v1'de ilk dönüş izin 30. ile 60. saniyeleri arasında başlıyordu. Doğrulama seti eğitim setiyle aynı üreteçten geldiği için bunu göremez. Tarama, bunu görmek için kurulmuş kontrollü bir testtir.
+
+- **Senaryo:** Test-E'nin uçuşu: 110 m/s, 3 °/s ile 60 s'lik dönüş, toplam 270 s, aynı radar. Yalnızca dönüşün başladığı an değişir: 40, 60, 80, 100, 120 (Test-E'deki gibi) ve 140 s. Her başlangıç anı için 300 koşu var, tohum 4242.
+- Her koşunun kendi gürültü akışı var ve bütün izler aynı sayıda adımdan oluşuyor. Bu yüzden bir koşu her başlangıç anında aynı gürültüyü görür; setler yalnızca dönüşün zamanında ayrılır.
+- **Pencereler:** Test-E'deki gibi dönüş öncesi, dönüşte ve dönüş sonrası. Oturma süresi ise rastgele setlerinki (20 s); böylece 40. saniyedeki dönüşün de bir dönüş öncesi penceresi olur. Toparlanma eşiği Test-E'deki gibi hesaplanır: referans filtrenin dönüş öncesi RMSE'sinin 1,5 katı.
+- **Yayılım:** Bir yöntemin dönüşteki RMSE'si, başlangıç anlarına göre ne kadar değişiyor? Yayılım, en kötü değerin en iyi değere oranının 1 eksiğidir: en kötü / en iyi − 1. %5'lik yayılım, en kötü değerin en iyi değerden %5 fazla olduğunu gösterir. Uçağın ne kadar süredir düz uçtuğunu hatırlamayan bir filtrede yayılım sıfıra yakındır: Kalman filtresinde ve IMM'de %1,3. Faz 3'ün GRU tohumlarında %51–77 idi.
+- **Başarı ölçütü (Faz 4):** v2'de eğitilen her GRU tohumunda yayılım en çok %5'tir (PLAN.md, Faz 4, 5. adım). Yani en kötü değer, en iyi değerin 1,05 katını geçmez.
+- Ayarlar `configs/sweep_*.yaml`, komut `scripts/sweep_turn_start.py`, kod `experiments/turn_sweep.py`. Paket kodu, Faz 3'teki tek seferlik betiğin kaydını (`results/runs/2026-12-04_gru_turn_start_sweep`) 840 sayının hepsinde birebir yeniden üretti. Bir test, Kalman filtresinin sayılarını her koşuda bu kayda karşı denetler.
+
 ## Hangi set, hangi fazda
 
 | Set | Ne zaman | Amaç |
 |---|---|---|
 | Doğrulama | Faz 2–5 | Ayar, model seçimi, faz bitti ölçütleri |
 | Test-E | Her zaman | Önerideki Tablo 1 ile karşılaştırma, tepe hata, toparlanma |
+| Dönüş zamanı taraması | Faz 3'ten sonra, her öğrenilen model için | Hatanın dönüşün zamanına bağlı olup olmadığı (kısayol öğrenme) |
 | Test-A, B, C, D | Yalnızca Faz 5, her yöntem için bir kez | RQ1 ve RQ2 sonuçları |
 
 Değerlendirme betiği Test-A, B, C ve D'yi ancak açık bir bayrakla (`--final`) çalıştırır; bu bayrak yalnızca Faz 5'te kullanılır.
