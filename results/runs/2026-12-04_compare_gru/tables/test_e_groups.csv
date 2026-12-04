@@ -1,0 +1,7 @@
+group,metric,phase,mean,min,max,members
+GRU (3 seeds),rmse_m,overall,196.83929328750096,183.99451514800438,210.1229470423067,"GRU, seed 1; GRU, seed 2; GRU, seed 3"
+GRU (3 seeds),rmse_m,before_turn,134.5989124257888,133.77894919681023,135.39572550563796,"GRU, seed 1; GRU, seed 2; GRU, seed 3"
+GRU (3 seeds),rmse_m,in_turn,285.7925449366486,264.35454700783885,307.0675576959627,"GRU, seed 1; GRU, seed 2; GRU, seed 3"
+GRU (3 seeds),rmse_m,after_turn,154.39636074572397,143.0822650179489,167.56531132032373,"GRU, seed 1; GRU, seed 2; GRU, seed 3"
+GRU (3 seeds),peak_m,,568.5028563199279,538.8576269105938,611.3148369234267,"GRU, seed 1; GRU, seed 2; GRU, seed 3"
+GRU (3 seeds),recovery_s,,2.0,2.0,2.0,"GRU, seed 1; GRU, seed 2; GRU, seed 3"

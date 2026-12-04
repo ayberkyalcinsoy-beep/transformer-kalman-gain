@@ -1,0 +1,179 @@
+experiment:
+  name: compare_gru
+  description: 'Phase 3: KalmanNet-style GRU gain (3 seeds) against the classical filters'
+  datasets: configs/datasets.yaml
+  evaluation: configs/evaluation.yaml
+  sets:
+  - validation
+  - test_e
+  methods:
+    KF, best q:
+      type: kalman
+      motion:
+        type: constant_velocity
+        accel_std_mps2: 11.6
+    KF, fixed gain K0:
+      type: fixed_gain_kalman
+      motion:
+        type: constant_velocity
+        accel_std_mps2: 11.6
+    IMM, CV + CT (7 modes):
+      type: imm
+      modes:
+      - type: constant_velocity
+        accel_std_mps2: 0.002
+      - type: coordinated_turn
+        turn_rate_dps: 2.0
+        accel_std_mps2: 1.0
+      - type: coordinated_turn
+        turn_rate_dps: -2.0
+        accel_std_mps2: 1.0
+      - type: coordinated_turn
+        turn_rate_dps: 3.5
+        accel_std_mps2: 1.0
+      - type: coordinated_turn
+        turn_rate_dps: -3.5
+        accel_std_mps2: 1.0
+      - type: coordinated_turn
+        turn_rate_dps: 4.5
+        accel_std_mps2: 1.0
+      - type: coordinated_turn
+        turn_rate_dps: -4.5
+        accel_std_mps2: 1.0
+      sojourn_s:
+      - 80.0
+      - 40.0
+      - 40.0
+      - 40.0
+      - 40.0
+      - 40.0
+      - 40.0
+      exit_probabilities:
+      - - 0.0
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+      - - 1.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      - - 1.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      - - 1.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      - - 1.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      - - 1.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+      - - 1.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+    GRU, seed 1:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-03_gru_30k_seed1/model.pt
+    GRU, seed 2:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-03_gru_30k_seed2/model.pt
+    GRU, seed 3:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-03_gru_30k_seed3/model.pt
+  groups:
+    GRU (3 seeds):
+    - GRU, seed 1
+    - GRU, seed 2
+    - GRU, seed 3
+  comparisons:
+  - - GRU, seed 1
+    - KF, best q
+  - - GRU, seed 2
+    - KF, best q
+  - - GRU, seed 3
+    - KF, best q
+  - - GRU, seed 1
+    - IMM, CV + CT (7 modes)
+  - - GRU, seed 2
+    - IMM, CV + CT (7 modes)
+  - - GRU, seed 3
+    - IMM, CV + CT (7 modes)
+  - - GRU, seed 1
+    - KF, fixed gain K0
+  - - KF, best q
+    - KF, fixed gain K0
+evaluation:
+  filter_measurement_model:
+    type: position
+    noise_std_m: 250.0
+  initialization:
+    type: two_point
+  burn_in_s: 20.0
+  fixed_scenario:
+    set: test_e
+    burn_in_s: 60.0
+    recovery:
+      threshold_factor: 1.5
+      consecutive_steps: 3
+      reference:
+        type: kalman
+        motion:
+          type: constant_velocity
+          accel_std_mps2: 11.6
+  aligned_curves:
+    steps_before: 10
+    steps_after: 30
+  bootstrap:
+    resamples: 2000
+    confidence: 0.95
+    seed: 642
+  runtime:
+    track: 0
+    warmup: 3
+    repeats: 20
+  locked_sets:
+  - test_a
+  - test_b
+  - test_c_sigma125
+  - test_c_sigma500
+  - test_d
+data:
+  version: v1
+  sets:
+    validation:
+      file: data/synthetic/v1/validation.npz
+      sha256: 01a5df54d01da5205f9ac10d74d002db54b0a093e88f704715cd84fa3eae4df9
+    test_e:
+      file: data/synthetic/v1/test_e.npz
+      sha256: 40afe4c895480e64824471375693c31a545140cff45c4067bb8803ead9d8c1a3
+  checkpoints:
+    checkpoints/2026-12-03_gru_30k_seed1/model.pt: afe126b4f3e45c95230f0e110912e4b14455efa59155af10654fbec26241f912
+    checkpoints/2026-12-03_gru_30k_seed2/model.pt: 8b18c45e947487ca302f105f1969df504e3df6df837f9b874bbc33323f9bac3e
+    checkpoints/2026-12-03_gru_30k_seed3/model.pt: 31127f8b0f5ad0f21afe32d26f890b50734aeb2b19cfbd668039c34527fa3ffe

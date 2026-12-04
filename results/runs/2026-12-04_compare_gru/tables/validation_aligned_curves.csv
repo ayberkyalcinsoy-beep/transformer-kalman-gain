@@ -1,0 +1,493 @@
+method,anchor,offset_steps,time_s,rmse_m,turns
+"KF, best q",turn_start,-10,-20.0,223.36331150529497,2846
+"KF, best q",turn_start,-9,-18.0,222.06766526765702,2895
+"KF, best q",turn_start,-8,-16.0,218.04843975062346,2965
+"KF, best q",turn_start,-7,-14.0,216.3055960449342,3022
+"KF, best q",turn_start,-6,-12.0,216.98978149761794,3091
+"KF, best q",turn_start,-5,-10.0,218.61307339296766,3147
+"KF, best q",turn_start,-4,-8.0,215.6865219368097,3147
+"KF, best q",turn_start,-3,-6.0,217.1754355832,3147
+"KF, best q",turn_start,-2,-4.0,215.520182749721,3147
+"KF, best q",turn_start,-1,-2.0,212.6916146834524,3147
+"KF, best q",turn_start,0,0.0,214.42880941774823,3147
+"KF, best q",turn_start,1,2.0,215.8198966834534,3123
+"KF, best q",turn_start,2,4.0,222.77951350267753,3101
+"KF, best q",turn_start,3,6.0,231.61574399179352,3084
+"KF, best q",turn_start,4,8.0,242.93887844217875,3064
+"KF, best q",turn_start,5,10.0,253.73923615888936,3048
+"KF, best q",turn_start,6,12.0,260.7365214630032,3028
+"KF, best q",turn_start,7,14.0,260.97256709676594,3007
+"KF, best q",turn_start,8,16.0,265.39804355979965,2992
+"KF, best q",turn_start,9,18.0,265.04707479293535,2964
+"KF, best q",turn_start,10,20.0,262.9194094835681,2941
+"KF, best q",turn_start,11,22.0,261.35898577968084,2923
+"KF, best q",turn_start,12,24.0,260.0707726738208,2908
+"KF, best q",turn_start,13,26.0,258.5619537588367,2892
+"KF, best q",turn_start,14,28.0,257.81353394170367,2871
+"KF, best q",turn_start,15,30.0,258.02823730289646,2851
+"KF, best q",turn_start,16,32.0,254.86726386525729,2833
+"KF, best q",turn_start,17,34.0,250.210072243157,2811
+"KF, best q",turn_start,18,36.0,244.4125827049065,2791
+"KF, best q",turn_start,19,38.0,245.829924431282,2765
+"KF, best q",turn_start,20,40.0,244.4263339119302,2744
+"KF, best q",turn_start,21,42.0,239.6660527072681,2729
+"KF, best q",turn_start,22,44.0,237.81687564893537,2706
+"KF, best q",turn_start,23,46.0,236.9553982126235,2690
+"KF, best q",turn_start,24,48.0,232.20551213347042,2670
+"KF, best q",turn_start,25,50.0,233.5087134335979,2646
+"KF, best q",turn_start,26,52.0,229.05585042054383,2628
+"KF, best q",turn_start,27,54.0,229.40910253978333,2600
+"KF, best q",turn_start,28,56.0,228.8758012442196,2574
+"KF, best q",turn_start,29,58.0,227.49589363177182,2557
+"KF, best q",turn_start,30,60.0,225.56510601200952,2536
+"KF, best q",turn_end,-10,-20.0,248.42353640651706,2795
+"KF, best q",turn_end,-9,-18.0,249.0884663588523,2796
+"KF, best q",turn_end,-8,-16.0,251.68616825346206,2796
+"KF, best q",turn_end,-7,-14.0,253.66353736929588,2796
+"KF, best q",turn_end,-6,-12.0,255.9536857728375,2796
+"KF, best q",turn_end,-5,-10.0,256.6995710512542,2796
+"KF, best q",turn_end,-4,-8.0,259.9229162048868,2796
+"KF, best q",turn_end,-3,-6.0,257.6555823059959,2796
+"KF, best q",turn_end,-2,-4.0,260.53046829166226,2796
+"KF, best q",turn_end,-1,-2.0,265.85358075533725,2796
+"KF, best q",turn_end,0,0.0,269.33952644549504,2796
+"KF, best q",turn_end,1,2.0,267.3135992929375,2796
+"KF, best q",turn_end,2,4.0,257.59287848345895,2778
+"KF, best q",turn_end,3,6.0,243.40536305524427,2760
+"KF, best q",turn_end,4,8.0,229.9573957220472,2745
+"KF, best q",turn_end,5,10.0,222.88353212628965,2719
+"KF, best q",turn_end,6,12.0,217.0768168343693,2698
+"KF, best q",turn_end,7,14.0,219.35194843505263,2678
+"KF, best q",turn_end,8,16.0,219.26642442107396,2660
+"KF, best q",turn_end,9,18.0,215.88895194697406,2637
+"KF, best q",turn_end,10,20.0,215.00735734311482,2611
+"KF, best q",turn_end,11,22.0,214.97487092622893,2589
+"KF, best q",turn_end,12,24.0,215.22879440066458,2570
+"KF, best q",turn_end,13,26.0,217.7554110758767,2560
+"KF, best q",turn_end,14,28.0,215.92973715291626,2535
+"KF, best q",turn_end,15,30.0,215.3205058475448,2522
+"KF, best q",turn_end,16,32.0,218.07981608277254,2503
+"KF, best q",turn_end,17,34.0,219.48526469441614,2477
+"KF, best q",turn_end,18,36.0,221.74381064455952,2451
+"KF, best q",turn_end,19,38.0,222.72089155366498,2431
+"KF, best q",turn_end,20,40.0,224.61734539255204,2408
+"KF, best q",turn_end,21,42.0,225.33709022711713,2387
+"KF, best q",turn_end,22,44.0,227.64051521985232,2367
+"KF, best q",turn_end,23,46.0,228.15249389345308,2344
+"KF, best q",turn_end,24,48.0,233.11604303298068,2323
+"KF, best q",turn_end,25,50.0,235.36713189256776,2290
+"KF, best q",turn_end,26,52.0,239.53969862828163,2269
+"KF, best q",turn_end,27,54.0,237.21634913369297,2246
+"KF, best q",turn_end,28,56.0,238.43411284377038,2217
+"KF, best q",turn_end,29,58.0,234.4868866179671,2184
+"KF, best q",turn_end,30,60.0,238.12735275867263,2161
+"KF, fixed gain K0",turn_start,-10,-20.0,223.53805776462997,2846
+"KF, fixed gain K0",turn_start,-9,-18.0,222.126221562828,2895
+"KF, fixed gain K0",turn_start,-8,-16.0,218.16412653883125,2965
+"KF, fixed gain K0",turn_start,-7,-14.0,216.43836699822205,3022
+"KF, fixed gain K0",turn_start,-6,-12.0,217.11067507528858,3091
+"KF, fixed gain K0",turn_start,-5,-10.0,218.6761232215248,3147
+"KF, fixed gain K0",turn_start,-4,-8.0,215.79952716492255,3147
+"KF, fixed gain K0",turn_start,-3,-6.0,217.3220780480377,3147
+"KF, fixed gain K0",turn_start,-2,-4.0,215.58919061955143,3147
+"KF, fixed gain K0",turn_start,-1,-2.0,212.73446466963435,3147
+"KF, fixed gain K0",turn_start,0,0.0,214.44185161294178,3147
+"KF, fixed gain K0",turn_start,1,2.0,215.8236327273825,3123
+"KF, fixed gain K0",turn_start,2,4.0,222.7766862845279,3101
+"KF, fixed gain K0",turn_start,3,6.0,231.60914848501108,3084
+"KF, fixed gain K0",turn_start,4,8.0,242.93622621581983,3064
+"KF, fixed gain K0",turn_start,5,10.0,253.73809608046443,3048
+"KF, fixed gain K0",turn_start,6,12.0,260.73690175732844,3028
+"KF, fixed gain K0",turn_start,7,14.0,260.9731745857199,3007
+"KF, fixed gain K0",turn_start,8,16.0,265.398627493578,2992
+"KF, fixed gain K0",turn_start,9,18.0,265.04721033022594,2964
+"KF, fixed gain K0",turn_start,10,20.0,262.919442792132,2941
+"KF, fixed gain K0",turn_start,11,22.0,261.3586597617645,2923
+"KF, fixed gain K0",turn_start,12,24.0,260.0704241761859,2908
+"KF, fixed gain K0",turn_start,13,26.0,258.5618412393059,2892
+"KF, fixed gain K0",turn_start,14,28.0,257.8134263742732,2871
+"KF, fixed gain K0",turn_start,15,30.0,258.0282390273278,2851
+"KF, fixed gain K0",turn_start,16,32.0,254.86729175176993,2833
+"KF, fixed gain K0",turn_start,17,34.0,250.21000951925936,2811
+"KF, fixed gain K0",turn_start,18,36.0,244.41277435506078,2791
+"KF, fixed gain K0",turn_start,19,38.0,245.83007870867846,2765
+"KF, fixed gain K0",turn_start,20,40.0,244.42633284541398,2744
+"KF, fixed gain K0",turn_start,21,42.0,239.66600235261245,2729
+"KF, fixed gain K0",turn_start,22,44.0,237.81683765143126,2706
+"KF, fixed gain K0",turn_start,23,46.0,236.9553529121897,2690
+"KF, fixed gain K0",turn_start,24,48.0,232.20547606568843,2670
+"KF, fixed gain K0",turn_start,25,50.0,233.5087084593707,2646
+"KF, fixed gain K0",turn_start,26,52.0,229.0558560625784,2628
+"KF, fixed gain K0",turn_start,27,54.0,229.40911197137677,2600
+"KF, fixed gain K0",turn_start,28,56.0,228.87579766867233,2574
+"KF, fixed gain K0",turn_start,29,58.0,227.495886846191,2557
+"KF, fixed gain K0",turn_start,30,60.0,225.56510899771595,2536
+"KF, fixed gain K0",turn_end,-10,-20.0,248.42456212818573,2795
+"KF, fixed gain K0",turn_end,-9,-18.0,249.1057215386996,2796
+"KF, fixed gain K0",turn_end,-8,-16.0,251.67807473123463,2796
+"KF, fixed gain K0",turn_end,-7,-14.0,253.6475625701002,2796
+"KF, fixed gain K0",turn_end,-6,-12.0,255.95847986536344,2796
+"KF, fixed gain K0",turn_end,-5,-10.0,256.6959630488436,2796
+"KF, fixed gain K0",turn_end,-4,-8.0,259.9209091449741,2796
+"KF, fixed gain K0",turn_end,-3,-6.0,257.64979859120115,2796
+"KF, fixed gain K0",turn_end,-2,-4.0,260.53097811293617,2796
+"KF, fixed gain K0",turn_end,-1,-2.0,265.8542595832662,2796
+"KF, fixed gain K0",turn_end,0,0.0,269.3383090210113,2796
+"KF, fixed gain K0",turn_end,1,2.0,267.3128684451232,2796
+"KF, fixed gain K0",turn_end,2,4.0,257.5934587162085,2778
+"KF, fixed gain K0",turn_end,3,6.0,243.40569716405867,2760
+"KF, fixed gain K0",turn_end,4,8.0,229.95802501965284,2745
+"KF, fixed gain K0",turn_end,5,10.0,222.8842505313073,2719
+"KF, fixed gain K0",turn_end,6,12.0,217.07707452613036,2698
+"KF, fixed gain K0",turn_end,7,14.0,219.35197403928882,2678
+"KF, fixed gain K0",turn_end,8,16.0,219.2665372037063,2660
+"KF, fixed gain K0",turn_end,9,18.0,215.88902920786742,2637
+"KF, fixed gain K0",turn_end,10,20.0,215.0073123629799,2611
+"KF, fixed gain K0",turn_end,11,22.0,214.97480857252077,2589
+"KF, fixed gain K0",turn_end,12,24.0,215.22879642437454,2570
+"KF, fixed gain K0",turn_end,13,26.0,217.7554475369351,2560
+"KF, fixed gain K0",turn_end,14,28.0,215.92975580284423,2535
+"KF, fixed gain K0",turn_end,15,30.0,215.32051575780955,2522
+"KF, fixed gain K0",turn_end,16,32.0,218.07980732967184,2503
+"KF, fixed gain K0",turn_end,17,34.0,219.48526267906976,2477
+"KF, fixed gain K0",turn_end,18,36.0,221.74380231009127,2451
+"KF, fixed gain K0",turn_end,19,38.0,222.7208840264759,2431
+"KF, fixed gain K0",turn_end,20,40.0,224.6173434413096,2408
+"KF, fixed gain K0",turn_end,21,42.0,225.33709168949798,2387
+"KF, fixed gain K0",turn_end,22,44.0,227.64052088006594,2367
+"KF, fixed gain K0",turn_end,23,46.0,228.1524976307895,2344
+"KF, fixed gain K0",turn_end,24,48.0,233.1160447662772,2323
+"KF, fixed gain K0",turn_end,25,50.0,235.3671330766008,2290
+"KF, fixed gain K0",turn_end,26,52.0,239.53969959176172,2269
+"KF, fixed gain K0",turn_end,27,54.0,237.21634989656965,2246
+"KF, fixed gain K0",turn_end,28,56.0,238.43411380731646,2217
+"KF, fixed gain K0",turn_end,29,58.0,234.4868872526313,2184
+"KF, fixed gain K0",turn_end,30,60.0,238.1273529871413,2161
+"IMM, CV + CT (7 modes)",turn_start,-10,-20.0,180.74191518591493,2846
+"IMM, CV + CT (7 modes)",turn_start,-9,-18.0,179.1591171236192,2895
+"IMM, CV + CT (7 modes)",turn_start,-8,-16.0,176.9014066621299,2965
+"IMM, CV + CT (7 modes)",turn_start,-7,-14.0,173.33097408898882,3022
+"IMM, CV + CT (7 modes)",turn_start,-6,-12.0,172.90757921199412,3091
+"IMM, CV + CT (7 modes)",turn_start,-5,-10.0,171.29732748873596,3147
+"IMM, CV + CT (7 modes)",turn_start,-4,-8.0,166.9440592629715,3147
+"IMM, CV + CT (7 modes)",turn_start,-3,-6.0,164.12250729482167,3147
+"IMM, CV + CT (7 modes)",turn_start,-2,-4.0,160.81966980684902,3147
+"IMM, CV + CT (7 modes)",turn_start,-1,-2.0,156.69110905573754,3147
+"IMM, CV + CT (7 modes)",turn_start,0,0.0,155.5744005016307,3147
+"IMM, CV + CT (7 modes)",turn_start,1,2.0,157.2740894085862,3123
+"IMM, CV + CT (7 modes)",turn_start,2,4.0,170.7186443490782,3101
+"IMM, CV + CT (7 modes)",turn_start,3,6.0,201.23539248654606,3084
+"IMM, CV + CT (7 modes)",turn_start,4,8.0,236.67971714519524,3064
+"IMM, CV + CT (7 modes)",turn_start,5,10.0,260.7835461764104,3048
+"IMM, CV + CT (7 modes)",turn_start,6,12.0,259.5987309715627,3028
+"IMM, CV + CT (7 modes)",turn_start,7,14.0,243.83580149606692,3007
+"IMM, CV + CT (7 modes)",turn_start,8,16.0,230.0784586589627,2992
+"IMM, CV + CT (7 modes)",turn_start,9,18.0,217.0145904252447,2964
+"IMM, CV + CT (7 modes)",turn_start,10,20.0,207.52744205349995,2941
+"IMM, CV + CT (7 modes)",turn_start,11,22.0,202.9396937747846,2923
+"IMM, CV + CT (7 modes)",turn_start,12,24.0,201.37152551135358,2908
+"IMM, CV + CT (7 modes)",turn_start,13,26.0,197.98935156653414,2892
+"IMM, CV + CT (7 modes)",turn_start,14,28.0,199.98441394784052,2871
+"IMM, CV + CT (7 modes)",turn_start,15,30.0,202.58016028248844,2851
+"IMM, CV + CT (7 modes)",turn_start,16,32.0,201.88374768251256,2833
+"IMM, CV + CT (7 modes)",turn_start,17,34.0,199.65374517417735,2811
+"IMM, CV + CT (7 modes)",turn_start,18,36.0,194.6374609985723,2791
+"IMM, CV + CT (7 modes)",turn_start,19,38.0,194.78018578002354,2765
+"IMM, CV + CT (7 modes)",turn_start,20,40.0,194.63629698400467,2744
+"IMM, CV + CT (7 modes)",turn_start,21,42.0,192.58196319699513,2729
+"IMM, CV + CT (7 modes)",turn_start,22,44.0,193.4286797744594,2706
+"IMM, CV + CT (7 modes)",turn_start,23,46.0,190.4450206919969,2690
+"IMM, CV + CT (7 modes)",turn_start,24,48.0,187.1738536079481,2670
+"IMM, CV + CT (7 modes)",turn_start,25,50.0,187.3479289448322,2646
+"IMM, CV + CT (7 modes)",turn_start,26,52.0,185.65487653375095,2628
+"IMM, CV + CT (7 modes)",turn_start,27,54.0,188.38633248212557,2600
+"IMM, CV + CT (7 modes)",turn_start,28,56.0,189.17771901755592,2574
+"IMM, CV + CT (7 modes)",turn_start,29,58.0,186.64624933138975,2557
+"IMM, CV + CT (7 modes)",turn_start,30,60.0,185.1956037677822,2536
+"IMM, CV + CT (7 modes)",turn_end,-10,-20.0,197.30931760044209,2795
+"IMM, CV + CT (7 modes)",turn_end,-9,-18.0,198.2648043107863,2796
+"IMM, CV + CT (7 modes)",turn_end,-8,-16.0,200.54104325614466,2796
+"IMM, CV + CT (7 modes)",turn_end,-7,-14.0,202.27789090939496,2796
+"IMM, CV + CT (7 modes)",turn_end,-6,-12.0,203.42121597371485,2796
+"IMM, CV + CT (7 modes)",turn_end,-5,-10.0,204.67654003649537,2796
+"IMM, CV + CT (7 modes)",turn_end,-4,-8.0,205.44192850692394,2796
+"IMM, CV + CT (7 modes)",turn_end,-3,-6.0,202.48188060249998,2796
+"IMM, CV + CT (7 modes)",turn_end,-2,-4.0,200.8258012550202,2796
+"IMM, CV + CT (7 modes)",turn_end,-1,-2.0,205.93211772406494,2796
+"IMM, CV + CT (7 modes)",turn_end,0,0.0,208.5039046932772,2796
+"IMM, CV + CT (7 modes)",turn_end,1,2.0,206.28818935281333,2796
+"IMM, CV + CT (7 modes)",turn_end,2,4.0,201.34292311826889,2778
+"IMM, CV + CT (7 modes)",turn_end,3,6.0,196.07088384839525,2760
+"IMM, CV + CT (7 modes)",turn_end,4,8.0,203.14345994697538,2745
+"IMM, CV + CT (7 modes)",turn_end,5,10.0,214.6919369341652,2719
+"IMM, CV + CT (7 modes)",turn_end,6,12.0,218.21314312654349,2698
+"IMM, CV + CT (7 modes)",turn_end,7,14.0,218.46363871451717,2678
+"IMM, CV + CT (7 modes)",turn_end,8,16.0,211.64795124910094,2660
+"IMM, CV + CT (7 modes)",turn_end,9,18.0,199.4323039444013,2637
+"IMM, CV + CT (7 modes)",turn_end,10,20.0,190.53646806793662,2611
+"IMM, CV + CT (7 modes)",turn_end,11,22.0,185.0659184563861,2589
+"IMM, CV + CT (7 modes)",turn_end,12,24.0,177.79365494760356,2570
+"IMM, CV + CT (7 modes)",turn_end,13,26.0,174.73995213552035,2560
+"IMM, CV + CT (7 modes)",turn_end,14,28.0,169.6199581255355,2535
+"IMM, CV + CT (7 modes)",turn_end,15,30.0,167.95979491821078,2522
+"IMM, CV + CT (7 modes)",turn_end,16,32.0,169.03990816200414,2503
+"IMM, CV + CT (7 modes)",turn_end,17,34.0,170.27884419996965,2477
+"IMM, CV + CT (7 modes)",turn_end,18,36.0,174.4794999773809,2451
+"IMM, CV + CT (7 modes)",turn_end,19,38.0,176.88405856224645,2431
+"IMM, CV + CT (7 modes)",turn_end,20,40.0,176.17662843753908,2408
+"IMM, CV + CT (7 modes)",turn_end,21,42.0,176.3827725723524,2387
+"IMM, CV + CT (7 modes)",turn_end,22,44.0,177.59665540636425,2367
+"IMM, CV + CT (7 modes)",turn_end,23,46.0,181.17164190503692,2344
+"IMM, CV + CT (7 modes)",turn_end,24,48.0,183.4235330367138,2323
+"IMM, CV + CT (7 modes)",turn_end,25,50.0,183.67464490986183,2290
+"IMM, CV + CT (7 modes)",turn_end,26,52.0,186.0360918744881,2269
+"IMM, CV + CT (7 modes)",turn_end,27,54.0,184.93015301954296,2246
+"IMM, CV + CT (7 modes)",turn_end,28,56.0,186.94204764238788,2217
+"IMM, CV + CT (7 modes)",turn_end,29,58.0,186.84130237340435,2184
+"IMM, CV + CT (7 modes)",turn_end,30,60.0,190.6103322534858,2161
+"GRU, seed 1",turn_start,-10,-20.0,160.31715895516075,2846
+"GRU, seed 1",turn_start,-9,-18.0,158.08579936148988,2895
+"GRU, seed 1",turn_start,-8,-16.0,157.33126200272488,2965
+"GRU, seed 1",turn_start,-7,-14.0,154.28004071114225,3022
+"GRU, seed 1",turn_start,-6,-12.0,154.79077760947115,3091
+"GRU, seed 1",turn_start,-5,-10.0,153.72778145446037,3147
+"GRU, seed 1",turn_start,-4,-8.0,151.44788539337068,3147
+"GRU, seed 1",turn_start,-3,-6.0,150.46385873182905,3147
+"GRU, seed 1",turn_start,-2,-4.0,148.23287857321026,3147
+"GRU, seed 1",turn_start,-1,-2.0,146.1150592011338,3147
+"GRU, seed 1",turn_start,0,0.0,146.65186068882417,3147
+"GRU, seed 1",turn_start,1,2.0,149.8769634560745,3123
+"GRU, seed 1",turn_start,2,4.0,164.3448690475131,3101
+"GRU, seed 1",turn_start,3,6.0,195.74110019265484,3084
+"GRU, seed 1",turn_start,4,8.0,224.44894254362944,3064
+"GRU, seed 1",turn_start,5,10.0,237.92948902869006,3048
+"GRU, seed 1",turn_start,6,12.0,228.686539113403,3028
+"GRU, seed 1",turn_start,7,14.0,214.000683655221,3007
+"GRU, seed 1",turn_start,8,16.0,203.00570468799884,2992
+"GRU, seed 1",turn_start,9,18.0,195.76583409365782,2964
+"GRU, seed 1",turn_start,10,20.0,189.01552188022123,2941
+"GRU, seed 1",turn_start,11,22.0,187.4949113016927,2923
+"GRU, seed 1",turn_start,12,24.0,186.9370334834229,2908
+"GRU, seed 1",turn_start,13,26.0,184.4594682977959,2892
+"GRU, seed 1",turn_start,14,28.0,186.66836715375078,2871
+"GRU, seed 1",turn_start,15,30.0,189.87079500100558,2851
+"GRU, seed 1",turn_start,16,32.0,187.04948147458686,2833
+"GRU, seed 1",turn_start,17,34.0,182.76599810478615,2811
+"GRU, seed 1",turn_start,18,36.0,176.60160931423238,2791
+"GRU, seed 1",turn_start,19,38.0,175.749153500803,2765
+"GRU, seed 1",turn_start,20,40.0,174.2698149095635,2744
+"GRU, seed 1",turn_start,21,42.0,171.75189308829258,2729
+"GRU, seed 1",turn_start,22,44.0,173.1881614986049,2706
+"GRU, seed 1",turn_start,23,46.0,171.142404487527,2690
+"GRU, seed 1",turn_start,24,48.0,168.8046679954683,2670
+"GRU, seed 1",turn_start,25,50.0,168.73272984379156,2646
+"GRU, seed 1",turn_start,26,52.0,166.84958967028095,2628
+"GRU, seed 1",turn_start,27,54.0,167.61254503828468,2600
+"GRU, seed 1",turn_start,28,56.0,168.64721607454365,2574
+"GRU, seed 1",turn_start,29,58.0,164.886137557895,2557
+"GRU, seed 1",turn_start,30,60.0,164.780922727862,2536
+"GRU, seed 1",turn_end,-10,-20.0,181.8223409646898,2795
+"GRU, seed 1",turn_end,-9,-18.0,184.88310297271548,2796
+"GRU, seed 1",turn_end,-8,-16.0,185.18885201343727,2796
+"GRU, seed 1",turn_end,-7,-14.0,186.73860045399437,2796
+"GRU, seed 1",turn_end,-6,-12.0,187.77765075611026,2796
+"GRU, seed 1",turn_end,-5,-10.0,190.4968688070145,2796
+"GRU, seed 1",turn_end,-4,-8.0,188.60615226161286,2796
+"GRU, seed 1",turn_end,-3,-6.0,184.80057042827033,2796
+"GRU, seed 1",turn_end,-2,-4.0,184.00550880389974,2796
+"GRU, seed 1",turn_end,-1,-2.0,189.89780786467512,2796
+"GRU, seed 1",turn_end,0,0.0,191.7114723804658,2796
+"GRU, seed 1",turn_end,1,2.0,190.42586167554887,2796
+"GRU, seed 1",turn_end,2,4.0,184.54682909086716,2778
+"GRU, seed 1",turn_end,3,6.0,177.51392246493182,2760
+"GRU, seed 1",turn_end,4,8.0,178.76126846618948,2745
+"GRU, seed 1",turn_end,5,10.0,184.58284396779626,2719
+"GRU, seed 1",turn_end,6,12.0,187.68607068329837,2698
+"GRU, seed 1",turn_end,7,14.0,188.5893464610478,2678
+"GRU, seed 1",turn_end,8,16.0,184.89984784291994,2660
+"GRU, seed 1",turn_end,9,18.0,175.65633126830627,2637
+"GRU, seed 1",turn_end,10,20.0,166.69667266646832,2611
+"GRU, seed 1",turn_end,11,22.0,160.14684012642198,2589
+"GRU, seed 1",turn_end,12,24.0,153.50314574531853,2570
+"GRU, seed 1",turn_end,13,26.0,149.8221608635893,2560
+"GRU, seed 1",turn_end,14,28.0,145.46589686739955,2535
+"GRU, seed 1",turn_end,15,30.0,144.7216030400726,2522
+"GRU, seed 1",turn_end,16,32.0,147.8303159899108,2503
+"GRU, seed 1",turn_end,17,34.0,151.5609403995764,2477
+"GRU, seed 1",turn_end,18,36.0,159.10498099367823,2451
+"GRU, seed 1",turn_end,19,38.0,163.4352022841459,2431
+"GRU, seed 1",turn_end,20,40.0,159.95528075967815,2408
+"GRU, seed 1",turn_end,21,42.0,160.24744393253496,2387
+"GRU, seed 1",turn_end,22,44.0,161.8473510895195,2367
+"GRU, seed 1",turn_end,23,46.0,165.86842342203897,2344
+"GRU, seed 1",turn_end,24,48.0,168.62299129941013,2323
+"GRU, seed 1",turn_end,25,50.0,167.84977442960488,2290
+"GRU, seed 1",turn_end,26,52.0,170.304253873715,2269
+"GRU, seed 1",turn_end,27,54.0,169.20957826934725,2246
+"GRU, seed 1",turn_end,28,56.0,171.37147319002128,2217
+"GRU, seed 1",turn_end,29,58.0,170.53753318656825,2184
+"GRU, seed 1",turn_end,30,60.0,175.07786202403415,2161
+"GRU, seed 2",turn_start,-10,-20.0,160.78550688747805,2846
+"GRU, seed 2",turn_start,-9,-18.0,158.9157173331445,2895
+"GRU, seed 2",turn_start,-8,-16.0,157.47761278493334,2965
+"GRU, seed 2",turn_start,-7,-14.0,155.60129099036763,3022
+"GRU, seed 2",turn_start,-6,-12.0,155.53898797458214,3091
+"GRU, seed 2",turn_start,-5,-10.0,154.4498229962456,3147
+"GRU, seed 2",turn_start,-4,-8.0,151.55372359694638,3147
+"GRU, seed 2",turn_start,-3,-6.0,150.58754886056923,3147
+"GRU, seed 2",turn_start,-2,-4.0,148.26704070372134,3147
+"GRU, seed 2",turn_start,-1,-2.0,146.1417650397434,3147
+"GRU, seed 2",turn_start,0,0.0,146.50089126036661,3147
+"GRU, seed 2",turn_start,1,2.0,150.64477567933508,3123
+"GRU, seed 2",turn_start,2,4.0,165.22066196293423,3101
+"GRU, seed 2",turn_start,3,6.0,196.64870437991098,3084
+"GRU, seed 2",turn_start,4,8.0,224.75390098704705,3064
+"GRU, seed 2",turn_start,5,10.0,237.257953269773,3048
+"GRU, seed 2",turn_start,6,12.0,227.61707720655414,3028
+"GRU, seed 2",turn_start,7,14.0,212.88610982466443,3007
+"GRU, seed 2",turn_start,8,16.0,202.69797158600872,2992
+"GRU, seed 2",turn_start,9,18.0,196.08149393812897,2964
+"GRU, seed 2",turn_start,10,20.0,188.9944383586042,2941
+"GRU, seed 2",turn_start,11,22.0,187.70616522471633,2923
+"GRU, seed 2",turn_start,12,24.0,186.55928523779284,2908
+"GRU, seed 2",turn_start,13,26.0,184.37378017880079,2892
+"GRU, seed 2",turn_start,14,28.0,186.77866489488662,2871
+"GRU, seed 2",turn_start,15,30.0,189.75580393284653,2851
+"GRU, seed 2",turn_start,16,32.0,187.83278530403607,2833
+"GRU, seed 2",turn_start,17,34.0,183.39991909455534,2811
+"GRU, seed 2",turn_start,18,36.0,177.1501960913388,2791
+"GRU, seed 2",turn_start,19,38.0,176.65739635873595,2765
+"GRU, seed 2",turn_start,20,40.0,174.58542228688196,2744
+"GRU, seed 2",turn_start,21,42.0,172.09597186783844,2729
+"GRU, seed 2",turn_start,22,44.0,173.19011476127068,2706
+"GRU, seed 2",turn_start,23,46.0,171.44458229083145,2690
+"GRU, seed 2",turn_start,24,48.0,168.64507658559668,2670
+"GRU, seed 2",turn_start,25,50.0,168.70360440065994,2646
+"GRU, seed 2",turn_start,26,52.0,167.02406877792748,2628
+"GRU, seed 2",turn_start,27,54.0,168.3167769658066,2600
+"GRU, seed 2",turn_start,28,56.0,170.09179884184675,2574
+"GRU, seed 2",turn_start,29,58.0,165.43344291775236,2557
+"GRU, seed 2",turn_start,30,60.0,165.02472140663372,2536
+"GRU, seed 2",turn_end,-10,-20.0,182.51232011415533,2795
+"GRU, seed 2",turn_end,-9,-18.0,185.17200937499902,2796
+"GRU, seed 2",turn_end,-8,-16.0,185.59364743423723,2796
+"GRU, seed 2",turn_end,-7,-14.0,187.3876962815092,2796
+"GRU, seed 2",turn_end,-6,-12.0,188.80793774036744,2796
+"GRU, seed 2",turn_end,-5,-10.0,190.95142207854246,2796
+"GRU, seed 2",turn_end,-4,-8.0,189.71806150993822,2796
+"GRU, seed 2",turn_end,-3,-6.0,185.1938264506233,2796
+"GRU, seed 2",turn_end,-2,-4.0,183.91611302270502,2796
+"GRU, seed 2",turn_end,-1,-2.0,189.63996398672776,2796
+"GRU, seed 2",turn_end,0,0.0,190.82602067749482,2796
+"GRU, seed 2",turn_end,1,2.0,190.32014230538758,2796
+"GRU, seed 2",turn_end,2,4.0,183.90732436437108,2778
+"GRU, seed 2",turn_end,3,6.0,178.24579786607308,2760
+"GRU, seed 2",turn_end,4,8.0,178.8686439818638,2745
+"GRU, seed 2",turn_end,5,10.0,185.50008922924223,2719
+"GRU, seed 2",turn_end,6,12.0,188.87508418395555,2698
+"GRU, seed 2",turn_end,7,14.0,189.47406835516824,2678
+"GRU, seed 2",turn_end,8,16.0,185.60422877771234,2660
+"GRU, seed 2",turn_end,9,18.0,176.90290299995016,2637
+"GRU, seed 2",turn_end,10,20.0,168.03992373080982,2611
+"GRU, seed 2",turn_end,11,22.0,161.5643243504274,2589
+"GRU, seed 2",turn_end,12,24.0,153.972472788437,2570
+"GRU, seed 2",turn_end,13,26.0,150.56162997117838,2560
+"GRU, seed 2",turn_end,14,28.0,145.89216516037564,2535
+"GRU, seed 2",turn_end,15,30.0,144.65523268911758,2522
+"GRU, seed 2",turn_end,16,32.0,148.92091727850365,2503
+"GRU, seed 2",turn_end,17,34.0,152.23661931380312,2477
+"GRU, seed 2",turn_end,18,36.0,159.71489691389525,2451
+"GRU, seed 2",turn_end,19,38.0,163.5811319240015,2431
+"GRU, seed 2",turn_end,20,40.0,160.5076429055831,2408
+"GRU, seed 2",turn_end,21,42.0,161.26017404514457,2387
+"GRU, seed 2",turn_end,22,44.0,161.6628061742054,2367
+"GRU, seed 2",turn_end,23,46.0,166.02402517696467,2344
+"GRU, seed 2",turn_end,24,48.0,168.5383219900708,2323
+"GRU, seed 2",turn_end,25,50.0,168.67002635925078,2290
+"GRU, seed 2",turn_end,26,52.0,171.1602053914154,2269
+"GRU, seed 2",turn_end,27,54.0,169.36672684215506,2246
+"GRU, seed 2",turn_end,28,56.0,171.23387607453398,2217
+"GRU, seed 2",turn_end,29,58.0,170.28653641715385,2184
+"GRU, seed 2",turn_end,30,60.0,175.03134368593265,2161
+"GRU, seed 3",turn_start,-10,-20.0,161.05620711926184,2846
+"GRU, seed 3",turn_start,-9,-18.0,158.72625002302203,2895
+"GRU, seed 3",turn_start,-8,-16.0,157.99420106467113,2965
+"GRU, seed 3",turn_start,-7,-14.0,155.43442021138014,3022
+"GRU, seed 3",turn_start,-6,-12.0,155.60961313504333,3091
+"GRU, seed 3",turn_start,-5,-10.0,154.83097013689869,3147
+"GRU, seed 3",turn_start,-4,-8.0,152.45359123754847,3147
+"GRU, seed 3",turn_start,-3,-6.0,151.59018515236394,3147
+"GRU, seed 3",turn_start,-2,-4.0,148.79977596770718,3147
+"GRU, seed 3",turn_start,-1,-2.0,147.06670164655358,3147
+"GRU, seed 3",turn_start,0,0.0,146.79773951089183,3147
+"GRU, seed 3",turn_start,1,2.0,150.55875628873932,3123
+"GRU, seed 3",turn_start,2,4.0,165.06003783507796,3101
+"GRU, seed 3",turn_start,3,6.0,196.48216097247837,3084
+"GRU, seed 3",turn_start,4,8.0,224.9466164547084,3064
+"GRU, seed 3",turn_start,5,10.0,237.26355111659083,3048
+"GRU, seed 3",turn_start,6,12.0,228.70481805497724,3028
+"GRU, seed 3",turn_start,7,14.0,213.7693404287021,3007
+"GRU, seed 3",turn_start,8,16.0,202.81089802049158,2992
+"GRU, seed 3",turn_start,9,18.0,195.3838008149105,2964
+"GRU, seed 3",turn_start,10,20.0,188.57842859708612,2941
+"GRU, seed 3",turn_start,11,22.0,188.1629442667993,2923
+"GRU, seed 3",turn_start,12,24.0,187.2795999739122,2908
+"GRU, seed 3",turn_start,13,26.0,185.26193179356457,2892
+"GRU, seed 3",turn_start,14,28.0,187.69519889020074,2871
+"GRU, seed 3",turn_start,15,30.0,189.83252171007143,2851
+"GRU, seed 3",turn_start,16,32.0,187.7773466534839,2833
+"GRU, seed 3",turn_start,17,34.0,183.64755283638777,2811
+"GRU, seed 3",turn_start,18,36.0,177.11379221290235,2791
+"GRU, seed 3",turn_start,19,38.0,175.9437287170161,2765
+"GRU, seed 3",turn_start,20,40.0,174.11446918418014,2744
+"GRU, seed 3",turn_start,21,42.0,171.93440301005236,2729
+"GRU, seed 3",turn_start,22,44.0,172.1753416785506,2706
+"GRU, seed 3",turn_start,23,46.0,170.51745878655368,2690
+"GRU, seed 3",turn_start,24,48.0,167.55857325158482,2670
+"GRU, seed 3",turn_start,25,50.0,167.50402079139823,2646
+"GRU, seed 3",turn_start,26,52.0,165.9635977459529,2628
+"GRU, seed 3",turn_start,27,54.0,167.6781854512562,2600
+"GRU, seed 3",turn_start,28,56.0,169.94682655269344,2574
+"GRU, seed 3",turn_start,29,58.0,164.67339849598753,2557
+"GRU, seed 3",turn_start,30,60.0,164.35315687306334,2536
+"GRU, seed 3",turn_end,-10,-20.0,182.22195715617204,2795
+"GRU, seed 3",turn_end,-9,-18.0,185.2786463564399,2796
+"GRU, seed 3",turn_end,-8,-16.0,185.05850992577433,2796
+"GRU, seed 3",turn_end,-7,-14.0,186.52558559731784,2796
+"GRU, seed 3",turn_end,-6,-12.0,188.0197973468092,2796
+"GRU, seed 3",turn_end,-5,-10.0,190.52983518716695,2796
+"GRU, seed 3",turn_end,-4,-8.0,188.21494685669438,2796
+"GRU, seed 3",turn_end,-3,-6.0,184.4195597390099,2796
+"GRU, seed 3",turn_end,-2,-4.0,182.96800380088416,2796
+"GRU, seed 3",turn_end,-1,-2.0,189.4029313520148,2796
+"GRU, seed 3",turn_end,0,0.0,190.89172251030908,2796
+"GRU, seed 3",turn_end,1,2.0,190.24915538259452,2796
+"GRU, seed 3",turn_end,2,4.0,184.83084279484936,2778
+"GRU, seed 3",turn_end,3,6.0,178.11901129340893,2760
+"GRU, seed 3",turn_end,4,8.0,179.57583397311004,2745
+"GRU, seed 3",turn_end,5,10.0,185.86187540473946,2719
+"GRU, seed 3",turn_end,6,12.0,188.9646735612752,2698
+"GRU, seed 3",turn_end,7,14.0,190.12717575798706,2678
+"GRU, seed 3",turn_end,8,16.0,185.45765003155825,2660
+"GRU, seed 3",turn_end,9,18.0,176.2090688869271,2637
+"GRU, seed 3",turn_end,10,20.0,167.0879772031128,2611
+"GRU, seed 3",turn_end,11,22.0,160.04947843183237,2589
+"GRU, seed 3",turn_end,12,24.0,153.43083849245585,2570
+"GRU, seed 3",turn_end,13,26.0,149.51722377093705,2560
+"GRU, seed 3",turn_end,14,28.0,145.26929945655837,2535
+"GRU, seed 3",turn_end,15,30.0,144.3026909324686,2522
+"GRU, seed 3",turn_end,16,32.0,148.12045454527527,2503
+"GRU, seed 3",turn_end,17,34.0,151.34185764418655,2477
+"GRU, seed 3",turn_end,18,36.0,158.73611171128903,2451
+"GRU, seed 3",turn_end,19,38.0,162.4279436983727,2431
+"GRU, seed 3",turn_end,20,40.0,159.92408898370215,2408
+"GRU, seed 3",turn_end,21,42.0,160.6223967519784,2387
+"GRU, seed 3",turn_end,22,44.0,161.57469007367553,2367
+"GRU, seed 3",turn_end,23,46.0,166.8129780821087,2344
+"GRU, seed 3",turn_end,24,48.0,168.79746184138398,2323
+"GRU, seed 3",turn_end,25,50.0,168.704543680476,2290
+"GRU, seed 3",turn_end,26,52.0,170.9434658370906,2269
+"GRU, seed 3",turn_end,27,54.0,169.85096707840847,2246
+"GRU, seed 3",turn_end,28,56.0,170.41993405784498,2217
+"GRU, seed 3",turn_end,29,58.0,170.61989371177162,2184
+"GRU, seed 3",turn_end,30,60.0,175.426908397177,2161
