@@ -15,7 +15,7 @@ Bu plan projeyi dokuz faza böler. Her fazın amacı, işleri, çıktıları ve 
 | 4 | Transformer tabanlı kazanç | 1 hafta | Çekirdek |
 | 5 | Ana deneyler (RQ1, RQ2, RQ3) | 1 hafta | Çekirdek |
 | 6 | Gerçek uçuş verisiyle test (ADS-B) | 3–5 gün | Çekirdek |
-| 7 | Menzil + açı ölçümü (2. aşama) ve ekler | 1–2 hafta | Menzil + açı çekirdek; 1D CNN ve ROS 2 demosu isteğe bağlı |
+| 7 | Menzil + açı ölçümü (2. aşama) | 1–2 hafta | Çekirdek; isteğe bağlı 1D CNN ve ROS 2 demosu 4 Aralık'ta çıkarıldı (karar 21) |
 | 8 | Rapor ve final sunumu | 1 hafta | Çekirdek |
 
 Toplam tahmini süre 8–9 hafta.
@@ -84,7 +84,7 @@ transformer-kalman-gain/
 | `MeasurementModel` | Sensör neyi ölçer (h, H, R) | konum, menzil + açı |
 | `TrajectoryGenerator` | Gerçek rotayı üretir | sabit senaryo, rastgele manevralar, ADS-B kesiti |
 | `StateEstimator` | Ölçüm dizisinden durum tahmini üretir | Kalman/EKF, IMM, öğrenilen filtre |
-| `GainNetwork` | Özniteliklerden kazanç düzeltmesi (ΔK) üretir | GRU, transformer, 1D CNN |
+| `GainNetwork` | Özniteliklerden kazanç düzeltmesi (ΔK) üretir | GRU, transformer |
 
 **SOLID'in bu projedeki karşılığı:**
 
@@ -334,16 +334,14 @@ Veri indirme ve işlem hattı Faz 2 bittikten sonra, model fazlarıyla paralel h
 
 **Bitti ölçütü:** En az 200 gerçek kesitte bütün yöntemlerin sonucu var.
 
-## Faz 7 — Menzil + açı ölçümü ve ekler (1–2 hafta)
+## Faz 7 — Menzil + açı ölçümü (1–2 hafta)
 
-Sırasıyla:
-
-1. **Menzil + açı (önerideki 2. aşama):** Radar orijinde; uçaklar 20–150 km uzakta. Ölçüm: menzil ve açı (ör. σ_menzil = 100 m, σ_açı = 0,2°). Klasik tarafta EKF ve EKF tabanlı IMM; öğrenilen filtrelerde ölçüm fonksiyonu h(x) yapıda kalır. Bu aşamada ağa menzil bilgisini de vermek gerekir, çünkü açı hatasının metre karşılığı uzaklıkla büyür.
+**Menzil + açı (önerideki 2. aşama):** Radar orijinde; uçaklar 20–150 km uzakta. Ölçüm: menzil ve açı (ör. σ_menzil = 100 m, σ_açı = 0,2°). Klasik tarafta EKF ve EKF tabanlı IMM; öğrenilen filtrelerde ölçüm fonksiyonu h(x) yapıda kalır. Bu aşamada ağa menzil bilgisini de vermek gerekir, çünkü açı hatasının metre karşılığı uzaklıkla büyür.
    - Açı farkı sarmalanır: Ölçülen ve beklenen açı arasındaki fark −180° ile +180° arasına indirgenir. Yoksa bu sınırda fark 360° sıçrar ve filtre dağılır. Birim testi yazılır.
    - Öznitelikler bileşen bazında ölçeklenir: menzil farkı σ_menzil'e, açı farkı σ_açı'ya bölünür.
    - Öğrenilen filtreler bu ölçüm için yeniden eğitilir; sonuçlar 1. aşamayla aynı tablo düzeninde verilir.
-2. **1D CNN ile kazanç (isteğe bağlı):** Aynı çerçevede üçüncü ağ; dersin konusundaki "CNN" seçeneğini de kapsar.
-3. **ROS 2 + RViz demosu (isteğe bağlı):** Bir düğüm ölçüm yayınlar, bir düğüm filtreleri çalıştırır; RViz'de gerçek rota ve tahminler canlı görünür. Final sunumunda canlı gösterim için.
+
+Önerideki iki isteğe bağlı ek, 1D CNN ile kazanç ve ROS 2 + RViz demosu, 4 Aralık'ta plandan çıkarıldı (karar 21).
 
 ## Faz 8 — Rapor ve final sunumu (1 hafta)
 
@@ -386,9 +384,9 @@ Fazlar sırayla yapılır; bir faz "bitti" ölçütünü sağlamadan sonrakine g
 ## Gerekenler
 
 - **Bilgisayar:** Modeller küçük (on binlerce parametre). Dizüstü bilgisayarın işlemcisi yeter. Faz 3'te ölçüldü: bu modellerde GPU işlemciden yavaş, eğitimler işlemcide koşuyor (bkz. Faz 3, "Hesap bütçesi"). Üçü aynı anda koşarken bir eğitim 10.000 izle 38–129 dakika, 30.000 izle 77–172 dakika sürdü.
-- **Bu bilgisayar:** Windows 11, Python 3.12, NVIDIA RTX 4050 Laptop (6 GB). Bu modeller için yeterli; Colab'a gerek yok. ROS 2 demosu Ubuntu bilgisayarda yapılır; kod iki sistemde de çalışacak şekilde yazılır.
+- **Bu bilgisayar:** Windows 11, Python 3.12, NVIDIA RTX 4050 Laptop (6 GB). Bu modeller için yeterli; Colab'a gerek yok. Kod işletim sisteminden bağımsız yazılır.
 - **Disk:** Sentetik veri yaklaşık 790 MB: v1 395 MB (Faz 1'deki setler 129 MB, 3 Aralık'ta eklenen 30.000 izlik eğitim seti 266 MB), v2 396 MB. Faz 5'te eklenecek 60.000 izlik set yaklaşık 530 MB daha tutar. adsb.lol'dan indirilen ham gün dosyaları birkaç GB tutabilir; işlendikten sonra silinebilir.
-- **Yazılım:** Python 3.12+, PyTorch, numpy, scipy, matplotlib, pyyaml, pytest; gerçek veri için traffic, pyproj, pandas; karşılaştırma için filterpy; isteğe bağlı ROS 2.
+- **Yazılım:** Python 3.12+, PyTorch, numpy, scipy, matplotlib, pyyaml, pytest; gerçek veri için traffic, pyproj, pandas; karşılaştırma için filterpy.
 - **Hesaplar:** OpenSky (isteğe bağlı, başvuru gerekir). adsb.lol ve traffic örnekleri için hesap gerekmez.
 - **Okunacaklar:** KalmanNet makalesi [4] (özellikle öznitelikler ve eğitim bölümü), KalmanFormer [5], Li ve Jilkov'un CT modeli bölümü [2]. Numaralar CLAUDE.md'deki kaynak listesine göre.
 
@@ -414,7 +412,7 @@ Fazlar sırayla yapılır; bir faz "bitti" ölçütünü sağlamadan sonrakine g
 2. **Kazanca düzeltme öğrenme:** Ağ, sabit bir Kalman kazancına düzeltme öğrenir (K₀ + ΔK). Doğrudan kazanç üretmeyle farkı ek analizde gösterilir.
 3. **Filtrelerin başlatılması:** Bütün filtreler ilk iki ölçümden başlatılır.
 4. **Gerçek veri kaynağı:** adsb.lol ve `traffic` örnekleri; OpenSky onayı gelirse eklenir.
-5. **Faz 7 sırası:** Önce menzil + açı, sonra 1D CNN, en son ROS 2 demosu.
+5. **Faz 7 sırası:** Önce menzil + açı, sonra 1D CNN, en son ROS 2 demosu. (Karar 21 ile 1D CNN ve ROS 2 demosu çıkarıldı; Faz 7 yalnızca menzil + açıdır.)
 6. **Test seti disiplini:** Ayar ve model seçimi doğrulama setinde yapılır; Faz 2–4'ün "bitti" ölçütleri de orada ölçülür. Test setleri Faz 5'te bir kez çalıştırılır.
 7. **Eğitim gürültüsü:** Eğitim ölçümleri sabittir; gürültü her epokta yenilenmez.
 8. **Oturma süresi:** İlk dönüş en erken 30. saniyede başlar; ilk 10 adım ölçütlere girmez. (v1 için. v2'de iz bir dönüşün ortasında da başlayabilir, bkz. karar 17; ilk 10 adım yine ölçütlere girmez.)
@@ -433,12 +431,13 @@ Fazlar sırayla yapılır; bir faz "bitti" ölçütünü sağlamadan sonrakine g
     - Faz 6'da öğrenilen filtreler gerçek rotalarda belirgin kötüleşirse gerçek rotalarla ince ayar yapılır. Eğitim, doğrulama ve test uçuşları farklı günlerden gelir; klasik yöntemler de aynı gerçek veride yeniden ayarlanır. Yalnızca sentetik veriyle eğitilen modeller de tabloda kalır.
     - İki adımda da karar doğrulama verisinde verilir; test setleri bir kez koşulur. Ayrıntılar Faz 5 ve Faz 6'da.
 20. **Üst sınır referansı (4 Aralık, proje sahibinin kararı):** Faz 2'de isteğe bağlı bırakılan, her izin gerçek manevra çizelgesini bilen Kalman filtresi Faz 5'e eklenir. Yarışan bir yöntem değildir; ulaşılabilecek en düşük hatayı ve her yöntemin bu sınıra ne kadar yaklaştığını gösterir (ayrıntılar Faz 5'te).
+21. **İsteğe bağlı ekler çıkarıldı (4 Aralık, proje sahibinin kararı):** 1D CNN ile kazanç ve ROS 2 + RViz demosu yapılmaz. Sebep: süre; proje gereksiz yere uzamasın. Üç araştırma sorusu ve önerinin iki ölçüm aşaması bunlar olmadan da cevaplanıyor. Dersin konusundaki "CNNs or transformers" seçeneği transformer ile karşılanıyor.
 
 ## Kısaltılmış yol
 
 Dersin final teslim tarihi bu planın bitişinden önce çıkarsa plan aşağıdaki sırayla kısaltılır. Faz 0–5 ve Faz 8 bırakılmaz; üç araştırma sorusu bunlarla cevaplanır.
 
-1. İsteğe bağlılar çıkar: ROS 2 demosu ve 1D CNN.
+1. İsteğe bağlılar çıkar: ROS 2 demosu ve 1D CNN. (4 Aralık'ta uygulandı, karar 21.)
 2. Faz 6 küçülür: yalnızca `traffic` örnek uçuşlarıyla kısa bir gerçek veri kontrolü.
 3. Faz 7'nin menzil + açı kısmı daralır: klasik EKF ve tek bir öğrenilen model; tam karşılaştırma "gelecek çalışma" olur.
 4. Faz 5 daralır: tohum sayısı 3'ten 2'ye iner, RQ3 yalnızca transformer için koşulur.
@@ -461,6 +460,7 @@ Bağlayıcı tanım öneri PDF'idir. Bu plan şu noktalarda ondan ayrılıyor; h
 | Takvim | 10 Kasım'dan itibaren 8 hafta | 2 Aralık'tan itibaren 8–9 hafta | Geç başlangıç |
 | Eğitim verisi | 10.000 iz; RQ3'te 1.000, 3.000 ve 10.000 | 30.000 iz (ilk 10.000'i öneri boyutundaki set); RQ3'te 1.000, 3.000, 10.000, 30.000 ve 60.000; ana tablolarda 30.000 ya da 60.000, doğrulamada hangisi iyiyse | Faz 3'te ölçülen ezberleme; proje sahibinin 3 ve 4 Aralık kararları (karar 19) |
 | Gerçek verinin rolü | Yalnızca kontrol | Test; öğrenilen filtreler gerçek rotalarda belirgin kötüleşirse ince ayar da (koşullu) | Modelin gerçek uçuşta da iyi olması; proje sahibinin 4 Aralık kararı (karar 19) |
+| İsteğe bağlı ekler | 1D CNN ile kazanç ve ROS 2 + RViz demosu, isteğe bağlı | Yapılmıyor (karar 21) | Proje sahibinin kararı: süre |
 
 ## Kaynaklar (veri erişimi)
 
