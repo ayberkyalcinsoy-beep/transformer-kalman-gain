@@ -510,15 +510,19 @@ def _spread(values: np.ndarray) -> dict[str, float]:
 def summarize(track_set: TrackSet) -> dict[str, Any]:
     """Descriptive statistics of a set, for the data card.
 
-    The turn durations are those of the turns seen whole (`TurnTable.seen_whole`); the start
-    of the first turn is given for the tracks that start straight.
+    The turn durations and heading changes are those of the turns seen whole
+    (`TurnTable.seen_whole`); the start of the first turn is given for the tracks that start
+    straight. A turn between two steps starts and ends between two step times, so no step is
+    labelled as turning (it may happen in data v2, whose turns can be short).
     """
     turns = track_set.turns
     n_tracks = track_set.n_tracks
     turns_per_track = np.bincount(turns.track, minlength=n_tracks)
     rates = np.abs(turns.turn_rate_dps)
     lateral_g = track_set.speeds_mps[turns.track] * np.radians(rates) / STANDARD_GRAVITY_MPS2
-    durations = (turns.end_s - turns.start_s)[turns.seen_whole]
+    whole = turns.seen_whole
+    durations = (turns.end_s - turns.start_s)[whole]
+    heading_change = rates[whole] * durations
     # the first turn of each track, of the tracks that start straight (rows are in time order)
     _, first_rows = np.unique(turns.track, return_index=True)
     first_turn = turns.start_s[first_rows]
@@ -540,11 +544,15 @@ def summarize(track_set: TrackSet) -> dict[str, Any]:
             "mean": float(turns_per_track.mean()),
             "max": int(turns_per_track.max()),
         },
+        "tracks_by_turn_count": np.bincount(turns_per_track).tolist(),  # index: turns
         "straight_only_share": float(np.mean(turns_per_track == 0)),
         "starts_in_turn_share": float(np.mean(in_turn)),
         "left_turn_share": float(np.mean(turns.turn_rate_dps > 0.0)) if len(turns) else None,
         "turn_rate_dps": _spread(rates),
         "complete_turn_duration_s": _spread(durations),
+        "heading_change_deg": _spread(heading_change),
+        "turns_over_full_circle": int(np.count_nonzero(heading_change > 360.0)),
+        "turns_between_two_steps": int(np.count_nonzero(turns.first_step > turns.last_step)),
         "turns_cut_by_track_end": int(np.count_nonzero(~turns.complete)),
         "lateral_accel_g": _spread(lateral_g),
         "first_turn_start_s": _spread(first_turn),

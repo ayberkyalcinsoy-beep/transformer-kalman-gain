@@ -40,6 +40,17 @@ def lateral_acceleration_g(track_set: TrackSet) -> np.ndarray:
     return track_set.speeds_mps[turns.track] * rates / STANDARD_GRAVITY_MPS2
 
 
+def whole_step_bins(n_steps: int, bins: int = 40) -> np.ndarray:
+    """Bin edges over [0, 1] for shares k / n_steps of a track's steps, about `bins` bins.
+
+    Every bin holds the same number of whole step counts k (the last one as many or fewer)
+    and the edges fall half-way between two counts. Equal-width bins that hold three counts
+    or four, by turns, would make the histogram alternate between short and tall bars.
+    """
+    per_bin = max(1, round(n_steps / bins))
+    return (np.arange(0, n_steps + per_bin + 1, per_bin) - 0.5) / n_steps
+
+
 def plot_distributions(
     track_set: TrackSet, path: str | Path, max_lateral_accel_g: float
 ) -> Path:
@@ -61,7 +72,7 @@ def plot_distributions(
             np.mean(track_set.phases == TURN, axis=1),
             "fraction of the track",
             "tracks",
-            np.linspace(0.0, 1.0, 41),
+            whole_step_bins(track_set.n_steps),
         ),
         (
             "Initial heading, per track",
@@ -237,7 +248,7 @@ def plot_turn_timing(
     Data v2 has no memory, so both chances are flat at the dashed line, one over the mean
     duration. Points with a 95 % interval (normal approximation of the Poisson count); bins
     with fewer than `min_expected` expected ends and legs longer than `longest_s` are not
-    drawn.
+    drawn. The legend sits in the lower part of each panel, which the points leave empty.
     """
     legs = Legs.of(track_set)
     dt_s = float(track_set.metadata["sampling_interval_s"])
@@ -270,19 +281,17 @@ def plot_turn_timing(
                 markersize=4.0,
                 elinewidth=1.0,
                 capsize=0.0,
+                label="measured, with 95 % interval",
             )
             line = float(chance(1.0 / mean))
-            ax.axhline(line, color=INK, linewidth=0.9, linestyle=(0, (3, 2)))
-            ax.annotate(
-                f"constant chance {line:.1f} % (mean {mean:g} s)",
-                xy=(1.0, line),
-                xycoords=("axes fraction", "data"),
-                xytext=(-3, 4),
-                textcoords="offset points",
-                ha="right",
-                va="bottom",
+            ax.axhline(
+                line,
                 color=INK,
+                linewidth=0.9,
+                linestyle=(0, (3, 2)),
+                label=f"no memory: {line:.1f} % at any time (mean {mean:g} s)",
             )
+            ax.legend(loc="lower right")
             ax.set_xlim(0.0, longest_s)
             ax.set_ylim(0.0, 1.3 * max(float(np.max(high, initial=0.0)), line))
             ax.set_title(title, loc="left")
@@ -292,7 +301,7 @@ def plot_turn_timing(
         straight = int(np.count_nonzero(~legs.turning))
         figure.suptitle(
             f"Set '{track_set.name}': {straight:,} straight legs and "
-            f"{len(legs.turning) - straight:,} turns; points with 95 % intervals",
+            f"{len(legs.turning) - straight:,} turns",
             x=0.01,
             ha="left",
             color=INK,

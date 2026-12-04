@@ -227,6 +227,12 @@ def test_summary_describes_the_set(track_set):
     assert summary["lateral_accel_g"]["max"] <= 2.0
     assert summary["first_turn_start_s"]["min"] >= 30.0
     assert 20.0 <= summary["initial_range_km"]["min"] <= summary["initial_range_km"]["max"] <= 150.0
+    counts = summary["tracks_by_turn_count"]
+    assert sum(counts) == 120 and np.dot(np.arange(len(counts)), counts) == summary["turns"]
+    # v1: every turn lasts 10-60 s at 1-5 deg/s, so it spans steps and turns 10-300 deg
+    assert summary["turns_between_two_steps"] == 0 and summary["turns_over_full_circle"] == 0
+    assert 10.0 <= summary["heading_change_deg"]["min"] <= summary["heading_change_deg"]["max"]
+    assert summary["heading_change_deg"]["max"] <= 300.0
 
 
 def test_set_without_turns(spec):
@@ -237,6 +243,8 @@ def test_set_without_turns(spec):
     summary = summarize(straight)
     assert summary["turns"] == 0 and summary["turn_rate_dps"] == {}
     assert summary["left_turn_share"] is None and summary["straight_only_share"] == 1.0
+    assert summary["tracks_by_turn_count"] == [2] and summary["heading_change_deg"] == {}
+    assert summary["turns_between_two_steps"] == summary["turns_over_full_circle"] == 0
     assert check_geometry(straight).details["turns_checked"] == 0
     assert check_turn_share(straight, 1.0, share_range=(0.0, 0.0)).passed
 
@@ -333,4 +341,11 @@ def test_summary_of_v2_leaves_out_what_the_tracks_do_not_show(v2_set):
     assert not whole[in_turn].any() and not whole[~turns.complete].any()
     durations = (turns.end_s - turns.start_s)[whole]
     assert summary["complete_turn_duration_s"]["mean"] == pytest.approx(durations.mean())
+    heading = np.abs(turns.turn_rate_dps[whole]) * durations
+    assert summary["heading_change_deg"]["max"] == pytest.approx(heading.max())
+    assert summary["turns_over_full_circle"] == np.count_nonzero(heading > 360.0) > 0
+    # short turns: some start and end between two steps, so no step time is in the turn
+    times = v2_set.times
+    between = [not np.any((times > a) & (times <= b)) for a, b in zip(turns.start_s, turns.end_s)]
+    assert summary["turns_between_two_steps"] == sum(between) > 0
 
