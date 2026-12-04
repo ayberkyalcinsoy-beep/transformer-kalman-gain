@@ -1,0 +1,179 @@
+experiment:
+  name: compare_gru_v2
+  description: 'Phase 4: KalmanNet-style GRU gain trained on data v2 (3 seeds) against the classical filters'
+  datasets: configs/datasets_v2.yaml
+  evaluation: configs/evaluation.yaml
+  sets:
+  - validation
+  - test_e
+  methods:
+    KF, best q:
+      type: kalman
+      motion:
+        type: constant_velocity
+        accel_std_mps2: 11.6
+    KF, fixed gain K0:
+      type: fixed_gain_kalman
+      motion:
+        type: constant_velocity
+        accel_std_mps2: 11.6
+    IMM, CV + CT (7 modes):
+      type: imm
+      modes:
+      - type: constant_velocity
+        accel_std_mps2: 0.002
+      - type: coordinated_turn
+        turn_rate_dps: 1.5
+        accel_std_mps2: 0.5
+      - type: coordinated_turn
+        turn_rate_dps: -1.5
+        accel_std_mps2: 0.5
+      - type: coordinated_turn
+        turn_rate_dps: 2.5
+        accel_std_mps2: 0.5
+      - type: coordinated_turn
+        turn_rate_dps: -2.5
+        accel_std_mps2: 0.5
+      - type: coordinated_turn
+        turn_rate_dps: 4.5
+        accel_std_mps2: 0.5
+      - type: coordinated_turn
+        turn_rate_dps: -4.5
+        accel_std_mps2: 0.5
+      sojourn_s:
+      - 160.0
+      - 20.0
+      - 20.0
+      - 20.0
+      - 20.0
+      - 20.0
+      - 20.0
+      exit_probabilities:
+      - - 0.0
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+      - - 0.16666666666666666
+        - 0.0
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+      - - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.0
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+      - - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.0
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+      - - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.0
+        - 0.16666666666666666
+        - 0.16666666666666666
+      - - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.0
+        - 0.16666666666666666
+      - - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.0
+    GRU, seed 1:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-04_gru_v2_30k_seed1/model.pt
+    GRU, seed 2:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-04_gru_v2_30k_seed2/model.pt
+    GRU, seed 3:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-04_gru_v2_30k_seed3/model.pt
+  groups:
+    GRU (3 seeds):
+    - GRU, seed 1
+    - GRU, seed 2
+    - GRU, seed 3
+  comparisons:
+  - - GRU, seed 1
+    - KF, best q
+  - - GRU, seed 2
+    - KF, best q
+  - - GRU, seed 3
+    - KF, best q
+  - - GRU, seed 1
+    - IMM, CV + CT (7 modes)
+  - - GRU, seed 2
+    - IMM, CV + CT (7 modes)
+  - - GRU, seed 3
+    - IMM, CV + CT (7 modes)
+  - - GRU, seed 1
+    - KF, fixed gain K0
+  - - KF, best q
+    - KF, fixed gain K0
+evaluation:
+  filter_measurement_model:
+    type: position
+    noise_std_m: 250.0
+  initialization:
+    type: two_point
+  burn_in_s: 20.0
+  fixed_scenario:
+    set: test_e
+    burn_in_s: 60.0
+    recovery:
+      threshold_factor: 1.5
+      consecutive_steps: 3
+      reference:
+        type: kalman
+        motion:
+          type: constant_velocity
+          accel_std_mps2: 11.6
+  aligned_curves:
+    steps_before: 10
+    steps_after: 30
+  bootstrap:
+    resamples: 2000
+    confidence: 0.95
+    seed: 642
+  runtime:
+    track: 0
+    warmup: 3
+    repeats: 20
+  locked_sets:
+  - test_a
+  - test_b
+  - test_c_sigma125
+  - test_c_sigma500
+  - test_d
+data:
+  version: v2
+  sets:
+    validation:
+      file: data/synthetic/v2/validation.npz
+      sha256: 2a798ef86a8a8deaa439ffd5f2f4983063284dd3bbb3418ca6391375ffb49d2b
+    test_e:
+      file: data/synthetic/v2/test_e.npz
+      sha256: 61bca933ff53cf0678edf5816baaed5ac419245a82959cb7577baedfa744a19f
+  checkpoints:
+    checkpoints/2026-12-04_gru_v2_30k_seed1/model.pt: d2c1988530e30fca0587f02ba2d63d9edd231f0127496154f71c88db8a1a3843
+    checkpoints/2026-12-04_gru_v2_30k_seed2/model.pt: bfc93b3e798864e489a70abd1e0922c3613347798daa2000b6357ac284afa45f
+    checkpoints/2026-12-04_gru_v2_30k_seed3/model.pt: 223b1aa689d7653426b0a68b4fb5fecdc5e289e7a0d690cf7d33e65d00a52e48

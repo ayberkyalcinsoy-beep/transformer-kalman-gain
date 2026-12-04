@@ -1,0 +1,13 @@
+group,metric,phase,mean,min,max,members
+GRU (3 seeds),rmse_m,overall,147.2667418208732,145.98737304848484,148.02438814681042,"GRU, seed 1; GRU, seed 2; GRU, seed 3"
+GRU (3 seeds),rmse_m,before_turn,184.16016026048206,183.53896245578466,185.34080403270573,"GRU, seed 1; GRU, seed 2; GRU, seed 3"
+GRU (3 seeds),rmse_m,in_turn,184.5527956041466,182.8527076160523,186.2923532513784,"GRU, seed 1; GRU, seed 2; GRU, seed 3"
+GRU (3 seeds),rmse_m,after_turn,126.02376778107369,124.81139881628368,126.73787731229308,"GRU, seed 1; GRU, seed 2; GRU, seed 3"
+GRU (3 seeds),peak_m,,243.17391085536892,236.95558737862936,251.44880623163917,"GRU, seed 1; GRU, seed 2; GRU, seed 3"
+GRU (3 seeds),recovery_s,,2.0,2.0,2.0,"GRU, seed 1; GRU, seed 2; GRU, seed 3"
+GRU v1 (3 seeds),rmse_m,overall,160.21318926293736,158.9422779711857,161.60628219751376,"GRU v1, seed 1; GRU v1, seed 2; GRU v1, seed 3"
+GRU v1 (3 seeds),rmse_m,before_turn,175.05884615555615,173.25220921692878,176.69397090711232,"GRU v1, seed 1; GRU v1, seed 2; GRU v1, seed 3"
+GRU v1 (3 seeds),rmse_m,in_turn,179.37045560436866,178.89546179878946,180.27876870634572,"GRU v1, seed 1; GRU v1, seed 2; GRU v1, seed 3"
+GRU v1 (3 seeds),rmse_m,after_turn,150.94587577056143,148.82499206865364,153.29362188097355,"GRU v1, seed 1; GRU v1, seed 2; GRU v1, seed 3"
+GRU v1 (3 seeds),peak_m,,214.94616164430036,214.35564878295287,215.41785692944086,"GRU v1, seed 1; GRU v1, seed 2; GRU v1, seed 3"
+GRU v1 (3 seeds),recovery_s,,2.0,2.0,2.0,"GRU v1, seed 1; GRU v1, seed 2; GRU v1, seed 3"
