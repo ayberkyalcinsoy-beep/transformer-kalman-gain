@@ -110,6 +110,55 @@ def test_generate_then_audit(small_config, tmp_path):
     assert draw_figures({}, track_sets, tmp_path / "none") == []
 
 
+@pytest.fixture
+def small_v2_config(datasets_v2_config, tmp_path, repo_root):
+    """The v2 config with fewer tracks, writing into a temporary folder."""
+    config = copy.deepcopy(datasets_v2_config)
+    known = config["checks"]["known_scenario"]
+    known["preliminary_config"] = str(repo_root / known["preliminary_config"])
+    config["output_dir"] = str(tmp_path / "synthetic")
+    config["manifest"] = str(tmp_path / "manifest.json")
+    config["results_dir"] = str(tmp_path / "results")
+    for name, tracks in SMALL.items():
+        config["sets"][name]["tracks"] = 3 * tracks  # the timing checks need some turns
+    config["checks"]["turn_step_share"] = [0.2, 0.5]
+    config["checks"]["matched_model"].update(tracks=500, steps=30)
+    config["figures"]["example_tracks"]["count"] = 6
+    return config
+
+
+def test_generate_then_audit_v2(small_v2_config, tmp_path):
+    outcomes = generate_datasets(small_v2_config, tmp_path, "small_v2.yaml")
+    assert [outcome.status for outcome in outcomes] == ["written"] * 9
+    manifest = read_manifest(tmp_path / "manifest.json")["sets"]
+    assert sorted(manifest) == sorted(f"v2/{name}" for name in small_v2_config["sets"])
+    audit, track_sets = audit_datasets(small_v2_config, tmp_path)
+    assert audit.passed, audit.failures()
+    names = [result.name for result in audit.per_set["train"]]
+    assert names[-3:] == ["generator_limits", "turn_share", "turn_timing"] and len(names) == 9
+    assert len(audit.per_set["test_e"]) == 6  # the fixed scenario has no timing to check
+    assert audit.across_sets[2].name == "known_scenario" and audit.across_sets[2].passed
+    timing = audit.per_set["test_d"][-1].details
+    assert timing["turn"]["track"]["bin_start_s"][-1] == 280.0  # T = 4 s, the same 300 s
+    checks = json.loads(write_audit(audit, tmp_path / "results", {})[0].read_text("utf-8"))
+    assert checks["sets"]["validation"]["turn_timing"]["passed"] is True
+    figures = draw_figures(small_v2_config["figures"], track_sets, tmp_path / "results")
+    assert [path.name for path in figures] == [
+        "distributions_train.png",
+        "speed_vs_turn_rate.png",
+        "turn_timing_train.png",
+        "example_tracks_train.png",
+    ]
+    assert all(path.read_bytes()[:4] == bytes([0x89]) + b"PNG" for path in figures)
+
+
+def test_v2_checks_need_their_timing_settings(small_v2_config, tmp_path):
+    generate_datasets(small_v2_config, tmp_path, "small_v2.yaml", names=["validation"])
+    checks = {k: v for k, v in small_v2_config["checks"].items() if k != "timing"}
+    with pytest.raises(ConfigError, match="missing 'timing' in checks"):
+        audit_datasets({**small_v2_config, "checks": checks}, tmp_path, ["validation"])
+
+
 def test_changed_content_is_refused_unless_forced(small_config, tmp_path):
     first = generate_datasets(small_config, tmp_path, "small.yaml", names=["validation"])[0]
     changed = copy.deepcopy(small_config)

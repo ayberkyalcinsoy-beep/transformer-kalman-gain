@@ -155,8 +155,9 @@ class SetResult:
         phases: names of the phases (random sets) or windows (fixed scenario), OVERALL first.
         scores: per method.
         comparisons: paired differences between methods.
-        aligned: per method, the RMSE around the first (TURN_START) and the last step
-            (TURN_END) of the turns (random sets).
+        aligned: per method, the RMSE around the first step of the turns that start inside
+            their track (TURN_START) and the last step of those that end inside it (TURN_END)
+            (random sets).
         times: step times (fixed scenario).
         step_rmse: per method, the RMSE across runs at every step (fixed scenario).
         details: other figures of the set, e.g. the recovery threshold.
@@ -281,6 +282,7 @@ def score_random_set(
     offsets = np.arange(-settings.steps_before, settings.steps_after + 1)
     turns = track_set.turns
     complete = turns.complete
+    started = turns.start_s > 0.0  # in data v2 a track may start in a turn, whose start it lacks
     result = SetResult(
         name=track_set.name,
         kind=RANDOM,
@@ -292,6 +294,7 @@ def score_random_set(
             "burn_in_s": settings.burn_in_s,
             "turns": len(turns),
             "complete_turns": int(np.count_nonzero(complete)),
+            "turns_started_in_the_track": int(np.count_nonzero(started)),
         },
     )
     sums: dict[str, dict[str, TrackSums]] = {}
@@ -315,7 +318,9 @@ def score_random_set(
             nees=consistency,
         )
         result.aligned[name] = {
-            TURN_START: aligned_rmse(squared, turns.track, turns.first_step, offsets, scored),
+            TURN_START: aligned_rmse(
+                squared, turns.track[started], turns.first_step[started], offsets, scored
+            ),
             TURN_END: aligned_rmse(
                 squared, turns.track[complete], turns.last_step[complete], offsets, scored
             ),

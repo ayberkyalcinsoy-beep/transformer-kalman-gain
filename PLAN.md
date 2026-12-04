@@ -188,6 +188,8 @@ Eğitim seti 3 Aralık'ta 30.000 ize büyütüldü (bkz. Faz 3, "Eğitim verisi"
 
 **Durum (3 Aralık):** Bu fazın işleri yapıldı: 8 set üretildi ve bütün kontroller geçti. Hız iz başına sabit olduğu için yanal ivme sınırında yeniden seçilen, dönüş hızıdır. Veri kartı `docs/veri_karti.md`, kontrol sonuçları `docs/notlar/faz-1.md` dosyasında.
 
+Bu bölüm v1 verisini anlatır. 4 Aralık'ta zamanlaması değişen v2 verisi Faz 4'te üretilir (karar 17): dönüş süreleri, ilk dönüşün zamanı ve hiç dönmeyen izler v2'de farklıdır.
+
 **Bitti ölçütü:** Bütün kontroller geçiyor; veri kartı yazıldı; veri tek komutla yeniden üretilebiliyor.
 
 ## Faz 2 — Klasik yöntemler ve değerlendirme altyapısı (1 hafta)
@@ -261,11 +263,15 @@ Eğitim seti 3 Aralık'ta 30.000 ize büyütüldü (bkz. Faz 3, "Eğitim verisi"
 **Amaç:** Projenin ana yöntemi.
 
 **İlk iş: veri v2 (4 Aralık'ta eklendi, karar 16).** Faz 3'te GRU, eğitim verisinin zamanlamasını öğrendi: İlk dönüş izin 30. ile 60. saniyeleri arasında başlıyor; ilk 60 saniyede dönmeyen iz hiç dönmüyor. Bu yüzden Test-E'deki geç dönüşte geride kaldı. Transformer'dan önce sırasıyla:
-1. Yeni veri tasarımı: Düz bölümlerin ve dönüşlerin zamanlaması, dönüşün ne zaman geleceğini ele vermemeli. Tasarım uygulanmadan önce proje sahibinin onayına sunulur.
-2. Rastgele setler yeni bir sürüm adıyla (v2) üretilir ve Faz 1'in kontrollerinden geçer; veri kartı güncellenir. v1 setleri donmuş; olduğu gibi kalır.
+1. Yeni veri tasarımı: Düz bölümlerin ve dönüşlerin zamanlaması, dönüşün ne zaman geleceğini ele vermemeli. Tasarım uygulanmadan önce proje sahibinin onayına sunulur. **4 Aralık'ta onaylandı (karar 17):**
+   - Hafızasız zamanlama: Düz bölümlerin ve dönüşlerin süresi üstel dağılımdan çekilir; ortalama düz bölüm 65 s, ortalama dönüş 35 s. Uçak ne kadar süredir düz uçarsa uçsun, sonraki 2 saniyede dönmeye başlama olasılığı hep yaklaşık %3'tür. Dönüşün bitme olasılığı da dönüşün ne kadar sürdüğüne bağlı değildir.
+   - İz, uçuşun rastgele bir anında başlar: izlerin yaklaşık %35'i bir dönüşün ortasında başlar. Hiç dönmeyen iz türü (v1'de %10) kalkar.
+   - v1 ile aynı kalanlar: hız, dönüş hızı, 2 g sınırı, iz süresi, radar, set boyutları ve Test-B, C, D'yi farklı kılan ayarlar. Test-E aynen kalır. Dönüşteki adımların payı v1'deki gibi yaklaşık %35.
+   - Yeni tohumlar 201–207. v2'nin ayarları `configs/datasets_v2.yaml` dosyasında. v1'in ayarları `configs/datasets.yaml` dosyasında olduğu gibi kalır; Faz 1–3 kayıtları v1 ile yeniden üretilebilir.
+2. Rastgele setler yeni bir sürüm adıyla (v2) üretilir ve Faz 1'in kontrollerinden geçer; veri kartı güncellenir. v1 setleri donmuş; olduğu gibi kalır. v2'ye özel kontroller: Dönüşün başlama ve bitme olasılığı geçen süreye bağlı değil (hem bölümün başından hem izin başından sayılınca); ortalama süreler ayardaki değerlerde; dönüşte başlayan izlerin payı beklenen değerde.
 3. Kalman filtresi ve IMM'in ayarları v2 doğrulama setinde yeniden aranır.
 4. GRU araması (aynı 8 ayar) ve seçilen ayarın üç tohumu v2'de yeniden eğitilir.
-5. Öğrenilen her model, doğrulama seti ve Test-E'nin yanında dönüş zamanı taramasıyla da ölçülür (Faz 3'teki tarama).
+5. Öğrenilen her model, doğrulama seti ve Test-E'nin yanında dönüş zamanı taramasıyla da ölçülür (Faz 3'teki tarama). **Başarı ölçütü (4 Aralık'ta, eğitimden önce yazıldı):** v2'de eğitilen her GRU tohumunda, taramadaki en kötü dönüş RMSE'si en iyisinden en çok %5 fazladır. v1'de bu fark %51–77 idi; Kalman filtresi ve IMM'de yaklaşık %1.
 
 **Tasarım:**
 - Aynı filtre, aynı öznitelikler, aynı eğitim kodu, aynı eğitim verisi (v2, 30.000 iz); yalnızca ağ değişir.
@@ -410,7 +416,7 @@ Fazlar sırayla yapılır; bir faz "bitti" ölçütünü sağlamadan sonrakine g
 5. **Faz 7 sırası:** Önce menzil + açı, sonra 1D CNN, en son ROS 2 demosu.
 6. **Test seti disiplini:** Ayar ve model seçimi doğrulama setinde yapılır; Faz 2–4'ün "bitti" ölçütleri de orada ölçülür. Test setleri Faz 5'te bir kez çalıştırılır.
 7. **Eğitim gürültüsü:** Eğitim ölçümleri sabittir; gürültü her epokta yenilenmez.
-8. **Oturma süresi:** İlk dönüş en erken 30. saniyede başlar; ilk 10 adım ölçütlere girmez.
+8. **Oturma süresi:** İlk dönüş en erken 30. saniyede başlar; ilk 10 adım ölçütlere girmez. (v1 için. v2'de iz bir dönüşün ortasında da başlayabilir, bkz. karar 17; ilk 10 adım yine ölçütlere girmez.)
 9. **Koordinat çerçevesi:** Radar orijindedir; başlangıç konumu radardan 20–150 km uzaktadır. 1. ve 2. aşama aynı izleri kullanır.
 10. **Tepe hata ve toparlanma:** Toparlanma eşiği bütün yöntemler için ortaktır; ikisi de Test-E'de ölçülür.
 11. **Test-C ve Test-D kuralı:** Ölçekleme eğitimdeki σ ile yapılır; filtreler gerçek T'yi bilir.
@@ -419,6 +425,7 @@ Fazlar sırayla yapılır; bir faz "bitti" ölçütünü sağlamadan sonrakine g
 14. **Lisans:** Depoya MIT lisansı eklenir.
 15. **Yörünge hesabı:** Gerçek yörünge kesin formülle hesaplanır; sayısal hesap yalnızca kontrol içindir.
 16. **Eğitim verisinin zamanlaması (4 Aralık, proje sahibinin kararı):** Faz 3'te GRU, v1 verisindeki bir zamanlama kuralını öğrendi: İlk dönüş izin 30. ile 60. saniyeleri arasında; ilk 60 saniyede dönmeyen iz hiç dönmüyor. Veri, dönüşün ne zaman geleceğini ele vermeyecek şekilde yeniden tasarlanır (v2). Rastgele setler yeniden üretilir, klasik yöntemler yeniden ayarlanır, GRU yeniden eğitilir, transformer v2'de eğitilir (Faz 4'ün ilk işi). Eğitim verisi 30.000 izde kalır; sonraki fazlarda gerekirse 50.000–60.000 izle de eğitilir.
+17. **Veri v2'nin tasarımı (4 Aralık, proje sahibinin onayı):** Hafızasız zamanlama. Düz bölümler (ortalama 65 s) ve dönüşler (ortalama 35 s) üstel dağılımdan çekilir; iz, uçuşun rastgele bir anında başlar; hiç dönmeyen iz türü kalkar. Geri kalan her şey v1 ile aynıdır (ayrıntılar Faz 4'te). Bu tasarım, IMM'in varsayımıyla (modlar arası geçiş olasılığı sabit) örtüşür ve IMM'e avantaj sağlayabilir; ama gerçek uçuşta da dönüşün ne zaman geleceği bilinmez. Gerçek uçuş verisi eğitime katılmaz; önerideki gibi Faz 6'da yalnızca test için kullanılır.
 
 ## Kısaltılmış yol
 

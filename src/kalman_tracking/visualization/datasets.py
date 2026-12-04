@@ -16,6 +16,7 @@ from matplotlib.lines import Line2D
 from matplotlib.ticker import MultipleLocator
 
 from kalman_tracking.datasets import POST_TURN, STRAIGHT, TURN, TrackSet
+from kalman_tracking.datasets.timing import Legs, bin_edges, hazard
 from kalman_tracking.simulation.maneuvers import STANDARD_GRAVITY_MPS2
 from kalman_tracking.visualization.style import (
     ALL_PAIRS_LIMIT,
@@ -49,8 +50,8 @@ def plot_distributions(
         ("Speed, per track", track_set.speeds_mps, "m/s", "tracks", 30),
         ("Turn rate, per turn", np.abs(turns.turn_rate_dps), "deg/s", "turns", 40),
         (
-            "Turn duration, per complete turn",
-            (turns.end_s - turns.start_s)[turns.complete],
+            "Turn duration, per turn seen whole",
+            (turns.end_s - turns.start_s)[turns.seen_whole],
             "s",
             "turns",
             25,
@@ -213,6 +214,85 @@ def plot_example_tracks(
         figure.suptitle(
             f"{count} random tracks of set '{track_set.name}' (choice seed {seed}); "
             "same scale in every panel, grid lines every 10 km",
+            x=0.01,
+            ha="left",
+            color=INK,
+            fontsize=10,
+        )
+        return save(figure, path)
+
+
+def plot_turn_timing(
+    track_set: TrackSet,
+    path: str | Path,
+    mean_straight_s: float,
+    mean_turn_s: float,
+    bin_s: float = 10.0,
+    longest_s: float = 150.0,
+    min_expected: float = 10.0,
+) -> Path:
+    """The chance that a turn starts within the next sampling interval, by the time flown
+    straight, and that a turn ends, by the time turned (datasets/timing.py, "leg" clock).
+
+    Data v2 has no memory, so both chances are flat at the dashed line, one over the mean
+    duration. Points with a 95 % interval (normal approximation of the Poisson count); bins
+    with fewer than `min_expected` expected ends and legs longer than `longest_s` are not
+    drawn.
+    """
+    legs = Legs.of(track_set)
+    dt_s = float(track_set.metadata["sampling_interval_s"])
+    edges = bin_edges(bin_s, longest_s)
+    panels = [
+        (False, mean_straight_s, "A turn starts, by the time flown straight",
+         "time flown straight (s)"),
+        (True, mean_turn_s, "A turn ends, by the time turned", "time turned (s)"),
+    ]
+
+    def chance(rate_per_s: np.ndarray | float) -> np.ndarray:
+        return 100.0 * (1.0 - np.exp(-np.clip(rate_per_s, 0.0, None) * dt_s))
+
+    with rc_context(STYLE):
+        figure = Figure(figsize=(9.6, 3.8), layout="constrained")
+        axes = figure.subplots(1, 2)
+        for ax, (turning, mean, title, label) in zip(axes, panels, strict=True):
+            found = hazard(legs, turning, "leg", edges)
+            keep = found.exposure_s / mean >= min_expected
+            exposure = np.maximum(found.exposure_s[keep], 1e-12)
+            rate = found.ends[keep] / exposure
+            spread = 1.96 * np.sqrt(np.maximum(found.ends[keep], 1)) / exposure
+            middle, low, high = chance(rate), chance(rate - spread), chance(rate + spread)
+            ax.errorbar(
+                found.bin_start_s[keep] + 0.5 * bin_s,
+                middle,
+                yerr=np.stack([middle - low, high - middle]),
+                fmt="o",
+                color=SERIES[0],
+                markersize=4.0,
+                elinewidth=1.0,
+                capsize=0.0,
+            )
+            line = float(chance(1.0 / mean))
+            ax.axhline(line, color=INK, linewidth=0.9, linestyle=(0, (3, 2)))
+            ax.annotate(
+                f"constant chance {line:.1f} % (mean {mean:g} s)",
+                xy=(1.0, line),
+                xycoords=("axes fraction", "data"),
+                xytext=(-3, 4),
+                textcoords="offset points",
+                ha="right",
+                va="bottom",
+                color=INK,
+            )
+            ax.set_xlim(0.0, longest_s)
+            ax.set_ylim(0.0, 1.3 * max(float(np.max(high, initial=0.0)), line))
+            ax.set_title(title, loc="left")
+            ax.set_xlabel(label)
+            ax.set_ylabel(f"chance within the next {dt_s:g} s (%)")
+            tidy(ax)
+        straight = int(np.count_nonzero(~legs.turning))
+        figure.suptitle(
+            f"Set '{track_set.name}': {straight:,} straight legs and "
+            f"{len(legs.turning) - straight:,} turns; points with 95 % intervals",
             x=0.01,
             ha="left",
             color=INK,

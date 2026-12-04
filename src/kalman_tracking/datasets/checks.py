@@ -16,6 +16,7 @@ import numpy as np
 from kalman_tracking.datasets.labels import POST_TURN, STRAIGHT, TURN, label_phases
 from kalman_tracking.datasets.storage import track_set_arrays
 from kalman_tracking.datasets.synthetic import TrackSet
+from kalman_tracking.datasets.timing import CLOCKS, Legs, bin_edges, hazard
 from kalman_tracking.evaluation import rmse, squared_position_error
 from kalman_tracking.filters import GaussianState, KalmanFilter
 from kalman_tracking.models import MeasurementModel, MotionModel
@@ -100,8 +101,15 @@ def check_geometry(track_set: TrackSet) -> CheckResult:
 
 
 def check_generator_limits(track_set: TrackSet, generator: Mapping[str, Any]) -> CheckResult:
-    """Every track respects the ranges of the random-maneuver generator."""
+    """Every track respects the ranges of its random-maneuver generator: speed, start, total
+    duration, alternating legs, turn rates and the lateral-acceleration limit.
+
+    With the leg ranges of data v1 (`turn_duration_s` in the config) a track starts with a
+    straight leg or is one, and every leg lasts within its range (the last one may be cut).
+    Data v2 has no ranges: a track may start in a turn, and any duration is possible.
+    """
     tolerance = 1e-9
+    ranged = "turn_duration_s" in generator
     max_accel = float(generator["max_lateral_accel_g"]) * STANDARD_GRAVITY_MPS2
 
     def outside(value: float, interval: Any) -> bool:
@@ -117,13 +125,15 @@ def check_generator_limits(track_set: TrackSet, generator: Mapping[str, Any]) ->
         speed = float(track_set.speeds_mps[track])
         total = sum(leg.duration_s for leg in legs)
         problems["total_duration"] += abs(total - generator["duration_s"]) > 1e-9 * total
-        if len(legs) == 1:
+        if ranged and len(legs) == 1:
             problems["single_leg_not_straight"] += legs[0].turn_rate_dps != 0.0
             continue
-        problems["first_leg"] += outside(legs[0].duration_s, generator["first_leg_s"])
+        if ranged:
+            problems["first_leg"] += outside(legs[0].duration_s, generator["first_leg_s"])
+        starts_turning = not ranged and legs[0].turn_rate_dps != 0.0
         for index, leg in enumerate(legs):
             is_last = index == len(legs) - 1
-            turning = index % 2 == 1
+            turning = (index % 2 == 1) != starts_turning
             problems["legs_do_not_alternate"] += (leg.turn_rate_dps != 0.0) != turning
             if turning:
                 rate = abs(leg.turn_rate_dps)
@@ -131,9 +141,9 @@ def check_generator_limits(track_set: TrackSet, generator: Mapping[str, Any]) ->
                 problems["turn_rate"] += outside(rate, generator["turn_rate_dps"])
                 accel = speed * math.radians(rate)
                 problems["lateral_acceleration"] += accel > max_accel * (1 + tolerance)
-                limits = generator["turn_duration_s"]
-            else:
-                limits = generator["straight_leg_s"]
+            if not ranged:
+                continue
+            limits = generator["turn_duration_s" if turning else "straight_leg_s"]
             if index > 0:
                 too_long = leg.duration_s > limits[1] + tolerance
                 too_short = not is_last and outside(leg.duration_s, limits)
@@ -178,6 +188,80 @@ def check_turn_share(
         and abs(left_share - 0.5) <= left_limit
     )
     return CheckResult("turn_share", passed, details)
+
+
+def check_turn_timing(
+    track_set: TrackSet,
+    mean_straight_s: float,
+    mean_turn_s: float,
+    bin_s: float = 20.0,
+    longest_bin_s: float = 120.0,
+    sigmas: float = 4.0,
+    min_expected: float = 10.0,
+) -> CheckResult:
+    """Data v2 (PLAN.md decision 17): the timing of the turns tells nothing about what comes
+    next.
+
+      - Tracks start in a turn with the long-run share of turning time,
+        mean_turn / (mean_straight + mean_turn), within `sigmas` binomial standard deviations.
+      - The mean duration of each kind of leg, estimated as the time spent in legs of that
+        kind over the number of them that end, is the configured one within `sigmas`
+        standard errors (mean / sqrt(ends)). For exponential durations this is the
+        maximum-likelihood estimate, also with legs cut by the start or the end of a track.
+      - The chance that a leg ends does not depend on how long it has lasted ("leg" clock,
+        bins of `bin_s` seconds, the last one from `longest_bin_s` on) nor on how long the
+        track has run ("track" clock): in every bin, the number of legs that end is the time
+        at risk over the mean duration, within `sigmas` Poisson standard deviations. A bin
+        in which fewer than `min_expected` ends are expected is reported and not tested.
+    """
+    legs = Legs.of(track_set)
+    share = mean_turn_s / (mean_straight_s + mean_turn_s)
+    n_tracks = track_set.n_tracks
+    starts_in_turn = float(np.mean(legs.turning[legs.first]))
+    start_limit = sigmas * math.sqrt(share * (1.0 - share) / n_tracks)
+    passed = abs(starts_in_turn - share) <= start_limit
+    details: dict[str, Any] = {
+        "starts_in_turn_share": starts_in_turn,
+        "starts_in_turn_expected": share,
+        "starts_in_turn_allowed_deviation": start_limit,
+    }
+    duration = float(track_set.times[-1])
+    edges = {
+        "leg": bin_edges(bin_s, longest_bin_s, open_end=True),
+        "track": bin_edges(bin_s, duration),
+    }
+    for kind, turning, mean in (("straight", False, mean_straight_s), ("turn", True, mean_turn_s)):
+        mine = legs.turning == turning
+        ends = int(np.count_nonzero(legs.ended[mine]))
+        estimate = float(legs.duration_s[mine].sum()) / ends if ends else math.inf
+        allowed = sigmas * mean / math.sqrt(max(ends, 1))
+        passed = passed and abs(estimate - mean) <= allowed
+        entry: dict[str, Any] = {
+            "legs": int(np.count_nonzero(mine)),
+            "ends": ends,
+            "mean_s": estimate,
+            "expected_mean_s": mean,
+            "allowed_deviation_s": allowed,
+        }
+        for clock in CLOCKS:
+            found = hazard(legs, turning, clock, edges[clock])
+            expected = found.exposure_s / mean
+            tested = expected >= min_expected
+            z = (found.ends - expected) / np.sqrt(np.maximum(expected, 1e-12))
+            passed = passed and bool(np.all(np.abs(z[tested]) <= sigmas))
+            entry[clock] = {
+                "bin_start_s": found.bin_start_s,
+                "last_edge_s": None if math.isinf(found.last_edge_s) else found.last_edge_s,
+                "time_at_risk_s": found.exposure_s,
+                "ends": found.ends,
+                "expected_ends": expected,
+                "z": z,
+                "tested": tested,
+                "max_abs_z_tested": float(np.max(np.abs(z[tested]), initial=0.0)),
+            }
+        details[kind] = entry
+    details["sigmas"] = sigmas
+    return CheckResult("turn_timing", bool(passed), details)
 
 
 def check_noise(track_set: TrackSet, noise_std_m: float, sigmas: float = 4.0) -> CheckResult:
@@ -424,14 +508,23 @@ def _spread(values: np.ndarray) -> dict[str, float]:
 
 
 def summarize(track_set: TrackSet) -> dict[str, Any]:
-    """Descriptive statistics of a set, for the data card."""
+    """Descriptive statistics of a set, for the data card.
+
+    The turn durations are those of the turns seen whole (`TurnTable.seen_whole`); the start
+    of the first turn is given for the tracks that start straight.
+    """
     turns = track_set.turns
     n_tracks = track_set.n_tracks
     turns_per_track = np.bincount(turns.track, minlength=n_tracks)
     rates = np.abs(turns.turn_rate_dps)
     lateral_g = track_set.speeds_mps[turns.track] * np.radians(rates) / STANDARD_GRAVITY_MPS2
-    durations = (turns.end_s - turns.start_s)[turns.complete]
-    first_turn = np.array([turns.start_s[turns.track == t].min() for t in np.unique(turns.track)])
+    durations = (turns.end_s - turns.start_s)[turns.seen_whole]
+    # the first turn of each track, of the tracks that start straight (rows are in time order)
+    _, first_rows = np.unique(turns.track, return_index=True)
+    first_turn = turns.start_s[first_rows]
+    first_turn = first_turn[first_turn > 0.0]
+    in_turn = np.zeros(n_tracks, dtype=bool)
+    in_turn[turns.track[turns.start_s <= 0.0]] = True
     distance = np.linalg.norm(track_set.states[..., :2], axis=-1).min(axis=1)
     phases = track_set.phases
     spec = track_set.metadata.get("spec", {})
@@ -448,6 +541,7 @@ def summarize(track_set: TrackSet) -> dict[str, Any]:
             "max": int(turns_per_track.max()),
         },
         "straight_only_share": float(np.mean(turns_per_track == 0)),
+        "starts_in_turn_share": float(np.mean(in_turn)),
         "left_turn_share": float(np.mean(turns.turn_rate_dps > 0.0)) if len(turns) else None,
         "turn_rate_dps": _spread(rates),
         "complete_turn_duration_s": _spread(durations),

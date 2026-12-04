@@ -40,6 +40,7 @@ from kalman_tracking.models import (
 )
 from kalman_tracking.simulation import (
     FixedScenarioGenerator,
+    MemorylessManeuverGenerator,
     Radar,
     RandomManeuverGenerator,
     Segment,
@@ -114,6 +115,30 @@ def _random_maneuver(
         first_leg_s=first_leg_s,
         straight_leg_s=straight_leg_s,
         straight_only_probability=straight_only_probability,
+        max_lateral_accel_g=max_lateral_accel_g,
+        initial_range_m=initial_range_m,
+    )
+
+
+@TRAJECTORY_GENERATORS.register("memoryless_maneuver")
+def _memoryless_maneuver(
+    *,
+    sampling_interval_s: float,
+    duration_s: float,
+    speed_mps: Sequence[float],
+    turn_rate_dps: Sequence[float],
+    mean_straight_s: float,
+    mean_turn_s: float,
+    max_lateral_accel_g: float,
+    initial_range_m: Sequence[float],
+) -> TrajectoryGenerator:
+    return MemorylessManeuverGenerator(
+        duration_s=duration_s,
+        dt_s=sampling_interval_s,
+        speed_mps=speed_mps,
+        turn_rate_dps=turn_rate_dps,
+        mean_straight_s=mean_straight_s,
+        mean_turn_s=mean_turn_s,
         max_lateral_accel_g=max_lateral_accel_g,
         initial_range_m=initial_range_m,
     )

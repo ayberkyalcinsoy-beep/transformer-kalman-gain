@@ -91,6 +91,13 @@ class TurnTable:
     def __len__(self) -> int:
         return len(self.track)
 
+    @property
+    def seen_whole(self) -> BoolArray:
+        """True for the turns that start and end inside their track, whose whole duration is
+        therefore known. A turn may be cut by the end of the track, and in data v2 also by
+        its start (a track may start in a turn)."""
+        return np.asarray(self.complete & (self.start_s > 0.0), dtype=bool)
+
     def head(self, n_tracks: int) -> "TurnTable":
         """The turns of the first n_tracks tracks."""
         keep = self.track < n_tracks

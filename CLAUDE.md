@@ -33,7 +33,7 @@ Bu klasör, claude.ai'deki bir sohbette hazırlanan proje önerisinin devamıdı
   - Kalman filtresi, en iyi q: 234 m
 
   Test-E'nin dönüşünde ise GRU geride: 264–307 m, IMM 198 m. Sebep: Ağ, eğitim verisindeki dönüş zamanlamasını öğrenmiş (dönüş zamanı taraması, `results/runs/2026-12-04_gru_turn_start_sweep`). Kontrol sonuçları `docs/notlar/faz-3.md` dosyasında.
-- Sıradaki iş: Faz 4. Önce veri v2: dönüşün ne zaman geleceğini ele vermeyen yeni veri. Tasarımı uygulamadan önce kullanıcının onayına sun. Sonra klasik yöntemler yeniden ayarlanır, GRU yeniden eğitilir, transformer eğitilir.
+- Faz 4 sürüyor. İlk iş veri v2: dönüşün ne zaman geleceğini ele vermeyen yeni veri. Tasarımı 4 Aralık'ta onaylandı (karar 17). Sonra klasik yöntemler yeniden ayarlanır, GRU yeniden eğitilir, transformer eğitilir.
 - OpenSky: Kullanıcının hesabı var. Veri erişimi Faz 6'da denetlenecek (isteğe bağlı; aşağıda).
 
 ## Problem ve amaç
@@ -90,6 +90,12 @@ Araştırma soruları:
   - Rastgele setler yeni bir sürüm adıyla üretilir; v1 olduğu gibi kalır.
   - Klasik yöntemler yeniden ayarlanır, GRU yeniden eğitilir, transformer v2'de eğitilir.
 - **4 Aralık:** Eğitim verisi 30.000 izde kalıyor; sonraki fazlarda gerekirse 50.000–60.000 izle de eğitilir (proje sahibinin kararı).
+- **4 Aralık:** Veri v2'nin tasarımı onaylandı (karar 17, ayrıntılar `PLAN.md`, Faz 4):
+  - Hafızasız zamanlama: Düz bölümler (ortalama 65 s) ve dönüşler (ortalama 35 s) üstel dağılımdan çekilir. Uçak ne kadar süredir düz uçarsa uçsun, sonraki 2 s'de dönmeye başlama olasılığı hep yaklaşık %3.
+  - İz, uçuşun rastgele bir anında başlar; izlerin yaklaşık %35'i dönüşün ortasında başlar. Hiç dönmeyen iz türü kalkar. Geri kalan her şey v1 ile aynı; Test-E aynen kalır.
+  - v2'nin ayarları `configs/datasets_v2.yaml` dosyasında, tohumlar 201–207. v1 (`configs/datasets.yaml`) olduğu gibi kalır.
+  - Başarı ölçütü, eğitimden önce yazıldı: v2'de eğitilen her GRU tohumunda, dönüş zamanı taramasındaki en kötü dönüş RMSE'si en iyisinden en çok %5 fazla olmalı.
+  - Gerçek uçuş verisi (ADS-B) eğitime katılmıyor; önerideki gibi Faz 6'da yalnızca test için (proje sahibinin kararı).
 
 ## Ön simülasyon
 

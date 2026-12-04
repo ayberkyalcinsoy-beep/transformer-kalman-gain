@@ -11,12 +11,14 @@ import numpy as np
 import pytest
 import yaml
 
+from kalman_tracking.datasets import simulate_track_set
 from kalman_tracking.evaluation import (
     AFTER_TURN,
     BEFORE_TURN,
     IN_TURN,
     OVERALL,
     Interval,
+    aligned_rmse,
     squared_position_error,
 )
 from kalman_tracking.experiments.config import ConfigError, load_yaml
@@ -24,12 +26,13 @@ from kalman_tracking.experiments.data_pipeline import generate_datasets
 from kalman_tracking.experiments.evaluate import (
     FIXED_SCENARIO,
     RANDOM,
+    TURN_START,
     EvaluationSettings,
     sampling_interval,
     score_fixed_scenario,
     score_random_set,
 )
-from kalman_tracking.experiments.factory import build_trackers
+from kalman_tracking.experiments.factory import build_dataset_specs, build_trackers
 from kalman_tracking.experiments.pipeline import Experiment, run_evaluation
 from kalman_tracking.experiments.reporting import set_summary
 from kalman_tracking.experiments.runs import LOG_HEADER
@@ -266,6 +269,28 @@ def test_methods_without_a_covariance_are_scored_without_nees(workspace):
     assert all(c.difference == Interval(0.0, 0.0, 0.0) for c in result.comparisons)
     nees_table = set_summary(result).split("Mean NEES")[1].split("Paired differences")[0]
     assert "| KF |" in nees_table and "means only" not in nees_table
+
+
+def test_turn_start_curves_leave_out_turns_already_under_way(workspace, datasets_v2_config):
+    """In data v2 a track may start in a turn. Its start is not seen, so the curve aligned
+    to the first step of the turns leaves that turn out."""
+    settings = Experiment.load(_experiment(workspace), workspace).settings
+    spec = build_dataset_specs(datasets_v2_config)["validation"]
+    track_set = simulate_track_set(dataclasses.replace(spec, n_tracks=30))
+    turns = track_set.turns
+    started = turns.start_s > 0.0
+    assert 0 < np.count_nonzero(~started) < len(turns)
+    kalman = build_trackers({"KF": _kalman(6.0)}, settings.filter_measurement_model,
+                            settings.initialization, 2.0)["KF"]
+    result = score_random_set(track_set, {"KF": kalman}, settings)
+    assert result.details["turns_started_in_the_track"] == np.count_nonzero(started)
+    squared = squared_position_error(kalman.track(track_set.measurements), track_set.states)
+    offsets = np.arange(-settings.steps_before, settings.steps_after + 1)
+    scored = track_set.times > settings.burn_in_s
+    expected = aligned_rmse(squared, turns.track[started], turns.first_step[started], offsets,
+                            scored)
+    np.testing.assert_array_equal(result.aligned["KF"][TURN_START].counts, expected.counts)
+    np.testing.assert_allclose(result.aligned["KF"][TURN_START].rmse, expected.rmse)
 
 
 def test_tuning_run(workspace):

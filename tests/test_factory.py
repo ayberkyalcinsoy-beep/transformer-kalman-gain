@@ -25,7 +25,8 @@ from kalman_tracking.filters import (
     TwoPointInitializer,
 )
 from kalman_tracking.models import ConstantVelocity, CoordinatedTurn, PositionMeasurement
-from kalman_tracking.simulation import RandomManeuverGenerator
+from kalman_tracking.datasets.storage import track_set_arrays
+from kalman_tracking.simulation import MemorylessManeuverGenerator, RandomManeuverGenerator
 from kalman_tracking.simulation.maneuvers import STANDARD_GRAVITY_MPS2
 
 
@@ -109,6 +110,49 @@ def test_random_maneuver_generator_is_built_from_its_config(datasets_config):
     generator = TRAJECTORY_GENERATORS.build(settings, sampling_interval_s=2.0)
     assert isinstance(generator, RandomManeuverGenerator)
     assert generator.max_lateral_accel_mps2 == pytest.approx(2.0 * STANDARD_GRAVITY_MPS2)
+
+
+def test_memoryless_generator_is_built_from_the_v2_config(datasets_v2_config):
+    settings = datasets_v2_config["defaults"]["generator"]
+    generator = TRAJECTORY_GENERATORS.build(settings, sampling_interval_s=2.0)
+    assert isinstance(generator, MemorylessManeuverGenerator)
+    assert (generator.mean_straight_s, generator.mean_turn_s) == (65.0, 35.0)
+    assert generator.turn_share == pytest.approx(0.35)  # v1: 34.8 % of the steps
+
+
+TIMING = {"type", "turn_duration_s", "first_leg_s", "straight_leg_s", "straight_only_probability",
+          "mean_straight_s", "mean_turn_s"}
+
+
+def test_v2_changes_only_the_timing_of_the_turns_and_the_seeds(datasets_config,
+                                                               datasets_v2_config):
+    """PLAN.md, Faz 4, decision 17: the same sets, sizes, speeds, turn rates, limits, radar
+    and sampling intervals as v1; new seeds; Test-E as in v1."""
+    old, new = build_dataset_specs(datasets_config), build_dataset_specs(datasets_v2_config)
+    assert list(new) == list(old)
+    seeds = {}
+    for name in old:
+        before, after = old[name].metadata["spec"], new[name].metadata["spec"]
+        assert after["generator"]["type"] == (
+            "fixed" if name == "test_e" else "memoryless_maneuver"), name
+        assert {k: v for k, v in after.items() if k not in ("seed", "generator")} == {
+            k: v for k, v in before.items() if k not in ("seed", "generator")}, name
+        assert {k: v for k, v in after["generator"].items() if k not in TIMING} == {
+            k: v for k, v in before["generator"].items() if k not in TIMING}, name
+        seeds[name] = (old[name].seed, new[name].seed)
+        assert new[name].metadata["version"] == "v2"
+    assert seeds.pop("test_e") == (42, 42)
+    assert seeds.pop("train_30k") == seeds["train"]
+    assert sorted(new_seed for _, new_seed in seeds.values()) == list(range(201, 208))
+    assert not {old_seed for old_seed, _ in seeds.values()} & {s for _, s in seeds.values()}
+    # Test-E: the same arrays (only the version in its metadata differs)
+    first, again = (track_set_arrays(simulate_track_set(dataclasses.replace(
+        specs["test_e"], n_tracks=3))) for specs in (old, new))
+    assert all(np.array_equal(first[key], again[key]) for key in first if key != "metadata")
+    assert datasets_v2_config["results_dir"] == "results/data/v2"
+    assert datasets_v2_config["output_dir"] == datasets_config["output_dir"]  # <dir>/v2/...
+    checks = {k: v for k, v in datasets_v2_config["checks"].items() if k != "timing"}
+    assert checks == datasets_config["checks"]
 
 
 def test_dataset_specs_follow_the_plan(datasets_config):

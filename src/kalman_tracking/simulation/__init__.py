@@ -1,7 +1,11 @@
 """Trajectory generators and the simulated radar."""
 
 from kalman_tracking.simulation.generators import FixedScenarioGenerator, TrajectoryGenerator
-from kalman_tracking.simulation.maneuvers import RandomManeuverGenerator
+from kalman_tracking.simulation.maneuvers import (
+    ManeuverGenerator,
+    MemorylessManeuverGenerator,
+    RandomManeuverGenerator,
+)
 from kalman_tracking.simulation.radar import Radar
 from kalman_tracking.simulation.trajectory import (
     Segment,
@@ -13,6 +17,8 @@ from kalman_tracking.simulation.trajectory import (
 
 __all__ = [
     "FixedScenarioGenerator",
+    "ManeuverGenerator",
+    "MemorylessManeuverGenerator",
     "Radar",
     "RandomManeuverGenerator",
     "Segment",

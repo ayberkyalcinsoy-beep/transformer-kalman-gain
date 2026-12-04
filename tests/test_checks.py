@@ -21,9 +21,10 @@ from kalman_tracking.datasets.checks import (
     check_noise,
     check_trajectory_reference,
     check_turn_share,
+    check_turn_timing,
     summarize,
 )
-from kalman_tracking.experiments.factory import build_dataset_specs
+from kalman_tracking.experiments.factory import TRAJECTORY_GENERATORS, build_dataset_specs
 from kalman_tracking.simulation import FixedScenarioGenerator, Segment
 
 
@@ -238,3 +239,98 @@ def test_set_without_turns(spec):
     assert summary["left_turn_share"] is None and summary["straight_only_share"] == 1.0
     assert check_geometry(straight).details["turns_checked"] == 0
     assert check_turn_share(straight, 1.0, share_range=(0.0, 0.0)).passed
+
+
+@pytest.fixture(scope="module")
+def v2_spec(datasets_v2_config) -> DatasetSpec:
+    return dataclasses.replace(build_dataset_specs(datasets_v2_config)["validation"], n_tracks=300)
+
+
+@pytest.fixture(scope="module")
+def v2_set(v2_spec):
+    return simulate_track_set(v2_spec)
+
+
+@pytest.fixture(scope="module")
+def v2_generator(v2_spec):
+    return v2_spec.metadata["spec"]["generator"]
+
+
+def _timing(track_set, mean_straight_s=65.0, mean_turn_s=35.0):
+    return check_turn_timing(track_set, mean_straight_s, mean_turn_s, bin_s=20.0,
+                             longest_bin_s=120.0)
+
+
+def test_every_check_passes_on_simulated_v2_data(v2_set, v2_generator):
+    flights = TRAJECTORY_GENERATORS.build(v2_generator, sampling_interval_s=2.0)
+    results = [
+        check_trajectory_reference(v2_set),
+        check_geometry(v2_set),
+        check_labels(v2_set),
+        check_noise(v2_set, 250.0),
+        check_generator_limits(v2_set, v2_generator),
+        check_turn_share(v2_set, flights.no_turn_probability),
+        _timing(v2_set),
+    ]
+    for result in results:
+        assert result.passed, (result.name, result.details)
+    assert "first_leg" not in results[4].details["violations"]  # v2 has no leg ranges
+    timing = results[-1].details
+    assert 0.25 < timing["starts_in_turn_share"] < 0.45
+    for kind in ("straight", "turn"):
+        on_legs, on_track = timing[kind]["leg"], timing[kind]["track"]
+        assert sum(on_legs["tested"]) >= 5 and sum(on_track["tested"]) >= 12
+        assert on_legs["last_edge_s"] is None and on_track["last_edge_s"] == 300.0
+
+
+def test_turn_timing_check_catches_the_timing_of_v1(track_set):
+    result = _timing(track_set)  # v1: the first turn at 30-60 s, straight legs of 20-80 s
+    assert not result.passed
+    assert result.details["starts_in_turn_share"] == 0.0
+    assert result.details["straight"]["leg"]["max_abs_z_tested"] > 10.0
+    assert result.details["straight"]["track"]["max_abs_z_tested"] > 10.0
+
+
+def test_turn_timing_check_catches_wrong_means(v2_set):
+    straight = _timing(v2_set, mean_straight_s=45.0)
+    assert not straight.passed
+    assert abs(straight.details["straight"]["mean_s"] - 65.0) < 8.0
+    assert not _timing(v2_set, mean_turn_s=25.0).passed
+
+
+def test_v2_limits_allow_a_start_in_a_turn_but_not_two_turns_in_a_row(
+    v2_set, v2_generator, track_set, generator_settings
+):
+    segments = v2_set.segments
+    starts = segments.turn_rates_dps[segments.offsets[:-1]] != 0.0
+    assert starts.any() and not starts.all()
+    track = next(t for t in range(v2_set.n_tracks) if len(segments.of_track(t)) > 2)
+    rates = segments.turn_rates_dps.copy()
+    leg = segments.offsets[track] + int(rates[segments.offsets[track]] != 0.0)  # a straight leg
+    rates[leg] = 2.0
+    twice = changed(v2_set, segments=dataclasses.replace(segments, turn_rates_dps=rates))
+    violations = check_generator_limits(twice, v2_generator).details["violations"]
+    assert violations["legs_do_not_alternate"] >= 1
+
+    # in v1 a track must start straight
+    old = track_set.segments
+    rates = old.turn_rates_dps.copy()
+    track = next(t for t in range(track_set.n_tracks) if len(old.of_track(t)) > 2)
+    rates[old.offsets[track]] = 2.0
+    bent = changed(track_set, segments=dataclasses.replace(old, turn_rates_dps=rates))
+    assert check_generator_limits(bent, generator_settings).details["violations"][
+        "legs_do_not_alternate"] >= 1
+
+
+def test_summary_of_v2_leaves_out_what_the_tracks_do_not_show(v2_set):
+    summary = summarize(v2_set)
+    turns = v2_set.turns
+    in_turn = turns.start_s == 0.0
+    assert summary["starts_in_turn_share"] == pytest.approx(
+        len(np.unique(turns.track[in_turn])) / v2_set.n_tracks)
+    assert summary["first_turn_start_s"]["min"] > 0.0
+    whole = turns.seen_whole
+    assert not whole[in_turn].any() and not whole[~turns.complete].any()
+    durations = (turns.end_s - turns.start_s)[whole]
+    assert summary["complete_turn_duration_s"]["mean"] == pytest.approx(durations.mean())
+

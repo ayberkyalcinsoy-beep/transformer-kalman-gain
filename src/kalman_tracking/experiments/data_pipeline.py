@@ -10,7 +10,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 
@@ -27,6 +27,7 @@ from kalman_tracking.datasets.checks import (
     check_noise,
     check_trajectory_reference,
     check_turn_share,
+    check_turn_timing,
     summarize,
 )
 from kalman_tracking.datasets.manifest import (
@@ -40,16 +41,19 @@ from kalman_tracking.experiments.config import ConfigError, load_yaml, require
 from kalman_tracking.experiments.factory import (
     MEASUREMENT_MODELS,
     MOTION_MODELS,
+    TRAJECTORY_GENERATORS,
     build_dataset_specs,
     build_preliminary_experiment,
 )
 from kalman_tracking.experiments.preliminary import PreliminaryExperiment
 from kalman_tracking.experiments.provenance import git_state
 from kalman_tracking.filters import GaussianState
+from kalman_tracking.simulation import MemorylessManeuverGenerator
 from kalman_tracking.visualization.datasets import (
     plot_distributions,
     plot_example_tracks,
     plot_speed_vs_turn_rate,
+    plot_turn_timing,
 )
 
 
@@ -317,17 +321,38 @@ def check_track_set(
         check_noise(track_set, float(spec["radar"]["noise_std_m"]), sigmas),
     ]
     generator = spec["generator"]
-    if generator.get("type") == "random_maneuver":
-        low, high = require(settings, "turn_step_share", "checks")
-        results.append(check_generator_limits(track_set, generator))
+    kind = generator.get("type")
+    if kind not in ("random_maneuver", "memoryless_maneuver"):
+        return results
+    low, high = require(settings, "turn_step_share", "checks")
+    share_range = (float(low), float(high))
+    results.append(check_generator_limits(track_set, generator))
+    if kind == "random_maneuver":
         results.append(
             check_turn_share(
-                track_set,
-                float(generator["straight_only_probability"]),
-                (float(low), float(high)),
-                sigmas,
+                track_set, float(generator["straight_only_probability"]), share_range, sigmas
             )
         )
+        return results
+    flights = cast(
+        MemorylessManeuverGenerator,
+        TRAJECTORY_GENERATORS.build(
+            generator, sampling_interval_s=float(require(spec, "sampling_interval_s", "set"))
+        ),
+    )
+    timing = require(settings, "timing", "checks")
+    results.append(check_turn_share(track_set, flights.no_turn_probability, share_range, sigmas))
+    results.append(
+        check_turn_timing(
+            track_set,
+            flights.mean_straight_s,
+            flights.mean_turn_s,
+            bin_s=float(require(timing, "bin_s", "checks.timing")),
+            longest_bin_s=float(require(timing, "longest_bin_s", "checks.timing")),
+            sigmas=sigmas,
+            min_expected=float(require(timing, "min_expected_ends", "checks.timing")),
+        )
+    )
     return results
 
 
@@ -451,6 +476,20 @@ def draw_figures(
             plot_speed_vs_turn_rate(
                 [(track_sets[name], limit_g(track_sets[name])) for name in names],
                 directory / "speed_vs_turn_rate.png",
+            )
+        )
+    timing = settings.get("turn_timing") or {}
+    if timing.get("set") in track_sets:
+        chosen = track_sets[timing["set"]]
+        generator = chosen.metadata["spec"]["generator"]
+        written.append(
+            plot_turn_timing(
+                chosen,
+                directory / f"turn_timing_{timing['set']}.png",
+                float(generator["mean_straight_s"]),
+                float(generator["mean_turn_s"]),
+                float(timing.get("bin_s", 10.0)),
+                float(timing.get("longest_bin_s", 150.0)),
             )
         )
     examples = settings.get("example_tracks") or {}
