@@ -1,6 +1,7 @@
 """The committed experiment configs: they build, and the tuned settings are the ones the
 tuning run selected."""
 
+import json
 import re
 from pathlib import Path
 
@@ -144,25 +145,56 @@ def test_trained_setting_is_the_one_the_search_selected(repo_root):
     assert merge_specs(training, changes) == training
 
 
+@pytest.mark.parametrize("version", ["v1", "v2"])
 def test_gru_comparison_uses_the_baselines_and_the_trained_models(repo_root, baselines,
-                                                                 evaluation):
-    compare = load_yaml(repo_root / "configs" / "compare_gru.yaml")
-    training = load_yaml(repo_root / "configs" / "train_gru.yaml")
+                                                                 baselines_v2, evaluation,
+                                                                 version):
+    suffix = "" if version == "v1" else "_v2"
+    compare = load_yaml(repo_root / "configs" / f"compare_gru{suffix}.yaml")
+    training = load_yaml(repo_root / "configs" / f"train_gru{suffix}.yaml")
+    classical = (baselines if version == "v1" else baselines_v2)
+    assert compare["datasets"] == classical["datasets"] == training["datasets"]
     methods = compare["methods"]
     for name in ("KF, best q", "IMM, CV + CT (7 modes)"):
-        assert methods[name] == baselines["methods"][name], name
+        assert methods[name] == classical["methods"][name], name
     assert methods["KF, fixed gain K0"]["motion"] == training["model"]["base"]
     learned = [name for name, spec in methods.items() if spec["type"] == "learned_gain"]
     for seed, name in enumerate(learned, 1):
         pattern = rf"checkpoints/\d{{4}}-\d{{2}}-\d{{2}}_{training['name']}_seed{seed}/model\.pt"
         assert re.fullmatch(pattern, methods[name]["checkpoint"]), name
     assert compare["groups"] == {"GRU (3 seeds)": learned} and len(learned) == 3
-    assert set(compare["sets"]) <= {"validation", "test_e"}  # Phase 3 never scores test sets
+    assert set(compare["sets"]) <= {"validation", "test_e"}  # test sets only in Phase 5
     settings = EvaluationSettings.from_config(evaluation)
-    classical = {name: spec for name, spec in methods.items() if name not in learned}
-    trackers = build_trackers(classical, settings.filter_measurement_model,
+    fixed = {name: spec for name, spec in methods.items() if name not in learned}
+    trackers = build_trackers(fixed, settings.filter_measurement_model,
                               settings.initialization, 2.0)
-    assert list(trackers) == list(classical)
+    assert list(trackers) == list(fixed)
+    if version == "v2":
+        assert compare["comparisons"] == load_yaml(
+            repo_root / "configs" / "compare_gru.yaml")["comparisons"]
+
+
+def test_the_v2_turn_sweep_repeats_the_sweep_of_phase_3(repo_root, baselines_v2):
+    """PLAN.md, Faz 4, step 5: the start times, seed and runs of the sweep of Phase 3, the
+    criterion written before the GRU was trained on v2, the classical methods of v2, the GRU
+    seeds of configs/compare_gru_v2.yaml, and those of Phase 3 drawn dashed."""
+    sweep = load_yaml(repo_root / "configs" / "sweep_gru_v2.yaml")
+    record = json.loads((repo_root / "results" / "runs" / "2026-12-04_gru_turn_start_sweep"
+                         / "sweep.json").read_text(encoding="utf-8"))["scenario"]
+    assert sweep["sweep"] == {key: record[key] for key in ("start_times_s", "seed", "runs")}
+    assert sweep["datasets"] == "configs/datasets_v2.yaml"
+    compare_v2 = load_yaml(repo_root / "configs" / "compare_gru_v2.yaml")["methods"]
+    compare_v1 = load_yaml(repo_root / "configs" / "compare_gru.yaml")["methods"]
+    methods = sweep["methods"]
+    for name in ("KF, best q", "IMM, CV + CT (7 modes)"):
+        assert methods[name] == baselines_v2["methods"][name], name
+    seeds = [f"GRU, seed {seed}" for seed in (1, 2, 3)]
+    old = [f"GRU v1, seed {seed}" for seed in (1, 2, 3)]
+    for new_name, old_name in zip(seeds, old, strict=True):
+        assert methods[new_name] == compare_v2[new_name]
+        assert methods[old_name] == compare_v1[new_name]
+    assert sweep["criterion"] == {"max_spread": 0.05, "methods": seeds}
+    assert sweep["figure"]["dashed"] == old
 
 
 @pytest.mark.parametrize("config", ["search_gru.yaml", "search_gru_v2.yaml"])
