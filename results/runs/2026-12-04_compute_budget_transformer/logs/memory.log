@@ -1,0 +1,4 @@
+tf_L16_d64_l2 training batch    676 MiB  validation    74 MiB  reserved    728 MiB
+tf_L32_d64_l2 training batch   1290 MiB  validation   142 MiB  reserved   1314 MiB
+tf_L8_d64_l2 training batch    380 MiB  validation    41 MiB  reserved    414 MiB
+tf_L16_d32_l2 training batch    357 MiB  validation    40 MiB  reserved    392 MiB

@@ -1,0 +1,20 @@
+{
+ "tf_L16_d32_l1": {
+  "parameters": 14504,
+  "train_batch_s": 0.3170441600028425,
+  "validation_s": 0.4432307499955641,
+  "epoch_estimate_s": 149.1369417913287
+ },
+ "tf_L16_d64_l1": {
+  "parameters": 55624,
+  "train_batch_s": 0.4286530400044285,
+  "validation_s": 0.9538735500100302,
+  "epoch_estimate_s": 201.992149312087
+ },
+ "tf_L16_d64_l2": {
+  "parameters": 105608,
+  "train_batch_s": 1.0607305999961683,
+  "validation_s": 3.858015899997554,
+  "epoch_estimate_s": 501.34066729820046
+ }
+}

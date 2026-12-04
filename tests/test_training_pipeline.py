@@ -26,7 +26,7 @@ from kalman_tracking.experiments.learning_checks import (
     without_turns,
 )
 from kalman_tracking.experiments.pipeline import Experiment, resolve_checkpoints, run_evaluation
-from kalman_tracking.experiments.search import run_search
+from kalman_tracking.experiments.search import run_search, search_pools
 from kalman_tracking.experiments.training import (
     run_training,
     training_seeds,
@@ -492,20 +492,23 @@ def test_search_trains_every_setting_and_keeps_the_best(workspace, repo_root, ca
     summary = (run_dir / "summary.md").read_text(encoding="utf-8")
     assert f"[{selected.key}](../{selected.run}/summary.md) (selected)" in summary
     assert "| Training tracks RMSE (m) | Memorization (m) |" in summary
+    assert "| Minutes | Device |" in summary
+    assert [setting["device"] for setting in settings] == ["cpu", "cpu"]
     assert "h4: epoch   1" in capsys.readouterr().out
     log = (workspace / "results" / "LOG.md").read_text(encoding="utf-8")
     assert f"selected: {selected.key}" in log
 
 
 def test_search_in_parallel_gives_the_same_trainings(workspace, repo_root):
-    first_dir, _ = run_search(
-        _search_config(workspace, repo_root, 1, name="search_once"),
-        workspace, workspace / "results", workspace / "checkpoints", DAY, log=False,
-    )
-    second_dir, _ = run_search(
-        _search_config(workspace, repo_root, 2),
-        workspace, workspace / "results", workspace / "checkpoints", DAY, log=False,
-    )
+    """In one process, two at once, and two at once in a pool per device."""
+    runs = [
+        run_search(
+            _search_config(workspace, repo_root, parallel, name=name),
+            workspace, workspace / "results", workspace / "checkpoints", DAY, log=False,
+        )[0]
+        for name, parallel in (("search_once", 1), ("search_two", 2),
+                               ("search_per_device", {"cpu": 2, "cuda": 4}))
+    ]
     found = [
         [
             (setting["key"], setting["best_validation_rmse_m"], setting["best_epoch"])
@@ -513,9 +516,21 @@ def test_search_in_parallel_gives_the_same_trainings(workspace, repo_root):
                 "settings"
             ]
         ]
-        for run in (first_dir, second_dir)
+        for run in runs
     ]
-    assert found[0] == found[1]
+    assert found[0] == found[1] == found[2]
+
+
+def test_search_pools():
+    configs = {"a": {"device": "cuda"}, "b": {}, "c": {"device": "cpu"}}
+    assert search_pools(2, configs) == ({"all": 2}, {"a": "all", "b": "all", "c": "all"})
+    assert search_pools({"cpu": 3, "cuda": 4}, configs) == (
+        {"cpu": 3, "cuda": 4}, {"a": "cuda", "b": "cpu", "c": "cpu"}
+    )
+    with pytest.raises(ConfigError, match=r"no number of trainings at once on \['cuda'\]"):
+        search_pools({"cpu": 3}, configs)
+    with pytest.raises(ConfigError, match="parallel must be at least 1, got 0"):
+        search_pools({"cpu": 3, "cuda": 0}, configs)
 
 
 def test_search_errors(workspace, repo_root):

@@ -11,6 +11,7 @@ import json
 import multiprocessing
 from collections.abc import Mapping
 from concurrent.futures import ProcessPoolExecutor
+from contextlib import ExitStack
 from dataclasses import asdict, dataclass
 from datetime import date
 from pathlib import Path
@@ -46,6 +47,7 @@ class SettingResult:
     minutes: float
     train_rmse_m: float
     memorization_m: float
+    device: str
 
 
 @dataclass(frozen=True)
@@ -109,7 +111,52 @@ def _train_setting(job: _Job) -> SettingResult:
         minutes=float(metrics["training_seconds"]) / 60.0,
         train_rmse_m=float(generalization["rmse_after_burn_in_m"]["train"]["after"]),
         memorization_m=float(generalization["memorization_m"]),
+        device=str(job.config.get("device", "cpu")),
     )
+
+
+def _pool_size(value: Any) -> int:
+    number = int(value)
+    if number < 1:
+        raise ConfigError(f"parallel must be at least 1, got {number}")
+    return number
+
+
+def search_pools(
+    parallel: Any, configs: Mapping[str, Mapping[str, Any]]
+) -> tuple[dict[str, int], dict[str, str]]:
+    """How the settings train at once: `parallel` trainings in one pool, or, when `parallel`
+    maps devices to numbers, that many at once on each device; a setting trains on the
+    device of its training config. Returns the size of every pool and the pool of every
+    setting."""
+    if not isinstance(parallel, Mapping):
+        return {"all": _pool_size(parallel)}, {key: "all" for key in configs}
+    sizes = {str(device): _pool_size(number) for device, number in parallel.items()}
+    pools = {key: str(training.get("device", "cpu")) for key, training in configs.items()}
+    missing = sorted(set(pools.values()) - set(sizes))
+    if missing:
+        raise ConfigError(f"parallel gives no number of trainings at once on {missing}")
+    return sizes, pools
+
+
+def _train_all(
+    jobs: list[_Job], sizes: Mapping[str, int], pools: Mapping[str, str]
+) -> list[SettingResult]:
+    """Train every job in its pool; the results in the order of the jobs. A single pool of
+    one training runs in this process."""
+    used = sorted({pools[job.key] for job in jobs})
+    if len(used) == 1 and sizes[used[0]] == 1:
+        return [_train_setting(job) for job in jobs]
+    context = multiprocessing.get_context("spawn")  # the same on every platform
+    with ExitStack() as stack:
+        executors = {
+            pool: stack.enter_context(
+                ProcessPoolExecutor(max_workers=sizes[pool], mp_context=context)
+            )
+            for pool in used
+        }
+        futures = [executors[pools[job.key]].submit(_train_setting, job) for job in jobs]
+        return [future.result() for future in futures]
 
 
 def _summary(
@@ -128,8 +175,8 @@ def _summary(
         "it is reported, not used for the selection.",
         "",
         "| Setting | Changes | Parameters | Validation RMSE (m) | Training tracks RMSE (m) "
-        "| Memorization (m) | Best epoch | Epochs | Minutes |",
-        "|---|---|---|---|---|---|---|---|---|",
+        "| Memorization (m) | Best epoch | Epochs | Minutes | Device |",
+        "|---|---|---|---|---|---|---|---|---|---|",
     ]
     for result in results:
         mark = " (selected)" if result is selected else ""
@@ -138,7 +185,7 @@ def _summary(
             f"| [{result.key}](../{result.run}/summary.md){mark} | `{changes}` | "
             f"{result.parameters:,} | {result.best_validation_rmse_m:.1f} | "
             f"{result.train_rmse_m:.1f} | {result.memorization_m:.1f} | "
-            f"{result.best_epoch} | {result.epochs} | {result.minutes:.0f} |"
+            f"{result.best_epoch} | {result.epochs} | {result.minutes:.0f} | {result.device} |"
         )
     lines += ["", "| | |", "|---|---|"] + [f"| {key} | {value} |" for key, value in notes.items()]
     return "\n".join(lines) + "\n"
@@ -153,30 +200,23 @@ def run_search(
     log: bool = True,
     show_progress: bool = False,
 ) -> tuple[Path, SettingResult]:
-    """Train every setting of a search config with its seed, `parallel` at a time, and record
-    the search in results_dir/runs/<day>_<name>/: the table of all settings, and
-    selected.yaml with the changes of the setting with the lowest validation RMSE. Each
-    training is recorded as its own run; with `log`, each adds a line to results_dir/LOG.md,
-    and so does the search."""
+    """Train every setting of a search config with its seed, `parallel` at a time (in all,
+    or per device: `search_pools`), and record the search in results_dir/runs/<day>_<name>/:
+    the table of all settings, and selected.yaml with the changes of the setting with the
+    lowest validation RMSE. Each training is recorded as its own run; with `log`, each adds
+    a line to results_dir/LOG.md, and so does the search."""
     root = Path(root)
     results_dir = Path(results_dir)
     origin = provenance(root)  # before the trainings: the code that runs
     configs = search_configs(config, root)
     seed = int(require(config, "seed"))
-    parallel = int(require(config, "parallel"))
-    if parallel < 1:
-        raise ConfigError(f"parallel must be at least 1, got {parallel}")
+    sizes, pools = search_pools(require(config, "parallel"), configs)
     jobs = [
         _Job(key, training, root, results_dir, Path(checkpoints_dir), day, seed, log,
              show_progress)
         for key, training in configs.items()
     ]
-    if parallel == 1:
-        results = [_train_setting(job) for job in jobs]
-    else:
-        context = multiprocessing.get_context("spawn")  # the same on every platform
-        with ProcessPoolExecutor(max_workers=parallel, mp_context=context) as pool:
-            results = list(pool.map(_train_setting, jobs))
+    results = _train_all(jobs, sizes, pools)
     selected = min(results, key=lambda result: result.best_validation_rmse_m)
     settings = require(config, "settings")
 

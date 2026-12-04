@@ -1,0 +1,32 @@
+{
+ "gru_h128_l1": {
+  "parameters": 118280,
+  "train_batch_s": 0.2513992199965287,
+  "validation_s": 0.4048587500001304,
+  "epoch_estimate_s": 118.31109292837209
+ },
+ "tf_L16_d32_l1": {
+  "parameters": 14504,
+  "train_batch_s": 0.3977644600032363,
+  "validation_s": 0.5648452500026906,
+  "epoch_estimate_s": 187.1163769915205
+ },
+ "tf_L16_d64_l1": {
+  "parameters": 55624,
+  "train_batch_s": 0.523151539999526,
+  "validation_s": 1.1803847499977564,
+  "epoch_estimate_s": 246.53845700977547
+ },
+ "tf_L16_d64_l2": {
+  "parameters": 105608,
+  "train_batch_s": 1.248193639999954,
+  "validation_s": 4.572711300002993,
+  "epoch_estimate_s": 589.9755284599814
+ },
+ "tf_L32_d64_l2": {
+  "parameters": 105608,
+  "train_batch_s": 1.9923414600023535,
+  "validation_s": 8.791584600010538,
+  "epoch_estimate_s": 943.1997293411143
+ }
+}

@@ -8,9 +8,14 @@ import pytest
 
 from kalman_tracking.experiments.config import load_yaml, merge_specs
 from kalman_tracking.experiments.evaluate import EvaluationSettings
-from kalman_tracking.experiments.factory import build_trackers
+from kalman_tracking.experiments.factory import (
+    MEASUREMENT_MODELS,
+    build_learned_filter,
+    build_trackers,
+)
 from kalman_tracking.experiments.search import search_configs
 from kalman_tracking.experiments.tuning import grid_values, imm_grid, start_params
+from kalman_tracking.learned import parameter_count
 
 
 @pytest.fixture(scope="module")
@@ -190,6 +195,58 @@ def test_v2_search_repeats_the_search_of_phase_3(repo_root):
     changed = {"name", "description", "base"}
     assert {k: v for k, v in new.items() if k not in changed} == {
         k: v for k, v in old.items() if k not in changed}
+
+
+def test_the_transformer_trains_as_the_gru_with_only_the_network_changed(repo_root):
+    """PLAN.md, Faz 4: the same filter, features, training code and training data (v2, 30,000
+    tracks) as the GRU; only the network changes (and the device, which changes the time)."""
+    gru = load_yaml(repo_root / "configs" / "train_gru_v2.yaml")
+    transformer = load_yaml(repo_root / "configs" / "train_transformer_v2.yaml")
+    assert transformer["name"] == "transformer_v2_30k"
+    assert transformer["datasets"] == gru["datasets"] == "configs/datasets_v2.yaml"
+    assert transformer["training"] == gru["training"]
+    run = {"device", "threads"}
+    assert _unsearched({k: v for k, v in transformer.items() if k not in run}) == _unsearched(
+        {k: v for k, v in gru.items() if k not in run})
+    assert transformer["model"]["network"]["type"] == "transformer"
+
+
+def test_the_transformer_search_has_the_budget_and_the_grid_of_the_plan(repo_root):
+    """At most 8 settings and one seed each, as for the GRU; the window, the model size and
+    the layers from the grid of PLAN.md (Faz 4), 2 to 4 heads, and the learning rates of the
+    GRU search. Every setting names all the values searched and a device of `parallel`."""
+    search = load_yaml(repo_root / "configs" / "search_transformer_v2.yaml")
+    gru = load_yaml(repo_root / "configs" / "search_gru_v2.yaml")
+    base = load_yaml(repo_root / search["base"])
+    configs = search_configs(search, repo_root)
+    assert search["base"] == "configs/train_transformer_v2.yaml"
+    assert search["max_settings"] == gru["max_settings"] == 8 and search["seed"] == gru["seed"]
+    rates = {setting["training"]["learning_rate"] for setting in gru["settings"].values()}
+    for key, changes in search["settings"].items():
+        network = changes["model"]["network"]
+        assert set(network) == {"window", "d_model", "layers", "heads"}, key
+        assert network["window"] in {8, 16, 32} and network["d_model"] in {32, 64}, key
+        assert network["layers"] in {1, 2} and network["heads"] in {2, 4}, key
+        assert network["d_model"] // network["heads"] == 16, key
+        assert set(changes["training"]) == {"learning_rate"}, key
+        assert changes["training"]["learning_rate"] in rates, key
+        assert changes["device"] in search["parallel"], key
+        assert configs[key]["name"] == f"{base['name']}_{key}"
+        assert configs[key]["train_set"] == "train_30k"
+    assert search["parallel"]["cuda"] <= 4  # GPU memory (6 GB) fits four trainings
+
+
+def test_the_main_transformer_setting_is_near_the_gru_in_size(repo_root):
+    """PLAN.md, Faz 4: a parameter count near the GRU's (118,280 for the GRU chosen in
+    Phase 3); the start of the plan, L = 16 with 2 layers of d = 64, is within 15 %."""
+    measurement = MEASUREMENT_MODELS.build({"type": "position", "noise_std_m": 250.0})
+    sizes = {
+        name: parameter_count(build_learned_filter(
+            load_yaml(repo_root / "configs" / name)["model"], 2.0, measurement))
+        for name in ("train_gru.yaml", "train_transformer_v2.yaml")
+    }
+    assert sizes["train_gru.yaml"] == 118_280
+    assert abs(sizes["train_transformer_v2.yaml"] / sizes["train_gru.yaml"] - 1) < 0.15
 
 
 def test_v2_tuning_repeats_the_search_of_phase_2_on_data_v2(repo_root):

@@ -2,7 +2,8 @@
 
 Checks 1, 4 and 5 of PLAN.md (Faz 3, "Önce küçük kontroller") are here: with the network's
 output at zero the filter is the fixed-gain Kalman filter; gradients flow through the
-whole chain; a batch gives the same estimates as the tracks one by one.
+whole chain; a batch gives the same estimates as the tracks one by one. They run with every
+gain network (the `spec` fixture): only the network changes (PLAN.md, Faz 4).
 """
 
 import numpy as np
@@ -39,6 +40,19 @@ SPEC = {
     "features": {"position_scale_m": 250.0, "velocity_scale_mps": 125.0},
     "network": {"type": "gru", "hidden_size": 16},
 }
+SPECS = {  # a window shorter than the tracks, so that it fills and slides
+    "gru": SPEC,
+    "transformer": {
+        **SPEC,
+        "network": {"type": "transformer", "d_model": 16, "layers": 2, "heads": 2, "window": 4},
+    },
+}
+
+
+@pytest.fixture(params=sorted(SPECS))
+def spec(request):
+    """The model configuration with each gain network."""
+    return SPECS[request.param]
 
 
 def _tracks(n_tracks=6, n_steps=40, seed=0):
@@ -135,20 +149,20 @@ def test_parameter_count_of_the_gru():
     )
 
 
-def test_check_1_without_correction_it_is_the_fixed_gain_kalman_filter():
+def test_check_1_without_correction_it_is_the_fixed_gain_kalman_filter(spec):
     measurements, _ = _tracks()
     initializer = TwoPointInitializer(MEASUREMENT, DT_S)
     motion = ConstantVelocity(DT_S, 11.6)
     fixed = Tracker(FixedGainFilter(motion, MEASUREMENT, steady_state_gain(motion, MEASUREMENT)),
                     initializer)
-    learned = Tracker(LearnedGainEstimator(_model()), initializer)
+    learned = Tracker(LearnedGainEstimator(_model(spec)), initializer)
     np.testing.assert_allclose(
         learned.track(measurements), fixed.track(measurements), rtol=0, atol=0.02
     )
 
 
-def test_gains_are_k0_plus_the_correction_with_velocity_rows_per_second():
-    model = _randomize_last_layer(_model(dt_s=4.0)).double()
+def test_gains_are_k0_plus_the_correction_with_velocity_rows_per_second(spec):
+    model = _randomize_last_layer(_model(spec, dt_s=4.0)).double()
     measurements, states = _tracks(n_tracks=3, n_steps=12)
     data = torch.as_tensor(measurements - states[:, :1, :2])
     output = model(data, torch.zeros(3, 4, dtype=torch.float64), keep_gains=True)
@@ -160,10 +174,10 @@ def test_gains_are_k0_plus_the_correction_with_velocity_rows_per_second():
     assert model(data, torch.zeros(3, 4, dtype=torch.float64)).gains is None
 
 
-def test_check_4_gradients_flow_through_the_whole_chain():
+def test_check_4_gradients_flow_through_the_whole_chain(spec):
     """The error of the last estimate depends on the first measurement through the whole
     recursion, and every layer of a trained (non-zero) network receives a gradient."""
-    model = _randomize_last_layer(_model())
+    model = _randomize_last_layer(_model(spec))
     measurements, states = _tracks(n_tracks=4, n_steps=30)
     origins = states[:, 0, :2]
     inputs = torch.tensor(shift_positions(measurements, origins, -1.0), dtype=torch.float32,
@@ -178,10 +192,10 @@ def test_check_4_gradients_flow_through_the_whole_chain():
         assert parameter.grad.abs().sum() > 0, name
 
 
-def test_a_new_network_first_trains_its_last_layer():
+def test_a_new_network_first_trains_its_last_layer(spec):
     """With the last layer at zero, only that layer gets a gradient; after one optimizer step
     the gradient reaches every layer (the start K = K0 of PLAN.md, Faz 3)."""
-    model = _model()
+    model = _model(spec)
     measurements, states = _tracks(n_tracks=4, n_steps=20)
     inputs = torch.tensor(measurements - states[:, :1, :2], dtype=torch.float32)
     targets = torch.tensor(states[..., :2] - states[:, :1, :2], dtype=torch.float32)
@@ -201,8 +215,8 @@ def test_a_new_network_first_trains_its_last_layer():
     assert all(value > 0 for value in gradients().values())
 
 
-def test_check_5_a_batch_gives_the_same_estimates_as_the_tracks_one_by_one():
-    model = _randomize_last_layer(_model()).double()
+def test_check_5_a_batch_gives_the_same_estimates_as_the_tracks_one_by_one(spec):
+    model = _randomize_last_layer(_model(spec)).double()
     measurements, states = _tracks(n_tracks=5, n_steps=25)
     inputs = torch.as_tensor(measurements - states[:, :1, :2])
     starts = torch.as_tensor(np.concatenate([np.zeros((5, 2)), states[:, 0, 2:]], axis=-1))
@@ -213,8 +227,8 @@ def test_check_5_a_batch_gives_the_same_estimates_as_the_tracks_one_by_one():
             torch.testing.assert_close(batch[track : track + 1], single, rtol=0, atol=1e-9)
 
 
-def test_moving_a_track_moves_its_estimates():
-    model = _randomize_last_layer(_model()).double()
+def test_moving_a_track_moves_its_estimates(spec):
+    model = _randomize_last_layer(_model(spec)).double()
     measurements, states = _tracks(n_tracks=3, n_steps=20)
     shift = np.array([3.0e4, -1.2e4])
     start = torch.as_tensor(states[:, 0])
@@ -239,8 +253,8 @@ def test_local_frames():
     assert tracks.sum() == 12.0  # the input is not changed
 
 
-def test_estimator_keeps_batch_shapes_and_float64_positions():
-    model = _randomize_last_layer(_model())
+def test_estimator_keeps_batch_shapes_and_float64_positions(spec):
+    model = _randomize_last_layer(_model(spec))
     estimator = LearnedGainEstimator(model)
     measurements, states = _tracks(n_tracks=4, n_steps=15)
     start = GaussianState(states[:, 0].reshape(2, 2, 4), np.eye(4))
@@ -267,12 +281,12 @@ def test_filter_errors_and_empty_input():
         LearnedGainFilter(np.eye(4), np.eye(2, 4), np.zeros((4, 2)), 0.0, features, network)
 
 
-def test_checkpoint_round_trip(tmp_path):
-    model = _randomize_last_layer(_model())
-    path = save_checkpoint(tmp_path / "run" / "model.pt", model, SPEC, {"seed": 3})
+def test_checkpoint_round_trip(tmp_path, spec):
+    model = _randomize_last_layer(_model(spec))
+    path = save_checkpoint(tmp_path / "run" / "model.pt", model, spec, {"seed": 3})
     assert sorted(p.name for p in path.parent.iterdir()) == ["model.pt"]
     content = read_checkpoint(path)
-    assert content["seed"] == 3 and content["model"] == SPEC
+    assert content["seed"] == 3 and content["model"] == spec
     # F, H, K0 and T are rebuilt from the configuration, not saved.
     assert set(content["state_dict"]) == {name for name, _ in model.named_parameters()}
 
@@ -290,8 +304,8 @@ def test_checkpoint_round_trip(tmp_path):
         read_checkpoint(tmp_path / "old.pt")
 
 
-def test_a_checkpoint_runs_at_another_sampling_interval(tmp_path):
-    path = save_checkpoint(tmp_path / "model.pt", _model(), SPEC, {})
+def test_a_checkpoint_runs_at_another_sampling_interval(tmp_path, spec):
+    path = save_checkpoint(tmp_path / "model.pt", _model(spec), spec, {})
     loaded = ESTIMATORS.build(
         {"type": "learned_gain", "checkpoint": str(path)}, dt_s=4.0, measurement=MEASUREMENT
     )

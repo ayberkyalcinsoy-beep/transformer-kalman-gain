@@ -1,0 +1,5 @@
+torch 2.15.0+cu132 cuda 13.2
+cpu torch.float32 repeat identical: True  max |sdpa - manual|: 4.77e-07  warnings: []
+cpu torch.float64 repeat identical: True  max |sdpa - manual|: 8.88e-16  warnings: []
+cuda torch.float32 repeat identical: True  max |sdpa - manual|: 7.15e-07  warnings: []
+cuda torch.float64 repeat identical: True  max |sdpa - manual|: 0.00e+00  warnings: []
