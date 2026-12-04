@@ -4,6 +4,7 @@ of the target, the attention of the transformer gain, and the record of a run.""
 import copy
 import csv
 import json
+import re
 from datetime import date
 
 import numpy as np
@@ -346,6 +347,8 @@ def test_the_analysis_run_writes_its_record(workspace):
     assert summary_text.isascii()  # the script prints it; a Windows console may lack "→"
     log = (results / "LOG.md").read_text(encoding="utf-8")
     assert "velocity gain across the track, mean before -> in the turn" in log
+    # four decimals, as the tables
+    assert re.search(r"K0 \d\.\d{4} -> \d\.\d{4}, GRU \(2 seeds\) \d\.\d{4} -> ", log)
     config = yaml.safe_load((run_dir / "config.yaml").read_text(encoding="utf-8"))
     assert len(config["data"]["checkpoints"]) == 3
     assert analysis.means.keys() == {"GRU, seed 1", "GRU, seed 2", "Transformer, seed 1"}

@@ -488,8 +488,8 @@ def gain_markdown(
 
 def _log_result(table: Mapping[str, Any], entities: Sequence[str]) -> str:
     parts = [
-        f"{name} {table[name][BEFORE_TURN]['velocity_cross']:.3g} -> "
-        f"{table[name][IN_TURN]['velocity_cross']:.3g}"
+        f"{name} {table[name][BEFORE_TURN]['velocity_cross']:.4f} -> "
+        f"{table[name][IN_TURN]['velocity_cross']:.4f}"
         for name in [BASE, *entities]
     ]
     return "velocity gain across the track, mean before -> in the turn (1/s): " + ", ".join(parts)
