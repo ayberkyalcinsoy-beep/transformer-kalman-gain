@@ -57,6 +57,23 @@ Buradaki **K, Kalman kazancı.** Tahmine mi ölçüme mi daha çok güvenileceğ
 
 **Zayıf yanı:** Eğitim verisi gerekir. Eğitimde görmediği koşullarda zorlanabilir. Bazı gerçek veri çalışmalarında iyi ayarlanmış klasik yöntemleri, örneğin IMM'i, geçemedi.
 
+## Eğitimle ilgili terimler
+
+Faz 3'ten itibaren öğrenilen filtreler eğitiliyor. Notlarda ve raporda geçen terimler:
+
+- **Eğitim, doğrulama ve test setleri:** Ağ, eğitim setindeki izlerle öğrenir. Doğrulama seti, ayarları seçmek ve eğitimi ne zaman durduracağımıza karar vermek için kullanılır; ağ bu izlerle öğrenmez, ama seçimlerimiz onlara bakarak yapılır. Test setleri en sonda bir kez kullanılır ve hiçbir seçime karışmaz.
+- **Parametre (ağırlık):** Ağın eğitimle ayarlanan sayıları. Bu projedeki GRU'larda 8 binden 217 bine kadar.
+- **Kayıp:** Eğitimin küçültmeye çalıştığı hata ölçüsü. Burada tahmin edilen konum ile gerçek konum arasındaki ortalama karesel hata (m²).
+- **Gradyan:** Kaybın her parametreye göre türevi. Parametre hangi yöne değişirse kaybın azalacağını söyler.
+- **Zamanda geri yayılım:** Gradyanın filtre zinciri boyunca geriye doğru hesaplanması. Bir adımdaki kazanç sonraki bütün adımların hatasını etkiler; bu yüzden hata izin sonundan başına doğru geri yayılır.
+- **Parti:** Parametrelerin bir kez güncellendiği iz grubu (burada 64 iz).
+- **Epok:** Eğitim setinin baştan sona bir kez geçilmesi.
+- **Öğrenme hızı:** Her güncellemede parametrelerin ne kadar değiştiği. Büyükse eğitim hızlı ama sıçramalı, küçükse yavaş ama düzgün ilerler.
+- **Erken durdurma:** Doğrulama hatası bir süre iyileşmeyince eğitimi bitirmek. Saklanan model, doğrulama hatasının en düşük olduğu epoğun modelidir.
+- **Ezberleme (aşırı uyum):** Ağın eğitimde gördüğü izlerde, görmediği izlerden belirgin biçimde daha iyi olması. Ağ genel kuralların yanında eğitim izlerine özgü ayrıntıları da (ör. o izlerin ölçüm gürültüsünü) öğrenmiş olur. Ölçüsü `docs/olcutler.md` içinde.
+- **Tohum:** Rastgele sayı üretecinin başlangıç değeri. Aynı tohum aynı başlangıç ağırlıklarını ve aynı iz sırasını verir. Bir sonucun şansa bağlı olup olmadığını görmek için aynı model farklı tohumlarla (burada üç) eğitilir.
+- **Ayar araması:** Ağ boyutu, katman sayısı ve öğrenme hızı gibi eğitimle öğrenilmeyen ayarların doğrulama setinde denenerek seçilmesi.
+
 ## Kısaca karşılaştırma
 
 | | Kalman filtresi | IMM | KalmanNet |

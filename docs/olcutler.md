@@ -96,6 +96,7 @@ Kovaryans hesaplayan yöntemlerde (Kalman filtresi, IMM) her adımda NEES = eᵀ
 
 - **Fark:** Doğrulama RMSE'si eksi eğitim RMSE'si. Eğitimden önce yalnızca iki setin birbirinden ne kadar farklı olduğunu gösterir.
 - **Ezberleme:** Farkın eğitim boyunca ne kadar büyüdüğü: eğitimden sonraki fark eksi eğitimden önceki fark. Ağın öğrendiklerinden yalnızca eğitim izlerinde işe yarayan kısmı ölçer.
+- **Nasıl okunur:** Görülmemiş izlerdeki iyileşme (doğrulama RMSE'sinin düşüşü) gerçek öğrenmedir; ezberleme onun üstüne yalnızca eğitim izlerinde görülen fazladan iyileşmedir. Bu pay tek başına zararlı değildir: Görülmemiş izlerde hata da düşüyorsa ağ hâlâ öğreniyordur. Zararlı olan, doğrulama hatasının yükselmeye başlamasıdır. Saklanan ağırlıklar doğrulama hatasının en düşük olduğu epoktan geldiği için bu durum seçilen modele girmez. Doğrulama seti 1.000 iz olduğundan küçük farklar şanstan da çıkabilir.
 - Ezberleme bir seçim ölçütü değildir; ayar ve epok seçimi yine doğrulama RMSE'siyle yapılır. Her eğitim kaydında raporlanır (`summary.md`, `metrics.json`, `results/LOG.md`). RQ3'te eğitim izi sayısıyla (1.000, 3.000, 10.000, 30.000) nasıl değiştiği de gösterilir.
 - Kod: `experiments/training.py` (`GeneralizationGap`). Sayılar değerlendirmeyle aynı yoldan çıkar; bunu bir test denetler.
 
