@@ -74,7 +74,7 @@ Araştırma soruları:
   - CV modunun gürültüsü ızgaranın alt ucunda (0,002 m/s²), ama orada sonuç değişmiyor. Seçim kuralı (en düşük doğrulama RMSE'si) korundu; gerçek veride (Faz 6) risk olarak not edildi.
   - Toparlanma eşiği bütün yöntemlerde ortak: 326,7 m. Bu, en iyi q'lu Kalman filtresinin Test-E'deki dönüş öncesi RMSE'sinin 1,5 katı.
   - Çalışma süresi yalnızca kaba bir gösterge; iki koşu arasında %35'e kadar değişti.
-  - Üst sınır referansı (gerçek dönüş hızını bilen filtre) yapılmadı; isteğe bağlıydı.
+  - Üst sınır referansı (gerçek dönüş hızını bilen filtre) yapılmadı; isteğe bağlıydı. 4 Aralık'ta Faz 5'e eklendi (karar 20, aşağıda).
 - **3 Aralık (Faz 3):** Ezberleme ölçülüyor. Ezberleme, bir ağın eğitim izlerinde görmediği izlerden ne kadar daha iyi olduğudur (tanım: `docs/olcutler.md`). Her eğitim kaydında raporlanır; seçim yine doğrulama RMSE'siyle yapılır.
 - **3 Aralık (Faz 3):** Eğitim verisi 10.000 izden 30.000 ize çıkarıldı (proje sahibinin kararı; öneriden sapma, `PLAN.md`). 10.000 izlik ayar aramasında ağ büyüdükçe hem doğrulama hatası düştü hem de ezberleme arttı. Bu kararın ayrıntıları:
   - Yeni set (`train_30k`) eski setin tohumunu kullanıyor. İlk 10.000 izi eski setin aynısı; veri kontrolü bunu bayt bayt denetliyor.
@@ -101,6 +101,7 @@ Araştırma soruları:
   - Faz 5: RQ3'e 60.000 iz eklenir (v2, `train_60k`; ilk 30.000 izi `train_30k`'nın aynısı). GRU ve transformer aynı veriyle, üçer tohumla eğitilir. Bir yöntemin 60.000 izlik modelleri doğrulamada daha iyiyse ana tablolarda onlar kullanılır.
   - Faz 6: Öğrenilen filtreler gerçek rotalarda belirgin kötüleşirse gerçek rotalarla ince ayar yapılır (eğitilmiş modeli az sayıda yeni veriyle biraz daha eğitmek). Eğitim, doğrulama ve test uçuşları farklı günlerden gelir. Klasik yöntemler de aynı gerçek veride yeniden ayarlanır. Yalnızca sentetik veriyle eğitilenler de tabloda kalır. "Belirgin"in eşiği gerçek veriye bakmadan önce yazılır.
   - İki adımda da karar doğrulama verisinde verilir; test setleri bir kez koşulur.
+- **4 Aralık:** Üst sınır referansı Faz 5'e eklendi (proje sahibinin kararı, karar 20; ayrıntılar `PLAN.md`, Faz 5). Dönüşlerin ne zaman başlayıp bittiğini ve dönüş hızını bilen bir Kalman filtresi. Gerçekte kullanılamaz; bu ölçümlerle ulaşılabilecek en düşük hatayı gösterir. Sebep: Hata sıfıra inemez (radar gürültüsü ve önceden bilinmeyen dönüşler); öğrenilen filtrelerin bu sınıra ne kadar yaklaştığı görülsün. Tablolarda yarışan yöntemlerden ayrı satırda; her yöntem için en iyi q'lu Kalman filtresiyle bu sınır arasındaki farkın kapanan payı da verilir.
 
 ## Ön simülasyon
 
