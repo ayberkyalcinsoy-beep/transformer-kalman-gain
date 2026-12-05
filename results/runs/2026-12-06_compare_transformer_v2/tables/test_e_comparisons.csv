@@ -1,0 +1,37 @@
+first,second,phase,rmse_difference_m,ci_low,ci_high,significant
+"Transformer, seed 1","KF, best q",overall,-72.65148738936387,-74.57883445934112,-70.65818312205349,True
+"Transformer, seed 1","KF, best q",before_turn,-94.76298039285126,-98.95357217737322,-90.60693285814754,True
+"Transformer, seed 1","KF, best q",in_turn,-48.77308368519374,-52.011419274601025,-45.66234258636899,True
+"Transformer, seed 1","KF, best q",after_turn,-78.09701199073575,-80.64973137720034,-75.48023238992579,True
+"Transformer, seed 2","KF, best q",overall,-73.59271269291952,-75.48854009558232,-71.6272338588825,True
+"Transformer, seed 2","KF, best q",before_turn,-96.15623469893508,-100.05906437001636,-92.4197755901248,True
+"Transformer, seed 2","KF, best q",in_turn,-50.229810194561395,-53.35975779088878,-47.15355510436805,True
+"Transformer, seed 2","KF, best q",after_turn,-78.34627429785382,-80.88061549993861,-75.68773655868043,True
+"Transformer, seed 3","KF, best q",overall,-72.10980236440835,-73.95523529787096,-70.2245434666367,True
+"Transformer, seed 3","KF, best q",before_turn,-94.56767121378184,-98.57800843843532,-90.7427310903478,True
+"Transformer, seed 3","KF, best q",in_turn,-48.840915300248554,-51.9086275521191,-45.87226386612954,True
+"Transformer, seed 3","KF, best q",after_turn,-76.79562266411438,-79.2910951887356,-74.26518761151496,True
+"Transformer, seed 1","IMM, CV + CT (7 modes)",overall,-15.199170425320887,-16.350495882152018,-13.941859921899209,True
+"Transformer, seed 1","IMM, CV + CT (7 modes)",before_turn,0.7864824812248941,-1.6722591349475238,3.12243041918596,False
+"Transformer, seed 1","IMM, CV + CT (7 modes)",in_turn,-19.65501378416863,-21.392826376148378,-17.913766064938557,True
+"Transformer, seed 1","IMM, CV + CT (7 modes)",after_turn,-20.72640775889593,-22.64827319155279,-18.581550492270196,True
+"Transformer, seed 2","IMM, CV + CT (7 modes)",overall,-16.14039572887654,-17.245726380555396,-14.979581324999799,True
+"Transformer, seed 2","IMM, CV + CT (7 modes)",before_turn,-0.6067718248589244,-2.6463185711168506,1.3529171752981597,False
+"Transformer, seed 2","IMM, CV + CT (7 modes)",in_turn,-21.111740293536286,-22.724435693147484,-19.436472230644824,True
+"Transformer, seed 2","IMM, CV + CT (7 modes)",after_turn,-20.975670066014004,-22.947881468361913,-18.823911312438412,True
+"Transformer, seed 3","IMM, CV + CT (7 modes)",overall,-14.657485400365374,-15.854587771002002,-13.393013473829171,True
+"Transformer, seed 3","IMM, CV + CT (7 modes)",before_turn,0.98179166029432,-1.2405273953800418,3.2161390605893274,False
+"Transformer, seed 3","IMM, CV + CT (7 modes)",in_turn,-19.722845399223445,-21.401954401493697,-17.894050428607585,True
+"Transformer, seed 3","IMM, CV + CT (7 modes)",after_turn,-19.425018432274555,-21.230533803301938,-17.473649050274105,True
+"Transformer, seed 1","GRU, seed 1",overall,3.406340560979544,2.3374170908889482,4.501917620382926,True
+"Transformer, seed 1","GRU, seed 1",before_turn,1.6978859243137947,-0.22477449640845748,3.522204444459902,False
+"Transformer, seed 1","GRU, seed 1",in_turn,2.206818311839214,0.8961384940136838,3.550194522679959,True
+"Transformer, seed 1","GRU, seed 1",after_turn,5.632119401890321,3.659730764885012,7.670624362561398,True
+"Transformer, seed 2","GRU, seed 2",overall,0.7013442697966354,-0.2992466235772895,1.7109809174332042,False
+"Transformer, seed 2","GRU, seed 2",before_turn,-1.4983972130625176,-3.2125894348929336,0.21564113614523706,False
+"Transformer, seed 2","GRU, seed 2",in_turn,-1.0679960850123393,-2.4954234918987197,0.3407858793017624,False
+"Transformer, seed 2","GRU, seed 2",after_turn,3.6292600899495255,1.7977247555512577,5.426291559425181,True
+"Transformer, seed 3","GRU, seed 3",overall,3.974723098485498,2.9094929452327563,4.998425849525034,True
+"Transformer, seed 3","GRU, seed 3",before_turn,1.4928222516777936,-0.3536694923984953,3.4601434234240713,False
+"Transformer, seed 3","GRU, seed 3",in_turn,1.8492294593278302,0.5619124478118351,3.119096561780964,True
+"Transformer, seed 3","GRU, seed 3",after_turn,7.5129231369400316,5.6222521979467786,9.532862259340419,True
