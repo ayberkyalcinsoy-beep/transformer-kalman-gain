@@ -36,6 +36,12 @@ from kalman_tracking.learned import (
     save_checkpoint,
 )
 from kalman_tracking.models import PositionMeasurement
+from kalman_tracking.visualization.gains import (
+    Line,
+    plot_attention,
+    plot_gain_by_turn_start,
+    plot_gain_parts,
+)
 
 DAY = date(2026, 12, 4)
 DT_S = 2.0
@@ -373,3 +379,45 @@ def test_only_learned_gains_can_be_analysed(workspace, tmp_path):
     with pytest.raises(ConfigError, match="no learned gain"):
         run_gain_analysis(_config(workspace, methods=methods, groups={}, figure={}, sweep=None),
                           workspace, tmp_path, DAY, log=False)
+
+
+def test_the_set_analysis_needs_a_method(workspace):
+    track_set, _ = Experiment.load(_config(workspace), workspace).load_set("test_e")
+    with pytest.raises(ConfigError, match="at least one method"):
+        analyse_set(track_set, {}, 60.0)
+
+
+def test_an_analysis_without_transformer_and_sweep(workspace, tmp_path):
+    """GRUs only, no sweep section and no log line: the gain figures and tables alone."""
+    methods = {name: spec for name, spec in _config(workspace)["methods"].items()
+               if name.startswith("GRU")}
+    config = _config(workspace, methods=methods, sweep=None)
+    run_dir, analysis = run_gain_analysis(config, workspace, tmp_path, DAY, log=False)
+    assert analysis.attention == {}
+    metrics = json.loads((run_dir / "metrics.json").read_text(encoding="utf-8"))
+    assert metrics["attention"] == {} and metrics["sweep"] is None
+    assert (run_dir / "figures" / "gain_over_time.png").stat().st_size > 0
+    for name in ("figures/attention.png", "figures/gain_by_turn_start.png",
+                 "tables/attention.csv", "tables/gain_by_turn_start.csv"):
+        assert not (run_dir / name).exists(), name
+    summary = (run_dir / "summary.md").read_text(encoding="utf-8")
+    assert "Mean age read" not in summary and "turn at" not in summary
+    assert not (tmp_path / "LOG.md").exists()
+
+
+def test_the_gain_figures_draw_without_their_options(tmp_path):
+    """No burn-in, no title, no K0 in a panel or in the sweep, and an odd number of panels."""
+    times = DT_S * np.arange(1, 31, dtype=float)
+    line = Line(np.linspace(0.5, 0.1, 30))
+    windows = {window: np.full(4, 0.25) for window in (BEFORE_TURN, IN_TURN, AFTER_TURN)}
+    paths = [
+        plot_gain_parts(times, {"a": {"m": line}, "b": {"m": line}, "c": {"m": line}},
+                        {"a": np.full(30, 0.4)}, (20.0, 40.0), tmp_path / "parts.png",
+                        {"m": "#257de0"}),
+        plot_attention(times, {"m": np.full((30, 4), 0.25)}, {"m": windows}, (20.0, 40.0),
+                       tmp_path / "attention.png"),
+        plot_gain_by_turn_start({"part": {"m": {40.0: (np.arange(5.0), np.ones(5))}}}, 2.0,
+                                tmp_path / "sweep.png"),
+    ]
+    for path in paths:
+        assert path.stat().st_size > 0, path

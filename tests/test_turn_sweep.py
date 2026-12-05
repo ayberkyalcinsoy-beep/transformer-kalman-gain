@@ -6,9 +6,12 @@ from datetime import date
 
 import numpy as np
 import pytest
+import torch
+import yaml
 
 from kalman_tracking.evaluation import IN_TURN
 from kalman_tracking.experiments.config import ConfigError
+from kalman_tracking.experiments.factory import build_learned_filter
 from kalman_tracking.experiments.turn_sweep import (
     PEAK,
     SpreadCriterion,
@@ -18,6 +21,8 @@ from kalman_tracking.experiments.turn_sweep import (
     spread_of,
     sweep_track_sets,
 )
+from kalman_tracking.learned import save_checkpoint
+from kalman_tracking.models import PositionMeasurement
 from kalman_tracking.visualization.evaluation import plot_turn_sweep
 
 DAY = date(2026, 12, 4)
@@ -92,6 +97,25 @@ def test_the_start_times_must_increase(starts):
     config = _config(sweep={"start_times_s": starts, "seed": 1, "runs": 10})
     with pytest.raises(ConfigError, match="increasing"):
         SweepSettings.from_config(config)
+
+
+@pytest.mark.parametrize(
+    "changes, message",
+    [
+        ({"sweep": {"start_times_s": [40], "seed": 1, "runs": 0}}, "runs must be at least 1"),
+        ({"criterion": {"max_spread": -0.01, "methods": ["KF, best q"]}}, "max_spread of 0"),
+        ({"criterion": {"max_spread": 0.05, "methods": []}}, "max_spread of 0"),
+    ],
+)
+def test_the_sweep_settings_are_checked(changes, message):
+    with pytest.raises(ConfigError, match=message):
+        SweepSettings.from_config(_config(**changes))
+
+
+def test_the_scenario_is_a_set_of_the_datasets_config(datasets_v2_config):
+    sweep = SweepSettings(start_times_s=(40.0,), seed=1, runs=1)
+    with pytest.raises(ConfigError, match="no set 'test_z'"):
+        sweep_track_sets(datasets_v2_config, "test_z", sweep)
 
 
 def test_the_criterion_and_the_figure_name_methods_of_the_sweep():
@@ -185,6 +209,42 @@ def test_the_sweep_repeats_the_record_of_phase_3(repo_root, tmp_path):
     assert "is at most +5 %: met." in summary
     log = (tmp_path / "LOG.md").read_text(encoding="utf-8")
     assert "criterion (at most +5 %): met" in log
+
+
+@pytest.mark.parametrize("log", [False, True])
+def test_a_sweep_without_criterion_reports_the_spreads(repo_root, tmp_path, log):
+    """As configs/sweep_transformer_v2.yaml: a learned gain and no criterion; here also no
+    figure settings."""
+    spec = {
+        "base": {"type": "constant_velocity", "accel_std_mps2": 11.6},
+        "features": {"position_scale_m": 250.0, "velocity_scale_mps": 125.0},
+        "network": {"type": "gru", "hidden_size": 8},
+    }
+    checkpoint = tmp_path / "checkpoints" / "gru" / "model.pt"
+    torch.manual_seed(0)
+    save_checkpoint(checkpoint, build_learned_filter(spec, 2.0, PositionMeasurement(250.0)), spec,
+                    {"seed": 0})
+    methods = {"KF, best q": KF_BEST_Q, "GRU": {"type": "learned_gain",
+                                                "checkpoint": str(checkpoint)}}
+    config = _config(sweep={"start_times_s": [40, 140], "seed": 4242, "runs": 3},
+                     criterion=None, figure=None, methods=methods)
+    run_dir, sweep = run_turn_sweep(config, repo_root, tmp_path, DAY, log=log)
+    assert set(sweep.spreads) == {"KF, best q", "GRU"} and sweep.verdicts == {}
+    metrics = json.loads((run_dir / "metrics.json").read_text(encoding="utf-8"))
+    assert metrics["criterion"] is None
+    assert set(metrics["spreads"]) == {"KF, best q", "GRU"}
+    record = yaml.safe_load((run_dir / "config.yaml").read_text(encoding="utf-8"))
+    assert len(record["data"]["checkpoints"]) == 1  # the model, by its path
+    summary = (run_dir / "summary.md").read_text(encoding="utf-8")
+    assert "| Method | Best (m) | at (s) | Worst (m) | at (s) | Spread |\n" in summary
+    assert "Criterion:" not in summary
+    assert (run_dir / "figures" / "turn_sweep.png").stat().st_size > 0
+    if log:
+        line = (tmp_path / "LOG.md").read_text(encoding="utf-8")
+        assert "spread of the RMSE in the turn over the start times: KF, best q +" in line
+        assert "criterion" not in line
+    else:
+        assert not (tmp_path / "LOG.md").exists()
 
 
 def test_the_sweep_figure_is_drawn(tmp_path):

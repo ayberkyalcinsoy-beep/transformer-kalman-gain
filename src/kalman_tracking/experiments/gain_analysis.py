@@ -538,9 +538,11 @@ def run_gain_analysis(
         swept = analyse_sweep(experiment.datasets_config, sweep, methods, settings)
 
     run_dir = new_run_directory(results_dir / "runs", experiment.name, day)
-    data: dict[str, Any] = {"version": experiment.layout.version, "sets": {track_set.name: record}}
-    if checkpoints:
-        data["checkpoints"] = checkpoints
+    data: dict[str, Any] = {  # only learned gains are analysed, so every method has a model
+        "version": experiment.layout.version,
+        "sets": {track_set.name: record},
+        "checkpoints": checkpoints,
+    }
     write_yaml(
         run_dir / "config.yaml",
         {
