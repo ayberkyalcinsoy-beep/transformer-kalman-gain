@@ -2,10 +2,11 @@
 # tuned on v2 and the GRU gain of v2, on the validation set and Test-E (PLAN.md, Faz 4,
 # "Bitti ölçütü"). Test sets A-D are scored only in Phase 5.
 # Run with: python scripts/evaluate.py --config configs/compare_transformer_v2.yaml
-# The classical methods and the GRU models are those of configs/compare_gru_v2.yaml;
-# tests/test_experiment_configs.py checks that they are the same. The transformer models are
-# trained with configs/train_transformer_v2.yaml; the date in their paths is the day of the
-# training.
+# The classical methods and the GRU models are those of configs/compare_gru_v2.yaml but "KF,
+# fixed gain K0": a figure colours at most 8 methods, and K0 scores the same on these sets in
+# results/runs/2026-12-04_compare_gru_v2. tests/test_experiment_configs.py checks that they are
+# the same. The transformer models are trained with configs/train_transformer_v2.yaml; the
+# date in their paths is the day of the training.
 
 name: compare_transformer_v2
 description: "Phase 4: transformer gain trained on data v2 (3 seeds) against the GRU gain and the classical filters"
@@ -16,9 +17,6 @@ sets: [validation, test_e]
 methods:   # figures colour the methods in this order
   "KF, best q":                    # K0 is its settled gain
     type: kalman
-    motion: {type: constant_velocity, accel_std_mps2: 11.6}
-  "KF, fixed gain K0":             # the learned filters before training (dK = 0)
-    type: fixed_gain_kalman
     motion: {type: constant_velocity, accel_std_mps2: 11.6}
   "IMM, CV + CT (7 modes)":        # tuned on validation of v2
     type: imm
@@ -89,4 +87,3 @@ comparisons:
   - ["Transformer, seed 1", "GRU, seed 1"]                # the other learned gain (RQ1)
   - ["Transformer, seed 2", "GRU, seed 2"]
   - ["Transformer, seed 3", "GRU, seed 3"]
-  - ["Transformer, seed 1", "KF, fixed gain K0"]          # what the training adds to K0

@@ -17,6 +17,7 @@ from kalman_tracking.experiments.factory import (
 from kalman_tracking.experiments.search import search_configs
 from kalman_tracking.experiments.tuning import grid_values, imm_grid, start_params
 from kalman_tracking.learned import parameter_count
+from kalman_tracking.visualization.style import CATEGORICAL
 
 
 @pytest.fixture(scope="module")
@@ -225,18 +226,21 @@ TRANSFORMERS = [f"Transformer, seed {seed}" for seed in (1, 2, 3)]
 
 def test_the_transformer_comparison_adds_its_seeds_to_the_gru_comparison(repo_root):
     """PLAN.md, Faz 4, "Bitti ölçütü": the sets, classical methods and GRU models of
-    configs/compare_gru_v2.yaml and the seeds of configs/train_transformer_v2.yaml; every
-    seed is paired with "KF, best q", the IMM and the GRU of the same seed."""
+    configs/compare_gru_v2.yaml but K0 (a figure colours at most 8 methods; K0 is scored there)
+    and the seeds of configs/train_transformer_v2.yaml; every seed is paired with "KF, best
+    q", the IMM and the GRU of the same seed."""
     compare = load_yaml(repo_root / "configs" / "compare_transformer_v2.yaml")
     gru = load_yaml(repo_root / "configs" / "compare_gru_v2.yaml")
     training = load_yaml(repo_root / "configs" / "train_transformer_v2.yaml")
     assert compare["datasets"] == gru["datasets"] == training["datasets"]
     assert compare["sets"] == gru["sets"]
     methods = compare["methods"]
-    assert list(methods) == list(gru["methods"]) + TRANSFORMERS
-    for name, spec in gru["methods"].items():
-        assert methods[name] == spec, name
-    assert methods["KF, fixed gain K0"]["motion"] == training["model"]["base"]
+    shared = [name for name in gru["methods"] if name != "KF, fixed gain K0"]
+    assert list(methods) == shared + TRANSFORMERS
+    assert len(methods) <= len(CATEGORICAL)
+    for name in shared:
+        assert methods[name] == gru["methods"][name], name
+    assert gru["methods"]["KF, fixed gain K0"]["motion"] == training["model"]["base"]
     for seed, name in enumerate(TRANSFORMERS, 1):
         pattern = rf"checkpoints/\d{{4}}-\d{{2}}-\d{{2}}_{training['name']}_seed{seed}/model\.pt"
         assert methods[name]["type"] == "learned_gain"
