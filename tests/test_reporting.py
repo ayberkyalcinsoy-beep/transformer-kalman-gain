@@ -21,8 +21,10 @@ from kalman_tracking.visualization import evaluation as evaluation_figures
 from kalman_tracking.visualization.evaluation import (
     method_colors,
     plot_aligned_curves,
+    plot_condition,
     plot_q_search,
     plot_step_rmse,
+    plot_turn_rate,
     zoom_limit,
 )
 from kalman_tracking.visualization.style import CATEGORICAL
@@ -149,4 +151,29 @@ def test_figures_need_the_right_kind_of_set(tmp_path):
 def test_q_search_figure_with_the_overall_rmse_only(tmp_path):
     path = plot_q_search([0.5, 1.0, 2.0, 4.0], {"overall": [900.0, 400.0, 250.0, 300.0]}, 2.0,
                          tmp_path / "q.png")
+    assert imread(path).shape[0] > 0
+
+
+def test_turn_rate_figure_shades_the_rates_beyond_training(tmp_path, monkeypatch):
+    spans = []
+    original = evaluation_figures.Axes.axvspan
+    monkeypatch.setattr(evaluation_figures.Axes, "axvspan",
+                        lambda ax, *args, **kwargs: spans.append(args) or original(ax, *args,
+                                                                                   **kwargs))
+    colors = method_colors(["A", "B (3 seeds)"])
+    seen = {"A": {"1-3": (200.0, 200.0, 200.0), "3-5": (250.0, 250.0, 250.0)},
+            "B (3 seeds)": {"1-3": (180.0, 170.0, 190.0), "3-5": (230.0, 220.0, 240.0)}}
+    unseen = {"A": {"5-8": (400.0, 400.0, 400.0)}, "B (3 seeds)": {"5-8": (380.0, 350.0, 420.0)}}
+    path = plot_turn_rate({"test_a": seen, "test_b": unseen}, tmp_path / "rate.png", colors, 5.0)
+    assert imread(path).shape[0] > 0
+    assert spans and spans[-1][0] == 5.0 and spans[-1][1] > 6.5  # up to the right end
+    spans.clear()
+    plot_turn_rate({"test_a": seen}, tmp_path / "seen.png", colors, 5.0)
+    assert not spans  # the axis ends before 5 deg/s: nothing to shade
+    path = plot_condition(
+        {"test_c_sigma125": 125.0, "test_a": 250.0},
+        {"Overall": {"A": {"test_a": (200.0, 200.0, 200.0), "test_c_sigma125": (150.0, 150.0,
+                                                                                150.0)}}},
+        "Measurement noise (m)", tmp_path / "noise.png", colors,
+    )
     assert imread(path).shape[0] > 0

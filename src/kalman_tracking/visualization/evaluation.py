@@ -33,6 +33,8 @@ from kalman_tracking.visualization.style import (
 )
 
 _DASHED = (0, (3, 2))
+_BAND_ALPHA = 0.18
+Bands = Mapping[str, Mapping[str, tuple[np.ndarray, np.ndarray]]]
 
 
 def method_colors(methods: Sequence[str]) -> dict[str, str]:
@@ -66,11 +68,15 @@ def _legend_below(figure: Figure, ax: Axes) -> None:
     figure.legend(handles, labels, loc="outside lower center", ncols=3)
 
 
-def plot_step_rmse(result: SetResult, path: str | Path, colors: Mapping[str, str]) -> Path:
+def plot_step_rmse(
+    result: SetResult, path: str | Path, colors: Mapping[str, str], bands: Bands | None = None
+) -> Path:
     """Step RMSE of every method on the fixed scenario, with the turn and the threshold.
 
     When one method's error is far above the others, a second panel zooms in on the rest.
+    `bands` shades, by method, the band under the key "step" (e.g. the seeds of a group).
     """
+    bands = bands or {}
     if result.kind != FIXED_SCENARIO or result.times is None:
         raise ValueError(f"set '{result.name}' is not a fixed scenario")
     details = result.details
@@ -86,6 +92,10 @@ def plot_step_rmse(result: SetResult, path: str | Path, colors: Mapping[str, str
             ax.axvspan(details["turn_start_s"], details["turn_end_s"], color=SHADE, linewidth=0)
             ax.axvline(details["burn_in_s"], color=INK_SECONDARY, linewidth=0.8, linestyle=":")
             for name, curve in result.step_rmse.items():
+                if "step" in bands.get(name, {}):
+                    low, high = bands[name]["step"]
+                    ax.fill_between(times, low, high, color=colors[name], alpha=_BAND_ALPHA,
+                                    linewidth=0)
                 ax.plot(times, curve, color=colors[name], linewidth=1.5, label=name)
             ax.axhline(threshold, color=INK, linewidth=0.9, linestyle=_DASHED)
             top = ax.get_ylim()[1] if row == 0 else zoom
@@ -108,11 +118,15 @@ def plot_step_rmse(result: SetResult, path: str | Path, colors: Mapping[str, str
         return save(figure, path)
 
 
-def plot_aligned_curves(result: SetResult, path: str | Path, colors: Mapping[str, str]) -> Path:
+def plot_aligned_curves(
+    result: SetResult, path: str | Path, colors: Mapping[str, str], bands: Bands | None = None
+) -> Path:
     """RMSE around the first and the last step of the turns of a random set.
 
     When one method's error is far above the others, a second row zooms in on the rest.
+    `bands` shades, by method and anchor, a band (e.g. the seeds of a group).
     """
+    bands = bands or {}
     if result.kind != RANDOM:
         raise ValueError(f"set '{result.name}' is not a random set")
     panels = (
@@ -133,6 +147,10 @@ def plot_aligned_curves(result: SetResult, path: str | Path, colors: Mapping[str
                 ax.axvline(0.0, color=INK_SECONDARY, linewidth=0.8, linestyle=":")
                 for name, curves in result.aligned.items():
                     curve = curves[anchor]
+                    if anchor in bands.get(name, {}):
+                        low, high = bands[name][anchor]
+                        ax.fill_between(curve.offsets * result.dt_s, low, high,
+                                        color=colors[name], alpha=_BAND_ALPHA, linewidth=0)
                     ax.plot(curve.offsets * result.dt_s, curve.rmse, color=colors[name],
                             linewidth=1.5, label=name)
                 if row == 0:
@@ -147,6 +165,93 @@ def plot_aligned_curves(result: SetResult, path: str | Path, colors: Mapping[str
         _legend_below(figure, axes[-1, 0])
         figure.suptitle(f"{result.name}: error around the turns", x=0.01, ha="left",
                         fontsize=9.0, color=INK)
+        return save(figure, path)
+
+
+Spreads = Mapping[str, Mapping[str, tuple[float, float, float]]]
+
+
+def plot_turn_rate(
+    by_set: Mapping[str, Spreads],
+    path: str | Path,
+    colors: Mapping[str, str],
+    unseen_from_dps: float | None = None,
+) -> Path:
+    """Turn RMSE against the turn rate, the sets side by side on one axis (RQ2).
+
+    Args:
+        by_set: by set, by method or group, by bin label "low-high" (deg/s): the RMSE as
+            (mean, smallest, largest); a single method has the same three values.
+        unseen_from_dps: shades the rates from here on, e.g. those not seen in training.
+    """
+    with rc_context(STYLE):
+        figure = Figure(figsize=(7.2, 4.0), layout="constrained")
+        ax = figure.subplots()
+        labelled: set[str] = set()
+        for number, spreads in enumerate(by_set.values()):
+            for name, bins in spreads.items():
+                centres = [sum(float(edge) for edge in label.split("-")) / 2 for label in bins]
+                mean, low, high = (np.array(values) for values in zip(*bins.values(), strict=True))
+                if np.any(high > low):
+                    ax.fill_between(centres, low, high, color=colors[name], alpha=_BAND_ALPHA,
+                                    linewidth=0)
+                ax.plot(centres, mean, color=colors[name], linewidth=1.5, marker="o",
+                        markersize=3.5, linestyle="-" if number == 0 else _DASHED,
+                        label=None if name in labelled else name)
+                labelled.add(name)
+        ax.set_ylim(0.0, None)
+        left, right = ax.get_xlim()
+        if unseen_from_dps is not None and right > unseen_from_dps:
+            ax.axvspan(unseen_from_dps, right, color=SHADE, linewidth=0, zorder=0)
+            ax.text(unseen_from_dps, ax.get_ylim()[1], " not in training", color=INK_SECONDARY,
+                    va="top", fontsize=7.5)
+            ax.set_xlim(left, right)
+        ax.set_xlabel("Turn rate (deg/s); " + ", then ".join(
+            f"{name} ({'solid' if number == 0 else 'dashed'})"
+            for number, name in enumerate(by_set)))
+        ax.set_ylabel("RMSE of the turn steps (m)")
+        ax.set_title("Error in the turns by turn rate", loc="left")
+        tidy(ax)
+        _legend_below(figure, ax)
+        return save(figure, path)
+
+
+def plot_condition(
+    values: Mapping[str, float],
+    panels: Mapping[str, Spreads],
+    label: str,
+    path: str | Path,
+    colors: Mapping[str, str],
+) -> Path:
+    """RMSE against a condition of the sets, e.g. the measurement noise (RQ2).
+
+    Args:
+        values: by set, the value of the condition (the x axis).
+        panels: by panel title, by method or group, by set: the RMSE as (mean, smallest,
+            largest).
+        label: the axis label of the condition.
+    """
+    sets = sorted(values, key=lambda name: values[name])
+    x = [values[name] for name in sets]
+    with rc_context(STYLE):
+        figure = Figure(figsize=(3.7 * len(panels), 3.6), layout="constrained")
+        axes = np.atleast_1d(figure.subplots(1, len(panels), sharex=True))
+        for ax, (title, spreads) in zip(axes, panels.items(), strict=True):
+            for name, by_set in spreads.items():
+                mean, low, high = (np.array(v) for v in zip(*(by_set[s] for s in sets),
+                                                            strict=True))
+                if np.any(high > low):
+                    ax.fill_between(x, low, high, color=colors[name], alpha=_BAND_ALPHA,
+                                    linewidth=0)
+                ax.plot(x, mean, color=colors[name], linewidth=1.5, marker="o", markersize=3.5,
+                        label=name)
+            ax.set_xticks(x, [f"{value:g}\n{name}" for value, name in zip(x, sets, strict=True)])
+            ax.set_ylim(0.0, None)
+            ax.set_title(title, loc="left")
+            ax.set_xlabel(label)
+            ax.set_ylabel("RMSE (m)")
+            tidy(ax)
+        _legend_below(figure, axes[0])
         return save(figure, path)
 
 

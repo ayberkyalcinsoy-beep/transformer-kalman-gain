@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 import yaml
 
-from kalman_tracking.datasets import simulate_track_set
+from kalman_tracking.datasets import PHASE_NAMES, simulate_track_set
 from kalman_tracking.evaluation import (
     AFTER_TURN,
     BEFORE_TURN,
@@ -434,3 +434,115 @@ def test_the_upper_bound_knows_the_noise_of_its_set(workspace):
     with pytest.raises(ConfigError, match="does not record its radar"):
         build_trackers(methods, settings.filter_measurement_model, settings.initialization, 2.0,
                        unrecorded)
+
+
+def test_verdicts_gap_and_turn_rates(workspace):
+    config = _experiment(
+        workspace,
+        sets=["validation", "test_a", "test_d", "test_e"],
+        methods={"KF, low q": _kalman(0.5), "KF, high q": _kalman(6.0), "IMM": IMM,
+                 "Upper bound": UPPER_BOUND},
+        groups={"KF (two q)": ["KF, low q", "KF, high q"]},
+        comparisons=[["IMM", "KF, high q"]],
+        verdicts={"IMM vs KF": [["IMM", "KF, high q"], ["IMM", "KF, low q"]],
+                  "IMM vs the bound": [["IMM", "Upper bound"]],
+                  "IMM vs KF, high q": [["IMM", "KF, high q"]]},  # a pair is compared once
+        gap_closed={"baseline": "KF, high q", "bound": "Upper bound"},
+        figures={"hidden": ["KF, low q"], "turn_rate_sets": ["validation", "test_a"],
+                 "conditions": {"Sampling interval T (s)": {"validation": 2, "test_d": 4}}},
+    )
+    run_dir, results = run_evaluation(config, workspace, workspace / "verdicts", DAY,
+                                      final=True, log=False)
+    for result in results:
+        # The verdict pairs are compared too, once each.
+        pairs = {(c.first, c.second) for c in result.comparisons}
+        assert pairs == {("IMM", "KF, high q"), ("IMM", "KF, low q"), ("IMM", "Upper bound")}
+        assert len(result.comparisons) == 3 * len(result.phases)
+        found = {(c.first, c.second, c.phase): c.difference for c in result.comparisons}
+        for phase in result.phases:
+            verdict = result.verdicts["IMM vs KF"][phase]
+            both = [found[("IMM", second, phase)] for second in ("KF, high q", "KF, low q")]
+            expected = ("better" if all(d.high < 0 for d in both)
+                        else "worse" if all(d.low > 0 for d in both) else "indistinguishable")
+            assert verdict.outcome == expected
+            assert verdict.mean_difference_m == pytest.approx(np.mean([d.value for d in both]))
+            seconds = np.mean([result.scores[n].rmse[phase].value
+                               for n in ("KF, high q", "KF, low q")])
+            assert verdict.mean_difference_percent == pytest.approx(
+                100 * verdict.mean_difference_m / seconds)
+            # Knowing every turn, the bound is better than the IMM everywhere.
+            assert result.verdicts["IMM vs the bound"][phase].outcome == "worse"
+            gap = result.gap_closed
+            assert gap["KF, high q"][phase] == 0.0 and gap["Upper bound"][phase] == 1.0
+            base = result.scores["KF, high q"].rmse[phase].value
+            bound = result.scores["Upper bound"].rmse[phase].value
+            group = result.groups["KF (two q)"].rmse[phase].value
+            assert gap["KF (two q)"][phase] == pytest.approx((base - group) / (base - bound))
+    validation = results[0]
+    # Every turn step after the burn-in falls in one bin of turn rates.
+    track_set, _ = Experiment.load(config, workspace).load_set("validation")
+    scored = track_set.times > 20.0
+    code = next(code for code, name in PHASE_NAMES.items() if name == "turn")
+    turn = (track_set.phases == code) & scored
+    bins = validation.details["turn_rate_bins_steps"]
+    assert sum(bins.values()) == np.count_nonzero(turn)
+    assert list(bins) == ["1-2", "2-3", "3-4", "4-5", "5-6", "6-7", "7-8"]
+    assert bins["5-6"] == bins["6-7"] == bins["7-8"] == 0
+    rates = np.abs(track_set.turn_rates_dps)
+    tracker = build_trackers({"IMM": IMM}, Experiment.load(config, workspace).settings
+                             .filter_measurement_model, {"type": "two_point"}, 2.0)["IMM"]
+    squared = squared_position_error(tracker.track(track_set.measurements), track_set.states)
+    in_bin = turn & (rates >= 2.0) & (rates < 3.0)
+    by_rate = validation.scores["IMM"].rmse_by_turn_rate
+    assert set(by_rate) == {"1-2", "2-3", "3-4", "4-5"}
+    assert by_rate["2-3"].value == pytest.approx(math.sqrt(squared[in_bin].mean()), rel=1e-12)
+    assert results[-1].scores["IMM"].rmse_by_turn_rate is None  # Test-E has no bins
+    # Tables, summary and figures.
+    summary = (run_dir / "summary.md").read_text(encoding="utf-8")
+    assert "Verdicts" in summary and "Gap closed" in summary and "by the turn rate" in summary
+    metrics = json.loads((run_dir / "metrics.json").read_text(encoding="utf-8"))
+    assert metrics["sets"]["validation"]["verdicts"]["IMM vs KF"]["overall"]["pairs"] == [
+        ["IMM", "KF, high q"], ["IMM", "KF, low q"]]
+    assert metrics["sets"]["validation"]["methods"]["IMM"]["rmse_by_turn_rate_m"]["2-3"][
+        "value"] == pytest.approx(by_rate["2-3"].value)
+    for name in ("validation_verdicts.csv", "validation_gap_closed.csv"):
+        assert (run_dir / "tables" / name).exists()
+    for name in ("turn_rate_rmse.png", "condition_1_rmse.png", "validation_aligned_rmse.png",
+                 "test_e_step_rmse.png"):
+        assert (run_dir / "figures" / name).exists()
+
+
+def test_figures_and_verdicts_are_checked(workspace):
+    bad = [
+        ({"verdicts": {"V": []}}, "needs at least one pair"),
+        ({"verdicts": {"V": [["IMM"]]}}, "a pair names two methods"),
+        ({"verdicts": {"V": [["IMM", "GRU"]]}}, "unknown method"),
+        ({"gap_closed": {"baseline": "IMM", "bound": "GRU"}}, "gap_closed names unknown"),
+        ({"gap_closed": {"baseline": "IMM"}}, "bound"),
+        ({"figures": {"hidden": ["GRU"]}}, "hidden names unknown"),
+        ({"figures": {"turn_rate_sets": ["test_b"]}}, "the run does not score: test_b"),
+        ({"figures": {"conditions": {"T": {"test_d": 4}}}}, "does not score: test_d"),
+    ]
+    for changes, message in bad:
+        with pytest.raises(ConfigError, match=message):
+            run_evaluation(_experiment(workspace, **changes), workspace, workspace / "y", DAY)
+    assert not (workspace / "y").exists()
+    for edges in ([1.0], [2.0, 1.0], [1.0, 1.0]):
+        evaluation = load_yaml(workspace / "evaluation.yaml")
+        evaluation["turn_rate_bins_dps"] = edges
+        with pytest.raises(ConfigError, match="two or more increasing edges"):
+            EvaluationSettings.from_config(evaluation)
+
+
+def test_without_bins_there_are_no_turn_rates(workspace):
+    experiment = Experiment.load(_experiment(workspace), workspace)
+    evaluation = load_yaml(workspace / "evaluation.yaml")
+    del evaluation["turn_rate_bins_dps"]
+    settings = EvaluationSettings.from_config(evaluation)
+    assert settings.turn_rate_bins_dps == ()
+    track_set, _ = experiment.load_set("validation")
+    trackers = build_trackers({"KF": _kalman(6.0)}, settings.filter_measurement_model,
+                              settings.initialization, 2.0)
+    result = score_random_set(track_set, trackers, settings)
+    assert result.scores["KF"].rmse_by_turn_rate is None
+    assert "turn_rate_bins_steps" not in result.details

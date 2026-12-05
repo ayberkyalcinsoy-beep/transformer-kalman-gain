@@ -20,11 +20,21 @@ from kalman_tracking.experiments.evaluate import (
     check_groups,
     sampling_interval,
     score_fixed_scenario,
+    score_gap_closed,
     score_groups,
     score_random_set,
+    score_verdicts,
+    verdict_pairs,
 )
 from kalman_tracking.experiments.factory import build_trackers
 from kalman_tracking.experiments.reporting import result_dict, summary_markdown, write_set_tables
+from kalman_tracking.experiments.views import (
+    FigurePlan,
+    figure_view,
+    series_names,
+    spread_of,
+    turn_rate_spreads,
+)
 from kalman_tracking.experiments.runs import (
     append_log,
     commit_note,
@@ -35,7 +45,9 @@ from kalman_tracking.experiments.runs import (
 from kalman_tracking.visualization.evaluation import (
     method_colors,
     plot_aligned_curves,
+    plot_condition,
     plot_step_rmse,
+    plot_turn_rate,
 )
 
 
@@ -135,6 +147,39 @@ def _log_result(results: Sequence[SetResult]) -> str:
     return "; ".join(parts)
 
 
+def plot_across_sets(
+    results: Sequence[SetResult],
+    groups: Mapping[str, Sequence[str]],
+    plan: FigurePlan,
+    colors: Mapping[str, str],
+    directory: Path,
+) -> list[Path]:
+    """The figures that put several sets side by side (RQ2): the turn RMSE by turn rate and
+    the RMSE against a condition of the sets. The `hidden` methods are left out."""
+    by_name = {result.name: result for result in results}
+    shown = [name for name in colors if name not in plan.hidden]
+    written = []
+    if plan.turn_rate_sets:
+        by_set = {
+            name: {series: turn_rate_spreads(by_name[name], series, groups) for series in shown}
+            for name in plan.turn_rate_sets
+        }
+        # The first set is the training distribution: the rates beyond its bins are unseen.
+        first = by_name[plan.turn_rate_sets[0]].details.get("turn_rate_bins_steps", {})
+        edges = [float(label.split("-")[1]) for label, steps in first.items() if steps > 0]
+        unseen = max(edges) if edges and len(plan.turn_rate_sets) > 1 else None
+        written.append(plot_turn_rate(by_set, directory / "turn_rate_rmse.png", colors, unseen))
+    for number, (label, values) in enumerate(plan.conditions.items(), start=1):
+        panels = {
+            title: {series: {name: spread_of(by_name[name], series, phase) for name in values}
+                    for series in shown}
+            for title, phase in (("Overall", OVERALL), ("In the turns", "turn"))
+        }
+        written.append(plot_condition(values, panels, label,
+                                      directory / f"condition_{number}_rmse.png", colors))
+    return written
+
+
 def run_evaluation(
     config: Mapping[str, Any],
     root: str | Path,
@@ -154,10 +199,20 @@ def run_evaluation(
     experiment = Experiment.load(config, root)
     settings = experiment.settings
     methods, checkpoints = resolve_checkpoints(require(config, "methods"), root)
-    pairs = config.get("comparisons") or []
+    verdicts = config.get("verdicts") or {}
+    pairs = [tuple(pair) for pair in config.get("comparisons") or []]
+    pairs += [pair for pair in verdict_pairs(verdicts) if pair not in pairs]
     groups = config.get("groups") or {}
     check_groups(groups, list(methods))
+    gap = config.get("gap_closed")
+    if gap is not None:
+        gap = tuple(str(require(gap, key, "gap_closed")) for key in ("baseline", "bound"))
+        unknown = [name for name in gap if name not in methods]
+        if unknown:
+            raise ConfigError(f"gap_closed names unknown method(s): {', '.join(unknown)}")
     names = experiment.check_sets(require(config, "sets"), final)
+    plan = FigurePlan.from_config(config.get("figures"), list(methods), names)
+    colors = method_colors(series_names(list(methods), groups))
 
     results, data = [], {}
     for name in names:
@@ -177,6 +232,9 @@ def run_evaluation(
         else:
             results.append(score_random_set(track_set, trackers, settings, pairs))
         score_groups(results[-1], groups)
+        score_verdicts(results[-1], verdicts)
+        if gap is not None:
+            score_gap_closed(results[-1], *gap)
 
     run_dir = new_run_directory(results_dir / "runs", experiment.name, day)
     inputs: dict[str, Any] = {"version": experiment.layout.version, "sets": data}
@@ -194,15 +252,17 @@ def run_evaluation(
         run_dir / "metrics.json",
         {"provenance": origin, "sets": {result.name: result_dict(result) for result in results}},
     )
-    colors = method_colors(list(methods))
     for result in results:
         write_set_tables(result, run_dir / "tables")
-        if result.step_rmse:
-            plot_step_rmse(result, run_dir / "figures" / f"{result.name}_step_rmse.png", colors)
-        if result.aligned:
+        shown, bands = figure_view(result, groups, plan.hidden)
+        if shown.step_rmse:
+            plot_step_rmse(shown, run_dir / "figures" / f"{result.name}_step_rmse.png", colors,
+                           bands)
+        if shown.aligned:
             plot_aligned_curves(
-                result, run_dir / "figures" / f"{result.name}_aligned_rmse.png", colors
+                shown, run_dir / "figures" / f"{result.name}_aligned_rmse.png", colors, bands
             )
+    plot_across_sets(results, groups, plan, colors, run_dir / "figures")
     notes = {
         "Config": str(config.get("description", experiment.name)),
         "Git commit": commit_note(origin),
