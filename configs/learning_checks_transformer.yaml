@@ -17,6 +17,9 @@ training_changes:
   datasets: configs/datasets.yaml
   train_set: train
   train_tracks: 10000
+  model:                    # the checks ran on 4 Dec (results/runs/2026-12-04_learning_checks_
+    network: {window: 16}   # transformer) with L = 16, before the search chose L = 32. They
+                            # keep that setting, so the same command redoes the record
 seed: 1
 
 checks:
