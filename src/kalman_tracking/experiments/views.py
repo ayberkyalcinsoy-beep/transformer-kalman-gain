@@ -33,11 +33,14 @@ class FigurePlan:
         turn_rate_sets: sets whose turn RMSE by turn rate share one figure (RQ2).
         conditions: by axis label, the sets of a figure of the RMSE against a condition and
             the value of the condition in each, e.g. the measurement noise (RQ2).
+        methods: whether the figures that draw every method are made; a run with more
+            methods and groups than a figure has colours (e.g. RQ3) turns them off.
     """
 
     hidden: tuple[str, ...] = ()
     turn_rate_sets: tuple[str, ...] = ()
     conditions: Mapping[str, Mapping[str, float]] = dataclasses.field(default_factory=dict)
+    methods: bool = True
 
     @classmethod
     def from_config(cls, config: Mapping[str, Any] | None, methods: Sequence[str],
@@ -50,7 +53,11 @@ class FigurePlan:
                 str(label): {str(name): float(value) for name, value in values.items()}
                 for label, values in (config.get("conditions") or {}).items()
             },
+            methods=bool(config.get("methods", True)),
         )
+        if not plan.methods and (plan.turn_rate_sets or plan.conditions):
+            raise ConfigError("figures: turn_rate_sets and conditions draw every method; "
+                              "they need methods: true")
         unknown = [name for name in plan.hidden if name not in methods]
         if unknown:
             raise ConfigError(f"figures: hidden names unknown method(s): {', '.join(unknown)}")

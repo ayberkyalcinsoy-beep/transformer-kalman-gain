@@ -12,6 +12,15 @@ from typing import Any
 from kalman_tracking.datasets import TrackSet, load_track_set
 from kalman_tracking.datasets.manifest import read_manifest, sha256_of_file
 from kalman_tracking.experiments.config import ConfigError, load_yaml, require
+from kalman_tracking.experiments.data_need import (
+    DataNeedPlan,
+    data_need_markdown,
+    data_need_rows,
+    fewest_tracks,
+    memorization_panel,
+    rmse_panels,
+    training_records,
+)
 from kalman_tracking.experiments.data_pipeline import DataLayout, provenance, resolve
 from kalman_tracking.experiments.evaluate import (
     OVERALL,
@@ -27,7 +36,12 @@ from kalman_tracking.experiments.evaluate import (
     verdict_pairs,
 )
 from kalman_tracking.experiments.factory import build_trackers
-from kalman_tracking.experiments.reporting import result_dict, summary_markdown, write_set_tables
+from kalman_tracking.experiments.reporting import (
+    result_dict,
+    summary_markdown,
+    write_csv,
+    write_set_tables,
+)
 from kalman_tracking.experiments.views import (
     FigurePlan,
     figure_view,
@@ -46,6 +60,7 @@ from kalman_tracking.visualization.evaluation import (
     method_colors,
     plot_aligned_curves,
     plot_condition,
+    plot_data_need,
     plot_step_rmse,
     plot_turn_rate,
 )
@@ -180,6 +195,43 @@ def plot_across_sets(
     return written
 
 
+def report_data_need(
+    results: Sequence[SetResult],
+    plan: DataNeedPlan,
+    groups: Mapping[str, Sequence[str]],
+    records: Mapping[str, Mapping[str, float]],
+    run_dir: Path,
+) -> tuple[dict[str, Any], str]:
+    """The RQ3 part of a run: its table, its figures, and its entry in metrics.json and in
+    the summary."""
+    rows = data_need_rows(results, plan, groups, records)
+    answer = fewest_tracks(rows, plan.answer_set)
+    write_csv(
+        run_dir / "tables" / "rq3.csv",
+        ["method", "tracks", "set", "measure", "mean", "min", "max", "verdict"],
+        (
+            [row["method"], row["tracks"], row["set"], measure, *values, verdict]
+            for row in rows
+            for measure, values, verdict in (
+                *((f"rmse_m.{phase}", row["rmse_m"][phase], row["verdict"][phase])
+                  for phase in row["rmse_m"]),
+                *((key, row[key], "") for key in ("memorization_m", "best_epoch",
+                                                   "training_minutes")),
+            )
+        ),
+    )
+    colors = method_colors([*plan.methods, *plan.references])
+    panels, lines = rmse_panels(rows, results, plan.references)
+    plot_data_need(panels, run_dir / "figures" / "rq3_rmse.png", colors, lines)
+    first = [row for row in rows if row["set"] == results[0].name]
+    plot_data_need({"Memorization": memorization_panel(first)},
+                   run_dir / "figures" / "rq3_memorization.png", colors,
+                   ylabel="Memorization (m)")
+    content = {"against": plan.against, "answer_set": plan.answer_set, "rows": rows,
+               "fewest_tracks": answer}
+    return content, data_need_markdown(rows, plan, answer)
+
+
 def run_evaluation(
     config: Mapping[str, Any],
     root: str | Path,
@@ -212,7 +264,17 @@ def run_evaluation(
             raise ConfigError(f"gap_closed names unknown method(s): {', '.join(unknown)}")
     names = experiment.check_sets(require(config, "sets"), final)
     plan = FigurePlan.from_config(config.get("figures"), list(methods), names)
-    colors = method_colors(series_names(list(methods), groups))
+    colors = method_colors(series_names(list(methods), groups)) if plan.methods else {}
+    data_need = None
+    if config.get("rq3") is not None:
+        data_need = DataNeedPlan.from_config(config["rq3"], list(methods), groups, names)
+        added = data_need.verdicts(groups)
+        clash = [name for name in added if name in verdicts]
+        if clash:
+            raise ConfigError(f"rq3 adds verdict(s) the config already has: {', '.join(clash)}")
+        verdicts = {**verdicts, **added}
+        pairs += [pair for pair in verdict_pairs(added) if pair not in pairs]
+        records = training_records(data_need, groups, methods, results_dir / "runs")
 
     results, data = [], {}
     for name in names:
@@ -248,12 +310,18 @@ def run_evaluation(
             "data": inputs,
         },
     )
-    write_json(
-        run_dir / "metrics.json",
-        {"provenance": origin, "sets": {result.name: result_dict(result) for result in results}},
-    )
+    metrics: dict[str, Any] = {
+        "provenance": origin,
+        "sets": {result.name: result_dict(result) for result in results},
+    }
+    extra = ""
+    if data_need is not None:
+        metrics["rq3"], extra = report_data_need(results, data_need, groups, records, run_dir)
+    write_json(run_dir / "metrics.json", metrics)
     for result in results:
         write_set_tables(result, run_dir / "tables")
+        if not plan.methods:
+            continue
         shown, bands = figure_view(result, groups, plan.hidden)
         if shown.step_rmse:
             plot_step_rmse(shown, run_dir / "figures" / f"{result.name}_step_rmse.png", colors,
@@ -262,14 +330,16 @@ def run_evaluation(
             plot_aligned_curves(
                 shown, run_dir / "figures" / f"{result.name}_aligned_rmse.png", colors, bands
             )
-    plot_across_sets(results, groups, plan, colors, run_dir / "figures")
+    if plan.methods:
+        plot_across_sets(results, groups, plan, colors, run_dir / "figures")
     notes = {
         "Config": str(config.get("description", experiment.name)),
         "Git commit": commit_note(origin),
         "Created": str(origin["created_at"]),
     }
     (run_dir / "summary.md").write_text(
-        summary_markdown(f"Run {run_dir.name}", results, notes), encoding="utf-8", newline="\n"
+        summary_markdown(f"Run {run_dir.name}", results, notes) + extra, encoding="utf-8",
+        newline="\n",
     )
     if log:
         append_log(

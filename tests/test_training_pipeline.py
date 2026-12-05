@@ -600,3 +600,80 @@ def test_training_curve_marks_every_lower_learning_rate(tmp_path):
                             initial_validation_rmse_m=234.0)
     path = plot_training_curve(result, tmp_path / "curve.png", "a curve")
     assert path.stat().st_size > 0
+
+
+def test_data_need_run_reports_every_size(workspace, repo_root):
+    """RQ3 (docs/analiz_plani.md): the seeds of every size are one group, scored against a
+    reference; the table takes the memorization and the training time from the training
+    records, whose folders have the names of the checkpoints' folders."""
+    members: dict[int, list[str]] = {}
+    methods = {"KF, best q": {"type": "kalman", "motion": {
+        "type": "constant_velocity", "accel_std_mps2": 11.6}}}
+    for tracks in (4, 8):
+        for seed in (1, 2):
+            run_dir, _ = _train(workspace, _config(workspace, repo_root, name=f"rq3_{tracks}",
+                                                   train_tracks=tracks), seed=seed)
+            name = f"GRU {tracks} s{seed}"
+            methods[name] = {"type": "learned_gain",
+                             "checkpoint": f"checkpoints/{run_dir.name}/model.pt"}
+            members.setdefault(tracks, []).append(name)
+    groups = {f"GRU {tracks}": names for tracks, names in members.items()}
+    config = {
+        "name": "rq3",
+        "datasets": str(workspace / "datasets.yaml"),
+        "evaluation": str(workspace / "evaluation.yaml"),
+        "sets": ["validation"],
+        "methods": methods,
+        "groups": groups,
+        "figures": {"methods": False},
+        "rq3": {"methods": {"GRU": {4: "GRU 4", 8: "GRU 8"}}, "references": ["KF, best q"],
+                "against": "KF, best q", "answer_set": "validation"},
+    }
+    run_dir, (validation,) = run_evaluation(config, workspace, workspace / "results", DAY,
+                                            log=False)
+    rq3 = json.loads((run_dir / "metrics.json").read_text(encoding="utf-8"))["rq3"]
+    assert [(row["tracks"], row["set"]) for row in rq3["rows"]] == [(4, "validation"),
+                                                                    (8, "validation")]
+    for row in rq3["rows"]:
+        names = groups[f"GRU {row['tracks']}"]
+        values = [validation.scores[name].rmse["overall"].value for name in names]
+        assert row["rmse_m"]["overall"] == pytest.approx([np.mean(values), min(values),
+                                                          max(values)])
+        recorded = [json.loads((workspace / "results" / "runs" / methods[name]["checkpoint"]
+                                .split("/")[1] / "metrics.json").read_text(encoding="utf-8"))
+                    for name in names]
+        memorization = [record["generalization"]["memorization_m"] for record in recorded]
+        assert row["memorization_m"][0] == pytest.approx(np.mean(memorization))
+        verdict = validation.verdicts[f"GRU {row['tracks']} vs KF, best q"]["overall"]
+        assert row["verdict"]["overall"] == verdict.outcome
+        assert len(verdict.pairs) == 2
+    better = [row["tracks"] for row in rq3["rows"] if row["verdict"]["overall"] == "better"]
+    assert rq3["fewest_tracks"] == {"GRU": min(better) if better else None}
+    with open(run_dir / "tables" / "rq3.csv", encoding="utf-8") as stream:
+        assert len(list(csv.DictReader(stream))) == 2 * 5  # 2 RMSE and 3 training measures
+    figures = sorted(path.name for path in (run_dir / "figures").iterdir())
+    assert figures == ["rq3_memorization.png", "rq3_rmse.png"]  # no figure of every method
+    summary = (run_dir / "summary.md").read_text(encoding="utf-8")
+    assert "## RQ3: training tracks" in summary and "| GRU | 8 | validation |" in summary
+
+    def fails(match, **changes):
+        changed = copy.deepcopy(config)
+        changed["rq3"].update(changes.pop("rq3", {}))
+        changed.update(changes)
+        with pytest.raises((ConfigError, FileNotFoundError), match=match):
+            run_evaluation(changed, workspace, workspace / "results", DAY, log=False)
+
+    fails("does not define: GRU 2", rq3={"methods": {"GRU": {2: "GRU 2"}}})
+    fails("unknown method", rq3={"against": "IMM"})
+    fails("answer_set 'test_e' is not a set", rq3={"answer_set": "test_e"})
+    fails("already has", verdicts={"GRU 4 vs KF, best q": [["GRU 4 s1", "KF, best q"]]})
+    fails("they need methods: true", figures={"methods": False, "turn_rate_sets": ["validation"]})
+    fails("'KF, best q' has no checkpoint",
+          groups={**groups, "KF": ["KF, best q"]}, rq3={"methods": {"GRU": {4: "KF"}}})
+    moved = copy.deepcopy(config)
+    moved["methods"]["GRU 4 s1"]["checkpoint"] = "checkpoints/elsewhere/model.pt"
+    (workspace / "checkpoints" / "elsewhere").mkdir(exist_ok=True)
+    (workspace / "checkpoints" / "elsewhere" / "model.pt").write_bytes(
+        (workspace / methods["GRU 4 s1"]["checkpoint"]).read_bytes())
+    with pytest.raises(FileNotFoundError, match="training record of"):
+        run_evaluation(moved, workspace, workspace / "results", DAY, log=False)

@@ -255,6 +255,60 @@ def plot_condition(
         return save(figure, path)
 
 
+def _tracks_label(tracks: float) -> str:
+    return f"{tracks / 1000:g}k" if tracks >= 1000 else f"{tracks:g}"
+
+
+def plot_data_need(
+    panels: Mapping[str, Mapping[str, Mapping[int, tuple[float, float, float]]]],
+    path: str | Path,
+    colors: Mapping[str, str],
+    references: Mapping[str, Mapping[str, float]] | None = None,
+    ylabel: str = "RMSE (m)",
+) -> Path:
+    """A score of the learned filters against the number of training tracks (RQ3).
+
+    Args:
+        panels: by panel title, by method, by number of tracks: the score over the seeds as
+            (mean, smallest, largest); two panels per row.
+        references: by panel title, by method: a score drawn as a dashed horizontal line,
+            e.g. the RMSE of the IMM.
+    """
+    references = references or {}
+    columns = min(2, len(panels))
+    rows = -(-len(panels) // columns)
+    with rc_context(STYLE):
+        figure = Figure(figsize=(3.7 * columns, 0.8 + 2.8 * rows), layout="constrained")
+        axes = np.atleast_1d(figure.subplots(rows, columns, sharex=True)).ravel()
+        for ax, (title, by_method) in zip(axes, panels.items(), strict=False):
+            ax.set_xscale("log")
+            for name, by_size in by_method.items():
+                x = sorted(by_size)
+                mean, low, high = (np.array(v) for v in zip(*(by_size[n] for n in x),
+                                                            strict=True))
+                if np.any(high > low):
+                    ax.fill_between(x, low, high, color=colors[name], alpha=_BAND_ALPHA,
+                                    linewidth=0)
+                ax.plot(x, mean, color=colors[name], linewidth=1.5, marker="o", markersize=4.0,
+                        label=name)
+            for name, value in references.get(title, {}).items():
+                ax.axhline(value, color=colors[name], linewidth=1.2, linestyle=_DASHED,
+                           label=name)
+            sizes = sorted({n for by_size in by_method.values() for n in by_size})
+            ax.set_xticks(sizes, [_tracks_label(n) for n in sizes])
+            ax.xaxis.set_minor_locator(NullLocator())
+            ax.set_ylim(min(0.0, ax.get_ylim()[0]), None)
+            ax.set_title(title, loc="left")
+            ax.set_ylabel(ylabel)
+            tidy(ax)
+        for ax in axes[len(panels):]:
+            ax.set_visible(False)
+        for ax in axes[max(0, len(panels) - columns):len(panels)]:
+            ax.set_xlabel("Training tracks (log scale)")
+        _legend_below(figure, axes[0])
+        return save(figure, path)
+
+
 def plot_turn_sweep(
     start_times_s: Sequence[float],
     panels: Mapping[str, Mapping[str, Sequence[float]]],
