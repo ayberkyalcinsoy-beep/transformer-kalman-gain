@@ -29,6 +29,7 @@ from kalman_tracking.experiments.learning_checks import (
 from kalman_tracking.experiments.pipeline import Experiment, resolve_checkpoints, run_evaluation
 from kalman_tracking.experiments.search import run_search, search_pools
 from kalman_tracking.experiments.training import (
+    load_training_config,
     run_training,
     training_seeds,
     training_settings,
@@ -134,6 +135,37 @@ def test_training_run_writes_its_record_and_checkpoint(workspace, repo_root):
     assert "Best validation RMSE" in summary and "before training (K0)" in summary
     log = (workspace / "results" / "LOG.md").read_text(encoding="utf-8")
     assert "Phase 3: KalmanNet-style GRU gain, K = K0 + dK, 30,000 training tracks, seed 1" in log
+
+
+def test_a_config_with_a_base_changes_only_its_entries(tmp_path, workspace, repo_root):
+    base = _config(workspace, repo_root)
+    (tmp_path / "base.yaml").write_text(yaml.safe_dump(base), encoding="utf-8")
+    child = {"base": "base.yaml", "name": "fewer", "train_tracks": 4,
+             "model": {"network": {"hidden_size": 6}}}
+    (tmp_path / "child.yaml").write_text(yaml.safe_dump(child), encoding="utf-8")
+    expected = copy.deepcopy(base)
+    expected.update(base="base.yaml", name="fewer", train_tracks=4)
+    expected["model"]["network"]["hidden_size"] = 6
+    assert load_training_config(tmp_path / "child.yaml", tmp_path) == expected
+    assert load_training_config(tmp_path / "base.yaml", tmp_path) == base
+    (tmp_path / "grandchild.yaml").write_text("base: child.yaml\n", encoding="utf-8")
+    with pytest.raises(ConfigError, match="has a base itself"):
+        load_training_config(tmp_path / "grandchild.yaml", tmp_path)
+
+
+def test_a_direct_gain_trains_from_a_zero_gain(workspace, repo_root):
+    """The ablation of PLAN.md, Faz 5 (K = dK): before training the filter only predicts, so
+    it starts far worse than with K0; the record and the checkpoint keep K0 = 0."""
+    config = _config(workspace, repo_root, name="direct")
+    config["model"]["gain"] = "direct"
+    run_dir, result = _train(workspace, config)
+    _, with_k0 = _train(workspace, _config(workspace, repo_root, name="with_k0"))
+    assert result.initial_validation_rmse_m > 10 * with_k0.initial_validation_rmse_m
+    assert result.best_validation_rmse_m < result.initial_validation_rmse_m
+    metrics = json.loads((run_dir / "metrics.json").read_text(encoding="utf-8"))
+    assert not np.any(metrics["base_gain"])
+    content = read_checkpoint(workspace / "checkpoints" / run_dir.name / "model.pt")
+    assert content["model"]["gain"] == "direct"
 
 
 def test_training_run_measures_memorization(workspace, repo_root):

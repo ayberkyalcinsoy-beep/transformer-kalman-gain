@@ -322,3 +322,31 @@ def test_model_config_errors(missing):
     spec = {key: value for key, value in SPEC.items() if key != missing}
     with pytest.raises(ConfigError, match=missing):
         build_learned_filter(spec, DT_S, MEASUREMENT)
+    with pytest.raises(ConfigError, match="model gain 'whole' unknown"):
+        build_learned_filter({**SPEC, "gain": "whole"}, DT_S, MEASUREMENT)
+
+
+def test_a_direct_gain_has_no_k0(tmp_path, spec):
+    """The ablation of PLAN.md, Faz 5: K = dK. A new direct filter has a zero gain, so it only
+    predicts; the same network with K0 + dK is the fixed-gain Kalman filter. A checkpoint
+    keeps the form, at any sampling interval."""
+    direct = {**spec, "gain": "direct"}
+    model = _model(direct).double()
+    assert not model.base_gain.any()
+    corrected = _model({**spec, "gain": "correction"}).double()
+    torch.testing.assert_close(corrected.base_gain, _model(spec).double().base_gain)
+    assert corrected.base_gain.abs().sum() > 0
+    measurements, states = _tracks(n_tracks=3, n_steps=8)
+    z, x0 = torch.as_tensor(measurements), torch.as_tensor(states[:, 0])
+    with torch.no_grad():
+        estimates = model(z, x0).estimates
+    transition = model.transition.T
+    predicted = x0
+    for step in range(8):
+        predicted = predicted @ transition
+        torch.testing.assert_close(estimates[:, step], predicted)
+    path = save_checkpoint(tmp_path / "direct.pt", _model(direct), direct, {})
+    loaded = ESTIMATORS.build(
+        {"type": "learned_gain", "checkpoint": str(path)}, dt_s=4.0, measurement=MEASUREMENT
+    )
+    assert not loaded.model.base_gain.any() and loaded.model.dt_s == 4.0

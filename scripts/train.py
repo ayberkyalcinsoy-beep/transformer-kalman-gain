@@ -5,7 +5,8 @@
 Writes the model to checkpoints/<date>_<name>_seed<seed>/model.pt and the run record to
 results/runs/<date>_<name>_seed<seed>/ (config, metrics with the git commit and the history,
 learning curve, summary.md), and adds a line to results/LOG.md. Only the training and
-validation sets are read.
+validation sets are read. A config with `base: <file>` changes only some entries of that
+file's config (e.g. configs/train_gru_v2_1k.yaml); the run records the whole config.
 """
 
 import argparse
@@ -13,9 +14,9 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from kalman_tracking.experiments.config import ConfigError, load_yaml
+from kalman_tracking.experiments.config import ConfigError
 from kalman_tracking.experiments.data_pipeline import resolve
-from kalman_tracking.experiments.training import run_training
+from kalman_tracking.experiments.training import load_training_config, run_training
 from kalman_tracking.learned import EpochRecord
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -41,8 +42,8 @@ def main() -> int:
     parser.add_argument("--no-log", action="store_true", help="do not add a line to LOG.md")
     args = parser.parse_args()
 
-    config = load_yaml(resolve(REPO_ROOT, args.config))
     try:
+        config = load_training_config(resolve(REPO_ROOT, args.config), REPO_ROOT)
         run_dir, _ = run_training(
             config,
             REPO_ROOT,

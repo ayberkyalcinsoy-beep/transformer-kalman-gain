@@ -15,6 +15,7 @@ from kalman_tracking.experiments.factory import (
     build_trackers,
 )
 from kalman_tracking.experiments.search import search_configs
+from kalman_tracking.experiments.training import load_training_config
 from kalman_tracking.experiments.tuning import grid_values, imm_grid, start_params
 from kalman_tracking.learned import parameter_count
 from kalman_tracking.visualization.style import CATEGORICAL
@@ -134,6 +135,50 @@ def test_learned_filters_train_on_30000_tracks_that_start_with_the_train_set(rep
     datasets = load_yaml(repo_root / training["datasets"])["sets"]
     assert datasets["train_30k"] == {"extends": "train", "tracks": 30000}
     assert datasets["train"]["tracks"] == 10000
+
+
+RQ3_SIZES = {"1k": 1000, "3k": 3000, "10k": 10000, "60k": 60000}
+
+
+@pytest.mark.parametrize("method", ["gru", "transformer"])
+@pytest.mark.parametrize("size", sorted(RQ3_SIZES))
+def test_rq3_trainings_change_only_the_training_tracks(repo_root, method, size):
+    """PLAN.md, Faz 5, RQ3: the main config of each method trained on nested sets of 1,000,
+    3,000, 10,000 and 60,000 tracks; only the training tracks and the run name differ."""
+    main = load_yaml(repo_root / "configs" / f"train_{method}_v2.yaml")
+    path = repo_root / "configs" / f"train_{method}_v2_{size}.yaml"
+    config = load_training_config(path, repo_root)
+    assert config["base"] == f"configs/train_{method}_v2.yaml"
+    tracks = RQ3_SIZES[size]
+    train_set = "train_60k" if tracks > 30000 else "train_30k"
+    assert (config["name"], config["train_set"], config["train_tracks"]) == (
+        f"{method}_v2_{size}", train_set, tracks)
+    changed = {"base", "name", "description", "train_set", "train_tracks"}
+    assert {key: value for key, value in config.items() if key not in changed} == {
+        key: value for key, value in main.items() if key not in changed}
+    assert f"{tracks:,} training tracks" in config["description"]
+
+
+def test_the_60000_track_set_extends_the_train_set_as_train_30k_does(repo_root):
+    """Decision 19: train_60k has the seed of train; the data checks compare its first 10,000
+    tracks with train and its first 30,000 with train_30k."""
+    datasets = load_yaml(repo_root / "configs" / "datasets_v2.yaml")["sets"]
+    assert datasets["train_60k"] == {"extends": "train", "tracks": 60000}
+    assert datasets["train_30k"] == {"extends": "train", "tracks": 30000}
+
+
+def test_the_ablation_is_the_transformer_without_k0(repo_root):
+    """PLAN.md, Faz 5, "Ek analiz": the main transformer config with K = dK instead of
+    K0 + dK; nothing else changes."""
+    main = load_yaml(repo_root / "configs" / "train_transformer_v2.yaml")
+    config = load_training_config(
+        repo_root / "configs" / "train_transformer_v2_direct.yaml", repo_root)
+    assert config["name"] == "transformer_v2_30k_direct"
+    assert config["model"] == {**main["model"], "gain": "direct"}
+    changed = {"base", "name", "description", "model"}
+    assert {key: value for key, value in config.items() if key not in changed} == {
+        key: value for key, value in main.items() if key not in changed}
+    assert "gain" not in main["model"]  # the main models learn a correction of K0
 
 
 @pytest.mark.parametrize("config", ["train_gru.yaml", "train_gru_v2.yaml",

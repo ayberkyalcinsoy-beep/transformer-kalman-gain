@@ -39,6 +39,9 @@ sets:
   train_30k:                        # the training set of Phases 4-5: the same seed and settings,
     extends: train                  # so its first 10,000 tracks are the train set
     tracks: 30000
+  train_60k:                        # Phase 5, RQ3 and decision 19: the same seed and settings,
+    extends: train                  # so its first 10,000 tracks are train and its first 30,000
+    tracks: 60000                   # train_30k (the checks compare both)
   validation:
     seed: 202
   test_a:                           # main test set, same distribution as training

@@ -462,12 +462,32 @@ def check_distinct(
     return CheckResult("distinct_sets", passed, details)
 
 
+def _starts_with(larger: TrackSet, smaller: TrackSet) -> dict[str, Any]:
+    """Whether `larger` has more tracks and its first tracks are exactly `smaller`."""
+    more = larger.n_tracks > smaller.n_tracks
+    differing = []
+    if more:
+        head = track_set_arrays(larger.head(smaller.n_tracks))
+        own = track_set_arrays(smaller)
+        differing = [
+            key for key in own if key != "metadata" and not np.array_equal(head[key], own[key])
+        ]
+    return {
+        "tracks": larger.n_tracks,
+        "tracks_of_extended_set": smaller.n_tracks,
+        "differing_arrays": differing,
+        "passed": more and not differing,
+    }
+
+
 def check_extensions(track_sets: Mapping[str, TrackSet], extends: Mapping[str, str]) -> CheckResult:
     """A set that extends another starts with exactly the other set and has more tracks.
 
     Every array of the smaller set (times, true states, measurements, labels, turn rates,
     speeds, the segment and turn tables) must equal the first tracks of the larger set.
-    A pair whose smaller set is not loaded is listed and not compared.
+    A pair whose smaller set is not loaded is listed and not compared. Sets that extend the
+    same set have its seed, so each also starts with the ones of them that have fewer tracks
+    (`same_parent`, e.g. train_60k with train_30k); they are compared when loaded.
     """
     pairs: dict[str, dict[str, Any]] = {}
     not_compared: dict[str, str] = {}
@@ -477,24 +497,22 @@ def check_extensions(track_sets: Mapping[str, TrackSet], extends: Mapping[str, s
         if parent not in track_sets:
             not_compared[name] = parent
             continue
-        larger, smaller = track_sets[name], track_sets[parent]
-        more = larger.n_tracks > smaller.n_tracks
-        differing = []
-        if more:
-            head = track_set_arrays(larger.head(smaller.n_tracks))
-            own = track_set_arrays(smaller)
-            differing = [
-                key for key in own if key != "metadata" and not np.array_equal(head[key], own[key])
-            ]
-        pairs[name] = {
-            "extends": parent,
-            "tracks": larger.n_tracks,
-            "tracks_of_extended_set": smaller.n_tracks,
-            "differing_arrays": differing,
-        }
-        pairs[name]["passed"] = more and not differing
-    details = {"pairs": pairs, "not_compared": not_compared}
-    return CheckResult("extended_sets", all(pair["passed"] for pair in pairs.values()), details)
+        pairs[name] = {"extends": parent, **_starts_with(track_sets[name], track_sets[parent])}
+    same_parent: dict[str, dict[str, Any]] = {}
+    for parent in sorted(set(extends.values())):
+        loaded = sorted(
+            (name for name, of in extends.items() if of == parent and name in track_sets),
+            key=lambda name: track_sets[name].n_tracks,
+        )
+        for index, smaller in enumerate(loaded):
+            for larger in loaded[index + 1 :]:
+                same_parent[f"{larger} / {smaller}"] = {
+                    "extends": parent,
+                    **_starts_with(track_sets[larger], track_sets[smaller]),
+                }
+    details = {"pairs": pairs, "same_parent": same_parent, "not_compared": not_compared}
+    passed = all(pair["passed"] for pair in [*pairs.values(), *same_parent.values()])
+    return CheckResult("extended_sets", passed, details)
 
 
 def _spread(values: np.ndarray) -> dict[str, float]:

@@ -1,0 +1,13 @@
+# Phase 5, RQ3 (PLAN.md, Faz 5): the transformer gain of configs/train_transformer_v2.yaml,
+# trained on the 60,000 tracks of train_60k, whose first 30,000 are train_30k (decision 19). If
+# its three seeds have a lower mean validation RMSE than those of 30,000 tracks, they are the
+# models of the main tables. Everything else is that config: the network and the learning rate
+# the search selected with 30,000 tracks, and the same training rule.
+# tests/test_experiment_configs.py checks this.
+# Train with: python scripts/train.py --config configs/train_transformer_v2_60k.yaml --seed 1
+
+base: configs/train_transformer_v2.yaml
+name: transformer_v2_60k
+description: "Phase 5, RQ3: transformer gain on data v2, K = K0 + dK, 60,000 training tracks"
+train_set: train_60k
+train_tracks: 60000

@@ -127,9 +127,13 @@ TIMING = {"type", "turn_duration_s", "first_leg_s", "straight_leg_s", "straight_
 def test_v2_changes_only_the_timing_of_the_turns_and_the_seeds(datasets_config,
                                                                datasets_v2_config):
     """PLAN.md, Faz 4, decision 17: the same sets, sizes, speeds, turn rates, limits, radar
-    and sampling intervals as v1; new seeds; Test-E as in v1."""
+    and sampling intervals as v1; new seeds; Test-E as in v1. Phase 5 adds train_60k
+    (decision 19): train_30k with twice the tracks."""
     old, new = build_dataset_specs(datasets_config), build_dataset_specs(datasets_v2_config)
-    assert list(new) == list(old)
+    assert [name for name in new if name != "train_60k"] == list(old)
+    sixty, thirty = new["train_60k"], new["train_30k"]
+    assert (sixty.seed, sixty.n_tracks, thirty.n_tracks) == (thirty.seed, 60000, 30000)
+    assert {**sixty.metadata["spec"], "tracks": 30000} == thirty.metadata["spec"]
     seeds = {}
     for name in old:
         before, after = old[name].metadata["spec"], new[name].metadata["spec"]

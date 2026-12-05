@@ -1,0 +1,13 @@
+# Phase 5, ablation (PLAN.md, Faz 5, "Ek analiz"): the transformer gain of
+# configs/train_transformer_v2.yaml without K0. The network gives the whole gain, K = dK,
+# instead of a correction of the fixed gain, K = K0 + dK. Everything else is that config: the
+# same network, the same start (a zero last layer, so the filter starts with a zero gain), the
+# same data and training. Its three seeds are compared with the three of
+# configs/train_transformer_v2.yaml. tests/test_experiment_configs.py checks this.
+# Train with: python scripts/train.py --config configs/train_transformer_v2_direct.yaml --seed 1
+
+base: configs/train_transformer_v2.yaml
+name: transformer_v2_30k_direct
+description: "Phase 5, ablation: transformer gain on data v2 without K0, K = dK, 30,000 training tracks"
+model:
+  gain: direct                        # K0 = 0 (experiments/factory.py, build_learned_filter)

@@ -15,8 +15,8 @@ import torch
 
 from kalman_tracking.datasets import TrackSet
 from kalman_tracking.datasets.manifest import sha256_of_file
-from kalman_tracking.experiments.config import ConfigError, require
-from kalman_tracking.experiments.data_pipeline import provenance
+from kalman_tracking.experiments.config import ConfigError, load_yaml, merge_specs, require
+from kalman_tracking.experiments.data_pipeline import provenance, resolve
 from kalman_tracking.experiments.evaluate import sampling_interval
 from kalman_tracking.experiments.factory import (
     INITIALIZERS,
@@ -49,6 +49,20 @@ from kalman_tracking.learned import (
 )
 from kalman_tracking.models import MeasurementModel
 from kalman_tracking.visualization.training import plot_training_curve
+
+
+def load_training_config(path: str | Path, root: str | Path) -> dict[str, Any]:
+    """A training config from its file. With `base: <file>` it is the config of that file
+    with this file's entries merged in (`merge_specs`); the RQ3 trainings, for instance,
+    change only the training set of the main config (PLAN.md, Faz 5). The base is a whole
+    config, without a base of its own. The result keeps `base`, so the run records it."""
+    config = load_yaml(path)
+    if "base" not in config:
+        return config
+    base = load_yaml(resolve(Path(root), str(config["base"])))
+    if "base" in base:
+        raise ConfigError(f"the base {config['base']} has a base itself")
+    return merge_specs(base, config)
 
 
 def training_stages(entries: Any, where: str = "training") -> tuple[Stage, ...]:

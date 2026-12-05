@@ -214,9 +214,31 @@ def test_extended_sets(spec, track_set):
     assert extension(changed(larger, measurements=extra)).passed
     assert not extension(track_set).passed  # not more tracks
     alone = check_extensions({"big": larger}, extends)
-    assert alone.passed and alone.details == {"pairs": {}, "not_compared": {"big": "small"}}
+    assert alone.passed
+    assert alone.details == {"pairs": {}, "same_parent": {}, "not_compared": {"big": "small"}}
     without = check_extensions({"small": track_set}, extends)  # the larger set is not loaded
-    assert without.passed and without.details == {"pairs": {}, "not_compared": {}}
+    assert without.passed
+    assert without.details == {"pairs": {}, "same_parent": {}, "not_compared": {}}
+
+
+def test_sets_that_extend_the_same_set_start_with_each_other(spec, track_set):
+    """As train_30k and train_60k, which both extend train: the larger starts with the smaller."""
+    middle = simulate_track_set(dataclasses.replace(spec, n_tracks=track_set.n_tracks + 10))
+    larger = simulate_track_set(dataclasses.replace(spec, n_tracks=track_set.n_tracks + 30))
+    extends = {"big": "small", "middle": "small"}
+    sets = {"small": track_set, "middle": middle, "big": larger}
+    result = check_extensions(sets, extends)
+    assert result.passed and set(result.details["pairs"]) == {"big", "middle"}
+    pair = result.details["same_parent"]["big / middle"]
+    assert (pair["extends"], pair["tracks"], pair["tracks_of_extended_set"]) == ("small", 150, 130)
+    # only the larger two loaded: they are still compared with each other
+    assert check_extensions({"middle": middle, "big": larger}, extends).details["same_parent"]
+    measurements = larger.measurements.copy()
+    measurements[125, 3, 1] += 1.0  # a track of the middle set, not of the small one
+    sets["big"] = changed(larger, measurements=measurements)
+    tampered = check_extensions(sets, extends)
+    assert not tampered.passed and tampered.details["pairs"]["big"]["passed"]
+    assert tampered.details["same_parent"]["big / middle"]["differing_arrays"] == ["measurements"]
 
 
 def test_summary_describes_the_set(track_set):

@@ -123,6 +123,20 @@ Eğitimler işlemcide, 3 iş parçacığıyla koşar; bu modellerde GPU işlemci
 
 Karşılaştırma, tarama ve analiz ayarları modelleri eğitildikleri günün tarihini taşıyan yollarla bulur; eğitim başka bir gün yeniden yapılırsa yollar düzeltilmelidir. Aynı tohum, aynı bilgisayarda ve aynı cihazda aynı ağırlıkları verir.
 
+## Ana deneyler (Faz 5, sürüyor)
+
+RQ3 (veri ihtiyacı) için GRU ve transformer 1.000, 3.000, 10.000 ve 60.000 izle de eğitilir; 30.000 izlik modeller Faz 4'ünkilerdir. Her boyut üç tohumla (1, 2, 3) eğitilir:
+
+```powershell
+.venv\Scripts\python scripts/train.py --config configs/train_gru_v2_1k.yaml --seed 1
+.venv\Scripts\python scripts/train.py --config configs/train_transformer_v2_60k.yaml --seed 1
+.venv\Scripts\python scripts/train.py --config configs/train_transformer_v2_direct.yaml --seed 1
+```
+
+- `train_gru_v2_<boyut>.yaml` ve `train_transformer_v2_<boyut>.yaml` (boyut 1k, 3k, 10k, 60k): ana ayar dosyasının (`base:`) aynısı; yalnızca eğitim izlerinin sayısı ve koşunun adı farklı. Küçük setler `train_30k`'nın ilk izleridir. 60.000 izlik set `train_60k`'dır; ilk 30.000 izi `train_30k`'nın aynısıdır.
+- `train_transformer_v2_direct.yaml`: ablasyon. Transformer, K₀ olmadan kazancın tamamını öğrenir (K = ΔK); başka her şey ana ayarın aynısıdır.
+- GRU'lar işlemcide, transformer'lar GPU'da eğitilir.
+
 ## Ön simülasyon (önerideki Tablo 1)
 
 ```powershell

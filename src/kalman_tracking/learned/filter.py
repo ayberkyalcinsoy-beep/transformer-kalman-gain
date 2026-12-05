@@ -6,7 +6,9 @@
 
 K0 is a fixed Kalman gain: the settled gain of the Kalman filter with the best q on the
 validation set (PLAN.md, decision 12). The network's last layer starts at zero, so before
-training this filter is the Kalman filter with the fixed gain K0 (`FixedGainFilter`).
+training this filter is the Kalman filter with the fixed gain K0 (`FixedGainFilter`). For
+the ablation of PLAN.md, Faz 5, K0 is zero and the network learns the whole gain
+(`gain: direct` in the model config).
 
 The velocity rows of dK are the network's outputs divided by T. Position gains have no unit
 and velocity gains are per second; the division keeps all outputs of the network of one size.

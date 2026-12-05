@@ -121,6 +121,7 @@ def small_v2_config(datasets_v2_config, tmp_path, repo_root):
     config["results_dir"] = str(tmp_path / "results")
     for name, tracks in SMALL.items():
         config["sets"][name]["tracks"] = 3 * tracks  # the timing checks need some turns
+    config["sets"]["train_60k"]["tracks"] = 3 * 2 * SMALL["train_30k"]  # extends train too
     config["checks"]["turn_step_share"] = [0.2, 0.5]
     config["checks"]["matched_model"].update(tracks=500, steps=30)
     config["figures"]["example_tracks"]["count"] = 6
@@ -129,11 +130,14 @@ def small_v2_config(datasets_v2_config, tmp_path, repo_root):
 
 def test_generate_then_audit_v2(small_v2_config, tmp_path):
     outcomes = generate_datasets(small_v2_config, tmp_path, "small_v2.yaml")
-    assert [outcome.status for outcome in outcomes] == ["written"] * 9
+    assert [outcome.status for outcome in outcomes] == ["written"] * 10
     manifest = read_manifest(tmp_path / "manifest.json")["sets"]
     assert sorted(manifest) == sorted(f"v2/{name}" for name in small_v2_config["sets"])
     audit, track_sets = audit_datasets(small_v2_config, tmp_path)
     assert audit.passed, audit.failures()
+    extensions = audit.across_sets[1].details  # train_60k starts with train and with train_30k
+    assert set(extensions["pairs"]) == {"train_30k", "train_60k"}
+    assert extensions["same_parent"]["train_60k / train_30k"]["tracks_of_extended_set"] == 270
     names = [result.name for result in audit.per_set["train"]]
     assert names[-3:] == ["generator_limits", "turn_share", "turn_timing"] and len(names) == 9
     assert len(audit.per_set["test_e"]) == 6  # the fixed scenario has no timing to check

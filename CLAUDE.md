@@ -253,6 +253,7 @@ Komutlar (kurulum README'de):
 - Dönüş zamanı taraması: `.venv\Scripts\python scripts/sweep_turn_start.py --config configs/sweep_gru_v2.yaml` (Test-E'nin dönüşü 40–140 s'ye kaydırılır; %5 ölçütü ayar dosyasında)
 - Transformer: öğrenme kontrolleri `scripts/check_learning.py --config configs/learning_checks_transformer.yaml`; arama `scripts/search.py --config configs/search_transformer_v2.yaml` (aynı anda işlemcide 3, GPU'da 4 eğitim); eğitim `configs/train_transformer_v2.yaml` (GPU'da); karşılaştırma `configs/compare_transformer_v2.yaml` (en çok 8 yöntem: bir şekil 8 renk taşır); dönüş zamanı taraması `configs/sweep_transformer_v2.yaml` (ölçütsüz)
 - Kazanç ve dikkat analizi: `.venv\Scripts\python scripts/analyze_gain.py --config configs/gain_analysis_v2.yaml` (Test-E'de kazancın zaman içindeki değişimi ve transformer'ın dikkat ağırlıkları; `sweep` bölümü varsa dönüş kaydırılarak da). Faz 3'ün GRU'su için `configs/gain_analysis_gru_v1.yaml`.
+- Faz 5 eğitimleri: RQ3 için `configs/train_{gru,transformer}_v2_{1k,3k,10k,60k}.yaml`, ablasyon (K₀'sız, K = ΔK) için `configs/train_transformer_v2_direct.yaml`. Bunlar `base:` ile ana ayar dosyasını alır ve yalnızca birkaç satırı değiştirir; koşu kaydı birleşmiş ayarı yazar.
 - Eğitimler sürerken `main` dalına commit atma: her eğitim, başladığı andaki commit'i kaydeder.
 
 ## Kullanıcıya sorulacaklar

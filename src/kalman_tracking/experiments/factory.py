@@ -54,6 +54,7 @@ TRAJECTORY_GENERATORS: Registry[TrajectoryGenerator] = Registry("trajectory gene
 ESTIMATORS: Registry[StateEstimator] = Registry("estimator")
 INITIALIZERS: Registry[Initializer] = Registry("initializer")
 NETWORKS: Registry[GainNetwork] = Registry("gain network")
+GAIN_FORMS = ("correction", "direct")  # K = K0 + dK, or K = dK (build_learned_filter)
 
 
 @MOTION_MODELS.register("constant_velocity")
@@ -238,8 +239,15 @@ def build_learned_filter(
     that model with the filters' measurement model (PLAN.md, decision 12). `features` holds
     the scales of the features and `network` the gain network. A new network has random
     weights (from the torch seed) and a zero last layer.
+
+    `gain` is "correction" (the default: K = K0 + dK) or "direct", for the ablation of
+    PLAN.md, Faz 5: K0 is zero and the network gives the whole gain, K = dK. Everything else
+    is the same, so a new direct filter starts with a zero gain.
     """
     where = "the model config"
+    form = str(spec.get("gain", "correction"))
+    if form not in GAIN_FORMS:
+        raise ConfigError(f"model gain '{form}' unknown; known: {', '.join(GAIN_FORMS)}")
     base = MOTION_MODELS.build(require(spec, "base", where), dt_s=dt_s)
     scales = require(spec, "features", where)
     features = KalmanNetFeatures(
@@ -249,6 +257,8 @@ def build_learned_filter(
         )
     )
     gain = steady_state_gain(base, measurement)
+    if form == "direct":
+        gain = np.zeros_like(gain)
     network = NETWORKS.build(
         require(spec, "network", where), n_features=features.n_features, n_outputs=gain.size
     )
