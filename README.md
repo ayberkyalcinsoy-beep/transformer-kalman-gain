@@ -10,7 +10,7 @@ ELEC 642 Machine Learning for Signal Processing dersi projesi: Manevra yapan uç
 - Yöntemlerin nasıl ölçüldüğü: [docs/olcutler.md](docs/olcutler.md)
 - Bütün deney koşularının listesi: [results/LOG.md](results/LOG.md)
 
-**Durum:** Faz 0 (hazırlık), Faz 1 (sentetik veri seti), Faz 2 (klasik yöntemler ve değerlendirme altyapısı) ve Faz 3 (öğrenilen kazanç çerçevesi ve GRU'lu KalmanNet) yapıldı. Sıradaki: Faz 4 (transformer tabanlı kazanç); önce eğitim verisinin yeni sürümü (v2), çünkü Faz 3'teki GRU, v1 verisinde dönüşlerin zamanlamasını öğrendi. Faz notları: [docs/notlar/](docs/notlar/).
+**Durum:** Faz 0 (hazırlık), Faz 1 (sentetik veri seti), Faz 2 (klasik yöntemler ve değerlendirme altyapısı), Faz 3 (öğrenilen kazanç çerçevesi ve GRU'lu KalmanNet) ve Faz 4 (veri v2 ve transformer tabanlı kazanç) yapıldı. Sıradaki: Faz 5 (ana deneyler; test setleri bu fazda bir kez koşulur). Faz notları: [docs/notlar/](docs/notlar/).
 
 ## Kurulum
 
@@ -97,6 +97,32 @@ Test-A, B, C ve D'ye yalnızca Faz 5'te bakılır; `scripts/evaluate.py` bu setl
 
 Eğitimler işlemcide, 3 iş parçacığıyla koşar; bu modellerde GPU işlemciden yavaş. Aynı tohum, aynı bilgisayarda aynı ağırlıkları verir. Eğitilmiş modeller depoya girmez.
 
+## Veri v2'de transformer ve GRU (Faz 4)
+
+```powershell
+.venv\Scripts\python scripts/tune_baselines.py --config configs/tuning_v2.yaml
+.venv\Scripts\python scripts/evaluate.py --config configs/baselines_v2.yaml
+.venv\Scripts\python scripts/search.py --config configs/search_gru_v2.yaml
+.venv\Scripts\python scripts/train.py --config configs/train_gru_v2.yaml --seed 1
+.venv\Scripts\python scripts/check_learning.py --config configs/learning_checks_transformer.yaml
+.venv\Scripts\python scripts/search.py --config configs/search_transformer_v2.yaml
+.venv\Scripts\python scripts/train.py --config configs/train_transformer_v2.yaml --seed 1
+.venv\Scripts\python scripts/evaluate.py --config configs/compare_transformer_v2.yaml
+.venv\Scripts\python scripts/sweep_turn_start.py --config configs/sweep_transformer_v2.yaml
+.venv\Scripts\python scripts/analyze_gain.py --config configs/gain_analysis_v2.yaml
+```
+
+- İlk iki komut, Kalman filtresini ve IMM'i v2'nin doğrulama setinde yeniden ayarlar ve taban tablosunu üretir.
+- Sonraki iki komut GRU'nun aramasını ve seçilen ayarın eğitimini v2'de yeniden yapar. Arama 6 saat sürdü; üç tohum aynı anda koşunca her biri yaklaşık 2 saat sürdü.
+- `check_learning.py`: transformer için öğrenme kontrolleri (GPU'da yaklaşık 76 dakika). Kontroller, kaydedildikleri pencerede (L = 16) kalır.
+- `search.py`: transformer'ın ayar araması: 8 ayar, her biri bir tohumla; aynı anda işlemcide 3, GPU'da 4 eğitim. Bu bilgisayarda 15,5 saat sürdü. Seçilen ayar (son 32 adımın penceresi, model boyutu 64, 2 katman) `configs/train_transformer_v2.yaml` dosyasına yazılmıştır.
+- `train.py`: transformer GPU'da eğitilir. Üç tohum aynı anda koşunca her biri 10–11,5 saat sürdü. Model `checkpoints/<tarih>_transformer_v2_30k_seed<N>/` altına yazılır.
+- `evaluate.py`: transformer'ın ve GRU'nun üçer tohumunu klasik yöntemlerle doğrulama setinde ve Test-E'de karşılaştırır (yaklaşık 40 saniye).
+- `sweep_turn_start.py`: Test-E'nin dönüşünü 40–140 s'ye kaydırarak aynı modelleri ölçer (yaklaşık 1,5 dakika).
+- `analyze_gain.py`: Test-E'de kazancın zaman içindeki değişimi ve transformer'ın dikkat ağırlıkları (yaklaşık 30 saniye).
+
+Karşılaştırma, tarama ve analiz ayarları modelleri eğitildikleri günün tarihini taşıyan yollarla bulur; eğitim başka bir gün yeniden yapılırsa yollar düzeltilmelidir. Aynı tohum, aynı bilgisayarda ve aynı cihazda aynı ağırlıkları verir.
+
 ## Ön simülasyon (önerideki Tablo 1)
 
 ```powershell
@@ -124,13 +150,15 @@ PLAN.md  README.md  CLAUDE.md  pyproject.toml  LICENSE
 configs/                 deney ve veri ayarları (YAML)
 src/kalman_tracking/     projenin Python paketi
   models/                hareket ve ölçüm modelleri
-  simulation/            yörünge üreteçleri (sabit senaryo, rastgele manevralar) ve radar
+  simulation/            yörünge üreteçleri (sabit senaryo, rastgele ve hafızasız manevralar) ve radar
   datasets/              sentetik setler: üretim, etiketler, dosya biçimi, manifest, kontroller
   filters/               Kalman filtresi, IMM, mod geçişleri, iki nokta başlatma
   evaluation/            ölçütler, evre maskeleri, bootstrap, hizalanmış eğriler, çalışma süresi, NEES
-  experiments/           ayar dosyasından nesne kurma; veri, ayar arama, eğitim ve değerlendirme akışları
+  experiments/           ayar dosyasından nesne kurma; veri, ayar arama, eğitim, değerlendirme,
+                         dönüş zamanı taraması ve kazanç analizi akışları
   visualization/         şekiller
-  learned/               öğrenilen kazançlı filtre, öznitelikler, ağlar (GRU), eğitim döngüsü, kayıtlı modeller
+  learned/               öğrenilen kazançlı filtre, öznitelikler, ağlar (GRU, transformer), dikkat
+                         kaydedici, eğitim döngüsü, kayıtlı modeller
   realdata/              sonraki fazlarda dolacak
 scripts/                 komut satırı betikleri
   preliminary/           önerideki özgün betikler (Tablo 1, Şekil 1)

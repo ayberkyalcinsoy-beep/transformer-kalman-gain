@@ -287,6 +287,8 @@ Bu bölüm v1 verisini anlatır. 4 Aralık'ta zamanlaması değişen v2 verisi F
 
 **Çıktılar:** Transformer ağı, seçilmiş ayarlar, ilk karşılaştırma tablosu, kazanç ve dikkat şekilleri.
 
+**Durum (6 Aralık):** Bu fazın işleri yapıldı. GRU v2'de yeniden arandı ve eğitildi; seçilen ayar yine 128 gizli birim, 1 katman. Dönüş zamanı ölçütü geçti: GRU tohumlarında yayılım %1,5–2,6 (v1'de %51–77). Transformer araması L = 32, model boyutu 64, 2 katmanı seçti (105.608 parametre; GRU 118.280). Doğrulamada genel RMSE: transformer 168,2–169,7 m, GRU 167,4–167,8 m, 7 modlu IMM 182 m, "KF, best q" 232 m. Transformer her tohumda IMM'i 12–13 m geçiyor, aynı tohumlu GRU'nun 1–2 m gerisinde. Test-E'de transformer 148–149 m, GRU 145–147 m, IMM 164 m; dönüşte 182–183, 181–183 ve 203 m. Taramada transformer tohumlarının yayılımı %2,7–3,6. Kazanç, dönüş başlayınca iki ağda da yükseliyor; transformer dönüşte en yeni adıma daha çok bakıyor. Kontrol sonuçları `docs/notlar/faz-4.md` dosyasında.
+
 **Bitti ölçütü:** Veri v2 kontrollerden geçti; klasik yöntemler v2'de yeniden ayarlandı, GRU yeniden eğitildi. Transformer'lı filtre üç tohumda eğitildi; doğrulama seti, Test-E ve dönüş zamanı taraması sonuçları tabloda.
 
 ## Faz 5 — Ana deneyler (1 hafta)
@@ -383,7 +385,7 @@ Fazlar sırayla yapılır; bir faz "bitti" ölçütünü sağlamadan sonrakine g
 
 ## Gerekenler
 
-- **Bilgisayar:** Modeller küçük (on binlerce parametre). Dizüstü bilgisayarın işlemcisi yeter. Faz 3'te ölçüldü: bu modellerde GPU işlemciden yavaş, eğitimler işlemcide koşuyor (bkz. Faz 3, "Hesap bütçesi"). Üçü aynı anda koşarken bir eğitim 10.000 izle 38–129 dakika, 30.000 izle 77–172 dakika sürdü.
+- **Bilgisayar:** Modeller küçük (on binlerce parametre). Faz 3'te ölçüldü: GRU'da GPU işlemciden yavaş, GRU eğitimleri işlemcide koşuyor (bkz. Faz 3, "Hesap bütçesi"). Üçü aynı anda koşarken bir GRU eğitimi 10.000 izle 38–129 dakika, 30.000 izle 77–172 dakika sürdü. Transformer'da (d = 64, 2 katman) GPU daha hızlı; transformer eğitimleri GPU'da koşuyor. Üç transformer eğitimi GPU'yu paylaşınca 30.000 izle bir epok yaklaşık 9,5 dakika, bir eğitim 10–11,5 saat sürdü (Faz 4).
 - **Bu bilgisayar:** Windows 11, Python 3.12, NVIDIA RTX 4050 Laptop (6 GB). Bu modeller için yeterli; Colab'a gerek yok. Kod işletim sisteminden bağımsız yazılır.
 - **Disk:** Sentetik veri yaklaşık 790 MB: v1 395 MB (Faz 1'deki setler 129 MB, 3 Aralık'ta eklenen 30.000 izlik eğitim seti 266 MB), v2 396 MB. Faz 5'te eklenecek 60.000 izlik set yaklaşık 530 MB daha tutar. adsb.lol'dan indirilen ham gün dosyaları birkaç GB tutabilir; işlendikten sonra silinebilir.
 - **Yazılım:** Python 3.12+, PyTorch, numpy, scipy, matplotlib, pyyaml, pytest; gerçek veri için traffic, pyproj, pandas; karşılaştırma için filterpy.
