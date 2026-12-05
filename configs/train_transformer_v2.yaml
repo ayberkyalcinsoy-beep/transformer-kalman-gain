@@ -1,12 +1,16 @@
 # Phase 4: the transformer gain, the main method (PLAN.md, Faz 4). The gain is K = K0 + dK.
 # Everything but the network, the run name and the device is configs/train_gru_v2.yaml: the
-# same filter, features, training and data (v2, 30,000 tracks); only the network changes.
+# same filter, features, training and data (v2, 30,000 tracks); only the network changes. The
+# network, the learning rate and the device are those the search on v2 selected.
 # tests/test_experiment_configs.py checks this.
 # Train with: python scripts/train.py --config configs/train_transformer_v2.yaml --seed 1
 # The model goes to checkpoints/, the run record to results/runs/.
 
 name: transformer_v2_30k
 description: "Phase 4: transformer gain on data v2, K = K0 + dK, 30,000 training tracks"
+selected_in: results/runs/2026-12-04_search_transformer_v2_30k/selected.yaml   # the network,
+                                      # the learning rate and the device below; the search
+                                      # trained this config
 datasets: configs/datasets_v2.yaml
 evaluation: configs/evaluation.yaml   # the filters' measurement model, the start, the burn-in
 train_set: train_30k                  # since 3 Dec (PLAN.md, Faz 3, "Eğitim verisi"); its
@@ -26,9 +30,9 @@ model:
   features:                           # positions / the training sigma, velocities / (sigma / T)
     position_scale_m: 250.0
     velocity_scale_mps: 125.0
-  network:                            # until the search chooses: the start of PLAN.md, Faz 4
-    type: transformer
-    window: 16                        # the features of the last 16 steps (32 s)
+  network:                            # selected by the search on v2: L32_d64_l2 (the start of
+    type: transformer                 # PLAN.md, Faz 4, was L = 16)
+    window: 32                        # the features of the last 32 steps (64 s)
     d_model: 64
     layers: 2
     heads: 4                          # 16 numbers per head

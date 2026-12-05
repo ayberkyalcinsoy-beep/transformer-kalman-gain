@@ -1,0 +1,411 @@
+search:
+  name: search_transformer_v2_30k
+  description: 'Phase 4: transformer setting search on data v2, 30,000 training tracks, one seed per setting'
+  base: configs/train_transformer_v2.yaml
+  seed: 1
+  max_settings: 8
+  parallel:
+    cpu: 3
+    cuda: 4
+  settings:
+    L16_d32_l1:
+      device: cpu
+      threads: 3
+      model:
+        network:
+          window: 16
+          d_model: 32
+          layers: 1
+          heads: 2
+      training:
+        learning_rate: 0.001
+    L16_d32_l2:
+      device: cpu
+      threads: 3
+      model:
+        network:
+          window: 16
+          d_model: 32
+          layers: 2
+          heads: 2
+      training:
+        learning_rate: 0.001
+    L16_d64_l1:
+      device: cpu
+      threads: 3
+      model:
+        network:
+          window: 16
+          d_model: 64
+          layers: 1
+          heads: 4
+      training:
+        learning_rate: 0.001
+    L16_d64_l2:
+      device: cuda
+      threads: 1
+      model:
+        network:
+          window: 16
+          d_model: 64
+          layers: 2
+          heads: 4
+      training:
+        learning_rate: 0.001
+    L8_d64_l2:
+      device: cpu
+      threads: 3
+      model:
+        network:
+          window: 8
+          d_model: 64
+          layers: 2
+          heads: 4
+      training:
+        learning_rate: 0.001
+    L32_d64_l2:
+      device: cuda
+      threads: 1
+      model:
+        network:
+          window: 32
+          d_model: 64
+          layers: 2
+          heads: 4
+      training:
+        learning_rate: 0.001
+    L16_d64_l2_lr3e-4:
+      device: cuda
+      threads: 1
+      model:
+        network:
+          window: 16
+          d_model: 64
+          layers: 2
+          heads: 4
+      training:
+        learning_rate: 0.0003
+    L16_d64_l2_lr3e-3:
+      device: cuda
+      threads: 1
+      model:
+        network:
+          window: 16
+          d_model: 64
+          layers: 2
+          heads: 4
+      training:
+        learning_rate: 0.003
+trainings:
+  L16_d32_l1:
+    name: transformer_v2_30k_L16_d32_l1
+    description: 'Phase 4: transformer gain on data v2, K = K0 + dK, 30,000 training tracks'
+    datasets: configs/datasets_v2.yaml
+    evaluation: configs/evaluation.yaml
+    train_set: train_30k
+    train_tracks: 30000
+    validation_set: validation
+    device: cpu
+    threads: 3
+    model:
+      base:
+        type: constant_velocity
+        accel_std_mps2: 11.6
+      features:
+        position_scale_m: 250.0
+        velocity_scale_mps: 125.0
+      network:
+        type: transformer
+        window: 16
+        d_model: 32
+        layers: 1
+        heads: 2
+    training:
+      batch_size: 64
+      learning_rate: 0.001
+      lr_decay:
+        factor: 0.5
+        patience: 5
+        minimum: 1.0e-05
+      grad_clip_norm: 1.0
+      min_improvement_m: 0.1
+      validation_batch_size: 1000
+      stages:
+      - piece_steps: 50
+        epochs: 10
+      - piece_steps: null
+        epochs: 300
+        patience: 20
+  L16_d32_l2:
+    name: transformer_v2_30k_L16_d32_l2
+    description: 'Phase 4: transformer gain on data v2, K = K0 + dK, 30,000 training tracks'
+    datasets: configs/datasets_v2.yaml
+    evaluation: configs/evaluation.yaml
+    train_set: train_30k
+    train_tracks: 30000
+    validation_set: validation
+    device: cpu
+    threads: 3
+    model:
+      base:
+        type: constant_velocity
+        accel_std_mps2: 11.6
+      features:
+        position_scale_m: 250.0
+        velocity_scale_mps: 125.0
+      network:
+        type: transformer
+        window: 16
+        d_model: 32
+        layers: 2
+        heads: 2
+    training:
+      batch_size: 64
+      learning_rate: 0.001
+      lr_decay:
+        factor: 0.5
+        patience: 5
+        minimum: 1.0e-05
+      grad_clip_norm: 1.0
+      min_improvement_m: 0.1
+      validation_batch_size: 1000
+      stages:
+      - piece_steps: 50
+        epochs: 10
+      - piece_steps: null
+        epochs: 300
+        patience: 20
+  L16_d64_l1:
+    name: transformer_v2_30k_L16_d64_l1
+    description: 'Phase 4: transformer gain on data v2, K = K0 + dK, 30,000 training tracks'
+    datasets: configs/datasets_v2.yaml
+    evaluation: configs/evaluation.yaml
+    train_set: train_30k
+    train_tracks: 30000
+    validation_set: validation
+    device: cpu
+    threads: 3
+    model:
+      base:
+        type: constant_velocity
+        accel_std_mps2: 11.6
+      features:
+        position_scale_m: 250.0
+        velocity_scale_mps: 125.0
+      network:
+        type: transformer
+        window: 16
+        d_model: 64
+        layers: 1
+        heads: 4
+    training:
+      batch_size: 64
+      learning_rate: 0.001
+      lr_decay:
+        factor: 0.5
+        patience: 5
+        minimum: 1.0e-05
+      grad_clip_norm: 1.0
+      min_improvement_m: 0.1
+      validation_batch_size: 1000
+      stages:
+      - piece_steps: 50
+        epochs: 10
+      - piece_steps: null
+        epochs: 300
+        patience: 20
+  L16_d64_l2:
+    name: transformer_v2_30k_L16_d64_l2
+    description: 'Phase 4: transformer gain on data v2, K = K0 + dK, 30,000 training tracks'
+    datasets: configs/datasets_v2.yaml
+    evaluation: configs/evaluation.yaml
+    train_set: train_30k
+    train_tracks: 30000
+    validation_set: validation
+    device: cuda
+    threads: 1
+    model:
+      base:
+        type: constant_velocity
+        accel_std_mps2: 11.6
+      features:
+        position_scale_m: 250.0
+        velocity_scale_mps: 125.0
+      network:
+        type: transformer
+        window: 16
+        d_model: 64
+        layers: 2
+        heads: 4
+    training:
+      batch_size: 64
+      learning_rate: 0.001
+      lr_decay:
+        factor: 0.5
+        patience: 5
+        minimum: 1.0e-05
+      grad_clip_norm: 1.0
+      min_improvement_m: 0.1
+      validation_batch_size: 1000
+      stages:
+      - piece_steps: 50
+        epochs: 10
+      - piece_steps: null
+        epochs: 300
+        patience: 20
+  L8_d64_l2:
+    name: transformer_v2_30k_L8_d64_l2
+    description: 'Phase 4: transformer gain on data v2, K = K0 + dK, 30,000 training tracks'
+    datasets: configs/datasets_v2.yaml
+    evaluation: configs/evaluation.yaml
+    train_set: train_30k
+    train_tracks: 30000
+    validation_set: validation
+    device: cpu
+    threads: 3
+    model:
+      base:
+        type: constant_velocity
+        accel_std_mps2: 11.6
+      features:
+        position_scale_m: 250.0
+        velocity_scale_mps: 125.0
+      network:
+        type: transformer
+        window: 8
+        d_model: 64
+        layers: 2
+        heads: 4
+    training:
+      batch_size: 64
+      learning_rate: 0.001
+      lr_decay:
+        factor: 0.5
+        patience: 5
+        minimum: 1.0e-05
+      grad_clip_norm: 1.0
+      min_improvement_m: 0.1
+      validation_batch_size: 1000
+      stages:
+      - piece_steps: 50
+        epochs: 10
+      - piece_steps: null
+        epochs: 300
+        patience: 20
+  L32_d64_l2:
+    name: transformer_v2_30k_L32_d64_l2
+    description: 'Phase 4: transformer gain on data v2, K = K0 + dK, 30,000 training tracks'
+    datasets: configs/datasets_v2.yaml
+    evaluation: configs/evaluation.yaml
+    train_set: train_30k
+    train_tracks: 30000
+    validation_set: validation
+    device: cuda
+    threads: 1
+    model:
+      base:
+        type: constant_velocity
+        accel_std_mps2: 11.6
+      features:
+        position_scale_m: 250.0
+        velocity_scale_mps: 125.0
+      network:
+        type: transformer
+        window: 32
+        d_model: 64
+        layers: 2
+        heads: 4
+    training:
+      batch_size: 64
+      learning_rate: 0.001
+      lr_decay:
+        factor: 0.5
+        patience: 5
+        minimum: 1.0e-05
+      grad_clip_norm: 1.0
+      min_improvement_m: 0.1
+      validation_batch_size: 1000
+      stages:
+      - piece_steps: 50
+        epochs: 10
+      - piece_steps: null
+        epochs: 300
+        patience: 20
+  L16_d64_l2_lr3e-4:
+    name: transformer_v2_30k_L16_d64_l2_lr3e-4
+    description: 'Phase 4: transformer gain on data v2, K = K0 + dK, 30,000 training tracks'
+    datasets: configs/datasets_v2.yaml
+    evaluation: configs/evaluation.yaml
+    train_set: train_30k
+    train_tracks: 30000
+    validation_set: validation
+    device: cuda
+    threads: 1
+    model:
+      base:
+        type: constant_velocity
+        accel_std_mps2: 11.6
+      features:
+        position_scale_m: 250.0
+        velocity_scale_mps: 125.0
+      network:
+        type: transformer
+        window: 16
+        d_model: 64
+        layers: 2
+        heads: 4
+    training:
+      batch_size: 64
+      learning_rate: 0.0003
+      lr_decay:
+        factor: 0.5
+        patience: 5
+        minimum: 1.0e-05
+      grad_clip_norm: 1.0
+      min_improvement_m: 0.1
+      validation_batch_size: 1000
+      stages:
+      - piece_steps: 50
+        epochs: 10
+      - piece_steps: null
+        epochs: 300
+        patience: 20
+  L16_d64_l2_lr3e-3:
+    name: transformer_v2_30k_L16_d64_l2_lr3e-3
+    description: 'Phase 4: transformer gain on data v2, K = K0 + dK, 30,000 training tracks'
+    datasets: configs/datasets_v2.yaml
+    evaluation: configs/evaluation.yaml
+    train_set: train_30k
+    train_tracks: 30000
+    validation_set: validation
+    device: cuda
+    threads: 1
+    model:
+      base:
+        type: constant_velocity
+        accel_std_mps2: 11.6
+      features:
+        position_scale_m: 250.0
+        velocity_scale_mps: 125.0
+      network:
+        type: transformer
+        window: 16
+        d_model: 64
+        layers: 2
+        heads: 4
+    training:
+      batch_size: 64
+      learning_rate: 0.003
+      lr_decay:
+        factor: 0.5
+        patience: 5
+        minimum: 1.0e-05
+      grad_clip_norm: 1.0
+      min_improvement_m: 0.1
+      validation_batch_size: 1000
+      stages:
+      - piece_steps: 50
+        epochs: 10
+      - piece_steps: null
+        epochs: 300
+        patience: 20

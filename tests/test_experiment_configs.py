@@ -90,28 +90,33 @@ def test_learned_filters_start_from_the_tuned_kalman_filter(repo_root, baselines
 
 def test_the_transformer_learning_checks_are_those_of_phase_3(repo_root):
     """The same checks and pass rules as the GRU's, with the transformer's training config,
-    on the data of the GRU's checks: the first 10,000 training tracks of data v1."""
+    on the data of the GRU's checks: the first 10,000 training tracks of data v1; the window
+    of the day they ran (L = 16)."""
     gru = load_yaml(repo_root / "configs" / "learning_checks.yaml")
     transformer = load_yaml(repo_root / "configs" / "learning_checks_transformer.yaml")
     assert transformer["checks"] == gru["checks"] and transformer["seed"] == gru["seed"]
     assert transformer["training_config"] == "configs/train_transformer_v2.yaml"
     assert transformer["training_changes"] == {
-        "datasets": "configs/datasets.yaml", "train_set": "train", "train_tracks": 10000}
+        "datasets": "configs/datasets.yaml", "train_set": "train", "train_tracks": 10000,
+        "model": {"network": {"window": 16}}}
     assert {gru["training_changes"][key] for key in ("train_set", "train_tracks")} == {
         "train", 10000}
 
 
-def test_learning_checks_redo_their_record(repo_root):
-    """The learning checks ran on 3 Dec with the first 10,000 tracks and the 64-unit GRU of
-    that day. They keep that setting whatever configs/train_gru.yaml trains now, so the same
-    command redoes the record."""
-    checks = load_yaml(repo_root / "configs" / "learning_checks.yaml")
+@pytest.mark.parametrize(("config", "run"), [
+    ("learning_checks.yaml", "2026-12-03_learning_checks_2"),
+    ("learning_checks_transformer.yaml", "2026-12-04_learning_checks_transformer")])
+def test_learning_checks_redo_their_record(repo_root, config, run):
+    """The GRU's learning checks ran on 3 Dec with the first 10,000 tracks and the 64-unit GRU
+    of that day, the transformer's on 4 Dec with L = 16. They keep that setting whatever the
+    training config trains now, so the same command redoes the record."""
+    checks = load_yaml(repo_root / "configs" / config)
     training = merge_specs(load_yaml(repo_root / checks["training_config"]),
                            checks["training_changes"])
-    record = load_yaml(repo_root / "results" / "runs" / "2026-12-03_learning_checks_2"
-                       / "config.yaml")
-    assert {key: value for key, value in checks.items() if key != "training_changes"} == (
-        record["checks"])
+    record = load_yaml(repo_root / "results" / "runs" / run / "config.yaml")
+    changes = "training_changes"  # the record of 4 Dec keeps them; the merged config counts
+    assert {key: value for key, value in checks.items() if key != changes} == {
+        key: value for key, value in record["checks"].items() if key != changes}
     recorded = record["training"]
     recorded["training"].setdefault("min_improvement_m", 0.0)  # not a setting yet: every gain
     ignored = {"name", "description", "selected_in"}
@@ -130,7 +135,8 @@ def test_learned_filters_train_on_30000_tracks_that_start_with_the_train_set(rep
     assert datasets["train"]["tracks"] == 10000
 
 
-@pytest.mark.parametrize("config", ["train_gru.yaml", "train_gru_v2.yaml"])
+@pytest.mark.parametrize("config", ["train_gru.yaml", "train_gru_v2.yaml",
+                                    "train_transformer_v2.yaml"])
 def test_trained_setting_is_the_one_the_search_selected(repo_root, config):
     """The seeds train the config that the 30,000-track search trained for the setting it
     selected on the validation set; only the run name differs."""
@@ -300,7 +306,8 @@ def test_the_transformer_search_has_the_budget_and_the_grid_of_the_plan(repo_roo
 
 def test_the_main_transformer_setting_is_near_the_gru_in_size(repo_root):
     """PLAN.md, Faz 4: a parameter count near the GRU's (118,280 for the GRU chosen in
-    Phase 3); the start of the plan, L = 16 with 2 layers of d = 64, is within 15 %."""
+    Phase 3); the selected setting, 2 layers of d = 64, is within 15 % (the window does not
+    change the count: L = 32 has as many as the start of the plan, L = 16)."""
     measurement = MEASUREMENT_MODELS.build({"type": "position", "noise_std_m": 250.0})
     sizes = {
         name: parameter_count(build_learned_filter(

@@ -1,0 +1,11 @@
+setting: L32_d64_l2
+device: cuda
+threads: 1
+model:
+  network:
+    window: 32
+    d_model: 64
+    layers: 2
+    heads: 4
+training:
+  learning_rate: 0.001
