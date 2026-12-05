@@ -225,8 +225,9 @@ def time_tracker(tracker: Tracker, track_set: TrackSet, settings: EvaluationSett
     """Median time per step of the tracker on one track of the set (docs/olcutler.md)."""
     track = settings.runtime_track
     one_track = np.ascontiguousarray(track_set.measurements[track : track + 1])
+    alone = tracker.for_tracks(slice(track, track + 1))
     return time_per_step(
-        lambda: tracker.track(one_track),
+        lambda: alone.track(one_track),
         track_set.n_steps,
         settings.runtime_warmup,
         settings.runtime_repeats,

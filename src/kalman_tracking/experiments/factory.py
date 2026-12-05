@@ -5,7 +5,7 @@ from typing import Any
 
 import numpy as np
 
-from kalman_tracking.datasets import DatasetSpec
+from kalman_tracking.datasets import DatasetSpec, TrackSet
 from kalman_tracking.experiments.config import ConfigError, merge_specs, require
 from kalman_tracking.experiments.preliminary import PreliminaryExperiment
 from kalman_tracking.experiments.registry import Registry
@@ -17,6 +17,7 @@ from kalman_tracking.filters import (
     StateEstimator,
     Tracker,
     TwoPointInitializer,
+    known_maneuver_filter,
     measurement_matrix,
     sojourn_transition_matrix,
     stationary_distribution,
@@ -52,6 +53,8 @@ MOTION_MODELS: Registry[MotionModel] = Registry("motion model")
 MEASUREMENT_MODELS: Registry[MeasurementModel] = Registry("measurement model")
 TRAJECTORY_GENERATORS: Registry[TrajectoryGenerator] = Registry("trajectory generator")
 ESTIMATORS: Registry[StateEstimator] = Registry("estimator")
+# Estimators that know the truth of the tracks they filter, built for one set at a time.
+SET_ESTIMATORS: Registry[StateEstimator] = Registry("estimator that knows its tracks")
 INITIALIZERS: Registry[Initializer] = Registry("initializer")
 NETWORKS: Registry[GainNetwork] = Registry("gain network")
 GAIN_FORMS = ("correction", "direct")  # K = K0 + dK, or K = dK (build_learned_filter)
@@ -201,6 +204,17 @@ def _fixed_gain_kalman(
     return FixedGainFilter(model, measurement, steady_state_gain(model, measurement))
 
 
+@SET_ESTIMATORS.register("known_maneuvers")
+def _known_maneuvers(
+    *, accel_std_mps2: float, track_set: TrackSet, measurement: MeasurementModel
+) -> StateEstimator:
+    """The upper-bound reference of PLAN.md, Faz 5 (decision 20): a Kalman filter that knows
+    the legs every track of the set flies, so when each turn starts and ends and its rate.
+    `accel_std_mps2` is its process noise, chosen on the validation set."""
+    legs = [track_set.segments.of_track(track) for track in range(track_set.n_tracks)]
+    return known_maneuver_filter(legs, track_set.times, float(accel_std_mps2), measurement)
+
+
 @NETWORKS.register("gru")
 def _gru(*, hidden_size: int, n_features: int, n_outputs: int, layers: int = 1) -> GainNetwork:
     return GRUGainNetwork(
@@ -289,21 +303,42 @@ def _two_point(*, measurement: MeasurementModel, dt_s: float) -> Initializer:
     return TwoPointInitializer(measurement=measurement, dt_s=dt_s)
 
 
+def set_measurement_model(track_set: TrackSet) -> MeasurementModel:
+    """The sensor that measured a set, from the radar entry of its specification."""
+    radar = (track_set.metadata.get("spec") or {}).get("radar")
+    if radar is None:
+        raise ConfigError(f"set '{track_set.name}' does not record its radar")
+    return MEASUREMENT_MODELS.build(radar)
+
+
 def build_trackers(
     methods: Mapping[str, Mapping[str, Any]],
     measurement: Mapping[str, Any],
     initialization: Mapping[str, Any],
     dt_s: float,
+    track_set: TrackSet | None = None,
 ) -> dict[str, Tracker]:
     """Build every method of an experiment, by name, for tracks sampled every `dt_s` seconds.
 
-    All methods assume the same measurement model and start in the same way.
+    All methods assume the same measurement model and start in the same way, except the
+    estimators that know the truth of their tracks (`SET_ESTIMATORS`, the upper-bound
+    reference): they are built for `track_set`, and they also know the set's true
+    measurement noise, which their start uses too (docs/analiz_plani.md).
     """
     measurement_model = MEASUREMENT_MODELS.build(measurement)
     initializer = INITIALIZERS.build(initialization, measurement=measurement_model, dt_s=dt_s)
     trackers = {}
     for name, spec in methods.items():
         try:
+            if isinstance(spec, Mapping) and spec.get("type") in SET_ESTIMATORS.names:
+                if track_set is None:
+                    raise ConfigError("it knows the tracks of a set and needs one to be built")
+                true_model = set_measurement_model(track_set)
+                trackers[name] = Tracker(
+                    SET_ESTIMATORS.build(spec, track_set=track_set, measurement=true_model),
+                    INITIALIZERS.build(initialization, measurement=true_model, dt_s=dt_s),
+                )
+                continue
             estimator = ESTIMATORS.build(spec, dt_s=dt_s, measurement=measurement_model)
         except (TypeError, ValueError) as error:  # ConfigError is a ValueError
             raise ConfigError(f"method '{name}': {error}") from error

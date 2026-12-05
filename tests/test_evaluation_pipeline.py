@@ -388,3 +388,49 @@ def test_groups_of_methods(workspace):
         assert {row["metric"] for row in csv.DictReader(stream)} == {"rmse_m"}
     summary = (run_dir / "summary.md").read_text(encoding="utf-8")
     assert summary.count("Groups of methods") == 2 and "| KF, both q | 2 |" in summary
+
+
+UPPER_BOUND = {"type": "known_maneuvers", "accel_std_mps2": 0.0}
+
+
+def test_the_upper_bound_is_built_for_every_set(workspace):
+    config = _experiment(
+        workspace,
+        sets=["validation", "test_d", "test_e"],
+        methods={"KF, high q": _kalman(6.0), "Upper bound": UPPER_BOUND},
+        comparisons=[["Upper bound", "KF, high q"]],
+    )
+    _, results = run_evaluation(config, workspace, workspace / "bound", DAY, final=True,
+                                log=False)
+    for result in results:
+        bound, kalman = result.scores["Upper bound"], result.scores["KF, high q"]
+        # It knows every turn: far better than the Kalman filter everywhere, the turns most.
+        phase = "turn" if result.kind == RANDOM else IN_TURN
+        assert bound.rmse[OVERALL].value < 0.75 * kalman.rmse[OVERALL].value
+        assert bound.rmse[phase].value < 0.6 * kalman.rmse[phase].value
+        assert 0.0 < bound.runtime_s_per_step < math.inf  # timed on one track
+        assert bound.nees is None or bound.nees[OVERALL] > 0.0
+    assert [result.dt_s for result in results] == [2.0, 4.0, 2.0]
+
+
+def test_the_upper_bound_knows_the_noise_of_its_set(workspace):
+    experiment = Experiment.load(_experiment(workspace), workspace)
+    settings = experiment.settings
+    track_set, _ = experiment.load_set("validation")
+    spec = track_set.metadata["spec"]
+    quieter = dataclasses.replace(
+        track_set, metadata={**track_set.metadata, "spec": {**spec, "radar": {
+            "type": "position", "noise_std_m": 125.0}}}
+    )
+    methods = {"KF": _kalman(6.0), "Upper bound": UPPER_BOUND}
+    trackers = build_trackers(methods, settings.filter_measurement_model,
+                              settings.initialization, 2.0, quieter)
+    assert trackers["KF"].initializer.covariance[0, 0] == 250.0**2  # what the filters assume
+    assert trackers["Upper bound"].initializer.covariance[0, 0] == 125.0**2  # the set's truth
+    assert trackers["Upper bound"].estimator.n_tracks == track_set.n_tracks
+    with pytest.raises(ConfigError, match="method 'Upper bound': it knows the tracks of a set"):
+        build_trackers(methods, settings.filter_measurement_model, settings.initialization, 2.0)
+    unrecorded = dataclasses.replace(track_set, metadata={"spec": {}})
+    with pytest.raises(ConfigError, match="does not record its radar"):
+        build_trackers(methods, settings.filter_measurement_model, settings.initialization, 2.0,
+                       unrecorded)

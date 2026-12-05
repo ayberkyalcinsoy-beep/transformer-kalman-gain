@@ -17,6 +17,28 @@ def gaussian_log_density(
     return -0.5 * (mahalanobis + log_determinant)
 
 
+def kalman_update(
+    predicted: GaussianState, measurement: FloatArray, model: MeasurementModel
+) -> tuple[GaussianState, FloatArray]:
+    """Correct a predicted estimate with a measurement of shape (..., measurement_dim).
+
+    The measurement model is linearised around the predicted state: the Kalman update for a
+    linear model, the EKF update otherwise. Returns the updated estimate and the
+    log-likelihood of the measurement, shape (...).
+    """
+    jacobian = model.jacobian(predicted.mean)
+    innovation = model.residual(measurement, model.observe(predicted.mean))
+    cross_covariance = predicted.covariance @ jacobian.mT
+    innovation_covariance = jacobian @ cross_covariance + model.noise_covariance
+    innovation_inverse = np.linalg.inv(innovation_covariance)
+    gain = cross_covariance @ innovation_inverse
+    mean = predicted.mean + (gain @ innovation[..., None])[..., 0]
+    identity = np.eye(predicted.covariance.shape[-1])
+    covariance = (identity - gain @ jacobian) @ predicted.covariance
+    log_likelihood = gaussian_log_density(innovation, innovation_covariance, innovation_inverse)
+    return GaussianState(mean, covariance), log_likelihood
+
+
 class KalmanFilter(GaussianFilter):
     """Kalman filter for a linear motion model.
 
@@ -38,15 +60,4 @@ class KalmanFilter(GaussianFilter):
     def update(
         self, predicted: GaussianState, measurement: FloatArray
     ) -> tuple[GaussianState, FloatArray]:
-        model = self._measurement
-        jacobian = model.jacobian(predicted.mean)
-        innovation = model.residual(measurement, model.observe(predicted.mean))
-        cross_covariance = predicted.covariance @ jacobian.mT
-        innovation_covariance = jacobian @ cross_covariance + model.noise_covariance
-        innovation_inverse = np.linalg.inv(innovation_covariance)
-        gain = cross_covariance @ innovation_inverse
-        mean = predicted.mean + (gain @ innovation[..., None])[..., 0]
-        identity = np.eye(predicted.covariance.shape[-1])
-        covariance = (identity - gain @ jacobian) @ predicted.covariance
-        log_likelihood = gaussian_log_density(innovation, innovation_covariance, innovation_inverse)
-        return GaussianState(mean, covariance), log_likelihood
+        return kalman_update(predicted, measurement, self._measurement)

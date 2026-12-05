@@ -164,7 +164,7 @@ def run_evaluation(
         track_set, data[name] = experiment.load_set(name)
         dt_s = sampling_interval(track_set)
         trackers = build_trackers(
-            methods, settings.filter_measurement_model, settings.initialization, dt_s
+            methods, settings.filter_measurement_model, settings.initialization, dt_s, track_set
         )
         if name == settings.fixed_scenario_set:
             reference = build_trackers(

@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from kalman_tracking.filters.base import GaussianEstimator, StateEstimator
+from kalman_tracking.filters.base import GaussianEstimator, PerTrackEstimator, StateEstimator
 from kalman_tracking.filters.initialization import Initializer
 from kalman_tracking.types import FloatArray
 
@@ -26,6 +26,13 @@ class Tracker:
     def reports_covariance(self) -> bool:
         """Whether `track_gaussian` is available."""
         return isinstance(self.estimator, GaussianEstimator)
+
+    def for_tracks(self, tracks: slice) -> "Tracker":
+        """The tracker for a slice of the tracks of a set. Only an estimator built for the
+        tracks of one set (a `PerTrackEstimator`) changes; any other filters every track."""
+        if isinstance(self.estimator, PerTrackEstimator):
+            return Tracker(self.estimator.for_tracks(tracks), self.initializer)
+        return self
 
     def track(self, measurements: FloatArray) -> FloatArray:
         """Estimates for measurements of shape (..., n_steps, measurement_dim).
