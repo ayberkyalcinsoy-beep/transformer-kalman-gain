@@ -359,12 +359,12 @@ Dosyalar her seferinde bayt bayt aynı yazılır: Diziler ad sırasıyla, sıkı
 | | |
 |---|---|
 | Sürüm | `v2` (PLAN.md, Faz 4; karar 17) |
-| Üretim | 4 Aralık 2026; commit `64461eb`; Python 3.12.10, numpy 2.5.5, Windows 11 |
+| Üretim | 4 Aralık 2026; commit `64461eb`; Python 3.12.10, numpy 2.5.5, Windows 11. `train_60k`: 6 Aralık (Faz 5, karar 19), commit `ac21505` ile o anda commit'lenmemiş ayar dosyası; commit `c5f4b09`'daki denetim seti bayt bayt aynı yeniden üretti |
 | Ayar dosyası | `configs/datasets_v2.yaml` |
-| Dosyalar | `data/synthetic/v2/<set>.npz`; 9 dosya, toplam 395,6 MB |
+| Dosyalar | `data/synthetic/v2/<set>.npz`; 10 dosya, toplam 928,5 MB (`train_60k` 532,9 MB) |
 | Manifest | `data/manifest.json`, v1 ile ortak; v2'nin kayıtları `v2/<set>` adını taşır |
-| Üretim komutu | `.venv\Scripts\python scripts/generate_data.py --config configs/datasets_v2.yaml` (bu bilgisayarda ilk 8 set yaklaşık 4,7 s, `train_30k` tek başına 9,6 s) |
-| Denetim komutu | `.venv\Scripts\python scripts/check_data.py --config configs/datasets_v2.yaml` (9 set 94 s; 82 kontrolün hepsi geçti) |
+| Üretim komutu | `.venv\Scripts\python scripts/generate_data.py --config configs/datasets_v2.yaml` (bu bilgisayarda ilk 8 set yaklaşık 4,7 s, `train_30k` tek başına 9,6 s, `train_60k` 14,0 s) |
+| Denetim komutu | `.venv\Scripts\python scripts/check_data.py --config configs/datasets_v2.yaml` (4 Aralık: 9 set 94 s, 82 kontrolün hepsi geçti; 6 Aralık, `train_60k` ile: 10 set 228 s, 91 kontrolün hepsi geçti) |
 | Sonuçlar | `results/data/v2/`: `checks.json`, `summary.json` ve bu bölümün şekilleri |
 
 ### Neden yeni bir sürüm?
@@ -395,6 +395,7 @@ Her rastgele setin tohumu yenidir: 201–207 (v1'de 101–107). Test-E v1'in ayn
 |---|---|---|---|---|---|---|---|---|---|
 | `train` | 10.000 | 150 | 2 | 250 | 1–5 | 2 g | 201 | 88,8 | `1666b222a957` |
 | `train_30k` | 30.000 | 150 | 2 | 250 | 1–5 | 2 g | 201 | 266,5 | `a6bf4df64a1f` |
+| `train_60k` | 60.000 | 150 | 2 | 250 | 1–5 | 2 g | 201 | 532,9 | `4291dc193026` |
 | `validation` | 1.000 | 150 | 2 | 250 | 1–5 | 2 g | 202 | 8,9 | `2a798ef86a8a` |
 | `test_a` | 1.000 | 150 | 2 | 250 | 1–5 | 2 g | 203 | 8,9 | `ce73db0784a3` |
 | `test_b` | 1.000 | 150 | 2 | 250 | 5–8 | 3 g | 204 | 8,9 | `1fce167f2c5c` |
@@ -403,7 +404,7 @@ Her rastgele setin tohumu yenidir: 201–207 (v1'de 101–107). Test-E v1'in ayn
 | `test_d` | 500 | 75 | 4 | 250 | 1–5 | 2 g | 207 | 2,3 | `d19fefe3b013` |
 | `test_e` | 300 | 135 | 2 | 250 | 3 (tek dönüş, 180°) | yok (0,59 g) | 42 | 2,4 | `61bca933ff53` |
 
-`train_30k` yine `train` setini genişletir: İlk 10.000 izi `train` setinin aynısıdır (bkz. "Kontroller (v2)").
+`train_30k` yine `train` setini genişletir: İlk 10.000 izi `train` setinin aynısıdır. Faz 5'te eklenen `train_60k` da `train` setini genişletir (karar 19): İlk 10.000 izi `train` setinin, ilk 30.000 izi `train_30k` setinin aynısıdır (bkz. "Kontroller (v2)").
 
 ### Dönüşlerin zamanlaması
 
@@ -425,6 +426,7 @@ Hepsinde izin verilen sapma 4 standart hatadır. v1 setleri bu kontrolden geçem
 |---|---|---|---|---|
 | `train` | 64,8 (±1,5) | 35,0 (±0,8) | 1,00 / 1,73 | 1,70 / 2,25 |
 | `train_30k` | 64,9 (±0,9) | 34,9 (±0,5) | 0,78 / 1,55 | 1,86 / 1,90 |
+| `train_60k` | 65,1 (±0,6) | 35,1 (±0,3) | 0,53 / 1,87 | 1,77 / 1,53 |
 | `validation` | 63,8 (±4,7) | 34,8 (±2,5) | 1,81 / 2,24 | 1,54 / 2,53 |
 | `test_a` | 64,8 (±4,7) | 34,9 (±2,5) | 1,04 / 1,91 | 1,35 / 3,27 |
 | `test_b` | 64,1 (±4,7) | 34,7 (±2,5) | 1,65 / 1,85 | 1,12 / 1,16 |
@@ -473,6 +475,7 @@ Eğitim setinden rastgele seçilen 20 iz (seçim tohumu 0) gözle denetlendi. D�
 |---|---|---|---|---|---|---|---|---|---|
 | `train` | 175,3 | 33.529 | 3,35 / 10 | 2,98 | 30,2 | 3.544 | 3.409 | 0,928 | 0,095 |
 | `train_30k` | 175,4 | 100.569 | 3,35 / 10 | 2,98 | 30,3 | 10.590 | 10.369 | 0,926 | 0,060 |
+| `train_60k` | 175,3 | 200.755 | 3,35 / 10 | 2,98 | 30,4 | 21.143 | 20.895 | 0,927 | 0,035 |
 | `validation` | 172,1 | 3.392 | 3,39 / 9 | 2,95 | 30,6 | 334 | 360 | 0,899 | 0,214 |
 | `test_a` | 175,8 | 3.361 | 3,36 / 8 | 2,99 | 30,7 | 344 | 355 | 0,932 | 0,634 |
 | `test_b` | 176,6 | 3.372 | 3,37 / 8 | 6,39 | 30,3 | 353 | 322 | 2,000 | 0,619 |
@@ -485,6 +488,7 @@ Eğitim setinden rastgele seçilen 20 iz (seçim tohumu 0) gözle denetlendi. D�
 |---|---|---|---|---|---|
 | `train` | %35,0 | %34,1 (±1,9 puan) | %0,61 (±0,32 puan) | %49,8 (±1,1 puan) | %42,1 / %35,0 / %22,9 |
 | `train_30k` | %34,9 | %34,6 (±1,1 puan) | %0,65 (±0,18 puan) | %49,9 (±0,6 puan) | %42,1 / %34,9 / %23,0 |
+| `train_60k` | %35,0 | %34,8 (±0,8 puan) | %0,67 (±0,13 puan) | %50,0 (±0,4 puan) | %42,1 / %35,0 / %22,9 |
 | `validation` | %35,5 | %36,0 (±6,0 puan) | %0,50 (±1,01 puan) | %50,5 (±3,4 puan) | %40,9 / %35,5 / %23,6 |
 | `test_a` | %35,1 | %35,5 (±6,0 puan) | %0,50 (±1,01 puan) | %51,5 (±3,4 puan) | %41,8 / %35,1 / %23,1 |
 | `test_b` | %34,9 | %32,2 (±6,0 puan) | %0,50 (±1,01 puan) | %48,7 (±3,4 puan) | %42,1 / %34,9 / %23,0 |
@@ -498,6 +502,7 @@ Parantez içindeki değerler izin verilen sapmadır (4 standart hata).
 |---|---|---|---|
 | `train` | 90,1 / 1.207 | 704 | 1.043 (%3,1) |
 | `train_30k` | 90,1 / 1.207 | 2.107 | 3.172 (%3,2) |
+| `train_60k` | 90,4 / 1.207 | 4.305 | 6.235 (%3,1) |
 | `validation` | 89,8 / 865 | 65 | 99 (%2,9) |
 | `test_a` | 90,8 / 860 | 69 | 101 (%3,0) |
 | `test_b` | 194,1 / 1.648 | 445 | 117 (%3,5) |
@@ -512,12 +517,13 @@ Parantez içindeki değerler izin verilen sapmadır (4 standart hata).
 
 `scripts/check_data.py --config configs/datasets_v2.yaml`, v1'in bütün kontrollerini v2 setlerinde koşar ve rastgele setlere dönüş zamanlaması kontrolünü ekler. Üreteç sınırları kontrolü v2'de bölüm sürelerinin aralığını denetlemez, çünkü üstel sürelerin üst sınırı yok. Onun yerine bölüm sürelerinin toplamının iz süresine eşit olduğunu ve dönüşlerle düz bölümlerin sırayla geldiğini denetler: İz dönüşle başlayabilir, ama iki dönüş art arda gelmez.
 
-4 Aralık 2026'daki koşuda (commit `c6e3eb9`) 82 kontrolün hepsi geçti: 8 rastgele setin her birinde 9 kontrol, Test-E'de 6 ve setler arasında 4.
+4 Aralık 2026'daki koşuda (commit `c6e3eb9`) 82 kontrolün hepsi geçti: 8 rastgele setin her birinde 9 kontrol, Test-E'de 6 ve setler arasında 4. 6 Aralık'ta `train_60k` eklendikten sonraki koşuda (commit `c5f4b09`) 91 kontrolün hepsi geçti: 9 rastgele setin her birinde 9 kontrol, Test-E'de 6 ve setler arasında 4. Öteki setlerin sonuçları değişmedi; `results/data/v2/` dosyalarına yalnızca `train_60k` eklendi.
 
 | Set | Bağımsız hesapla en büyük fark (mm) | Denetlenen dönüş (geometri) | Etiket uyuşmazlığı | Sınır ihlali | En büyük yanal ivme (g) |
 |---|---|---|---|---|---|
 | `train` | 0,481 | 30.456 / 33.529 | 0 | 0 | 1,9996 (sınır 2 g) |
 | `train_30k` | 0,481 | 91.423 / 100.569 | 0 | 0 | 1,9998 (sınır 2 g) |
+| `train_60k` | 0,481 | 182.632 / 200.755 | 0 | 0 | 1,9998 (sınır 2 g) |
 | `validation` | 0,435 | 3.083 / 3.392 | 0 | 0 | 1,9992 (sınır 2 g) |
 | `test_a` | 0,353 | 3.061 / 3.361 | 0 | 0 | 1,9933 (sınır 2 g) |
 | `test_b` | 0,895 | 3.064 / 3.372 | 0 | 0 | 2,9992 (sınır 3 g) |
@@ -526,9 +532,9 @@ Parantez içindeki değerler izin verilen sapmadır (4 standart hata).
 | `test_d` | 0,372 | 1.308 / 1.605 | 0 | 0 | 1,9918 (sınır 2 g) |
 | `test_e` | 0,048 | 300 / 300 | 0 | — | 0,5873 |
 
-- **Geometri:** Hızda en büyük bağıl hata 3,3 × 10⁻¹⁶; yönde 3,8 × 10⁻¹⁵ rad; merkezin kayması en çok 5,8 × 10⁻¹¹ m; ters yöne dönen adım yok. Geometri kontrolü içinde en az iki adım bulunan dönüşlere uygulanabiliyor. v2'de kısa dönüşler çok olduğu için 149.478 dönüşün 135.746'sı (%90,8) denetlenebildi; Test-D'de (T = 4 s) %81,5. Kalan dönüşler de bağımsız ikinci hesaptan geçiyor; o kontrol her izin her adımına bakar.
+- **Geometri:** Hızda en büyük bağıl hata 3,3 × 10⁻¹⁶; yönde 3,8 × 10⁻¹⁵ rad; merkezin kayması en çok 5,8 × 10⁻¹¹ m; ters yöne dönen adım yok. Geometri kontrolü içinde en az iki adım bulunan dönüşlere uygulanabiliyor. v2'de kısa dönüşler çok olduğu için 350.233 dönüşün 318.378'i (%90,9; `train_60k` ile) denetlenebildi; Test-D'de (T = 4 s) %81,5. Kalan dönüşler de bağımsız ikinci hesaptan geçiyor; o kontrol her izin her adımına bakar.
 - **Ölçüm gürültüsü:** Hepsi izin verilen sapma içinde (tablo aşağıda).
-- **Setler arasında:** Tohumlar farklı (`train_30k` ile `train` dışında); setler arasında ortak iz, bir setin içinde tekrarlanan iz yok. `train_30k` setinin ilk 10.000 izinin bütün dizileri `train` setiyle aynı. Test-E, ön simülasyonun Tablo 1'ini v1'deki gibi yeniden üretiyor (en büyük bağıl fark 1,5 × 10⁻¹⁵). Eşleşen model testi v1'deki sayıları veriyor (NEES ortalaması 4,020); o test kendi kontrol setini üretir ve v1 ile v2'de aynıdır.
+- **Setler arasında:** Tohumlar farklı (`train`, `train_30k` ve `train_60k` dışında); setler arasında ortak iz, bir setin içinde tekrarlanan iz yok. `train_30k` ve `train_60k` setlerinin ilk 10.000 izinin bütün dizileri `train` setiyle, `train_60k` setinin ilk 30.000 izinin bütün dizileri `train_30k` setiyle aynı. Aynı seti genişleten iki set de birbiriyle karşılaştırılır (`check_extensions`, 6 Aralık'ta eklendi). Test-E, ön simülasyonun Tablo 1'ini v1'deki gibi yeniden üretiyor (en büyük bağıl fark 1,5 × 10⁻¹⁵). Eşleşen model testi v1'deki sayıları veriyor (NEES ortalaması 4,020); o test kendi kontrol setini üretir ve v1 ile v2'de aynıdır.
 
 **Ölçüm gürültüsü** (parantez içinde izin verilen sapma, 4 standart hata):
 
@@ -536,6 +542,7 @@ Parantez içindeki değerler izin verilen sapmadır (4 standart hata).
 |---|---|---|---|---|---|
 | `train` | 1.500.000 | 0,01 / 0,14 (±0,82) | 250,0 / 249,9 (±%0,23) | 0,0007 (±0,0033) | −0,0010 / −0,0003 (±0,0033) |
 | `train_30k` | 4.500.000 | 0,04 / 0,04 (±0,47) | 250,0 / 250,0 (±%0,13) | −0,0006 (±0,0019) | −0,0003 / 0,0002 (±0,0019) |
+| `train_60k` | 9.000.000 | 0,01 / 0,09 (±0,33) | 250,0 / 250,0 (±%0,09) | −0,0001 (±0,0013) | −0,0001 / −0,0000 (±0,0013) |
 | `validation` | 150.000 | −0,56 / −1,18 (±2,58) | 249,9 / 249,9 (±%0,73) | −0,0012 (±0,0103) | −0,0031 / 0,0016 (±0,0104) |
 | `test_a` | 150.000 | 0,04 / 0,36 (±2,58) | 250,1 / 249,4 (±%0,73) | 0,0026 (±0,0103) | 0,0030 / 0,0003 (±0,0104) |
 | `test_b` | 150.000 | −1,12 / 1,12 (±2,58) | 250,5 / 249,3 (±%0,73) | 0,0001 (±0,0103) | −0,0013 / 0,0008 (±0,0104) |
@@ -551,11 +558,11 @@ Parantez içindeki değerler izin verilen sapmadır (4 standart hata).
 - **İzin başında kesilen dönüşler:** İzlerin %35'i bir dönüşün ortasında başlar; o dönüşün başı izde görünmez. Dönüş başlangıcına hizalanmış hata eğrileri bu yüzden yalnızca izin içinde başlayan dönüşleri kullanır (`experiments/evaluate.py`).
 - **Test-D'de dönüşsüz izler fazla:** 500 izin 8'i (%1,6). Beklenen %0,64, izin verilen sapma ±1,43 puan; değer sınırın içinde ama yaklaşık 2,7 standart hata yukarıda. Şanstan; üreteç bütün setlerde aynı. Test seti dondurulduğu için değiştirilmedi.
 - **v1 ile karşılaştırma:** v1 ve v2'nin setleri farklı olduğu için sonuçlar doğrudan karşılaştırılamaz. Faz 4'ten itibaren bütün ayar, eğitim ve değerlendirme v2 ile yeniden yapılır; v1 kayıtları Faz 1–3'ün kaydı olarak kalır.
-- **Bayt bayt yeniden üretim:** Denetimin yeniden üretim kontrolü, v2'nin 9 setini aynı SHA-256 özetleriyle yeniden üretti. Paket v1'in üretecini de korur: v2'nin kodu eklendikten sonra v1'in 9 seti de aynı özetlerle yeniden üretildi (bkz. "Kontroller"). Başka bir işletim sistemi ya da numpy sürümü için v1'deki uyarı geçerli.
+- **Bayt bayt yeniden üretim:** Denetimin yeniden üretim kontrolü, v2'nin 10 setini aynı SHA-256 özetleriyle yeniden üretti. Paket v1'in üretecini de korur: v2'nin kodu eklendikten sonra v1'in 9 seti de aynı özetlerle yeniden üretildi (bkz. "Kontroller"). Başka bir işletim sistemi ya da numpy sürümü için v1'deki uyarı geçerli.
 
 ### Kullanım (v2)
 
-- Faz 4'ten itibaren eğitim seti v2'nin `train_30k` setidir; RQ3'ün alt kümeleri onun ilk 1.000, 3.000 ve 10.000 izidir: `load_track_set("data/synthetic/v2/train_30k.npz", n_tracks=1000)`.
+- Faz 4'ten itibaren eğitim seti v2'nin `train_30k` setidir; RQ3'ün alt kümeleri onun ilk 1.000, 3.000 ve 10.000 izidir: `load_track_set("data/synthetic/v2/train_30k.npz", n_tracks=1000)`. RQ3'ün 60.000 izlik eğitimleri `train_60k` ile yapılır (Faz 5, karar 19).
 - v2 ile koşan deneylerin ayar dosyaları `_v2` ekini taşır (ör. `configs/tuning_v2.yaml`). v1 ayar dosyaları Faz 1–3 kayıtlarını yeniden üretmek için olduğu gibi durur.
 - v1'in kuralları v2'de de geçerli: Seçim yalnızca `validation` setiyle yapılır; Test-A, B, C ve D yalnızca Faz 5'te, her yöntem için bir kez çalıştırılır.
 
@@ -574,6 +581,7 @@ Sonuçlar ve şekiller `results/data/v2/` klasörüne yazılır.
 |---|---|---|
 | `train` | 88.833.133 | `1666b222a957cc92debb4840256955ff79a1d7befd40bb0fee680918158dec8b` |
 | `train_30k` | 266.479.373 | `a6bf4df64a1fa744e557c202d08c77c2dc5ad06333e81907e20b5014295978c9` |
+| `train_60k` | 532.917.175 | `4291dc193026fdcfc8fa72f96b6af60104178171d7863c17da1a1202461f78fa` |
 | `validation` | 8.894.192 | `2a798ef86a8a8deaa439ffd5f2f4983063284dd3bbb3418ca6391375ffb49d2b` |
 | `test_a` | 8.891.585 | `ce73db0784a38192702693dda63b062dbc4ea6342e7acb5e8d010a7793413494` |
 | `test_b` | 8.892.860 | `1fce167f2c5c0318159a9bc4480c3f2eb4fffedae992ef0949028a1f33d7e394` |
