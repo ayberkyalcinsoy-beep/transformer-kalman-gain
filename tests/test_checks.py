@@ -1,6 +1,7 @@
 """The quality checks of a track set: they pass on simulated data and catch deliberate errors."""
 
 import dataclasses
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -12,6 +13,7 @@ from kalman_tracking.datasets import (
     TurnTable,
     simulate_track_set,
 )
+from kalman_tracking.datasets.tables import SegmentTable
 from kalman_tracking.datasets.checks import (
     check_distinct,
     check_extensions,
@@ -304,6 +306,64 @@ def test_turn_timing_check_catches_wrong_means(v2_set):
     assert not straight.passed
     assert abs(straight.details["straight"]["mean_s"] - 65.0) < 8.0
     assert not _timing(v2_set, mean_turn_s=25.0).passed
+
+
+MEAN_LEG_S = {False: 65.0, True: 35.0}  # straight, turn
+
+
+def _drawn_legs(start_share, draw, n_tracks=400, duration_s=1500.0, seed=5):
+    """A stand-in for a track set with what the timing check reads: the legs of `n_tracks`
+    tracks of `duration_s`, the first a turn with chance `start_share`, the durations drawn
+    by `draw(rng, turning)` with the means of v2. Long tracks, so that the cut by their end
+    does not matter for durations that are not exponential."""
+    rng = np.random.default_rng(seed)
+    tracks = []
+    for _ in range(n_tracks):
+        turning, elapsed, legs = bool(rng.random() < start_share), 0.0, []
+        while elapsed < duration_s:
+            leg = min(float(draw(rng, turning)), duration_s - elapsed)
+            legs.append(Segment(leg, 2.0 if turning else 0.0))
+            elapsed += leg
+            turning = not turning
+        tracks.append(legs)
+    times = np.arange(2.0, duration_s + 1.0, 2.0)
+    segments = SegmentTable.from_tracks(tracks)
+    return SimpleNamespace(segments=segments, n_tracks=n_tracks, times=times)
+
+
+def _exponential(rng, turning):
+    return rng.exponential(MEAN_LEG_S[turning])
+
+
+def _uniform(rng, turning):  # the mean of v2, but a leg ends only after half of it
+    return rng.uniform(0.5, 1.5) * MEAN_LEG_S[turning]
+
+
+def _parts(result):
+    """Which parts of the timing check pass: the start share, the means, the hazards."""
+    details = result.details
+    share = abs(details["starts_in_turn_share"] - details["starts_in_turn_expected"]) <= details[
+        "starts_in_turn_allowed_deviation"]
+    kinds = [details[kind] for kind in ("straight", "turn")]
+    means = all(abs(k["mean_s"] - k["expected_mean_s"]) <= k["allowed_deviation_s"] for k in kinds)
+    hazards = all(k[clock]["max_abs_z_tested"] <= details["sigmas"] for k in kinds
+                  for clock in ("leg", "track"))
+    return share, means, hazards
+
+
+def test_turn_timing_check_passes_on_memoryless_legs():
+    result = _timing(_drawn_legs(0.35, _exponential))
+    assert result.passed and _parts(result) == (True, True, True)
+
+
+def test_turn_timing_check_tests_each_part_alone():
+    # memoryless legs, but every track starts straight
+    straight_start = _timing(_drawn_legs(0.0, _exponential))
+    assert not straight_start.passed and _parts(straight_start) == (False, True, True)
+    # the share and the means of v2, but the chance that a leg ends grows with its age
+    aging = _timing(_drawn_legs(0.35, _uniform))
+    assert not aging.passed and _parts(aging) == (True, True, False)
+    assert aging.details["straight"]["leg"]["ends"][0] == 0  # none ends in its first 20 s
 
 
 def test_v2_limits_allow_a_start_in_a_turn_but_not_two_turns_in_a_row(

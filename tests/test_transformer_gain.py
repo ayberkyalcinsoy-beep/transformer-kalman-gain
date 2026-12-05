@@ -166,6 +166,32 @@ def test_the_fused_attention_and_the_written_out_one_agree():
     torch.testing.assert_close(written, fused, rtol=1e-5, atol=1e-6)
 
 
+def test_the_attention_is_that_of_torch_multi_head_attention():
+    """An encoder layer against torch's own multi-head attention with the same weights: the
+    scale 1/sqrt(d_head) and the split into heads, in both ways of computing it."""
+    torch.manual_seed(3)
+    d_model, heads = 16, 4
+    layer = EncoderLayer(d_model, heads, feedforward=32).double()
+    reference = torch.nn.MultiheadAttention(d_model, heads, batch_first=True).double()
+    with torch.no_grad():
+        reference.in_proj_weight.copy_(layer.query_key_value.weight)
+        reference.in_proj_bias.copy_(layer.query_key_value.bias)
+        reference.out_proj.weight.copy_(layer.attention_output.weight)
+        reference.out_proj.bias.copy_(layer.attention_output.bias)
+        tokens = torch.randn(3, 5, d_model, dtype=torch.float64)
+        normed = layer.attention_norm(tokens)
+        attended, expected_weights = reference(
+            normed, normed, normed, need_weights=True, average_attn_weights=False
+        )
+        expected = tokens + attended
+        expected = expected + layer.feedforward(layer.feedforward_norm(expected))
+        fused, _ = layer(tokens)
+        written, weights = layer(tokens, keep_weights=True)
+    torch.testing.assert_close(fused, expected, rtol=0, atol=1e-12)
+    torch.testing.assert_close(written, expected, rtol=0, atol=1e-12)
+    torch.testing.assert_close(weights, expected_weights, rtol=0, atol=1e-12)
+
+
 def test_age_encoding_starts_with_the_oldest_entry():
     encoding = age_encoding(5, 8)
     assert encoding.shape == (5, 8) and encoding.dtype == torch.get_default_dtype()

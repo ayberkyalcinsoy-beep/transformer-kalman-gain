@@ -189,6 +189,16 @@ def test_the_recorder_gives_the_outputs_and_the_weights_by_age():
     np.testing.assert_allclose(recorder.by_age()[1, :, 1, :, 0], second[1][:, :, -1, -1].numpy())
     np.testing.assert_allclose(recorder.by_age()[1, :, 1, :, 1], second[1][:, :, -1, 0].numpy())
     assert first[1].shape == (3, 2, 1, 1)
+    # every entry is a query of the first layer; the recorder keeps the newest one, which a
+    # network of that layer alone computes as its last layer
+    alone = copy.deepcopy(model.network)
+    alone.layers = alone.layers[:1]
+    with torch.no_grad():
+        _, _, only = alone.step_with_attention(features, memory)
+    assert second[0].shape == (3, 2, 2, 2) and only[0].shape == (3, 2, 1, 2)
+    np.testing.assert_allclose(
+        recorder.by_age()[0, :, 1, :, :2], only[0][:, :, 0].flip(-1).numpy(), rtol=0, atol=1e-12
+    )
 
 
 def test_the_trace_marks_the_steps_of_the_initializer():
