@@ -1,0 +1,40 @@
+# Phase 4: the gain of the transformer and of the GRU trained on data v2
+# (configs/compare_transformer_v2.yaml), on Test-E and with its turn moved, and the attention of
+# the transformer (PLAN.md, Faz 4, "Analiz"): does the gain rise when the turn starts, and which
+# past steps does the transformer read in the turn? The scenario, start times, seed and runs of
+# the turn-start sweep; tests/test_experiment_configs.py checks that.
+# Run with: python scripts/analyze_gain.py --config configs/gain_analysis_v2.yaml
+
+name: gain_analysis_v2
+description: "Phase 4: the gain of the transformer and the GRU of data v2 on Test-E and with the turn moved, and the transformer's attention"
+datasets: configs/datasets_v2.yaml
+evaluation: configs/evaluation.yaml
+
+sweep:     # the scenario of the turn-start sweep
+  start_times_s: [40, 60, 80, 100, 120, 140]
+  seed: 4242
+  runs: 300
+
+methods:   # figures colour the groups first, then the methods in no group
+  "GRU, seed 1":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-04_gru_v2_30k_seed1/model.pt
+  "GRU, seed 2":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-04_gru_v2_30k_seed2/model.pt
+  "GRU, seed 3":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-04_gru_v2_30k_seed3/model.pt
+  "Transformer, seed 1":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-05_transformer_v2_30k_seed1/model.pt
+  "Transformer, seed 2":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-05_transformer_v2_30k_seed2/model.pt
+  "Transformer, seed 3":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-05_transformer_v2_30k_seed3/model.pt
+
+groups:    # the mean over the seeds, with their range
+  "GRU (3 seeds)": ["GRU, seed 1", "GRU, seed 2", "GRU, seed 3"]
+  "Transformer (3 seeds)": ["Transformer, seed 1", "Transformer, seed 2", "Transformer, seed 3"]

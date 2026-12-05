@@ -220,6 +220,66 @@ def test_the_gain_analysis_of_phase_3_reads_the_models_of_phase_3(repo_root):
     assert analysis["groups"] == {"GRU v1 (3 seeds)": names}
 
 
+TRANSFORMERS = [f"Transformer, seed {seed}" for seed in (1, 2, 3)]
+
+
+def test_the_transformer_comparison_adds_its_seeds_to_the_gru_comparison(repo_root):
+    """PLAN.md, Faz 4, "Bitti ölçütü": the sets, classical methods and GRU models of
+    configs/compare_gru_v2.yaml and the seeds of configs/train_transformer_v2.yaml; every
+    seed is paired with "KF, best q", the IMM and the GRU of the same seed."""
+    compare = load_yaml(repo_root / "configs" / "compare_transformer_v2.yaml")
+    gru = load_yaml(repo_root / "configs" / "compare_gru_v2.yaml")
+    training = load_yaml(repo_root / "configs" / "train_transformer_v2.yaml")
+    assert compare["datasets"] == gru["datasets"] == training["datasets"]
+    assert compare["sets"] == gru["sets"]
+    methods = compare["methods"]
+    assert list(methods) == list(gru["methods"]) + TRANSFORMERS
+    for name, spec in gru["methods"].items():
+        assert methods[name] == spec, name
+    assert methods["KF, fixed gain K0"]["motion"] == training["model"]["base"]
+    for seed, name in enumerate(TRANSFORMERS, 1):
+        pattern = rf"checkpoints/\d{{4}}-\d{{2}}-\d{{2}}_{training['name']}_seed{seed}/model\.pt"
+        assert methods[name]["type"] == "learned_gain"
+        assert re.fullmatch(pattern, methods[name]["checkpoint"]), name
+        for other in ("KF, best q", "IMM, CV + CT (7 modes)", f"GRU, seed {seed}"):
+            assert [name, other] in compare["comparisons"], (name, other)
+    assert compare["groups"] == {**gru["groups"], "Transformer (3 seeds)": TRANSFORMERS}
+
+
+def test_the_transformer_turn_sweep_is_the_sweep_of_the_gru_of_v2(repo_root):
+    """The scenario, classical methods and GRU models of configs/sweep_gru_v2.yaml, and the
+    transformer models of configs/compare_transformer_v2.yaml. No criterion: the 5 % bound
+    was written for the GRU seeds (decision 17); the transformer's spread is reported."""
+    sweep = load_yaml(repo_root / "configs" / "sweep_transformer_v2.yaml")
+    gru = load_yaml(repo_root / "configs" / "sweep_gru_v2.yaml")
+    compare = load_yaml(repo_root / "configs" / "compare_transformer_v2.yaml")["methods"]
+    assert (sweep["datasets"], sweep["sweep"]) == (gru["datasets"], gru["sweep"])
+    assert "criterion" not in sweep and sweep["figure"] == {"marker": gru["figure"]["marker"]}
+    kept = [name for name in gru["methods"] if not name.startswith("GRU v1")]
+    assert list(sweep["methods"]) == kept + TRANSFORMERS
+    for name in kept:
+        assert sweep["methods"][name] == gru["methods"][name], name
+    for name in TRANSFORMERS:
+        assert sweep["methods"][name] == compare[name], name
+    assert sweep["groups"] == {"GRU (3 seeds)": gru["groups"]["GRU (3 seeds)"],
+                               "Transformer (3 seeds)": TRANSFORMERS}
+
+
+def test_the_v2_gain_analysis_reads_the_learned_models_of_the_v2_comparison(repo_root):
+    """The GRU and transformer models of configs/compare_transformer_v2.yaml, with the turn
+    moved as in the analysis of Phase 3."""
+    analysis = load_yaml(repo_root / "configs" / "gain_analysis_v2.yaml")
+    compare = load_yaml(repo_root / "configs" / "compare_transformer_v2.yaml")
+    v1 = load_yaml(repo_root / "configs" / "gain_analysis_gru_v1.yaml")
+    assert analysis["sweep"] == v1["sweep"]
+    assert analysis["datasets"] == compare["datasets"] == "configs/datasets_v2.yaml"
+    learned = [name for name, spec in compare["methods"].items()
+               if spec["type"] == "learned_gain"]
+    assert list(analysis["methods"]) == learned
+    assert analysis["methods"] == {name: compare["methods"][name] for name in learned}
+    assert analysis["groups"] == compare["groups"]
+
+
 @pytest.mark.parametrize("config", ["search_gru.yaml", "search_gru_v2.yaml"])
 def test_search_settings_name_every_searched_value(repo_root, config):
     """Each setting of the GRU search names the hidden size, the layers and the learning
