@@ -1,0 +1,24 @@
+# Phase 5, decision 20: the process noise of the upper-bound reference, chosen on the
+# validation set of data v2 (docs/analiz_plani.md). The reference is a Kalman filter that
+# knows the legs every track flies (when each turn starts and ends, and its rate) and the
+# set's measurement noise. The value with the lowest overall validation RMSE is kept in the
+# Phase 5 configs; tests/test_experiment_configs.py checks that they use it.
+# Run with: python scripts/evaluate.py --config configs/upper_bound_v2.yaml
+
+name: upper_bound_v2
+description: "Phase 5: the process noise of the upper-bound reference (known maneuvers), searched on validation of data v2"
+datasets: configs/datasets_v2.yaml
+evaluation: configs/evaluation.yaml
+sets: [validation]
+
+methods:   # the white acceleration std of every axis (m/s^2); 0 trusts the known legs fully
+  "Known maneuvers, accel std 0":     {type: known_maneuvers, accel_std_mps2: 0.0}
+  "Known maneuvers, accel std 0.003": {type: known_maneuvers, accel_std_mps2: 0.003}
+  "Known maneuvers, accel std 0.01":  {type: known_maneuvers, accel_std_mps2: 0.01}
+  "Known maneuvers, accel std 0.03":  {type: known_maneuvers, accel_std_mps2: 0.03}
+  "Known maneuvers, accel std 0.1":   {type: known_maneuvers, accel_std_mps2: 0.1}
+  "Known maneuvers, accel std 0.3":   {type: known_maneuvers, accel_std_mps2: 0.3}
+  "Known maneuvers, accel std 1":     {type: known_maneuvers, accel_std_mps2: 1.0}
+  "KF, best q":                       # for scale: the Kalman filter the gap is measured from
+    type: kalman
+    motion: {type: constant_velocity, accel_std_mps2: 11.6}
