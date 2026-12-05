@@ -59,7 +59,7 @@ Araştırma soruları:
 - **2 Aralık:** Plan onaylandı. Kararların tam listesi `PLAN.md` içinde "Alınan kararlar" başlığında. Öne çıkanlar: Hedef genel bir hava aracı ve yanal ivme sınırlı (2 g; hızlı dönüş testinde 3 g). Ağ sabit bir kazanca düzeltme öğrenir (K = K₀ + ΔK). Filtreler ilk iki ölçümden başlatılır. Ayar ve model seçimi yalnızca doğrulama setinde yapılır; test setleri Faz 5'te bir kez çalıştırılır. Gerçek yörünge kesin formülle hesaplanır.
 - **2 Aralık:** Depo herkese açık. Sohbet dökümü (`docs/sohbet_gecmisi.md`) ve hocanın ödev metni (`docs/odev/`) depoya girmiyor; ikisi de yalnızca yerelde duruyor.
 - **2 Aralık:** Kod, tek seferlik betikler yerine SOLID kurallarına uyan bir Python paketi olarak yazılıyor. Taban yöntemler (Kalman filtresi, IMM) kendi kodumuz; Faz 2'de FilterPy ile karşılaştırılarak doğrulanacak.
-- **2 Aralık:** Çalışma Windows bilgisayarda yürüyor (Python 3.12, NVIDIA RTX 4050, 6 GB). Kod işletim sisteminden bağımsız; Ubuntu yalnızca isteğe bağlı ROS 2 demosu için gerekiyor.
+- **2 Aralık:** Çalışma Windows bilgisayarda yürüyor (Python 3.12, NVIDIA RTX 4050, 6 GB). Kod işletim sisteminden bağımsız; Ubuntu yalnızca isteğe bağlı ROS 2 demosu için gerekiyordu, o da 4 Aralık'ta çıkarıldı (karar 21).
 - **2 Aralık:** Kullanıcı her fazın bitince denetlenmesini ve GitHub'a gönderilmesini (commit + push), bütün fazlar bitince de genel bir kontrol yapılmasını istedi.
 - **3 Aralık:** Faz 1 bitti. Uygulamada verilen kararlar:
   - Yanal ivme sınırında yalnızca dönüş hızı yeniden seçiliyor, çünkü hız iz başına sabit.
@@ -102,6 +102,7 @@ Araştırma soruları:
   - Faz 6: Öğrenilen filtreler gerçek rotalarda belirgin kötüleşirse gerçek rotalarla ince ayar yapılır (eğitilmiş modeli az sayıda yeni veriyle biraz daha eğitmek). Eğitim, doğrulama ve test uçuşları farklı günlerden gelir. Klasik yöntemler de aynı gerçek veride yeniden ayarlanır. Yalnızca sentetik veriyle eğitilenler de tabloda kalır. "Belirgin"in eşiği gerçek veriye bakmadan önce yazılır.
   - İki adımda da karar doğrulama verisinde verilir; test setleri bir kez koşulur.
 - **4 Aralık:** Üst sınır referansı Faz 5'e eklendi (proje sahibinin kararı, karar 20; ayrıntılar `PLAN.md`, Faz 5). Dönüşlerin ne zaman başlayıp bittiğini ve dönüş hızını bilen bir Kalman filtresi. Gerçekte kullanılamaz; bu ölçümlerle ulaşılabilecek en düşük hatayı gösterir. Sebep: Hata sıfıra inemez (radar gürültüsü ve önceden bilinmeyen dönüşler); öğrenilen filtrelerin bu sınıra ne kadar yaklaştığı görülsün. Tablolarda yarışan yöntemlerden ayrı satırda; her yöntem için en iyi q'lu Kalman filtresiyle bu sınır arasındaki farkın kapanan payı da verilir.
+- **4 Aralık:** İsteğe bağlı iki ek, 1D CNN ile kazanç ve ROS 2 + RViz demosu, plandan çıkarıldı (proje sahibinin kararı, karar 21). Sebep: süre; proje gereksiz yere uzamasın. Faz 7 yalnızca menzil + açı ölçümü.
 
 ## Ön simülasyon
 
@@ -156,7 +157,7 @@ Bu bölüm ile sonraki iki bölüm önerinin özetidir. Ayrıntılar ve onaylanm
 - Uygulama: PyTorch; KalmanNet'in açık kodundan başlanabilir.
 - Benzer fikir: KalmanFormer [5]; o çalışma Lorenz sistemi ve robot verisinde denendi, manevra yapan hedeflerde denenmedi.
 
-**İsteğe bağlı ekler:**
+**İsteğe bağlı ekler (4 Aralık'ta çıkarıldı, karar 21; OpenSky kontrolü Faz 6'da kalıyor):**
 - Aynı yapıda nedensel 1D CNN (zamansal evrişim) ile kazanç [9].
 - ROS 2 + RViz ile canlı demo.
 - OpenSky ADS-B rotalarıyla gerçek veri kontrolü [11].
@@ -192,7 +193,7 @@ Bu bölüm ile sonraki iki bölüm önerinin özetidir. Ayrıntılar ve onaylanm
 4. Transformer tabanlı kazanç (önce veri v2)
 5. Ana deneyler
 6. Gerçek uçuş verisiyle test (ADS-B)
-7. Menzil + açı ölçümü ve ekler
+7. Menzil + açı ölçümü
 8. Rapor ve final sunumu
 
 **Risk:** Öğrenilen filtreler IMM'i geçemeyebilir. Gerçek otomotiv radar verisinde IMM, KalmanNet'ten daha iyi çıktı [10]. Proje adil bir karşılaştırma olarak kurgulandı; her sonuç, farkın nereden geldiği analiziyle raporlanacak.
@@ -253,7 +254,7 @@ Komutlar (kurulum README'de):
 
 Hocaya sorulacak sorular (sunum geri bildirimi, teslim tarihi, rapor biçimi, sunum süresi, kod teslimi, yapay zekâ kuralı) 3 Aralık'ta listeden çıkarıldı; bunları sorma.
 
-Cevaplananlar: Hesaplama imkânı var (NVIDIA RTX 4050, 6 GB). Taban yöntemler kendi kodumuzla yazılıyor. ROS 2 demosu isteğe bağlı ve en sonda.
+Cevaplananlar: Hesaplama imkânı var (NVIDIA RTX 4050, 6 GB). Taban yöntemler kendi kodumuzla yazılıyor. ROS 2 demosu ve 1D CNN 4 Aralık'ta çıkarıldı (karar 21).
 
 ## Klasördeki dosyalar
 
