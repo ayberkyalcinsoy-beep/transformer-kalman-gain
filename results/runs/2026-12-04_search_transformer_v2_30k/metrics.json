@@ -1,0 +1,116 @@
+{
+  "provenance": {
+    "git_commit": "adb648d81c78478931e75578e06943ce6f80547d",
+    "git_dirty": false,
+    "package_version": "0.1.0",
+    "numpy_version": "2.5.5",
+    "created_at": "2026-12-04T18:10:00+00:00"
+  },
+  "selected": "L32_d64_l2",
+  "settings": [
+    {
+      "key": "L16_d32_l1",
+      "run": "2026-12-04_transformer_v2_30k_L16_d32_l1_seed1",
+      "parameters": 14504,
+      "initial_validation_rmse_m": 232.29828866248081,
+      "best_validation_rmse_m": 175.65829424762433,
+      "best_epoch": 94,
+      "epochs": 104,
+      "minutes": 417.8247565499992,
+      "train_rmse_m": 174.18800747861985,
+      "memorization_m": 2.5507929644023193,
+      "device": "cpu"
+    },
+    {
+      "key": "L16_d32_l2",
+      "run": "2026-12-04_transformer_v2_30k_L16_d32_l2_seed1",
+      "parameters": 27208,
+      "initial_validation_rmse_m": 232.29828866248081,
+      "best_validation_rmse_m": 172.31941286900636,
+      "best_epoch": 71,
+      "epochs": 91,
+      "minutes": 693.2854761116653,
+      "train_rmse_m": 170.35914779962621,
+      "memorization_m": 3.0407712647779874,
+      "device": "cpu"
+    },
+    {
+      "key": "L16_d64_l1",
+      "run": "2026-12-04_transformer_v2_30k_L16_d64_l1_seed1",
+      "parameters": 55624,
+      "initial_validation_rmse_m": 232.29828866248081,
+      "best_validation_rmse_m": 173.49750459492697,
+      "best_epoch": 67,
+      "epochs": 71,
+      "minutes": 386.3500755700001,
+      "train_rmse_m": 170.74098474778742,
+      "memorization_m": 3.8370260425373885,
+      "device": "cpu"
+    },
+    {
+      "key": "L16_d64_l2",
+      "run": "2026-12-04_transformer_v2_30k_L16_d64_l2_seed1",
+      "parameters": 105608,
+      "initial_validation_rmse_m": 232.29828866248081,
+      "best_validation_rmse_m": 171.43117489930773,
+      "best_epoch": 47,
+      "epochs": 61,
+      "minutes": 768.6045606266634,
+      "train_rmse_m": 166.95449596833097,
+      "memorization_m": 5.5571851263746055,
+      "device": "cuda"
+    },
+    {
+      "key": "L8_d64_l2",
+      "run": "2026-12-04_transformer_v2_30k_L8_d64_l2_seed1",
+      "parameters": 105608,
+      "initial_validation_rmse_m": 232.29828866248081,
+      "best_validation_rmse_m": 172.304614274049,
+      "best_epoch": 48,
+      "epochs": 68,
+      "minutes": 509.2280709149971,
+      "train_rmse_m": 167.41131440312145,
+      "memorization_m": 5.9738060663253805,
+      "device": "cpu"
+    },
+    {
+      "key": "L32_d64_l2",
+      "run": "2026-12-04_transformer_v2_30k_L32_d64_l2_seed1",
+      "parameters": 105608,
+      "initial_validation_rmse_m": 232.29828866248081,
+      "best_validation_rmse_m": 169.2702482673958,
+      "best_epoch": 59,
+      "epochs": 71,
+      "minutes": 850.2619421866664,
+      "train_rmse_m": 165.22179869492763,
+      "memorization_m": 5.128955767866017,
+      "device": "cuda"
+    },
+    {
+      "key": "L16_d64_l2_lr3e-4",
+      "run": "2026-12-04_transformer_v2_30k_L16_d64_l2_lr3e-4_seed1",
+      "parameters": 105608,
+      "initial_validation_rmse_m": 232.29828866248081,
+      "best_validation_rmse_m": 172.0931635697307,
+      "best_epoch": 82,
+      "epochs": 82,
+      "minutes": 934.5302424149985,
+      "train_rmse_m": 169.0787198535023,
+      "memorization_m": 4.094949911626259,
+      "device": "cuda"
+    },
+    {
+      "key": "L16_d64_l2_lr3e-3",
+      "run": "2026-12-04_transformer_v2_30k_L16_d64_l2_lr3e-3_seed1",
+      "parameters": 105608,
+      "initial_validation_rmse_m": 232.29828866248081,
+      "best_validation_rmse_m": 170.7377025267487,
+      "best_epoch": 67,
+      "epochs": 77,
+      "minutes": 903.0496643650006,
+      "train_rmse_m": 166.29500577064644,
+      "memorization_m": 5.52320295150011,
+      "device": "cuda"
+    }
+  ]
+}
