@@ -127,7 +127,8 @@ def _missing(value: Any) -> bool:
 
 
 def write_set_tables(result: SetResult, directory: str | Path) -> list[Path]:
-    """CSV tables of one set: scores (long format), comparisons and curves.
+    """CSV tables of one set: scores (long format), comparisons, curves and, on a random set,
+    the RMSE of every track (to 0.01 m).
 
     Empty cells mark values that do not exist, e.g. a recovery that never happens.
     """
@@ -237,6 +238,17 @@ def write_set_tables(result: SetResult, directory: str | Path) -> list[Path]:
                     for name, by_phase in result.gap_closed.items()
                     for phase, share in by_phase.items()
                 ),
+            )
+        )
+    tracks = {name: scores.track_rmse for name, scores in result.scores.items()
+              if scores.track_rmse is not None}
+    if tracks:
+        written.append(
+            write_csv(
+                directory / f"{result.name}_tracks.csv",
+                ["track", *tracks],
+                ([track, *(round(float(values[track]), 2) for values in tracks.values())]
+                 for track in range(result.n_tracks)),
             )
         )
     if result.step_rmse and result.times is not None:

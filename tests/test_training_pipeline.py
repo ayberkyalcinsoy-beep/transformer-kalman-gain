@@ -6,6 +6,7 @@ import copy
 import csv
 import dataclasses
 import json
+import shutil
 from datetime import date
 from types import SimpleNamespace
 
@@ -18,6 +19,11 @@ from kalman_tracking.evaluation.metrics import rmse, squared_position_error
 from kalman_tracking.experiments import training as training_pipeline
 from kalman_tracking.experiments.config import ConfigError, load_yaml
 from kalman_tracking.experiments.data_pipeline import generate_datasets
+from kalman_tracking.experiments.error_analysis import (
+    TagThresholds,
+    run_error_analysis,
+    track_tags,
+)
 from kalman_tracking.experiments.factory import build_trackers
 from kalman_tracking.experiments.learning_checks import (
     Tracks,
@@ -677,3 +683,109 @@ def test_data_need_run_reports_every_size(workspace, repo_root):
         (workspace / methods["GRU 4 s1"]["checkpoint"]).read_bytes())
     with pytest.raises(FileNotFoundError, match="training record of"):
         run_evaluation(moved, workspace, workspace / "results", DAY, log=False)
+
+
+ERROR_TAGS = {"fast_turn_dps": 4.0, "high_acceleration_g": 1.5, "consecutive_gap_s": 20.0,
+              "short_turn_s": 10.0, "early_turn_s": 40.0}
+
+
+def test_error_analysis_of_a_main_run(workspace, repo_root):
+    """The worst tracks come from the main run's table; the methods run again on them give
+    the same RMSE; of two seeds the upper middle on validation is analysed."""
+    methods = {"KF, best q": {"type": "kalman", "motion": {
+        "type": "constant_velocity", "accel_std_mps2": 11.6}}}
+    for seed in (1, 2):
+        run_dir, _ = _train(workspace, _config(workspace, repo_root, name="errors"), seed=seed)
+        methods[f"GRU s{seed}"] = {"type": "learned_gain",
+                                   "checkpoint": f"checkpoints/{run_dir.name}/model.pt"}
+    main = {"name": "main", "datasets": str(workspace / "datasets.yaml"),
+            "evaluation": str(workspace / "evaluation.yaml"), "sets": ["validation", "test_e"],
+            "methods": methods}
+    main_dir, (validation, _) = run_evaluation(main, workspace, workspace / "results", DAY,
+                                               log=False)
+    seeds = {name: validation.scores[name].rmse["overall"].value for name in ("GRU s1", "GRU s2")}
+    middle = max(seeds, key=lambda name: (seeds[name], name))
+    config = {"name": "errors", "description": "worst tracks", "run": str(main_dir),
+              "selection_run": str(main_dir), "set": "validation", "worst": 3,
+              "methods": ["KF, best q"], "seeds": {"GRU": ["GRU s1", "GRU s2"]},
+              "tags": ERROR_TAGS}
+    run_dir, content = run_error_analysis(config, workspace, workspace / "results", DAY)
+    assert content["methods"] == {"KF, best q": "KF, best q", "GRU": middle}
+    for name, source in content["methods"].items():
+        values = validation.scores[source].track_rmse
+        expected = np.argsort(-np.round(values, 2), kind="stable")[:3].tolist()
+        assert [entry["track"] for entry in content["worst"][name]] == expected
+        assert content["worst"][name][0]["rmse_m"][name] == pytest.approx(values[expected[0]],
+                                                                          abs=0.006)
+    assert content["check"]["largest_difference_m"] <= 0.05
+    track_set = Experiment.load(main, workspace).load_set("validation")[0]
+    tags = track_tags(track_set, TagThresholds.from_config(ERROR_TAGS))
+    assert content["tag_rates"]["all tracks"] == {tag: pytest.approx(np.mean(mask))
+                                                  for tag, mask in tags.items()}
+    assert list(content["overlaps"]) == ["KF, best q & GRU"]
+    with open(main_dir / "tables" / "validation_tracks.csv", encoding="utf-8") as stream:
+        rows = list(csv.DictReader(stream))
+    assert len(rows) == SETS["validation"] and list(rows[0]) == ["track", *methods]
+    assert not (main_dir / "tables" / "test_e_tracks.csv").exists()  # a fixed scenario
+    assert sorted(path.name for path in (run_dir / "figures").iterdir()) == ["worst_1.png",
+                                                                             "worst_2.png"]
+    with open(run_dir / "tables" / "worst_tracks.csv", encoding="utf-8") as stream:
+        assert len(list(csv.DictReader(stream))) == 2 * 3
+    summary = (run_dir / "summary.md").read_text(encoding="utf-8")
+    assert "## Worst 3 tracks of each method on validation" in summary
+    assert f"GRU ({middle})" in summary and "| fast turn |" in summary
+    log = (workspace / "results" / "LOG.md").read_text(encoding="utf-8")
+    assert "validation, worst 3 tracks; fast turns: all tracks" in log
+    again, repeated = run_error_analysis(config, workspace, workspace / "results", DAY,
+                                         log=False)
+    assert again.name == run_dir.name + "_2" and repeated["worst"] == content["worst"]
+    assert (workspace / "results" / "LOG.md").read_text(encoding="utf-8") == log
+
+    def fails(error, match, **changes):
+        with pytest.raises(error, match=match):
+            run_error_analysis({**config, **changes}, workspace, workspace / "results", DAY,
+                               log=False)
+
+    fails(ConfigError, "no method", methods=[], seeds={})
+    fails(ConfigError, "has no method", methods=["IMM"])
+    fails(ConfigError, "pass --final", set="test_a")
+    fails(ConfigError, "did not score train", set="train", seeds={})
+    fails(FileNotFoundError, "no RMSE per track", set="test_e", seeds={})
+    fails(FileNotFoundError, "a run", run=str(workspace))
+    kalman_only = run_evaluation({**main, "name": "kalman", "sets": ["validation"],
+                                  "methods": {"KF, best q": methods["KF, best q"]}},
+                                 workspace, workspace / "results", DAY, log=False)[0]
+    fails(ConfigError, "did not score GRU s1", selection_run=str(kalman_only))
+    fixed_only = run_evaluation({**main, "name": "fixed", "sets": ["test_e"]}, workspace,
+                                workspace / "results", DAY, log=False)[0]
+    fails(ConfigError, "did not score the validation set", selection_run=str(fixed_only))
+
+    def altered(name, change):
+        copy_dir = workspace / "altered" / name
+        shutil.copytree(main_dir, copy_dir)
+        recorded = yaml.safe_load((copy_dir / "config.yaml").read_text(encoding="utf-8"))
+        change(recorded, copy_dir)
+        (copy_dir / "config.yaml").write_text(yaml.safe_dump(recorded), encoding="utf-8")
+        return str(copy_dir)
+
+    def burn_in(recorded, _):
+        recorded["evaluation"]["burn_in_s"] = 30.0
+
+    def digest(recorded, _):
+        recorded["data"]["sets"]["validation"]["sha256"] = "0" * 64
+
+    def model(recorded, _):
+        first = next(iter(recorded["data"]["checkpoints"]))
+        recorded["data"]["checkpoints"][first] = "0" * 64
+
+    def table(_, copy_dir):
+        path = copy_dir / "tables" / "validation_tracks.csv"
+        lines = path.read_text(encoding="utf-8").splitlines()
+        lines[1:] = [",".join([cells[0], "9999.0", *cells[2:]])
+                     for cells in (line.split(",") for line in lines[1:])]
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    fails(ConfigError, "scoring settings changed", run=altered("burn_in", burn_in))
+    fails(ValueError, "is not the set", run=altered("digest", digest))
+    fails(ValueError, "differ from those", run=altered("model", model))
+    fails(ValueError, "run again differ", run=altered("table", table), seeds={})

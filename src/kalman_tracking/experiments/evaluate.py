@@ -135,6 +135,8 @@ class MethodScores:
             not recover before the end of the track (fixed scenario only).
         rmse_by_turn_rate: RMSE of the turn steps in each bin of turn rates, for the bins
             with steps (random sets with `turn_rate_bins_dps` only).
+        track_rmse: RMSE of every track after the burn-in, shape (n_tracks,) (random sets
+            only); the error analysis picks the worst tracks from it.
     """
 
     rmse: dict[str, Interval]
@@ -144,6 +146,7 @@ class MethodScores:
     peak_time_after_turn_start_s: float | None = None
     recovery_s: Interval | None = None
     rmse_by_turn_rate: dict[str, Interval] | None = None
+    track_rmse: FloatArray | None = None
 
 
 @dataclass(frozen=True)
@@ -449,6 +452,7 @@ def score_random_set(
             runtime_s_per_step=time_tracker(tracker, track_set, settings),
             nees=consistency,
             rmse_by_turn_rate=_binned_rmse(squared, by_rate, bootstrap),
+            track_rmse=np.sqrt(sums[name][OVERALL].squared_error / sums[name][OVERALL].count),
         )
         result.aligned[name] = {
             TURN_START: aligned_rmse(
