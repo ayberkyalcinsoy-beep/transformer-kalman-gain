@@ -447,3 +447,31 @@ def test_tuning_starts_are_on_the_grid(repo_root):
             params = start_params(start, bank["turn_rates"])
             assert set(params) == set(grid)
             assert all(params[name] in grid[name] for name in grid)
+
+
+SIZES = ("30k", "60k")
+
+
+def test_the_size_selection_scores_both_sizes_of_both_learned_filters(repo_root):
+    """Decision 19 (docs/analiz_plani.md): the seeds of the GRU and the transformer trained on
+    30,000 tracks (those of the Phase 4 comparison) and on 60,000 tracks, one group per method
+    and size, on the validation set only."""
+    selection = load_yaml(repo_root / "configs" / "select_size_v2.yaml")
+    compare = load_yaml(repo_root / "configs" / "compare_transformer_v2.yaml")["methods"]
+    assert selection["datasets"] == "configs/datasets_v2.yaml"
+    assert selection["sets"] == ["validation"]
+    methods = selection["methods"]
+    groups = {}
+    for label, method in (("GRU", "gru"), ("Transformer", "transformer")):
+        names = {size: [f"{label} {size}, seed {seed}" for seed in (1, 2, 3)] for size in SIZES}
+        for size in SIZES:
+            groups[f"{label} {size} (3 seeds)"] = names[size]
+        for seed, name in enumerate(names["30k"], 1):
+            assert methods[name] == compare[f"{label}, seed {seed}"], name
+        training = load_yaml(repo_root / "configs" / f"train_{method}_v2_60k.yaml")
+        for seed, name in enumerate(names["60k"], 1):
+            pattern = rf"checkpoints/\d{{4}}-\d{{2}}-\d{{2}}_{training['name']}_seed{seed}/model\.pt"
+            assert methods[name]["type"] == "learned_gain"
+            assert re.fullmatch(pattern, methods[name]["checkpoint"]), name
+    assert selection["groups"] == groups
+    assert list(methods) == [member for members in groups.values() for member in members]

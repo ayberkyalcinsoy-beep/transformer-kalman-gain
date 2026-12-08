@@ -1,0 +1,65 @@
+# Phase 5, decision 19: the training size of every learned filter in the main tables, chosen on
+# the validation set before the test sets are run (docs/analiz_plani.md, "Karar 19, boyut
+# seçimi"). For each method the size whose three seeds have the lower mean overall validation
+# RMSE enters the main tables; equal means to 0.1 m keep 30,000 tracks. The GRU and the
+# transformer are chosen apart. The same run checks "belirgin düşüş": 60,000 tracks lower the
+# mean by more than 1 % and by more than the larger seed spread of the two sizes.
+# Run with: python scripts/evaluate.py --config configs/select_size_v2.yaml
+# The 30,000-track models are those of configs/compare_transformer_v2.yaml; the 60,000-track
+# models are trained with configs/train_{gru,transformer}_v2_60k.yaml, the date in their paths
+# is the day of the training.
+
+name: select_size_v2
+description: "Phase 5, decision 19: the learned filters trained on 30,000 and 60,000 tracks, on validation of data v2"
+datasets: configs/datasets_v2.yaml
+evaluation: configs/evaluation.yaml
+sets: [validation]
+
+methods:
+  "GRU 30k, seed 1":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-04_gru_v2_30k_seed1/model.pt
+  "GRU 30k, seed 2":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-04_gru_v2_30k_seed2/model.pt
+  "GRU 30k, seed 3":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-04_gru_v2_30k_seed3/model.pt
+  "GRU 60k, seed 1":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-06_gru_v2_60k_seed1/model.pt
+  "GRU 60k, seed 2":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-06_gru_v2_60k_seed2/model.pt
+  "GRU 60k, seed 3":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-06_gru_v2_60k_seed3/model.pt
+  "Transformer 30k, seed 1":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-05_transformer_v2_30k_seed1/model.pt
+  "Transformer 30k, seed 2":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-05_transformer_v2_30k_seed2/model.pt
+  "Transformer 30k, seed 3":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-05_transformer_v2_30k_seed3/model.pt
+  "Transformer 60k, seed 1":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-07_transformer_v2_60k_seed1/model.pt
+  "Transformer 60k, seed 2":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-07_transformer_v2_60k_seed2/model.pt
+  "Transformer 60k, seed 3":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-07_transformer_v2_60k_seed3/model.pt
+
+groups:    # mean, smallest and largest score over the seeds: the means decide
+  "GRU 30k (3 seeds)": ["GRU 30k, seed 1", "GRU 30k, seed 2", "GRU 30k, seed 3"]
+  "GRU 60k (3 seeds)": ["GRU 60k, seed 1", "GRU 60k, seed 2", "GRU 60k, seed 3"]
+  "Transformer 30k (3 seeds)":
+    ["Transformer 30k, seed 1", "Transformer 30k, seed 2", "Transformer 30k, seed 3"]
+  "Transformer 60k (3 seeds)":
+    ["Transformer 60k, seed 1", "Transformer 60k, seed 2", "Transformer 60k, seed 3"]
+
+figures:
+  methods: false   # a choice by numbers; the figures come with the main run
