@@ -53,6 +53,21 @@ class GaussianEstimator(StateEstimator):
         their covariances (..., n_steps, state_dim, state_dim)."""
 
 
+class PerTrackEstimator(StateEstimator):
+    """An estimator built for the tracks of one set, e.g. from what it knows about each of
+    them. It filters exactly those tracks, in their order: the measurements it gets have the
+    leading shape (n_tracks,)."""
+
+    @property
+    @abstractmethod
+    def n_tracks(self) -> int:
+        """How many tracks the estimator is built for."""
+
+    @abstractmethod
+    def for_tracks(self, tracks: slice) -> "PerTrackEstimator":
+        """The same estimator for a slice of its tracks, e.g. one track to time it."""
+
+
 def batch_shape_of(measurements: FloatArray, initial: GaussianState) -> tuple[int, ...]:
     """Leading (track) dimensions shared by the measurements and the initial estimate."""
     return np.broadcast_shapes(

@@ -1,0 +1,76 @@
+experiment:
+  name: upper_bound_v2
+  description: 'Phase 5: the process noise of the upper-bound reference (known maneuvers), searched on
+    validation of data v2'
+  datasets: configs/datasets_v2.yaml
+  evaluation: configs/evaluation.yaml
+  sets:
+  - validation
+  methods:
+    Known maneuvers, accel std 0:
+      type: known_maneuvers
+      accel_std_mps2: 0.0
+    Known maneuvers, accel std 0.003:
+      type: known_maneuvers
+      accel_std_mps2: 0.003
+    Known maneuvers, accel std 0.01:
+      type: known_maneuvers
+      accel_std_mps2: 0.01
+    Known maneuvers, accel std 0.03:
+      type: known_maneuvers
+      accel_std_mps2: 0.03
+    Known maneuvers, accel std 0.1:
+      type: known_maneuvers
+      accel_std_mps2: 0.1
+    Known maneuvers, accel std 0.3:
+      type: known_maneuvers
+      accel_std_mps2: 0.3
+    Known maneuvers, accel std 1:
+      type: known_maneuvers
+      accel_std_mps2: 1.0
+    KF, best q:
+      type: kalman
+      motion:
+        type: constant_velocity
+        accel_std_mps2: 11.6
+evaluation:
+  filter_measurement_model:
+    type: position
+    noise_std_m: 250.0
+  initialization:
+    type: two_point
+  burn_in_s: 20.0
+  fixed_scenario:
+    set: test_e
+    burn_in_s: 60.0
+    recovery:
+      threshold_factor: 1.5
+      consecutive_steps: 3
+      reference:
+        type: kalman
+        motion:
+          type: constant_velocity
+          accel_std_mps2: 11.6
+  aligned_curves:
+    steps_before: 10
+    steps_after: 30
+  bootstrap:
+    resamples: 2000
+    confidence: 0.95
+    seed: 642
+  runtime:
+    track: 0
+    warmup: 3
+    repeats: 20
+  locked_sets:
+  - test_a
+  - test_b
+  - test_c_sigma125
+  - test_c_sigma500
+  - test_d
+data:
+  version: v2
+  sets:
+    validation:
+      file: data/synthetic/v2/validation.npz
+      sha256: 2a798ef86a8a8deaa439ffd5f2f4983063284dd3bbb3418ca6391375ffb49d2b

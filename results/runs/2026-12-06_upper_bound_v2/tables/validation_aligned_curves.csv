@@ -1,0 +1,657 @@
+method,anchor,offset_steps,time_s,rmse_m,turns
+"Known maneuvers, accel std 0",turn_start,-10,-20.0,95.66339450393389,2612
+"Known maneuvers, accel std 0",turn_start,-9,-18.0,94.50348269383156,2637
+"Known maneuvers, accel std 0",turn_start,-8,-16.0,93.50294565325189,2661
+"Known maneuvers, accel std 0",turn_start,-7,-14.0,92.40340180214966,2679
+"Known maneuvers, accel std 0",turn_start,-6,-12.0,93.48545487023144,2696
+"Known maneuvers, accel std 0",turn_start,-5,-10.0,92.75805885654778,2723
+"Known maneuvers, accel std 0",turn_start,-4,-8.0,92.08879661236986,2742
+"Known maneuvers, accel std 0",turn_start,-3,-6.0,94.1182025358779,2772
+"Known maneuvers, accel std 0",turn_start,-2,-4.0,93.54291920614511,2792
+"Known maneuvers, accel std 0",turn_start,-1,-2.0,93.51522528789329,2808
+"Known maneuvers, accel std 0",turn_start,0,0.0,92.77492154629246,2827
+"Known maneuvers, accel std 0",turn_start,1,2.0,92.7386686997603,2836
+"Known maneuvers, accel std 0",turn_start,2,4.0,92.4670781746643,2831
+"Known maneuvers, accel std 0",turn_start,3,6.0,93.6768243552162,2835
+"Known maneuvers, accel std 0",turn_start,4,8.0,92.71076946791663,2836
+"Known maneuvers, accel std 0",turn_start,5,10.0,93.53055981897778,2836
+"Known maneuvers, accel std 0",turn_start,6,12.0,92.10195814502907,2836
+"Known maneuvers, accel std 0",turn_start,7,14.0,91.39533592001618,2825
+"Known maneuvers, accel std 0",turn_start,8,16.0,90.9788535863816,2824
+"Known maneuvers, accel std 0",turn_start,9,18.0,92.04759411196797,2824
+"Known maneuvers, accel std 0",turn_start,10,20.0,92.02656395957617,2824
+"Known maneuvers, accel std 0",turn_start,11,22.0,90.89615216118807,2802
+"Known maneuvers, accel std 0",turn_start,12,24.0,91.39453478570918,2780
+"Known maneuvers, accel std 0",turn_start,13,26.0,89.76599873831516,2762
+"Known maneuvers, accel std 0",turn_start,14,28.0,89.01126173434228,2742
+"Known maneuvers, accel std 0",turn_start,15,30.0,87.11605039038541,2723
+"Known maneuvers, accel std 0",turn_start,16,32.0,85.51779646321087,2710
+"Known maneuvers, accel std 0",turn_start,17,34.0,84.12409833377365,2685
+"Known maneuvers, accel std 0",turn_start,18,36.0,82.77742232495591,2670
+"Known maneuvers, accel std 0",turn_start,19,38.0,81.98460315697294,2657
+"Known maneuvers, accel std 0",turn_start,20,40.0,80.54081913036529,2640
+"Known maneuvers, accel std 0",turn_start,21,42.0,79.87712944630208,2622
+"Known maneuvers, accel std 0",turn_start,22,44.0,78.84499205342422,2608
+"Known maneuvers, accel std 0",turn_start,23,46.0,78.33439392429798,2591
+"Known maneuvers, accel std 0",turn_start,24,48.0,78.0635466497353,2567
+"Known maneuvers, accel std 0",turn_start,25,50.0,77.4785727645725,2549
+"Known maneuvers, accel std 0",turn_start,26,52.0,76.34353562967681,2533
+"Known maneuvers, accel std 0",turn_start,27,54.0,75.68335592727671,2511
+"Known maneuvers, accel std 0",turn_start,28,56.0,74.2884458872788,2494
+"Known maneuvers, accel std 0",turn_start,29,58.0,73.8689631226691,2475
+"Known maneuvers, accel std 0",turn_start,30,60.0,73.45903831127089,2442
+"Known maneuvers, accel std 0",turn_end,-10,-20.0,91.556016659943,2605
+"Known maneuvers, accel std 0",turn_end,-9,-18.0,91.64509502618328,2635
+"Known maneuvers, accel std 0",turn_end,-8,-16.0,91.22013048875169,2664
+"Known maneuvers, accel std 0",turn_end,-7,-14.0,90.85039940896311,2678
+"Known maneuvers, accel std 0",turn_end,-6,-12.0,92.35757013819129,2692
+"Known maneuvers, accel std 0",turn_end,-5,-10.0,91.80426711456796,2716
+"Known maneuvers, accel std 0",turn_end,-4,-8.0,90.75203483609654,2727
+"Known maneuvers, accel std 0",turn_end,-3,-6.0,90.29642526787437,2749
+"Known maneuvers, accel std 0",turn_end,-2,-4.0,89.68275221848944,2768
+"Known maneuvers, accel std 0",turn_end,-1,-2.0,89.26640003318782,2789
+"Known maneuvers, accel std 0",turn_end,0,0.0,86.4494546250369,2809
+"Known maneuvers, accel std 0",turn_end,1,2.0,86.57731035327808,2832
+"Known maneuvers, accel std 0",turn_end,2,4.0,87.7279692258329,2837
+"Known maneuvers, accel std 0",turn_end,3,6.0,86.99405673531763,2833
+"Known maneuvers, accel std 0",turn_end,4,8.0,87.25147410103628,2836
+"Known maneuvers, accel std 0",turn_end,5,10.0,88.04643169632224,2839
+"Known maneuvers, accel std 0",turn_end,6,12.0,88.21865436180235,2840
+"Known maneuvers, accel std 0",turn_end,7,14.0,88.8332100416141,2845
+"Known maneuvers, accel std 0",turn_end,8,16.0,89.95781554211622,2848
+"Known maneuvers, accel std 0",turn_end,9,18.0,89.96284111057702,2833
+"Known maneuvers, accel std 0",turn_end,10,20.0,90.10036437803727,2853
+"Known maneuvers, accel std 0",turn_end,11,22.0,92.20839699905066,2858
+"Known maneuvers, accel std 0",turn_end,12,24.0,90.81064551113737,2839
+"Known maneuvers, accel std 0",turn_end,13,26.0,88.46189762451286,2823
+"Known maneuvers, accel std 0",turn_end,14,28.0,88.55695906137213,2806
+"Known maneuvers, accel std 0",turn_end,15,30.0,87.54166759442398,2784
+"Known maneuvers, accel std 0",turn_end,16,32.0,86.59079224169645,2767
+"Known maneuvers, accel std 0",turn_end,17,34.0,85.91498153580939,2748
+"Known maneuvers, accel std 0",turn_end,18,36.0,84.93430496177713,2726
+"Known maneuvers, accel std 0",turn_end,19,38.0,83.98546036414136,2705
+"Known maneuvers, accel std 0",turn_end,20,40.0,83.7455174292163,2687
+"Known maneuvers, accel std 0",turn_end,21,42.0,83.72847904326666,2659
+"Known maneuvers, accel std 0",turn_end,22,44.0,83.48390022804315,2639
+"Known maneuvers, accel std 0",turn_end,23,46.0,82.44919941629044,2620
+"Known maneuvers, accel std 0",turn_end,24,48.0,81.4048386668426,2603
+"Known maneuvers, accel std 0",turn_end,25,50.0,80.83424242234213,2586
+"Known maneuvers, accel std 0",turn_end,26,52.0,80.21622554419487,2558
+"Known maneuvers, accel std 0",turn_end,27,54.0,79.97131348174284,2530
+"Known maneuvers, accel std 0",turn_end,28,56.0,79.76304094805852,2515
+"Known maneuvers, accel std 0",turn_end,29,58.0,78.83882833260013,2496
+"Known maneuvers, accel std 0",turn_end,30,60.0,77.47912402330572,2467
+"Known maneuvers, accel std 0.003",turn_start,-10,-20.0,95.66304793872543,2612
+"Known maneuvers, accel std 0.003",turn_start,-9,-18.0,94.50306489624555,2637
+"Known maneuvers, accel std 0.003",turn_start,-8,-16.0,93.50237123072219,2661
+"Known maneuvers, accel std 0.003",turn_start,-7,-14.0,92.40289422831077,2679
+"Known maneuvers, accel std 0.003",turn_start,-6,-12.0,93.48490186792742,2696
+"Known maneuvers, accel std 0.003",turn_start,-5,-10.0,92.75747681046076,2723
+"Known maneuvers, accel std 0.003",turn_start,-4,-8.0,92.08837810436076,2742
+"Known maneuvers, accel std 0.003",turn_start,-3,-6.0,94.11805427099658,2772
+"Known maneuvers, accel std 0.003",turn_start,-2,-4.0,93.54283973114978,2792
+"Known maneuvers, accel std 0.003",turn_start,-1,-2.0,93.5152214495604,2808
+"Known maneuvers, accel std 0.003",turn_start,0,0.0,92.77513062722646,2827
+"Known maneuvers, accel std 0.003",turn_start,1,2.0,92.73899490393703,2836
+"Known maneuvers, accel std 0.003",turn_start,2,4.0,92.4674220785186,2831
+"Known maneuvers, accel std 0.003",turn_start,3,6.0,93.67686544753789,2835
+"Known maneuvers, accel std 0.003",turn_start,4,8.0,92.71067272089944,2836
+"Known maneuvers, accel std 0.003",turn_start,5,10.0,93.53043040431312,2836
+"Known maneuvers, accel std 0.003",turn_start,6,12.0,92.10185087148902,2836
+"Known maneuvers, accel std 0.003",turn_start,7,14.0,91.39507883886262,2825
+"Known maneuvers, accel std 0.003",turn_start,8,16.0,90.97853793931496,2824
+"Known maneuvers, accel std 0.003",turn_start,9,18.0,92.04740415656944,2824
+"Known maneuvers, accel std 0.003",turn_start,10,20.0,92.02649411536149,2824
+"Known maneuvers, accel std 0.003",turn_start,11,22.0,90.89634722723561,2802
+"Known maneuvers, accel std 0.003",turn_start,12,24.0,91.39481055710651,2780
+"Known maneuvers, accel std 0.003",turn_start,13,26.0,89.76624789560819,2762
+"Known maneuvers, accel std 0.003",turn_start,14,28.0,89.01156690496344,2742
+"Known maneuvers, accel std 0.003",turn_start,15,30.0,87.11642696612782,2723
+"Known maneuvers, accel std 0.003",turn_start,16,32.0,85.51828072244062,2710
+"Known maneuvers, accel std 0.003",turn_start,17,34.0,84.12429320940164,2685
+"Known maneuvers, accel std 0.003",turn_start,18,36.0,82.77765205484623,2670
+"Known maneuvers, accel std 0.003",turn_start,19,38.0,81.98481191580316,2657
+"Known maneuvers, accel std 0.003",turn_start,20,40.0,80.54101780651038,2640
+"Known maneuvers, accel std 0.003",turn_start,21,42.0,79.87749309314967,2622
+"Known maneuvers, accel std 0.003",turn_start,22,44.0,78.84545467323782,2608
+"Known maneuvers, accel std 0.003",turn_start,23,46.0,78.33487877649907,2591
+"Known maneuvers, accel std 0.003",turn_start,24,48.0,78.06391125378975,2567
+"Known maneuvers, accel std 0.003",turn_start,25,50.0,77.47918960120245,2549
+"Known maneuvers, accel std 0.003",turn_start,26,52.0,76.34416581025464,2533
+"Known maneuvers, accel std 0.003",turn_start,27,54.0,75.68391070222503,2511
+"Known maneuvers, accel std 0.003",turn_start,28,56.0,74.28917508055345,2494
+"Known maneuvers, accel std 0.003",turn_start,29,58.0,73.86961732714188,2475
+"Known maneuvers, accel std 0.003",turn_start,30,60.0,73.45961227991833,2442
+"Known maneuvers, accel std 0.003",turn_end,-10,-20.0,91.55575857146404,2605
+"Known maneuvers, accel std 0.003",turn_end,-9,-18.0,91.6449575615819,2635
+"Known maneuvers, accel std 0.003",turn_end,-8,-16.0,91.21994235582147,2664
+"Known maneuvers, accel std 0.003",turn_end,-7,-14.0,90.85027002233586,2678
+"Known maneuvers, accel std 0.003",turn_end,-6,-12.0,92.3574350377062,2692
+"Known maneuvers, accel std 0.003",turn_end,-5,-10.0,91.80405942517844,2716
+"Known maneuvers, accel std 0.003",turn_end,-4,-8.0,90.75179190670869,2727
+"Known maneuvers, accel std 0.003",turn_end,-3,-6.0,90.29621822664177,2749
+"Known maneuvers, accel std 0.003",turn_end,-2,-4.0,89.68264839772671,2768
+"Known maneuvers, accel std 0.003",turn_end,-1,-2.0,89.26649383324475,2789
+"Known maneuvers, accel std 0.003",turn_end,0,0.0,86.44945689780911,2809
+"Known maneuvers, accel std 0.003",turn_end,1,2.0,86.57718049985121,2832
+"Known maneuvers, accel std 0.003",turn_end,2,4.0,87.72784805176269,2837
+"Known maneuvers, accel std 0.003",turn_end,3,6.0,86.9939740374501,2833
+"Known maneuvers, accel std 0.003",turn_end,4,8.0,87.25144599313262,2836
+"Known maneuvers, accel std 0.003",turn_end,5,10.0,88.04664939651938,2839
+"Known maneuvers, accel std 0.003",turn_end,6,12.0,88.2190551402089,2840
+"Known maneuvers, accel std 0.003",turn_end,7,14.0,88.83359844317573,2845
+"Known maneuvers, accel std 0.003",turn_end,8,16.0,89.95816837007825,2848
+"Known maneuvers, accel std 0.003",turn_end,9,18.0,89.96316919744146,2833
+"Known maneuvers, accel std 0.003",turn_end,10,20.0,90.10075113226084,2853
+"Known maneuvers, accel std 0.003",turn_end,11,22.0,92.20867686997205,2858
+"Known maneuvers, accel std 0.003",turn_end,12,24.0,90.81106450374025,2839
+"Known maneuvers, accel std 0.003",turn_end,13,26.0,88.46232970875575,2823
+"Known maneuvers, accel std 0.003",turn_end,14,28.0,88.55741662936668,2806
+"Known maneuvers, accel std 0.003",turn_end,15,30.0,87.5419254951804,2784
+"Known maneuvers, accel std 0.003",turn_end,16,32.0,86.59085078014131,2767
+"Known maneuvers, accel std 0.003",turn_end,17,34.0,85.91502818447097,2748
+"Known maneuvers, accel std 0.003",turn_end,18,36.0,84.93427574552456,2726
+"Known maneuvers, accel std 0.003",turn_end,19,38.0,83.98593793659693,2705
+"Known maneuvers, accel std 0.003",turn_end,20,40.0,83.74563884844126,2687
+"Known maneuvers, accel std 0.003",turn_end,21,42.0,83.72892310287746,2659
+"Known maneuvers, accel std 0.003",turn_end,22,44.0,83.48431311820283,2639
+"Known maneuvers, accel std 0.003",turn_end,23,46.0,82.44929823121272,2620
+"Known maneuvers, accel std 0.003",turn_end,24,48.0,81.40492879162701,2603
+"Known maneuvers, accel std 0.003",turn_end,25,50.0,80.83431681344243,2586
+"Known maneuvers, accel std 0.003",turn_end,26,52.0,80.21620369736902,2558
+"Known maneuvers, accel std 0.003",turn_end,27,54.0,79.97114894216347,2530
+"Known maneuvers, accel std 0.003",turn_end,28,56.0,79.76291886729207,2515
+"Known maneuvers, accel std 0.003",turn_end,29,58.0,78.83885521109214,2496
+"Known maneuvers, accel std 0.003",turn_end,30,60.0,77.4788896106009,2467
+"Known maneuvers, accel std 0.01",turn_start,-10,-20.0,95.66045467456443,2612
+"Known maneuvers, accel std 0.01",turn_start,-9,-18.0,94.49981202012606,2637
+"Known maneuvers, accel std 0.01",turn_start,-8,-16.0,93.49757065554523,2661
+"Known maneuvers, accel std 0.01",turn_start,-7,-14.0,92.3988358606169,2679
+"Known maneuvers, accel std 0.01",turn_start,-6,-12.0,93.48042825296369,2696
+"Known maneuvers, accel std 0.01",turn_start,-5,-10.0,92.7527860016407,2723
+"Known maneuvers, accel std 0.01",turn_start,-4,-8.0,92.08537636348105,2742
+"Known maneuvers, accel std 0.01",turn_start,-3,-6.0,94.11779193013288,2772
+"Known maneuvers, accel std 0.01",turn_start,-2,-4.0,93.54335183562614,2792
+"Known maneuvers, accel std 0.01",turn_start,-1,-2.0,93.51654074451717,2808
+"Known maneuvers, accel std 0.01",turn_start,0,0.0,92.77865970178237,2827
+"Known maneuvers, accel std 0.01",turn_start,1,2.0,92.74370212211812,2836
+"Known maneuvers, accel std 0.01",turn_start,2,4.0,92.47220515875155,2831
+"Known maneuvers, accel std 0.01",turn_start,3,6.0,93.67862879746889,2835
+"Known maneuvers, accel std 0.01",turn_start,4,8.0,92.71110887678131,2836
+"Known maneuvers, accel std 0.01",turn_start,5,10.0,93.5305172075347,2836
+"Known maneuvers, accel std 0.01",turn_start,6,12.0,92.10218715072159,2836
+"Known maneuvers, accel std 0.01",turn_start,7,14.0,91.39388060488321,2825
+"Known maneuvers, accel std 0.01",turn_start,8,16.0,90.97674208548754,2824
+"Known maneuvers, accel std 0.01",turn_start,9,18.0,92.04685926091429,2824
+"Known maneuvers, accel std 0.01",turn_start,10,20.0,92.02715608062927,2824
+"Known maneuvers, accel std 0.01",turn_start,11,22.0,90.89964325857717,2802
+"Known maneuvers, accel std 0.01",turn_start,12,24.0,91.3988963399073,2780
+"Known maneuvers, accel std 0.01",turn_start,13,26.0,89.77011826812762,2762
+"Known maneuvers, accel std 0.01",turn_start,14,28.0,89.0160070551714,2742
+"Known maneuvers, accel std 0.01",turn_start,15,30.0,87.12161184695954,2723
+"Known maneuvers, accel std 0.01",turn_start,16,32.0,85.52459797574758,2710
+"Known maneuvers, accel std 0.01",turn_start,17,34.0,84.12768293706966,2685
+"Known maneuvers, accel std 0.01",turn_start,18,36.0,82.78136679926718,2670
+"Known maneuvers, accel std 0.01",turn_start,19,38.0,81.98828849872508,2657
+"Known maneuvers, accel std 0.01",turn_start,20,40.0,80.54437578056339,2640
+"Known maneuvers, accel std 0.01",turn_start,21,42.0,79.88244428523565,2622
+"Known maneuvers, accel std 0.01",turn_start,22,44.0,78.85141146926638,2608
+"Known maneuvers, accel std 0.01",turn_start,23,46.0,78.34107482568167,2591
+"Known maneuvers, accel std 0.01",turn_start,24,48.0,78.06894344561358,2567
+"Known maneuvers, accel std 0.01",turn_start,25,50.0,77.48679523599833,2549
+"Known maneuvers, accel std 0.01",turn_start,26,52.0,76.35191054798956,2533
+"Known maneuvers, accel std 0.01",turn_start,27,54.0,75.69092672761988,2511
+"Known maneuvers, accel std 0.01",turn_start,28,56.0,74.29799443571478,2494
+"Known maneuvers, accel std 0.01",turn_start,29,58.0,73.87774603655392,2475
+"Known maneuvers, accel std 0.01",turn_start,30,60.0,73.46686738751818,2442
+"Known maneuvers, accel std 0.01",turn_end,-10,-20.0,91.55393040220982,2605
+"Known maneuvers, accel std 0.01",turn_end,-9,-18.0,91.64436383254213,2635
+"Known maneuvers, accel std 0.01",turn_end,-8,-16.0,91.21887762517547,2664
+"Known maneuvers, accel std 0.01",turn_end,-7,-14.0,90.8498504941184,2678
+"Known maneuvers, accel std 0.01",turn_end,-6,-12.0,92.35699019081976,2692
+"Known maneuvers, accel std 0.01",turn_end,-5,-10.0,91.80291415673715,2716
+"Known maneuvers, accel std 0.01",turn_end,-4,-8.0,90.750337644519,2727
+"Known maneuvers, accel std 0.01",turn_end,-3,-6.0,90.2951646987258,2749
+"Known maneuvers, accel std 0.01",turn_end,-2,-4.0,89.68266237553046,2768
+"Known maneuvers, accel std 0.01",turn_end,-1,-2.0,89.26853356078487,2789
+"Known maneuvers, accel std 0.01",turn_end,0,0.0,86.45065492789227,2809
+"Known maneuvers, accel std 0.01",turn_end,1,2.0,86.57708814148071,2832
+"Known maneuvers, accel std 0.01",turn_end,2,4.0,87.72781169833951,2837
+"Known maneuvers, accel std 0.01",turn_end,3,6.0,86.99429209463456,2833
+"Known maneuvers, accel std 0.01",turn_end,4,8.0,87.25226810927552,2836
+"Known maneuvers, accel std 0.01",turn_end,5,10.0,88.04997036230539,2839
+"Known maneuvers, accel std 0.01",turn_end,6,12.0,88.22422001359335,2840
+"Known maneuvers, accel std 0.01",turn_end,7,14.0,88.83861838034247,2845
+"Known maneuvers, accel std 0.01",turn_end,8,16.0,89.96275027735524,2848
+"Known maneuvers, accel std 0.01",turn_end,9,18.0,89.96751744336885,2833
+"Known maneuvers, accel std 0.01",turn_end,10,20.0,90.10573942310617,2853
+"Known maneuvers, accel std 0.01",turn_end,11,22.0,92.21258862749164,2858
+"Known maneuvers, accel std 0.01",turn_end,12,24.0,90.81641428456368,2839
+"Known maneuvers, accel std 0.01",turn_end,13,26.0,88.46789137161123,2823
+"Known maneuvers, accel std 0.01",turn_end,14,28.0,88.56326193825524,2806
+"Known maneuvers, accel std 0.01",turn_end,15,30.0,87.54580746685949,2784
+"Known maneuvers, accel std 0.01",turn_end,16,32.0,86.59277655128476,2767
+"Known maneuvers, accel std 0.01",turn_end,17,34.0,85.9168901596372,2748
+"Known maneuvers, accel std 0.01",turn_end,18,36.0,84.93545177484721,2726
+"Known maneuvers, accel std 0.01",turn_end,19,38.0,83.99221135284074,2705
+"Known maneuvers, accel std 0.01",turn_end,20,40.0,83.74839740008365,2687
+"Known maneuvers, accel std 0.01",turn_end,21,42.0,83.73495717358588,2659
+"Known maneuvers, accel std 0.01",turn_end,22,44.0,83.49005600015872,2639
+"Known maneuvers, accel std 0.01",turn_end,23,46.0,82.4519238158997,2620
+"Known maneuvers, accel std 0.01",turn_end,24,48.0,81.40756613240085,2603
+"Known maneuvers, accel std 0.01",turn_end,25,50.0,80.8368026145642,2586
+"Known maneuvers, accel std 0.01",turn_end,26,52.0,80.2178436358568,2558
+"Known maneuvers, accel std 0.01",turn_end,27,54.0,79.97142831374154,2530
+"Known maneuvers, accel std 0.01",turn_end,28,56.0,79.76372783359993,2515
+"Known maneuvers, accel std 0.01",turn_end,29,58.0,78.84126356810175,2496
+"Known maneuvers, accel std 0.01",turn_end,30,60.0,77.47873256862079,2467
+"Known maneuvers, accel std 0.03",turn_start,-10,-20.0,95.69343114900481,2612
+"Known maneuvers, accel std 0.03",turn_start,-9,-18.0,94.53029687539515,2637
+"Known maneuvers, accel std 0.03",turn_start,-8,-16.0,93.51645824988056,2661
+"Known maneuvers, accel std 0.03",turn_start,-7,-14.0,92.42793715953306,2679
+"Known maneuvers, accel std 0.03",turn_start,-6,-12.0,93.50806708785518,2696
+"Known maneuvers, accel std 0.03",turn_start,-5,-10.0,92.78274102978905,2723
+"Known maneuvers, accel std 0.03",turn_start,-4,-8.0,92.13170067096439,2742
+"Known maneuvers, accel std 0.03",turn_start,-3,-6.0,94.18766714165547,2772
+"Known maneuvers, accel std 0.03",turn_start,-2,-4.0,93.62384701199143,2792
+"Known maneuvers, accel std 0.03",turn_start,-1,-2.0,93.60584885023248,2808
+"Known maneuvers, accel std 0.03",turn_start,0,0.0,92.88982661296014,2827
+"Known maneuvers, accel std 0.03",turn_start,1,2.0,92.86508537077528,2836
+"Known maneuvers, accel std 0.03",turn_start,2,4.0,92.58947281999579,2831
+"Known maneuvers, accel std 0.03",turn_start,3,6.0,93.77235694155587,2835
+"Known maneuvers, accel std 0.03",turn_start,4,8.0,92.79665162156952,2836
+"Known maneuvers, accel std 0.03",turn_start,5,10.0,93.61181185846065,2836
+"Known maneuvers, accel std 0.03",turn_start,6,12.0,92.18695276816803,2836
+"Known maneuvers, accel std 0.03",turn_start,7,14.0,91.46433412701434,2825
+"Known maneuvers, accel std 0.03",turn_start,8,16.0,91.0418819257703,2824
+"Known maneuvers, accel std 0.03",turn_start,9,18.0,92.12171365419911,2824
+"Known maneuvers, accel std 0.03",turn_start,10,20.0,92.11164316583667,2824
+"Known maneuvers, accel std 0.03",turn_start,11,22.0,91.00427721605314,2802
+"Known maneuvers, accel std 0.03",turn_start,12,24.0,91.50841512630491,2780
+"Known maneuvers, accel std 0.03",turn_start,13,26.0,89.88064248128758,2762
+"Known maneuvers, accel std 0.03",turn_start,14,28.0,89.13124276867984,2742
+"Known maneuvers, accel std 0.03",turn_start,15,30.0,87.24406142212266,2723
+"Known maneuvers, accel std 0.03",turn_start,16,32.0,85.65866478598815,2710
+"Known maneuvers, accel std 0.03",turn_start,17,34.0,84.23716029490322,2685
+"Known maneuvers, accel std 0.03",turn_start,18,36.0,82.89229717207473,2670
+"Known maneuvers, accel std 0.03",turn_start,19,38.0,82.0957272509494,2657
+"Known maneuvers, accel std 0.03",turn_start,20,40.0,80.64977501294132,2640
+"Known maneuvers, accel std 0.03",turn_start,21,42.0,79.99859990421747,2622
+"Known maneuvers, accel std 0.03",turn_start,22,44.0,78.97633949888906,2608
+"Known maneuvers, accel std 0.03",turn_start,23,46.0,78.46907797587588,2591
+"Known maneuvers, accel std 0.03",turn_start,24,48.0,78.19004864834339,2567
+"Known maneuvers, accel std 0.03",turn_start,25,50.0,77.63138501211334,2549
+"Known maneuvers, accel std 0.03",turn_start,26,52.0,76.49778850242016,2533
+"Known maneuvers, accel std 0.03",turn_start,27,54.0,75.83272472097771,2511
+"Known maneuvers, accel std 0.03",turn_start,28,56.0,74.45715692414012,2494
+"Known maneuvers, accel std 0.03",turn_start,29,58.0,74.03431962871909,2475
+"Known maneuvers, accel std 0.03",turn_start,30,60.0,73.61288044662638,2442
+"Known maneuvers, accel std 0.03",turn_end,-10,-20.0,91.58684997972702,2605
+"Known maneuvers, accel std 0.03",turn_end,-9,-18.0,91.68870108919397,2635
+"Known maneuvers, accel std 0.03",turn_end,-8,-16.0,91.26130921894898,2664
+"Known maneuvers, accel std 0.03",turn_end,-7,-14.0,90.9006055874811,2678
+"Known maneuvers, accel std 0.03",turn_end,-6,-12.0,92.40921839727832,2692
+"Known maneuvers, accel std 0.03",turn_end,-5,-10.0,91.85083380627175,2716
+"Known maneuvers, accel std 0.03",turn_end,-4,-8.0,90.79789620024737,2727
+"Known maneuvers, accel std 0.03",turn_end,-3,-6.0,90.34790507871719,2749
+"Known maneuvers, accel std 0.03",turn_end,-2,-4.0,89.74581407897743,2768
+"Known maneuvers, accel std 0.03",turn_end,-1,-2.0,89.35032052537636,2789
+"Known maneuvers, accel std 0.03",turn_end,0,0.0,86.5294184463849,2809
+"Known maneuvers, accel std 0.03",turn_end,1,2.0,86.6468344381525,2832
+"Known maneuvers, accel std 0.03",turn_end,2,4.0,87.79633515390552,2837
+"Known maneuvers, accel std 0.03",turn_end,3,6.0,87.06414108433195,2833
+"Known maneuvers, accel std 0.03",turn_end,4,8.0,87.32361518196963,2836
+"Known maneuvers, accel std 0.03",turn_end,5,10.0,88.14356782438946,2839
+"Known maneuvers, accel std 0.03",turn_end,6,12.0,88.33322640425817,2840
+"Known maneuvers, accel std 0.03",turn_end,7,14.0,88.94527000437228,2845
+"Known maneuvers, accel std 0.03",turn_end,8,16.0,90.06188006526325,2848
+"Known maneuvers, accel std 0.03",turn_end,9,18.0,90.065520993809,2833
+"Known maneuvers, accel std 0.03",turn_end,10,20.0,90.21156571090319,2853
+"Known maneuvers, accel std 0.03",turn_end,11,22.0,92.30993477204822,2858
+"Known maneuvers, accel std 0.03",turn_end,12,24.0,90.92772650532997,2839
+"Known maneuvers, accel std 0.03",turn_end,13,26.0,88.58568696272943,2823
+"Known maneuvers, accel std 0.03",turn_end,14,28.0,88.68470758971512,2806
+"Known maneuvers, accel std 0.03",turn_end,15,30.0,87.65414927869202,2784
+"Known maneuvers, accel std 0.03",turn_end,16,32.0,86.68731932263617,2767
+"Known maneuvers, accel std 0.03",turn_end,17,34.0,86.01378392540535,2748
+"Known maneuvers, accel std 0.03",turn_end,18,36.0,85.03087600441299,2726
+"Known maneuvers, accel std 0.03",turn_end,19,38.0,84.13014021505782,2705
+"Known maneuvers, accel std 0.03",turn_end,20,40.0,83.86094523793116,2687
+"Known maneuvers, accel std 0.03",turn_end,21,42.0,83.8771861720305,2659
+"Known maneuvers, accel std 0.03",turn_end,22,44.0,83.6312081974882,2639
+"Known maneuvers, accel std 0.03",turn_end,23,46.0,82.56974297836459,2620
+"Known maneuvers, accel std 0.03",turn_end,24,48.0,81.5315379822322,2603
+"Known maneuvers, accel std 0.03",turn_end,25,50.0,80.96085044577968,2586
+"Known maneuvers, accel std 0.03",turn_end,26,52.0,80.34165173262656,2558
+"Known maneuvers, accel std 0.03",turn_end,27,54.0,80.08742003850251,2530
+"Known maneuvers, accel std 0.03",turn_end,28,56.0,79.89027539738301,2515
+"Known maneuvers, accel std 0.03",turn_end,29,58.0,78.98650677887858,2496
+"Known maneuvers, accel std 0.03",turn_end,30,60.0,77.60594328142213,2467
+"Known maneuvers, accel std 0.1",turn_start,-10,-20.0,97.5204609247695,2612
+"Known maneuvers, accel std 0.1",turn_start,-9,-18.0,96.3753182175095,2637
+"Known maneuvers, accel std 0.1",turn_start,-8,-16.0,95.28070699761416,2661
+"Known maneuvers, accel std 0.1",turn_start,-7,-14.0,94.34802893226214,2679
+"Known maneuvers, accel std 0.1",turn_start,-6,-12.0,95.41823230372431,2696
+"Known maneuvers, accel std 0.1",turn_start,-5,-10.0,94.76306781430407,2723
+"Known maneuvers, accel std 0.1",turn_start,-4,-8.0,94.25655337094022,2742
+"Known maneuvers, accel std 0.1",turn_start,-3,-6.0,96.44664455646424,2772
+"Known maneuvers, accel std 0.1",turn_start,-2,-4.0,95.99410379167665,2792
+"Known maneuvers, accel std 0.1",turn_start,-1,-2.0,96.04313577901826,2808
+"Known maneuvers, accel std 0.1",turn_start,0,0.0,95.5273635537508,2827
+"Known maneuvers, accel std 0.1",turn_start,1,2.0,95.57821954893518,2836
+"Known maneuvers, accel std 0.1",turn_start,2,4.0,95.23867321120743,2831
+"Known maneuvers, accel std 0.1",turn_start,3,6.0,96.29948741074628,2835
+"Known maneuvers, accel std 0.1",turn_start,4,8.0,95.28442542123598,2836
+"Known maneuvers, accel std 0.1",turn_start,5,10.0,96.04502402836226,2836
+"Known maneuvers, accel std 0.1",turn_start,6,12.0,94.65462496566516,2836
+"Known maneuvers, accel std 0.1",turn_start,7,14.0,93.82450604771343,2825
+"Known maneuvers, accel std 0.1",turn_start,8,16.0,93.36687110003837,2824
+"Known maneuvers, accel std 0.1",turn_start,9,18.0,94.50265899481315,2824
+"Known maneuvers, accel std 0.1",turn_start,10,20.0,94.5265587997845,2824
+"Known maneuvers, accel std 0.1",turn_start,11,22.0,93.49948017662018,2802
+"Known maneuvers, accel std 0.1",turn_start,12,24.0,93.97532857663849,2780
+"Known maneuvers, accel std 0.1",turn_start,13,26.0,92.39464778391508,2762
+"Known maneuvers, accel std 0.1",turn_start,14,28.0,91.64871144420081,2742
+"Known maneuvers, accel std 0.1",turn_start,15,30.0,89.80742490515291,2723
+"Known maneuvers, accel std 0.1",turn_start,16,32.0,88.3158197398351,2710
+"Known maneuvers, accel std 0.1",turn_start,17,34.0,86.79120402054424,2685
+"Known maneuvers, accel std 0.1",turn_start,18,36.0,85.43115085082852,2670
+"Known maneuvers, accel std 0.1",turn_start,19,38.0,84.57825669230394,2657
+"Known maneuvers, accel std 0.1",turn_start,20,40.0,83.12765238464277,2640
+"Known maneuvers, accel std 0.1",turn_start,21,42.0,82.58354995152122,2622
+"Known maneuvers, accel std 0.1",turn_start,22,44.0,81.6281165371277,2608
+"Known maneuvers, accel std 0.1",turn_start,23,46.0,81.17788401585642,2591
+"Known maneuvers, accel std 0.1",turn_start,24,48.0,80.93273587480668,2567
+"Known maneuvers, accel std 0.1",turn_start,25,50.0,80.60073802172758,2549
+"Known maneuvers, accel std 0.1",turn_start,26,52.0,79.478123286016,2533
+"Known maneuvers, accel std 0.1",turn_start,27,54.0,78.86257598896937,2511
+"Known maneuvers, accel std 0.1",turn_start,28,56.0,77.64078301925483,2494
+"Known maneuvers, accel std 0.1",turn_start,29,58.0,77.22875636705855,2475
+"Known maneuvers, accel std 0.1",turn_start,30,60.0,76.73147617822073,2442
+"Known maneuvers, accel std 0.1",turn_end,-10,-20.0,93.35163152549386,2605
+"Known maneuvers, accel std 0.1",turn_end,-9,-18.0,93.53249784537402,2635
+"Known maneuvers, accel std 0.1",turn_end,-8,-16.0,93.11163453875545,2664
+"Known maneuvers, accel std 0.1",turn_end,-7,-14.0,92.85162244606359,2678
+"Known maneuvers, accel std 0.1",turn_end,-6,-12.0,94.38488824778385,2692
+"Known maneuvers, accel std 0.1",turn_end,-5,-10.0,93.80788927791937,2716
+"Known maneuvers, accel std 0.1",turn_end,-4,-8.0,92.76788819940624,2727
+"Known maneuvers, accel std 0.1",turn_end,-3,-6.0,92.34844538170103,2749
+"Known maneuvers, accel std 0.1",turn_end,-2,-4.0,91.83432260197245,2768
+"Known maneuvers, accel std 0.1",turn_end,-1,-2.0,91.56004078661445,2789
+"Known maneuvers, accel std 0.1",turn_end,0,0.0,88.76149210670711,2809
+"Known maneuvers, accel std 0.1",turn_end,1,2.0,88.82579852478696,2832
+"Known maneuvers, accel std 0.1",turn_end,2,4.0,89.9375187211959,2837
+"Known maneuvers, accel std 0.1",turn_end,3,6.0,89.2081182549972,2833
+"Known maneuvers, accel std 0.1",turn_end,4,8.0,89.4232063900385,2836
+"Known maneuvers, accel std 0.1",turn_end,5,10.0,90.41475017380117,2839
+"Known maneuvers, accel std 0.1",turn_end,6,12.0,90.72177308224234,2840
+"Known maneuvers, accel std 0.1",turn_end,7,14.0,91.2949354277367,2845
+"Known maneuvers, accel std 0.1",turn_end,8,16.0,92.31336603879443,2848
+"Known maneuvers, accel std 0.1",turn_end,9,18.0,92.3395840070214,2833
+"Known maneuvers, accel std 0.1",turn_end,10,20.0,92.57242275469153,2853
+"Known maneuvers, accel std 0.1",turn_end,11,22.0,94.65009575685885,2858
+"Known maneuvers, accel std 0.1",turn_end,12,24.0,93.40721081974114,2839
+"Known maneuvers, accel std 0.1",turn_end,13,26.0,91.2340699633093,2823
+"Known maneuvers, accel std 0.1",turn_end,14,28.0,91.37140616394589,2806
+"Known maneuvers, accel std 0.1",turn_end,15,30.0,90.368049885173,2784
+"Known maneuvers, accel std 0.1",turn_end,16,32.0,89.3513710943629,2767
+"Known maneuvers, accel std 0.1",turn_end,17,34.0,88.73710164485313,2748
+"Known maneuvers, accel std 0.1",turn_end,18,36.0,87.84688676066382,2726
+"Known maneuvers, accel std 0.1",turn_end,19,38.0,87.27830596111059,2705
+"Known maneuvers, accel std 0.1",turn_end,20,40.0,86.93878260526677,2687
+"Known maneuvers, accel std 0.1",turn_end,21,42.0,87.25659469582959,2659
+"Known maneuvers, accel std 0.1",turn_end,22,44.0,87.04472408355227,2639
+"Known maneuvers, accel std 0.1",turn_end,23,46.0,85.91138539585788,2620
+"Known maneuvers, accel std 0.1",turn_end,24,48.0,85.05078189086626,2603
+"Known maneuvers, accel std 0.1",turn_end,25,50.0,84.54762593096284,2586
+"Known maneuvers, accel std 0.1",turn_end,26,52.0,84.03207152657694,2558
+"Known maneuvers, accel std 0.1",turn_end,27,54.0,83.73829185384474,2530
+"Known maneuvers, accel std 0.1",turn_end,28,56.0,83.68803048773236,2515
+"Known maneuvers, accel std 0.1",turn_end,29,58.0,82.95635302876035,2496
+"Known maneuvers, accel std 0.1",turn_end,30,60.0,81.48392697905919,2467
+"Known maneuvers, accel std 0.3",turn_start,-10,-20.0,106.8456411998675,2612
+"Known maneuvers, accel std 0.3",turn_start,-9,-18.0,105.73596445162502,2637
+"Known maneuvers, accel std 0.3",turn_start,-8,-16.0,104.44748802030863,2661
+"Known maneuvers, accel std 0.3",turn_start,-7,-14.0,104.03030082227207,2679
+"Known maneuvers, accel std 0.3",turn_start,-6,-12.0,104.93760274459139,2696
+"Known maneuvers, accel std 0.3",turn_start,-5,-10.0,104.33010472577995,2723
+"Known maneuvers, accel std 0.3",turn_start,-4,-8.0,104.19293057355084,2742
+"Known maneuvers, accel std 0.3",turn_start,-3,-6.0,106.56444703687711,2772
+"Known maneuvers, accel std 0.3",turn_start,-2,-4.0,106.2905692327003,2792
+"Known maneuvers, accel std 0.3",turn_start,-1,-2.0,106.56238486371302,2808
+"Known maneuvers, accel std 0.3",turn_start,0,0.0,106.65117300236832,2827
+"Known maneuvers, accel std 0.3",turn_start,1,2.0,106.84037256501122,2836
+"Known maneuvers, accel std 0.3",turn_start,2,4.0,106.3179468420325,2831
+"Known maneuvers, accel std 0.3",turn_start,3,6.0,107.14684997465585,2835
+"Known maneuvers, accel std 0.3",turn_start,4,8.0,105.90554944408099,2836
+"Known maneuvers, accel std 0.3",turn_start,5,10.0,106.55342909310195,2836
+"Known maneuvers, accel std 0.3",turn_start,6,12.0,105.15397548791013,2836
+"Known maneuvers, accel std 0.3",turn_start,7,14.0,104.04992520303912,2825
+"Known maneuvers, accel std 0.3",turn_start,8,16.0,103.5583040986185,2824
+"Known maneuvers, accel std 0.3",turn_start,9,18.0,104.6828534116419,2824
+"Known maneuvers, accel std 0.3",turn_start,10,20.0,104.63278231101224,2824
+"Known maneuvers, accel std 0.3",turn_start,11,22.0,103.442320193478,2802
+"Known maneuvers, accel std 0.3",turn_start,12,24.0,103.7699295791212,2780
+"Known maneuvers, accel std 0.3",turn_start,13,26.0,102.37455202526496,2762
+"Known maneuvers, accel std 0.3",turn_start,14,28.0,101.52689666416987,2742
+"Known maneuvers, accel std 0.3",turn_start,15,30.0,99.79998597219186,2723
+"Known maneuvers, accel std 0.3",turn_start,16,32.0,98.56976219458419,2710
+"Known maneuvers, accel std 0.3",turn_start,17,34.0,97.21740642222775,2685
+"Known maneuvers, accel std 0.3",turn_start,18,36.0,95.90782046315807,2670
+"Known maneuvers, accel std 0.3",turn_start,19,38.0,94.93802185164945,2657
+"Known maneuvers, accel std 0.3",turn_start,20,40.0,93.72476940927058,2640
+"Known maneuvers, accel std 0.3",turn_start,21,42.0,93.76177316617132,2622
+"Known maneuvers, accel std 0.3",turn_start,22,44.0,93.13737626999418,2608
+"Known maneuvers, accel std 0.3",turn_start,23,46.0,93.00921996687853,2591
+"Known maneuvers, accel std 0.3",turn_start,24,48.0,93.14274916057367,2567
+"Known maneuvers, accel std 0.3",turn_start,25,50.0,93.60359834764586,2549
+"Known maneuvers, accel std 0.3",turn_start,26,52.0,92.66510139089932,2533
+"Known maneuvers, accel std 0.3",turn_start,27,54.0,92.4947219976475,2511
+"Known maneuvers, accel std 0.3",turn_start,28,56.0,91.76482881012255,2494
+"Known maneuvers, accel std 0.3",turn_start,29,58.0,91.32701928489215,2475
+"Known maneuvers, accel std 0.3",turn_start,30,60.0,90.96755883140804,2442
+"Known maneuvers, accel std 0.3",turn_end,-10,-20.0,103.0618355322316,2605
+"Known maneuvers, accel std 0.3",turn_end,-9,-18.0,103.13376771416591,2635
+"Known maneuvers, accel std 0.3",turn_end,-8,-16.0,102.68397949403577,2664
+"Known maneuvers, accel std 0.3",turn_end,-7,-14.0,102.74882424691965,2678
+"Known maneuvers, accel std 0.3",turn_end,-6,-12.0,104.30700520242502,2692
+"Known maneuvers, accel std 0.3",turn_end,-5,-10.0,103.64321781006474,2716
+"Known maneuvers, accel std 0.3",turn_end,-4,-8.0,102.64381051545382,2727
+"Known maneuvers, accel std 0.3",turn_end,-3,-6.0,102.18201004552772,2749
+"Known maneuvers, accel std 0.3",turn_end,-2,-4.0,101.93282002504533,2768
+"Known maneuvers, accel std 0.3",turn_end,-1,-2.0,101.7712557661211,2789
+"Known maneuvers, accel std 0.3",turn_end,0,0.0,99.0396738967154,2809
+"Known maneuvers, accel std 0.3",turn_end,1,2.0,99.013437766158,2832
+"Known maneuvers, accel std 0.3",turn_end,2,4.0,99.92575453712398,2837
+"Known maneuvers, accel std 0.3",turn_end,3,6.0,99.33907337008462,2833
+"Known maneuvers, accel std 0.3",turn_end,4,8.0,99.4071005844851,2836
+"Known maneuvers, accel std 0.3",turn_end,5,10.0,100.82225611298242,2839
+"Known maneuvers, accel std 0.3",turn_end,6,12.0,101.42861621722062,2840
+"Known maneuvers, accel std 0.3",turn_end,7,14.0,101.98529312940366,2845
+"Known maneuvers, accel std 0.3",turn_end,8,16.0,102.76131126982204,2848
+"Known maneuvers, accel std 0.3",turn_end,9,18.0,103.05664231669135,2833
+"Known maneuvers, accel std 0.3",turn_end,10,20.0,103.54420456217201,2853
+"Known maneuvers, accel std 0.3",turn_end,11,22.0,105.68273833003899,2858
+"Known maneuvers, accel std 0.3",turn_end,12,24.0,104.89147456886766,2839
+"Known maneuvers, accel std 0.3",turn_end,13,26.0,103.37789586660966,2823
+"Known maneuvers, accel std 0.3",turn_end,14,28.0,103.53393713733978,2806
+"Known maneuvers, accel std 0.3",turn_end,15,30.0,102.70098169804652,2784
+"Known maneuvers, accel std 0.3",turn_end,16,32.0,101.69138308751323,2767
+"Known maneuvers, accel std 0.3",turn_end,17,34.0,101.07134720602065,2748
+"Known maneuvers, accel std 0.3",turn_end,18,36.0,100.52386734920705,2726
+"Known maneuvers, accel std 0.3",turn_end,19,38.0,100.69728796684335,2705
+"Known maneuvers, accel std 0.3",turn_end,20,40.0,100.2364991329881,2687
+"Known maneuvers, accel std 0.3",turn_end,21,42.0,101.22770082985997,2659
+"Known maneuvers, accel std 0.3",turn_end,22,44.0,100.93698423776611,2639
+"Known maneuvers, accel std 0.3",turn_end,23,46.0,99.72313698581613,2620
+"Known maneuvers, accel std 0.3",turn_end,24,48.0,98.96920343758799,2603
+"Known maneuvers, accel std 0.3",turn_end,25,50.0,98.53445184572712,2586
+"Known maneuvers, accel std 0.3",turn_end,26,52.0,98.06711888831843,2558
+"Known maneuvers, accel std 0.3",turn_end,27,54.0,97.54019393121193,2530
+"Known maneuvers, accel std 0.3",turn_end,28,56.0,97.35121946897395,2515
+"Known maneuvers, accel std 0.3",turn_end,29,58.0,96.77404663704922,2496
+"Known maneuvers, accel std 0.3",turn_end,30,60.0,95.03243075723408,2467
+"Known maneuvers, accel std 1",turn_start,-10,-20.0,130.04369285942784,2612
+"Known maneuvers, accel std 1",turn_start,-9,-18.0,128.84367397806798,2637
+"Known maneuvers, accel std 1",turn_start,-8,-16.0,127.50891029823124,2661
+"Known maneuvers, accel std 1",turn_start,-7,-14.0,128.21003436530847,2679
+"Known maneuvers, accel std 1",turn_start,-6,-12.0,128.8315746086746,2696
+"Known maneuvers, accel std 1",turn_start,-5,-10.0,127.78450678466785,2723
+"Known maneuvers, accel std 1",turn_start,-4,-8.0,127.89728436079787,2742
+"Known maneuvers, accel std 1",turn_start,-3,-6.0,130.58556381683238,2772
+"Known maneuvers, accel std 1",turn_start,-2,-4.0,130.4724079976244,2792
+"Known maneuvers, accel std 1",turn_start,-1,-2.0,131.39861258156762,2808
+"Known maneuvers, accel std 1",turn_start,0,0.0,132.41226004121452,2827
+"Known maneuvers, accel std 1",turn_start,1,2.0,132.47125166678856,2836
+"Known maneuvers, accel std 1",turn_start,2,4.0,130.82623740660193,2831
+"Known maneuvers, accel std 1",turn_start,3,6.0,131.16564597302215,2835
+"Known maneuvers, accel std 1",turn_start,4,8.0,129.30795488441402,2836
+"Known maneuvers, accel std 1",turn_start,5,10.0,129.770216946846,2836
+"Known maneuvers, accel std 1",turn_start,6,12.0,128.0980819097735,2836
+"Known maneuvers, accel std 1",turn_start,7,14.0,126.43084907382098,2825
+"Known maneuvers, accel std 1",turn_start,8,16.0,125.93217921991871,2824
+"Known maneuvers, accel std 1",turn_start,9,18.0,126.79864362079287,2824
+"Known maneuvers, accel std 1",turn_start,10,20.0,126.66696916245057,2824
+"Known maneuvers, accel std 1",turn_start,11,22.0,124.86118664652108,2802
+"Known maneuvers, accel std 1",turn_start,12,24.0,125.45841757102713,2780
+"Known maneuvers, accel std 1",turn_start,13,26.0,125.31751743816564,2762
+"Known maneuvers, accel std 1",turn_start,14,28.0,124.61249276976199,2742
+"Known maneuvers, accel std 1",turn_start,15,30.0,123.36407083820379,2723
+"Known maneuvers, accel std 1",turn_start,16,32.0,123.51529312358451,2710
+"Known maneuvers, accel std 1",turn_start,17,34.0,123.06134091317305,2685
+"Known maneuvers, accel std 1",turn_start,18,36.0,122.5481046980094,2670
+"Known maneuvers, accel std 1",turn_start,19,38.0,121.73540059809022,2657
+"Known maneuvers, accel std 1",turn_start,20,40.0,121.33513489161238,2640
+"Known maneuvers, accel std 1",turn_start,21,42.0,122.67326769746079,2622
+"Known maneuvers, accel std 1",turn_start,22,44.0,122.94041710287,2608
+"Known maneuvers, accel std 1",turn_start,23,46.0,123.20025004720604,2591
+"Known maneuvers, accel std 1",turn_start,24,48.0,124.29465416274448,2567
+"Known maneuvers, accel std 1",turn_start,25,50.0,125.69060184594105,2549
+"Known maneuvers, accel std 1",turn_start,26,52.0,124.89263447989316,2533
+"Known maneuvers, accel std 1",turn_start,27,54.0,125.2891969927516,2511
+"Known maneuvers, accel std 1",turn_start,28,56.0,124.56431936639967,2494
+"Known maneuvers, accel std 1",turn_start,29,58.0,123.22151604404355,2475
+"Known maneuvers, accel std 1",turn_start,30,60.0,123.16371058928156,2442
+"Known maneuvers, accel std 1",turn_end,-10,-20.0,128.0960331660205,2605
+"Known maneuvers, accel std 1",turn_end,-9,-18.0,127.48555431116259,2635
+"Known maneuvers, accel std 1",turn_end,-8,-16.0,126.91494308136731,2664
+"Known maneuvers, accel std 1",turn_end,-7,-14.0,127.67800648748685,2678
+"Known maneuvers, accel std 1",turn_end,-6,-12.0,129.35497922821628,2692
+"Known maneuvers, accel std 1",turn_end,-5,-10.0,128.22829292294003,2716
+"Known maneuvers, accel std 1",turn_end,-4,-8.0,127.55031180333586,2727
+"Known maneuvers, accel std 1",turn_end,-3,-6.0,127.21244793425316,2749
+"Known maneuvers, accel std 1",turn_end,-2,-4.0,127.66248327343925,2768
+"Known maneuvers, accel std 1",turn_end,-1,-2.0,127.15438475202886,2789
+"Known maneuvers, accel std 1",turn_end,0,0.0,124.16004788567358,2809
+"Known maneuvers, accel std 1",turn_end,1,2.0,124.01730218479454,2832
+"Known maneuvers, accel std 1",turn_end,2,4.0,124.79961225420732,2837
+"Known maneuvers, accel std 1",turn_end,3,6.0,124.60338059955238,2833
+"Known maneuvers, accel std 1",turn_end,4,8.0,124.30353059586581,2836
+"Known maneuvers, accel std 1",turn_end,5,10.0,126.5314772690895,2839
+"Known maneuvers, accel std 1",turn_end,6,12.0,127.1669776088114,2840
+"Known maneuvers, accel std 1",turn_end,7,14.0,128.0120955980524,2845
+"Known maneuvers, accel std 1",turn_end,8,16.0,127.94781515694169,2848
+"Known maneuvers, accel std 1",turn_end,9,18.0,129.05990115179674,2833
+"Known maneuvers, accel std 1",turn_end,10,20.0,129.44323225108843,2853
+"Known maneuvers, accel std 1",turn_end,11,22.0,130.93780304937903,2858
+"Known maneuvers, accel std 1",turn_end,12,24.0,130.19629346005246,2839
+"Known maneuvers, accel std 1",turn_end,13,26.0,129.62474106641258,2823
+"Known maneuvers, accel std 1",turn_end,14,28.0,129.35714738572273,2806
+"Known maneuvers, accel std 1",turn_end,15,30.0,128.22313944863458,2784
+"Known maneuvers, accel std 1",turn_end,16,32.0,127.29082145051476,2767
+"Known maneuvers, accel std 1",turn_end,17,34.0,126.19811092418179,2748
+"Known maneuvers, accel std 1",turn_end,18,36.0,125.74767297633156,2726
+"Known maneuvers, accel std 1",turn_end,19,38.0,126.53122533349769,2705
+"Known maneuvers, accel std 1",turn_end,20,40.0,126.11534633845707,2687
+"Known maneuvers, accel std 1",turn_end,21,42.0,127.75262154411386,2659
+"Known maneuvers, accel std 1",turn_end,22,44.0,127.01814219294607,2639
+"Known maneuvers, accel std 1",turn_end,23,46.0,125.97598613874318,2620
+"Known maneuvers, accel std 1",turn_end,24,48.0,125.1325505870841,2603
+"Known maneuvers, accel std 1",turn_end,25,50.0,124.93325989921189,2586
+"Known maneuvers, accel std 1",turn_end,26,52.0,124.74640836626749,2558
+"Known maneuvers, accel std 1",turn_end,27,54.0,124.1442384357047,2530
+"Known maneuvers, accel std 1",turn_end,28,56.0,123.66959214844739,2515
+"Known maneuvers, accel std 1",turn_end,29,58.0,123.66216990007865,2496
+"Known maneuvers, accel std 1",turn_end,30,60.0,121.87729464449346,2467
+"KF, best q",turn_start,-10,-20.0,228.33475951884938,2612
+"KF, best q",turn_start,-9,-18.0,227.09419471253275,2637
+"KF, best q",turn_start,-8,-16.0,225.0341315026862,2661
+"KF, best q",turn_start,-7,-14.0,227.0421378735828,2679
+"KF, best q",turn_start,-6,-12.0,226.2555904661131,2696
+"KF, best q",turn_start,-5,-10.0,222.2907623904947,2723
+"KF, best q",turn_start,-4,-8.0,221.11506141581643,2742
+"KF, best q",turn_start,-3,-6.0,222.75674101192865,2772
+"KF, best q",turn_start,-2,-4.0,219.67433719877906,2792
+"KF, best q",turn_start,-1,-2.0,223.0512858432363,2808
+"KF, best q",turn_start,0,0.0,222.71065602317336,2827
+"KF, best q",turn_start,1,2.0,220.3080154433836,2836
+"KF, best q",turn_start,2,4.0,218.81539617582123,2831
+"KF, best q",turn_start,3,6.0,227.26677327211607,2835
+"KF, best q",turn_start,4,8.0,236.60125362153764,2836
+"KF, best q",turn_start,5,10.0,244.65914553269002,2836
+"KF, best q",turn_start,6,12.0,248.06219014225204,2836
+"KF, best q",turn_start,7,14.0,253.1084890794917,2825
+"KF, best q",turn_start,8,16.0,252.81305301333154,2824
+"KF, best q",turn_start,9,18.0,254.37644739382762,2824
+"KF, best q",turn_start,10,20.0,251.62618380755404,2824
+"KF, best q",turn_start,11,22.0,245.0052527074212,2802
+"KF, best q",turn_start,12,24.0,245.2907315659167,2780
+"KF, best q",turn_start,13,26.0,248.8536348411067,2762
+"KF, best q",turn_start,14,28.0,245.54529392899397,2742
+"KF, best q",turn_start,15,30.0,246.11478994770576,2723
+"KF, best q",turn_start,16,32.0,244.2816010694267,2710
+"KF, best q",turn_start,17,34.0,240.93208658271874,2685
+"KF, best q",turn_start,18,36.0,243.74609796789616,2670
+"KF, best q",turn_start,19,38.0,238.4668627044125,2657
+"KF, best q",turn_start,20,40.0,238.04457515140652,2640
+"KF, best q",turn_start,21,42.0,239.36208350009477,2622
+"KF, best q",turn_start,22,44.0,238.50052528528536,2608
+"KF, best q",turn_start,23,46.0,242.18082972463637,2591
+"KF, best q",turn_start,24,48.0,244.19892601329386,2567
+"KF, best q",turn_start,25,50.0,241.6795466290606,2549
+"KF, best q",turn_start,26,52.0,239.04900489188552,2533
+"KF, best q",turn_start,27,54.0,241.75650082813934,2511
+"KF, best q",turn_start,28,56.0,236.85230267523514,2494
+"KF, best q",turn_start,29,58.0,230.7559093902145,2475
+"KF, best q",turn_start,30,60.0,233.83847523815396,2442
+"KF, best q",turn_end,-10,-20.0,241.91481217641177,2605
+"KF, best q",turn_end,-9,-18.0,240.31929862765134,2635
+"KF, best q",turn_end,-8,-16.0,241.5204333574314,2664
+"KF, best q",turn_end,-7,-14.0,245.35252661761731,2678
+"KF, best q",turn_end,-6,-12.0,249.36253679882554,2692
+"KF, best q",turn_end,-5,-10.0,246.3604542634621,2716
+"KF, best q",turn_end,-4,-8.0,246.51557269283586,2727
+"KF, best q",turn_end,-3,-6.0,250.40535948887614,2749
+"KF, best q",turn_end,-2,-4.0,251.5683661892734,2768
+"KF, best q",turn_end,-1,-2.0,250.43212487564975,2789
+"KF, best q",turn_end,0,0.0,248.22900780973043,2809
+"KF, best q",turn_end,1,2.0,251.6972598380709,2832
+"KF, best q",turn_end,2,4.0,246.3242212185198,2837
+"KF, best q",turn_end,3,6.0,236.60925910119295,2833
+"KF, best q",turn_end,4,8.0,225.1764259663773,2836
+"KF, best q",turn_end,5,10.0,223.27917795840426,2839
+"KF, best q",turn_end,6,12.0,220.81349499215736,2840
+"KF, best q",turn_end,7,14.0,220.87458132472022,2845
+"KF, best q",turn_end,8,16.0,217.22011301093002,2848
+"KF, best q",turn_end,9,18.0,220.50121586038622,2833
+"KF, best q",turn_end,10,20.0,222.20046918553254,2853
+"KF, best q",turn_end,11,22.0,222.97637323357418,2858
+"KF, best q",turn_end,12,24.0,223.11534190033365,2839
+"KF, best q",turn_end,13,26.0,225.14181363779235,2823
+"KF, best q",turn_end,14,28.0,225.69473027168516,2806
+"KF, best q",turn_end,15,30.0,226.40200110964375,2784
+"KF, best q",turn_end,16,32.0,227.99704619576485,2767
+"KF, best q",turn_end,17,34.0,223.73246077248444,2748
+"KF, best q",turn_end,18,36.0,223.92647078572782,2726
+"KF, best q",turn_end,19,38.0,225.70172855293214,2705
+"KF, best q",turn_end,20,40.0,228.2196523487922,2687
+"KF, best q",turn_end,21,42.0,233.60476753195815,2659
+"KF, best q",turn_end,22,44.0,232.12162312771298,2639
+"KF, best q",turn_end,23,46.0,233.09716692951375,2620
+"KF, best q",turn_end,24,48.0,233.9057315128206,2603
+"KF, best q",turn_end,25,50.0,228.79375435884504,2586
+"KF, best q",turn_end,26,52.0,230.8512414713787,2558
+"KF, best q",turn_end,27,54.0,229.22521410843618,2530
+"KF, best q",turn_end,28,56.0,229.36512426801227,2515
+"KF, best q",turn_end,29,58.0,231.7004113188213,2496
+"KF, best q",turn_end,30,60.0,227.25355729955515,2467

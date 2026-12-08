@@ -12,6 +12,7 @@ from kalman_tracking.experiments.evaluate import (
     GroupScores,
     MethodScores,
     SetResult,
+    Verdict,
 )
 
 MICROSECONDS = 1e6
@@ -47,6 +48,18 @@ def scores_dict(scores: MethodScores) -> dict[str, Any]:
         "peak_m": interval_dict(scores.peak),
         "peak_time_after_turn_start_s": scores.peak_time_after_turn_start_s,
         "recovery_s": interval_dict(scores.recovery_s),
+        "rmse_by_turn_rate_m": None
+        if scores.rmse_by_turn_rate is None
+        else {label: interval_dict(value) for label, value in scores.rmse_by_turn_rate.items()},
+    }
+
+
+def verdict_dict(verdict: Verdict) -> dict[str, Any]:
+    return {
+        "outcome": verdict.outcome,
+        "pairs": [list(pair) for pair in verdict.pairs],
+        "mean_difference_m": verdict.mean_difference_m,
+        "mean_difference_percent": verdict.mean_difference_percent,
     }
 
 
@@ -87,6 +100,13 @@ def result_dict(result: SetResult) -> dict[str, Any]:
         content["step_rmse_m"] = {"times_s": result.times, **result.step_rmse}
     if result.groups:
         content["groups"] = {name: group_dict(group) for name, group in result.groups.items()}
+    if result.verdicts:
+        content["verdicts"] = {
+            name: {phase: verdict_dict(verdict) for phase, verdict in by_phase.items()}
+            for name, by_phase in result.verdicts.items()
+        }
+    if result.gap_closed:
+        content["gap_closed"] = result.gap_closed
     return content
 
 
@@ -107,7 +127,8 @@ def _missing(value: Any) -> bool:
 
 
 def write_set_tables(result: SetResult, directory: str | Path) -> list[Path]:
-    """CSV tables of one set: scores (long format), comparisons and curves.
+    """CSV tables of one set: scores (long format), comparisons, curves and, on a random set,
+    the RMSE of every track (to 0.01 m).
 
     Empty cells mark values that do not exist, e.g. a recovery that never happens.
     """
@@ -121,6 +142,9 @@ def write_set_tables(result: SetResult, directory: str | Path) -> list[Path]:
         )
         for phase, value in (scores.nees or {}).items():
             score_rows.append([name, "nees", phase, value, "", ""])
+        for label, interval in (scores.rmse_by_turn_rate or {}).items():
+            score_rows.append([name, "rmse_by_turn_rate_m", label, interval.value, interval.low,
+                               interval.high])
         if scores.peak is not None:
             peak = scores.peak
             score_rows.append([name, "peak_m", "", peak.value, peak.low, peak.high])
@@ -188,6 +212,43 @@ def write_set_tables(result: SetResult, directory: str | Path) -> list[Path]:
                 directory / f"{result.name}_groups.csv",
                 ["group", "metric", "phase", "mean", "min", "max", "members"],
                 group_rows,
+            )
+        )
+    if result.verdicts:
+        written.append(
+            write_csv(
+                directory / f"{result.name}_verdicts.csv",
+                ["verdict", "phase", "outcome", "mean_difference_m", "mean_difference_percent",
+                 "pairs"],
+                (
+                    [name, phase, v.outcome, v.mean_difference_m, v.mean_difference_percent,
+                     "; ".join(f"{first} - {second}" for first, second in v.pairs)]
+                    for name, by_phase in result.verdicts.items()
+                    for phase, v in by_phase.items()
+                ),
+            )
+        )
+    if result.gap_closed:
+        written.append(
+            write_csv(
+                directory / f"{result.name}_gap_closed.csv",
+                ["method", "phase", "gap_closed"],
+                (
+                    [name, phase, share]
+                    for name, by_phase in result.gap_closed.items()
+                    for phase, share in by_phase.items()
+                ),
+            )
+        )
+    tracks = {name: scores.track_rmse for name, scores in result.scores.items()
+              if scores.track_rmse is not None}
+    if tracks:
+        written.append(
+            write_csv(
+                directory / f"{result.name}_tracks.csv",
+                ["track", *tracks],
+                ([track, *(round(float(values[track]), 2) for values in tracks.values())]
+                 for track in range(result.n_tracks)),
             )
         )
     if result.step_rmse and result.times is not None:
@@ -301,7 +362,68 @@ def set_summary(result: SetResult) -> str:
                 )
             lines.append(f"| {first} | {second} | " + " | ".join(cells) + " |")
         lines += ["", "n.s.: the interval contains 0, the difference is not significant."]
+    lines += _verdict_lines(result) + _gap_lines(result) + _turn_rate_lines(result)
     return "\n".join(lines) + "\n"
+
+
+def _verdict_lines(result: SetResult) -> list[str]:
+    if not result.verdicts:
+        return []
+    phases = list(result.phases)
+    lines = [
+        "",
+        "Verdicts (docs/analiz_plani.md): better when the interval of every pair lies below "
+        "0, worse when every one lies above, indistinguishable otherwise; with the mean "
+        "difference in m and in % of the RMSE of the second.",
+        "",
+        "| Verdict | Pairs | " + " | ".join(phases) + " |",
+        "|" + "---|" * (len(phases) + 2),
+    ]
+    for name, by_phase in result.verdicts.items():
+        cells = [
+            f"{v.outcome} ({v.mean_difference_m:+.1f} m, {v.mean_difference_percent:+.1f} %)"
+            for v in (by_phase[phase] for phase in phases)
+        ]
+        lines.append(f"| {name} | {len(by_phase[phases[0]].pairs)} | " + " | ".join(cells) + " |")
+    return lines
+
+
+def _gap_lines(result: SetResult) -> list[str]:
+    if not result.gap_closed:
+        return []
+    phases = list(result.phases)
+    lines = [
+        "",
+        "Gap closed (docs/analiz_plani.md): the share of the gap between the baseline and the "
+        "bound that a method closes, in %; a group counts with the mean RMSE of its members.",
+        "",
+        "| Method | " + " | ".join(phases) + " |",
+        "|" + "---|" * (len(phases) + 1),
+    ]
+    for name, by_phase in result.gap_closed.items():
+        lines.append(f"| {name} | " + " | ".join(f"{100 * by_phase[p]:.0f}" for p in phases)
+                     + " |")
+    return lines
+
+
+def _turn_rate_lines(result: SetResult) -> list[str]:
+    steps = result.details.get("turn_rate_bins_steps")
+    if not steps:
+        return []
+    labels = [label for label, count in steps.items() if count > 0]
+    lines = [
+        "",
+        "RMSE of the turn steps by the turn rate (deg/s), in m with the 95 % interval:",
+        "",
+        "| Method | " + " | ".join(labels) + " |",
+        "|" + "---|" * (len(labels) + 1),
+        "| steps | " + " | ".join(str(steps[label]) for label in labels) + " |",
+    ]
+    for name, scores in result.scores.items():
+        bins = scores.rmse_by_turn_rate or {}
+        lines.append(f"| {name} | " + " | ".join(_rmse_cell(bins[label]) for label in labels)
+                     + " |")
+    return lines
 
 
 def summary_markdown(title: str, results: Sequence[SetResult], notes: Mapping[str, str]) -> str:

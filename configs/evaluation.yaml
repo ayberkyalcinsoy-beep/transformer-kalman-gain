@@ -27,6 +27,10 @@ aligned_curves:             # random sets: RMSE around the first and the last st
   steps_before: 10
   steps_after: 30
 
+# Random sets, RQ2 (Phase 5, docs/analiz_plani.md): the RMSE of the turn steps in bins of the
+# rate of their turn, in deg/s; a bin is closed on the left, the last one on both sides.
+turn_rate_bins_dps: [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0]
+
 bootstrap:                  # 95 % intervals over tracks; every method sees the same resamples
   resamples: 2000
   confidence: 0.95

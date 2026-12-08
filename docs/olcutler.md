@@ -82,6 +82,44 @@ Test-E, önerideki 180° dönüşün 300 koşusudur: bütün koşular aynı rota
 - İki yöntemin farkı (A − B) için de aynı örneklemlerden %95 aralık hesaplanır. Aralık sıfırı içermiyorsa fark anlamlı sayılır.
 - Test-E'nin tepe hatası ve toparlanma süresi için de aynı yol izlenir; eşik bütün örneklemlerde sabit kalır.
 
+## Faz 5'in ek ölçütleri
+
+Kurallar `docs/analiz_plani.md` dosyasında, test setleri koşulmadan önce yazıldı. Ayarları `configs/evaluation.yaml` ve deney ayar dosyalarındadır.
+
+**Hüküm:** Öğrenilen bir yöntemin üç tohumu, başka bir yöntemle tohum tohum karşılaştırılır. Klasik bir yönteme karşı her tohum o yöntemle eşlenir; iki öğrenilen yöntem karşılaştırılırken tohumlar numaralarıyla eşlenir (1 ile 1, 2 ile 2, 3 ile 3). Her çiftin farkı için yukarıdaki %95 aralık hesaplanır.
+
+- **Daha iyi:** Her çiftin aralığı tamamen sıfırın altında.
+- **Daha kötü:** Her çiftin aralığı tamamen sıfırın üstünde.
+- **Ayırt edilemez:** Öteki bütün durumlar.
+
+Hükümle birlikte ortalama fark da metre ve yüzde olarak yazılır; yüzde, ikinci yöntemin RMSE'sine göredir.
+
+**Üst sınır:** Dönüşlerin ne zaman başlayıp bittiğini ve dönüş hızını bilen bir Kalman filtresi (karar 20). Her izin her adımında, o adımda uçulan bacaklardan kesin geçiş matrisini kurar; bir adım bir dönüşün içinde başlıyorsa ya da bitiyorsa adım parçalara bölünür. Setin gerçek ölçüm gürültüsünü (σ) ve ölçüm aralığını bilir; hızı ve başlangıç durumunu bilmez, onları öteki yöntemler gibi ilk iki ölçümden başlatır. Süreç gürültüsü doğrulamada arandı ve 0 çıktı (`results/runs/2026-12-06_upper_bound_v2`: 91,6 m; en iyi q'lu Kalman filtresi 232,3 m). Gerçekte kullanılamaz; tablolarda yarışan yöntemlerden ayrı satırdadır.
+
+**Kapanan pay:** Bir yöntemin, en iyi q'lu Kalman filtresiyle üst sınır arasındaki farkın ne kadarını kapattığı:
+
+  kapanan pay = (KF en iyi q − yöntem) / (KF en iyi q − üst sınır)
+
+%0, en iyi q'lu Kalman filtresi kadar; %100, üst sınır kadar iyi demektir. Üç tohumlu yöntemlerde tohumların ortalama RMSE'si kullanılır.
+
+**Dönüş hızına göre RMSE (RQ2):** Dönüş evresinin adımları, dönüşlerinin hızına (mutlak değer) göre 1 °/s genişliğinde kutulara ayrılır: 1–2, 2–3, …, 7–8 °/s. Kutular soldan kapalıdır, son kutu iki yandan. Her kutuda RMSE ve %95 aralığı hesaplanır; adım sayısı da yazılır. Eğitim ve doğrulamada dönüş hızı en çok 5 °/s olduğu için 5 °/s'nin üstü eğitimde görülmemiş hızlardır.
+
+**İz başına RMSE:** Rastgele setlerde her izin, oturma süresinden sonraki adımlarıyla hesaplanan RMSE'si `tables/<set>_tracks.csv` dosyasına yazılır (0,01 m'ye yuvarlanmış). Genel RMSE bu sayıların ortalaması değildir (yukarıya bakınız); bu tablo yalnızca hata analizinde en kötü izleri bulmak içindir.
+
+**Hata analizi:** Ana koşunun Test-A tablosundan her yöntemin en kötü 10 izi seçilir. Öğrenilen yöntemlerde doğrulama RMSE'si üç tohumun ortancası olan tohum kullanılır. Her ize, sonuçlara bakmadan seçilmiş eşiklerle şu etiketler verilir:
+
+| Etiket | Tanım |
+|---|---|
+| Hızlı dönüş | En az bir dönüşün hızı ≥ 4 °/s |
+| Yüksek ivme | En az bir dönüşte yanal ivme (hız × dönüş hızı) ≥ 1,5 g |
+| Art arda dönüş | İki dönüş arasında ≤ 20 s düz uçuş |
+| Kısa dönüş | Tamamı izde olan bir dönüş ≤ 10 s |
+| İz başı | İz bir dönüşün ortasında başlıyor ya da bir dönüş t ≤ 40 s'de başlıyor |
+
+Her etiketin en kötü izlerdeki sıklığı, bütün izlerdeki sıklığıyla yan yana verilir. Yöntemler, şekiller için yalnızca bu izlerde yeniden koşulur; bulunan RMSE'ler ana koşununkilerden en çok 0,05 m farklı olabilir (değerlendirme deterministiktir; fark, tek iz ile bütün setin birlikte işlenmesinden gelen yuvarlama farkıdır). Komut `scripts/analyze_errors.py`, kod `experiments/error_analysis.py`.
+
+**RQ3 tablosu:** Her yöntem ve eğitim izi sayısı için tohumların RMSE'si (ortalama, en küçük, en büyük), ezberlemesi ve eğitim süresi, IMM'e karşı hükümle birlikte. Ezberleme ve süre eğitim kayıtlarından okunur: bir modelin kaydı, model klasörüyle aynı adı taşıyan `results/runs/` klasöründedir. Cevap, üç tohumun da Test-A'da IMM'den "daha iyi" olduğu en küçük eğitim boyutudur. Kod `experiments/data_need.py`.
+
 ## Çalışma süresi
 
 Adım başına süre: setin ilk izi tek başına (parti boyutu 1) işlemcide filtrelenir. Önce 3 ısınma koşusu yapılır ve ölçülmez; sonra 20 koşunun her birinde toplam süre adım sayısına bölünür. Bu 20 değerin ortancası (medyan) mikrosaniye olarak raporlanır. Süre bu projedeki Python kodunun süresidir; yöntemleri birbirine göre karşılaştırır, en iyi hâle getirilmiş bir uygulamanın hızını göstermez.

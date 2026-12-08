@@ -37,6 +37,8 @@ FIXED_SCENARIO = "fixed_scenario"
 TURN_START = "turn_start"
 TURN_END = "turn_end"
 RECOVERY = "fixed_scenario.recovery"  # where the recovery settings are in the config
+TURN = "turn"  # the phase whose steps are binned by their turn rate
+BETTER, WORSE, INDISTINGUISHABLE = "better", "worse", "indistinguishable"
 
 
 @dataclass(frozen=True)
@@ -60,6 +62,7 @@ class EvaluationSettings:
     runtime_warmup: int
     runtime_repeats: int
     locked_sets: tuple[str, ...]
+    turn_rate_bins_dps: tuple[float, ...] = ()
 
     @classmethod
     def from_config(cls, config: Mapping[str, Any]) -> "EvaluationSettings":
@@ -86,10 +89,35 @@ class EvaluationSettings:
             runtime_warmup=int(require(runtime, "warmup", "runtime")),
             runtime_repeats=int(require(runtime, "repeats", "runtime")),
             locked_sets=tuple(config.get("locked_sets") or ()),
+            turn_rate_bins_dps=_bin_edges(config.get("turn_rate_bins_dps") or ()),
         )
+
+    def turn_rate_masks(
+        self, turn_rates_dps: FloatArray, turn_steps: BoolArray
+    ) -> dict[str, BoolArray]:
+        """The turn steps in each bin of `turn_rate_bins_dps`, by the label "low-high".
+
+        A step falls in a bin by the absolute rate of its turn; the bins are closed on the
+        left, the last one on both sides. Empty without bins.
+        """
+        edges = self.turn_rate_bins_dps
+        rates = np.abs(np.asarray(turn_rates_dps, dtype=float))
+        masks = {}
+        for index, (low, high) in enumerate(zip(edges[:-1], edges[1:], strict=False)):
+            last = index == len(edges) - 2
+            inside = (rates >= low) & ((rates <= high) if last else (rates < high))
+            masks[f"{low:g}-{high:g}"] = np.asarray(turn_steps & inside, dtype=bool)
+        return masks
 
     def bootstrap_for(self, n_tracks: int) -> Bootstrap:
         return Bootstrap(n_tracks, self.resamples, self.confidence, self.bootstrap_seed)
+
+
+def _bin_edges(values: Sequence[float]) -> tuple[float, ...]:
+    edges = tuple(float(value) for value in values)
+    if edges and (len(edges) < 2 or any(b <= a for a, b in zip(edges, edges[1:], strict=False))):
+        raise ConfigError(f"turn_rate_bins_dps must be two or more increasing edges, got {values}")
+    return edges
 
 
 @dataclass(frozen=True)
@@ -105,6 +133,10 @@ class MethodScores:
         peak_time_after_turn_start_s: when the peak occurs (fixed scenario only).
         recovery_s: recovery time after the end of the turn; infinite when the step RMSE does
             not recover before the end of the track (fixed scenario only).
+        rmse_by_turn_rate: RMSE of the turn steps in each bin of turn rates, for the bins
+            with steps (random sets with `turn_rate_bins_dps` only).
+        track_rmse: RMSE of every track after the burn-in, shape (n_tracks,) (random sets
+            only); the error analysis picks the worst tracks from it.
     """
 
     rmse: dict[str, Interval]
@@ -113,6 +145,8 @@ class MethodScores:
     peak: Interval | None = None
     peak_time_after_turn_start_s: float | None = None
     recovery_s: Interval | None = None
+    rmse_by_turn_rate: dict[str, Interval] | None = None
+    track_rmse: FloatArray | None = None
 
 
 @dataclass(frozen=True)
@@ -123,6 +157,24 @@ class Comparison:
     second: str
     phase: str
     difference: Interval
+
+
+@dataclass(frozen=True)
+class Verdict:
+    """The rule of docs/analiz_plani.md applied to paired differences, e.g. one per seed.
+
+    Attributes:
+        outcome: BETTER when the interval of every difference lies below zero, WORSE when
+            every one lies above, INDISTINGUISHABLE otherwise.
+        pairs: the (first, second) pairs, RMSE of the first minus the second.
+        mean_difference_m: mean of the differences.
+        mean_difference_percent: that mean in percent of the mean RMSE of the seconds.
+    """
+
+    outcome: str
+    pairs: tuple[tuple[str, str], ...]
+    mean_difference_m: float
+    mean_difference_percent: float
 
 
 @dataclass(frozen=True)
@@ -162,6 +214,9 @@ class SetResult:
         step_rmse: per method, the RMSE across runs at every step (fixed scenario).
         details: other figures of the set, e.g. the recovery threshold.
         groups: the spread over groups of methods, e.g. the seeds of a learned filter.
+        verdicts: by name and phase, the rule of docs/analiz_plani.md over sets of pairs.
+        gap_closed: by method or group and phase, the share of the gap between a baseline
+            and a bound that the method closes (`score_gap_closed`).
     """
 
     name: str
@@ -177,6 +232,8 @@ class SetResult:
     step_rmse: dict[str, FloatArray] = field(default_factory=dict)
     details: dict[str, Any] = field(default_factory=dict)
     groups: dict[str, GroupScores] = field(default_factory=dict)
+    verdicts: dict[str, dict[str, Verdict]] = field(default_factory=dict)
+    gap_closed: dict[str, dict[str, float]] = field(default_factory=dict)
 
 
 def check_groups(groups: Mapping[str, Sequence[str]], methods: Sequence[str]) -> None:
@@ -212,6 +269,62 @@ def score_groups(result: SetResult, groups: Mapping[str, Sequence[str]]) -> None
         )
 
 
+def verdict_pairs(verdicts: Mapping[str, Sequence[Sequence[str]]]) -> list[tuple[str, str]]:
+    """Every pair the verdicts need, in order and once; the pairs must be compared too."""
+    pairs: list[tuple[str, str]] = []
+    for name, members in verdicts.items():
+        if not members:
+            raise ConfigError(f"verdict '{name}' needs at least one pair of methods")
+        for pair in members:
+            if len(pair) != 2:
+                raise ConfigError(f"verdict '{name}': a pair names two methods, got {pair!r}")
+            if (str(pair[0]), str(pair[1])) not in pairs:
+                pairs.append((str(pair[0]), str(pair[1])))
+    return pairs
+
+
+def score_verdicts(result: SetResult, verdicts: Mapping[str, Sequence[Sequence[str]]]) -> None:
+    """Add to `result.verdicts` the rule of docs/analiz_plani.md for every set of pairs, from
+    the paired differences in `result.comparisons`."""
+    found = {(c.first, c.second, c.phase): c.difference for c in result.comparisons}
+    for name, members in verdicts.items():
+        pairs = tuple((str(first), str(second)) for first, second in members)
+        result.verdicts[name] = {}
+        for phase in result.phases:
+            differences = [found[(first, second, phase)] for first, second in pairs]
+            if all(difference.high < 0.0 for difference in differences):
+                outcome = BETTER
+            elif all(difference.low > 0.0 for difference in differences):
+                outcome = WORSE
+            else:
+                outcome = INDISTINGUISHABLE
+            mean = float(np.mean([difference.value for difference in differences]))
+            seconds = float(np.mean([result.scores[second].rmse[phase].value
+                                     for _, second in pairs]))
+            result.verdicts[name][phase] = Verdict(outcome, pairs, mean, 100.0 * mean / seconds)
+
+
+def score_gap_closed(result: SetResult, baseline: str, bound: str) -> None:
+    """Add to `result.gap_closed` the share of the gap between `baseline` and `bound` that
+    every method and group closes, per phase (docs/analiz_plani.md):
+
+        (RMSE of the baseline - RMSE of the method) / (RMSE of the baseline - RMSE of the bound)
+
+    1 reaches the bound, 0 is no better than the baseline, a negative share is worse. A
+    group counts with the mean RMSE of its members.
+    """
+    values = {name: {phase: interval.value for phase, interval in scores.rmse.items()}
+              for name, scores in result.scores.items()}
+    values.update({name: {phase: spread.value for phase, spread in group.rmse.items()}
+                   for name, group in result.groups.items()})
+    for name, rmse in values.items():
+        result.gap_closed[name] = {
+            phase: (values[baseline][phase] - rmse[phase])
+            / (values[baseline][phase] - values[bound][phase])
+            for phase in result.phases
+        }
+
+
 def sampling_interval(track_set: TrackSet) -> float:
     """The sampling interval T of a set, from its step times (step k is at (k + 1) T)."""
     times = np.asarray(track_set.times, dtype=float)
@@ -225,8 +338,9 @@ def time_tracker(tracker: Tracker, track_set: TrackSet, settings: EvaluationSett
     """Median time per step of the tracker on one track of the set (docs/olcutler.md)."""
     track = settings.runtime_track
     one_track = np.ascontiguousarray(track_set.measurements[track : track + 1])
+    alone = tracker.for_tracks(slice(track, track + 1))
     return time_per_step(
-        lambda: tracker.track(one_track),
+        lambda: alone.track(one_track),
         track_set.n_steps,
         settings.runtime_warmup,
         settings.runtime_repeats,
@@ -268,6 +382,20 @@ def _compare(
     ]
 
 
+def _binned_rmse(
+    squared: FloatArray, masks: Mapping[str, BoolArray], bootstrap: Bootstrap
+) -> dict[str, Interval] | None:
+    """RMSE of the steps of every mask, e.g. the bins of turn rates. A bin with few steps
+    gets no interval (NaN ends) when some resamples draw none of its steps."""
+    if not masks:
+        return None
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return {
+            label: bootstrap.rmse(TrackSums.from_errors(squared, mask))
+            for label, mask in masks.items()
+        }
+
+
 def score_random_set(
     track_set: TrackSet,
     trackers: Mapping[str, Tracker],
@@ -297,6 +425,13 @@ def score_random_set(
             "turns_started_in_the_track": int(np.count_nonzero(started)),
         },
     )
+    no_turn = np.zeros(track_set.turn_rates_dps.shape, dtype=bool)
+    by_rate = settings.turn_rate_masks(track_set.turn_rates_dps, masks.get(TURN, no_turn))
+    if by_rate:
+        result.details["turn_rate_bins_steps"] = {
+            label: int(np.count_nonzero(mask)) for label, mask in by_rate.items()
+        }
+    by_rate = _scored_phases(by_rate)
     sums: dict[str, dict[str, TrackSums]] = {}
     for name, tracker in trackers.items():
         covariances = None
@@ -316,6 +451,8 @@ def score_random_set(
             rmse={phase: bootstrap.rmse(phase_sums) for phase, phase_sums in sums[name].items()},
             runtime_s_per_step=time_tracker(tracker, track_set, settings),
             nees=consistency,
+            rmse_by_turn_rate=_binned_rmse(squared, by_rate, bootstrap),
+            track_rmse=np.sqrt(sums[name][OVERALL].squared_error / sums[name][OVERALL].count),
         )
         result.aligned[name] = {
             TURN_START: aligned_rmse(
