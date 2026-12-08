@@ -1,0 +1,50 @@
+# Phase 5, the ablation K = K0 + ΔK against K = ΔK (docs/analiz_plani.md, "Ek analizler";
+# "Koşu sırası", step 4). The transformer trained on 30,000 tracks, three seeds, with the fixed
+# gain K0 and without it; network, data and training are the same. The ablation stays at
+# 30,000 tracks whatever size decision 19 chooses.
+# Run with: python scripts/evaluate.py --config configs/ablation_v2.yaml --final
+# The models with K0 are those of configs/compare_transformer_v2.yaml; those without it are
+# trained with configs/train_transformer_v2_direct.yaml (the date in a path is the day of the
+# training). Their training records (RMSE before training, best epoch, time) are read in the
+# Phase 5 note from results/runs/<day>_transformer_v2_30k{,_direct}_seed<n>.
+
+name: ablation_v2
+description: "Phase 5, ablation: the transformer with K0 + ΔK and with ΔK alone (30k tracks), on validation, Test-A and Test-E"
+datasets: configs/datasets_v2.yaml
+evaluation: configs/evaluation.yaml
+sets: [validation, test_a, test_e]
+
+methods:   # figures colour the methods in this order
+  "KF, best q":                    # its settled gain is K0
+    type: kalman
+    motion: {type: constant_velocity, accel_std_mps2: 11.6}
+  "Transformer K0 + ΔK, seed 1":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-05_transformer_v2_30k_seed1/model.pt
+  "Transformer K0 + ΔK, seed 2":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-05_transformer_v2_30k_seed2/model.pt
+  "Transformer K0 + ΔK, seed 3":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-05_transformer_v2_30k_seed3/model.pt
+  "Transformer ΔK alone, seed 1":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-08_transformer_v2_30k_direct_seed1/model.pt
+  "Transformer ΔK alone, seed 2":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-08_transformer_v2_30k_direct_seed2/model.pt
+  "Transformer ΔK alone, seed 3":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-08_transformer_v2_30k_direct_seed3/model.pt
+
+groups:    # mean, smallest and largest score over the seeds; one line in the figures
+  "Transformer K0 + ΔK (3 seeds)":
+    ["Transformer K0 + ΔK, seed 1", "Transformer K0 + ΔK, seed 2", "Transformer K0 + ΔK, seed 3"]
+  "Transformer ΔK alone (3 seeds)":
+    ["Transformer ΔK alone, seed 1", "Transformer ΔK alone, seed 2", "Transformer ΔK alone, seed 3"]
+
+verdicts:  # the comparison rule; seeds paired by number
+  "ΔK alone vs K0 + ΔK":
+    - ["Transformer ΔK alone, seed 1", "Transformer K0 + ΔK, seed 1"]
+    - ["Transformer ΔK alone, seed 2", "Transformer K0 + ΔK, seed 2"]
+    - ["Transformer ΔK alone, seed 3", "Transformer K0 + ΔK, seed 3"]

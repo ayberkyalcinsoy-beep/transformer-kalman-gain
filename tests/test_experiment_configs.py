@@ -5,6 +5,7 @@ import json
 import re
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from kalman_tracking.experiments.config import load_yaml, merge_specs
@@ -470,8 +471,132 @@ def test_the_size_selection_scores_both_sizes_of_both_learned_filters(repo_root)
             assert methods[name] == compare[f"{label}, seed {seed}"], name
         training = load_yaml(repo_root / "configs" / f"train_{method}_v2_60k.yaml")
         for seed, name in enumerate(names["60k"], 1):
-            pattern = rf"checkpoints/\d{{4}}-\d{{2}}-\d{{2}}_{training['name']}_seed{seed}/model\.pt"
+            pattern = (rf"checkpoints/\d{{4}}-\d{{2}}-\d{{2}}_{training['name']}"
+                       rf"_seed{seed}/model\.pt")
             assert methods[name]["type"] == "learned_gain"
             assert re.fullmatch(pattern, methods[name]["checkpoint"]), name
     assert selection["groups"] == groups
     assert list(methods) == [member for members in groups.values() for member in members]
+
+
+TEST_SETS = ["test_a", "test_b", "test_c_sigma125", "test_c_sigma500", "test_d", "test_e"]
+LEARNED = ("GRU", "Transformer")
+BOUND = "Upper bound (known maneuvers)"
+
+
+def _overall_validation_rmse(run_dir):
+    metrics = json.loads((run_dir / "metrics.json").read_text(encoding="utf-8"))
+    return {name: score["rmse_m"]["overall"]["value"]
+            for name, score in metrics["sets"]["validation"]["methods"].items()}
+
+
+def _chosen_size(selection, rmse, label):
+    """Decision 19: the size whose seeds have the lower mean; equal to 0.1 m keeps 30k."""
+    groups = selection["groups"]
+    means = {size: np.mean([rmse[name] for name in groups[f"{label} {size} (3 seeds)"]])
+             for size in SIZES}
+    return "60k" if round(means["60k"], 1) < round(means["30k"], 1) else "30k"
+
+
+def test_the_main_run_uses_the_tuned_baselines_the_chosen_size_and_the_bound_q(
+        repo_root, baselines_v2):
+    """docs/analiz_plani.md: the classical methods tuned on validation of v2, the learned seeds
+    of the size decision 19 chose in the validation run, and the upper bound with the process
+    noise of the lowest overall validation RMSE in the search of decision 20."""
+    final = load_yaml(repo_root / "configs" / "final_v2.yaml")
+    assert final["datasets"] == "configs/datasets_v2.yaml" and final["sets"] == TEST_SETS
+    methods = final["methods"]
+    for name in ("KF, low q", "KF, high q", "KF, best q", "IMM, 2 CV modes (proposal)",
+                 "IMM, CV + CT (7 modes)"):
+        assert methods[name] == baselines_v2["methods"][name], name
+    search = load_yaml(repo_root / "configs" / "upper_bound_v2.yaml")["methods"]
+    rmse = _overall_validation_rmse(repo_root / "results" / "runs" / "2026-12-06_upper_bound_v2")
+    best = min((name for name, spec in search.items() if spec["type"] == "known_maneuvers"),
+               key=rmse.__getitem__)
+    assert methods[BOUND] == search[best]
+    assert final["gap_closed"] == {"baseline": "KF, best q", "bound": BOUND}
+    selection = load_yaml(repo_root / "configs" / "select_size_v2.yaml")
+    chosen_rmse = _overall_validation_rmse(repo_root / final["size_selected_in"])
+    for label in LEARNED:
+        size = _chosen_size(selection, chosen_rmse, label)
+        seeds = [f"{label}, seed {seed}" for seed in (1, 2, 3)]
+        for seed, name in enumerate(seeds, 1):
+            assert methods[name] == selection["methods"][f"{label} {size}, seed {seed}"], name
+        assert final["groups"][f"{label} (3 seeds)"] == seeds
+    lines = [name for name in methods
+             if not any(name.startswith(f"{label}, ") for label in LEARNED)]
+    assert len(lines) + len(final["groups"]) <= len(CATEGORICAL)  # one colour per line
+    pairs = {"Transformer vs IMM (7 modes)": ("Transformer", "IMM, CV + CT (7 modes)"),
+             "Transformer vs GRU": ("Transformer", "GRU"),
+             "GRU vs IMM (7 modes)": ("GRU", "IMM, CV + CT (7 modes)"),
+             "Transformer vs KF, best q": ("Transformer", "KF, best q"),
+             "GRU vs KF, best q": ("GRU", "KF, best q")}
+    for verdict, (first, second) in pairs.items():
+        expected = [[f"{first}, seed {seed}",
+                     f"{second}, seed {seed}" if second in LEARNED else second]
+                    for seed in (1, 2, 3)]
+        assert final["verdicts"][verdict] == expected, verdict
+    assert set(final["verdicts"]) == set(pairs)
+
+
+def test_rq3_scores_every_size_with_the_models_of_the_other_runs(repo_root):
+    """The 30k and 60k seeds are those of the decision-19 run, the smaller sizes are trained
+    with their RQ3 configs, the reference lines are the methods of the main run."""
+    rq3 = load_yaml(repo_root / "configs" / "rq3_v2.yaml")
+    final = load_yaml(repo_root / "configs" / "final_v2.yaml")["methods"]
+    selection = load_yaml(repo_root / "configs" / "select_size_v2.yaml")["methods"]
+    assert rq3["sets"] == ["validation", "test_a"]
+    methods = rq3["methods"]
+    for name in rq3["rq3"]["references"]:
+        assert methods[name] == final[name], name
+    assert rq3["rq3"]["against"] == "IMM, CV + CT (7 modes)"
+    assert rq3["rq3"]["answer_set"] == "test_a"
+    tracks = {"1k": 1000, "3k": 3000, "10k": 10000, "30k": 30000, "60k": 60000}
+    for label, method in (("GRU", "gru"), ("Transformer", "transformer")):
+        assert rq3["rq3"]["methods"][label] == {
+            number: f"{label} {size} (3 seeds)" for size, number in tracks.items()}
+        for size in tracks:
+            seeds = [f"{label} {size}, seed {seed}" for seed in (1, 2, 3)]
+            assert rq3["groups"][f"{label} {size} (3 seeds)"] == seeds
+            for seed, name in enumerate(seeds, 1):
+                if size in SIZES:
+                    assert methods[name] == selection[name], name
+                    continue
+                training = load_yaml(repo_root / "configs" / f"train_{method}_v2_{size}.yaml")
+                pattern = (rf"checkpoints/\d{{4}}-\d{{2}}-\d{{2}}_{training['name']}"
+                           rf"_seed{seed}/model\.pt")
+                assert re.fullmatch(pattern, methods[name]["checkpoint"]), name
+
+
+def test_the_ablation_pairs_the_transformer_with_and_without_k0(repo_root):
+    """The 30k transformer seeds of Phase 4 and the seeds of configs/train_transformer_v2_direct
+    .yaml, paired by number, on validation, Test-A and Test-E."""
+    ablation = load_yaml(repo_root / "configs" / "ablation_v2.yaml")
+    compare = load_yaml(repo_root / "configs" / "compare_transformer_v2.yaml")["methods"]
+    direct = load_yaml(repo_root / "configs" / "train_transformer_v2_direct.yaml")
+    assert ablation["sets"] == ["validation", "test_a", "test_e"]
+    methods = ablation["methods"]
+    assert methods["KF, best q"] == compare["KF, best q"]
+    pairs = []
+    for seed in (1, 2, 3):
+        with_k0, alone = f"Transformer K0 + ΔK, seed {seed}", f"Transformer ΔK alone, seed {seed}"
+        assert methods[with_k0] == compare[f"Transformer, seed {seed}"]
+        pattern = rf"checkpoints/\d{{4}}-\d{{2}}-\d{{2}}_{direct['name']}_seed{seed}/model\.pt"
+        assert re.fullmatch(pattern, methods[alone]["checkpoint"]), alone
+        pairs.append([alone, with_k0])
+    assert ablation["verdicts"] == {"ΔK alone vs K0 + ΔK": pairs}
+
+
+def test_the_error_analysis_reads_the_main_run_with_the_planned_tags(repo_root):
+    """docs/analiz_plani.md, "Hata analizi": Test-A, 10 worst tracks, the thresholds of the
+    plan, the middle seed on the validation set of the decision-19 run."""
+    analysis = load_yaml(repo_root / "configs" / "error_analysis_v2.yaml")
+    final = load_yaml(repo_root / "configs" / "final_v2.yaml")
+    assert re.fullmatch(rf"results/runs/\d{{4}}-\d{{2}}-\d{{2}}_{final['name']}", analysis["run"])
+    assert analysis["selection_run"] == final["size_selected_in"]
+    assert analysis["set"] == "test_a" and analysis["worst"] == 10
+    assert analysis["methods"] == ["KF, best q", "IMM, CV + CT (7 modes)"]
+    assert analysis["seeds"] == {label: final["groups"][f"{label} (3 seeds)"] for label in LEARNED}
+    assert analysis["tags"] == {"fast_turn_dps": 4.0, "high_acceleration_g": 1.5,
+                                "consecutive_gap_s": 20.0, "short_turn_s": 10.0,
+                                "early_turn_s": 40.0}

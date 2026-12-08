@@ -1,0 +1,24 @@
+# Phase 5, the error analysis (docs/analiz_plani.md, "Hata analizi"; "Koşu sırası", step 6):
+# the 10 worst tracks of every method on Test-A, read from the main run, with the tags of the
+# analysis plan. A learned filter is shown by the seed in the middle of its three on the
+# validation set of the decision-19 run.
+# Run with: python scripts/analyze_errors.py --config configs/error_analysis_v2.yaml --final
+# The thresholds below were written in the analysis plan before the test sets were run.
+
+name: error_analysis_v2
+run: results/runs/2026-12-09_final_v2
+selection_run: results/runs/2026-12-09_select_size_v2
+set: test_a
+worst: 10
+
+methods: ["KF, best q", "IMM, CV + CT (7 modes)"]
+seeds:     # by the label in this analysis, the seeds in the main run
+  "GRU": ["GRU, seed 1", "GRU, seed 2", "GRU, seed 3"]
+  "Transformer": ["Transformer, seed 1", "Transformer, seed 2", "Transformer, seed 3"]
+
+tags:
+  fast_turn_dps: 4.0           # a turn at least 4 deg/s
+  high_acceleration_g: 1.5     # a turn at a lateral acceleration of at least 1.5 g
+  consecutive_gap_s: 20.0      # two turns with at most 20 s of straight flight between them
+  short_turn_s: 10.0           # a whole turn of at most 10 s
+  early_turn_s: 40.0           # the track starts in a turn or a turn starts by t = 40 s

@@ -1,0 +1,120 @@
+# Phase 5, the main run (RQ1, RQ2): the classical methods, the learned filters of the size chosen
+# by decision 19 and the upper-bound reference on the test sets of data v2, each scored once
+# (docs/analiz_plani.md, "Koşu sırası", step 2).
+# Run with: python scripts/evaluate.py --config configs/final_v2.yaml --final
+# - The classical methods are those of configs/baselines_v2.yaml (tuned on validation of v2).
+# - The learned filters: the size whose seeds have the lower mean validation RMSE in
+#   results/runs/2026-12-09_select_size_v2 (decision 19): 60,000 tracks for both.
+# - The upper bound knows every track's legs and the set's measurement noise; its process
+#   noise is the value chosen on validation in results/runs/2026-12-06_upper_bound_v2.
+# tests/test_experiment_configs.py checks all three against their sources.
+
+name: final_v2
+description: "Phase 5, main run: classical, learned (decision 19) and upper bound on Test-A to E of data v2"
+datasets: configs/datasets_v2.yaml
+evaluation: configs/evaluation.yaml
+sets: [test_a, test_b, test_c_sigma125, test_c_sigma500, test_d, test_e]
+size_selected_in: results/runs/2026-12-09_select_size_v2
+
+methods:   # figures colour the methods in this order
+  "KF, low q":                     # the proposal's Table 1
+    type: kalman
+    motion: {type: constant_velocity, accel_std_mps2: 0.5}
+  "KF, high q":                    # the proposal's Table 1
+    type: kalman
+    motion: {type: constant_velocity, accel_std_mps2: 6.0}
+  "KF, best q":                    # tuned on validation of v2
+    type: kalman
+    motion: {type: constant_velocity, accel_std_mps2: 11.6}
+  "IMM, 2 CV modes (proposal)":    # the proposal's Table 1; per-step matrix for T = 2 s
+    type: imm
+    modes:
+      - {type: constant_velocity, accel_std_mps2: 0.05}
+      - {type: constant_velocity, accel_std_mps2: 8.0}
+    transition_matrix: [[0.98, 0.02], [0.05, 0.95]]
+    initial_mode_probabilities: [0.95, 0.05]
+  "IMM, CV + CT (7 modes)":        # tuned on validation of v2; the method to beat (RQ1)
+    type: imm
+    modes:
+      - {type: constant_velocity, accel_std_mps2: 0.002}
+      - {type: coordinated_turn, turn_rate_dps: 1.5, accel_std_mps2: 0.5}
+      - {type: coordinated_turn, turn_rate_dps: -1.5, accel_std_mps2: 0.5}
+      - {type: coordinated_turn, turn_rate_dps: 2.5, accel_std_mps2: 0.5}
+      - {type: coordinated_turn, turn_rate_dps: -2.5, accel_std_mps2: 0.5}
+      - {type: coordinated_turn, turn_rate_dps: 4.5, accel_std_mps2: 0.5}
+      - {type: coordinated_turn, turn_rate_dps: -4.5, accel_std_mps2: 0.5}
+    sojourn_s: [160.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0]
+    exit_probabilities:            # every mode ends in any of the six others, 1/6 each
+      - [0.0, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666,
+         0.16666666666666666, 0.16666666666666666, 0.16666666666666666]
+      - [0.16666666666666666, 0.0, 0.16666666666666666, 0.16666666666666666,
+         0.16666666666666666, 0.16666666666666666, 0.16666666666666666]
+      - [0.16666666666666666, 0.16666666666666666, 0.0, 0.16666666666666666,
+         0.16666666666666666, 0.16666666666666666, 0.16666666666666666]
+      - [0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.0,
+         0.16666666666666666, 0.16666666666666666, 0.16666666666666666]
+      - [0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666,
+         0.0, 0.16666666666666666, 0.16666666666666666]
+      - [0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666,
+         0.16666666666666666, 0.0, 0.16666666666666666]
+      - [0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666,
+         0.16666666666666666, 0.16666666666666666, 0.0]
+  "Upper bound (known maneuvers)": # not a competitor (decision 20)
+    type: known_maneuvers
+    accel_std_mps2: 0.0
+  "GRU, seed 1":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-06_gru_v2_60k_seed1/model.pt
+  "GRU, seed 2":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-06_gru_v2_60k_seed2/model.pt
+  "GRU, seed 3":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-06_gru_v2_60k_seed3/model.pt
+  "Transformer, seed 1":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-07_transformer_v2_60k_seed1/model.pt
+  "Transformer, seed 2":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-07_transformer_v2_60k_seed2/model.pt
+  "Transformer, seed 3":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-07_transformer_v2_60k_seed3/model.pt
+
+groups:    # mean, smallest and largest score over the seeds; one line in the figures
+  "GRU (3 seeds)": ["GRU, seed 1", "GRU, seed 2", "GRU, seed 3"]
+  "Transformer (3 seeds)": ["Transformer, seed 1", "Transformer, seed 2", "Transformer, seed 3"]
+
+# The comparison rule (docs/analiz_plani.md): a verdict is "better" when the 95 % interval of
+# the paired difference lies below zero for all three seeds, "worse" when above zero for all
+# three, otherwise "indistinguishable". Two learned methods pair their seeds by number.
+verdicts:
+  "Transformer vs IMM (7 modes)":  # the primary question (Test-A, overall and turn)
+    - ["Transformer, seed 1", "IMM, CV + CT (7 modes)"]
+    - ["Transformer, seed 2", "IMM, CV + CT (7 modes)"]
+    - ["Transformer, seed 3", "IMM, CV + CT (7 modes)"]
+  "Transformer vs GRU":
+    - ["Transformer, seed 1", "GRU, seed 1"]
+    - ["Transformer, seed 2", "GRU, seed 2"]
+    - ["Transformer, seed 3", "GRU, seed 3"]
+  "GRU vs IMM (7 modes)":
+    - ["GRU, seed 1", "IMM, CV + CT (7 modes)"]
+    - ["GRU, seed 2", "IMM, CV + CT (7 modes)"]
+    - ["GRU, seed 3", "IMM, CV + CT (7 modes)"]
+  "Transformer vs KF, best q":
+    - ["Transformer, seed 1", "KF, best q"]
+    - ["Transformer, seed 2", "KF, best q"]
+    - ["Transformer, seed 3", "KF, best q"]
+  "GRU vs KF, best q":
+    - ["GRU, seed 1", "KF, best q"]
+    - ["GRU, seed 2", "KF, best q"]
+    - ["GRU, seed 3", "KF, best q"]
+
+gap_closed: {baseline: "KF, best q", bound: "Upper bound (known maneuvers)"}
+
+figures:
+  hidden: ["KF, low q"]            # far above the others (1,485 m on validation); Test-E only
+  turn_rate_sets: [test_a, test_b] # 1-5 deg/s seen in training, 5-8 deg/s not
+  conditions:
+    "Measurement noise σ (m)": {test_c_sigma125: 125, test_a: 250, test_c_sigma500: 500}
+    "Sampling interval T (s)": {test_a: 2, test_d: 4}
