@@ -1,0 +1,209 @@
+{
+  "provenance": {
+    "git_commit": "8a4bbad117887df750f55c6ca3bdde457e61ad64",
+    "git_dirty": false,
+    "package_version": "0.1.0",
+    "numpy_version": "2.5.5",
+    "created_at": "2026-12-09T07:03:31+00:00"
+  },
+  "sets": {
+    "real_validation": {
+      "run": "results/runs/2026-12-09_real_adapted_validation_v2",
+      "tracks": 161,
+      "speed_change_mps": {
+        "median": 28.43790030270233,
+        "p90": 42.19223023958219
+      },
+      "reference": "IMM, CV + CT (7 modes)",
+      "bins": [
+        {
+          "from_mps": 15.726408249676297,
+          "to_mps": 25.96635249390181,
+          "tracks": 54,
+          "rmse_m": {
+            "KF, best q": 215.9757347781527,
+            "IMM, CV + CT (7 modes)": 143.73310873384844,
+            "GRU (3 seeds)": 140.11063861187614,
+            "Transformer (3 seeds)": 137.8057781554706,
+            "KF, best q (real)": 174.9792655759004,
+            "IMM, CV + CT (7 modes, real)": 139.53593769136108,
+            "GRU, fine-tuned (3 seeds)": 145.96362436617187,
+            "Transformer, fine-tuned (3 seeds)": 140.25154784537048
+          }
+        },
+        {
+          "from_mps": 25.98599803406458,
+          "to_mps": 33.29592813038191,
+          "tracks": 54,
+          "rmse_m": {
+            "KF, best q": 216.0229336976362,
+            "IMM, CV + CT (7 modes)": 146.90932674045354,
+            "GRU (3 seeds)": 154.8597375106506,
+            "Transformer (3 seeds)": 147.60117733638114,
+            "KF, best q (real)": 173.32760028446242,
+            "IMM, CV + CT (7 modes, real)": 142.61797251814087,
+            "GRU, fine-tuned (3 seeds)": 149.4228716983188,
+            "Transformer, fine-tuned (3 seeds)": 144.3934669446522
+          }
+        },
+        {
+          "from_mps": 33.38214638139671,
+          "to_mps": 59.78908995418901,
+          "tracks": 53,
+          "rmse_m": {
+            "KF, best q": 218.52536581747296,
+            "IMM, CV + CT (7 modes)": 163.49469687897272,
+            "GRU (3 seeds)": 220.700468033997,
+            "Transformer (3 seeds)": 184.80781011247083,
+            "KF, best q (real)": 192.60656193390713,
+            "IMM, CV + CT (7 modes, real)": 159.43802105674345,
+            "GRU, fine-tuned (3 seeds)": 162.77938788969735,
+            "Transformer, fine-tuned (3 seeds)": 164.7285273455498
+          }
+        }
+      ],
+      "correlation_with_excess_over_reference": {
+        "KF, best q": -0.4122706231294668,
+        "IMM, CV + CT (7 modes)": null,
+        "GRU (3 seeds)": 0.6812350130221867,
+        "Transformer (3 seeds)": 0.6085593747811774,
+        "KF, best q (real)": -0.03614516666413169,
+        "IMM, CV + CT (7 modes, real)": 0.008585707528907862,
+        "GRU, fine-tuned (3 seeds)": -0.16426448822009457,
+        "Transformer, fine-tuned (3 seeds)": 0.18426511793378778
+      }
+    },
+    "real_test": {
+      "run": "results/runs/2026-12-09_real_test_v2",
+      "tracks": 284,
+      "speed_change_mps": {
+        "median": 48.167497602883685,
+        "p90": 70.35728296860785
+      },
+      "reference": "IMM, CV + CT (7 modes)",
+      "bins": [
+        {
+          "from_mps": 20.330726867084067,
+          "to_mps": 40.25738446177867,
+          "tracks": 95,
+          "rmse_m": {
+            "KF, best q": 215.02747692476788,
+            "IMM, CV + CT (7 modes)": 152.48499136843458,
+            "GRU (3 seeds)": 187.44687221182198,
+            "Transformer (3 seeds)": 162.647768109212,
+            "KF, best q (real)": 174.59956692838313,
+            "IMM, CV + CT (7 modes, real)": 149.63305083471786,
+            "GRU, fine-tuned (3 seeds)": 155.17100112015868,
+            "Transformer, fine-tuned (3 seeds)": 150.08748211796814
+          }
+        },
+        {
+          "from_mps": 40.54348876506165,
+          "to_mps": 55.95330937642228,
+          "tracks": 95,
+          "rmse_m": {
+            "KF, best q": 218.257250323895,
+            "IMM, CV + CT (7 modes)": 161.44885384020472,
+            "GRU (3 seeds)": 245.8041291327858,
+            "Transformer (3 seeds)": 193.27891776136266,
+            "KF, best q (real)": 179.67257089084663,
+            "IMM, CV + CT (7 modes, real)": 159.57412346618108,
+            "GRU, fine-tuned (3 seeds)": 164.5119358071071,
+            "Transformer, fine-tuned (3 seeds)": 162.975098421802
+          }
+        },
+        {
+          "from_mps": 55.99884256836859,
+          "to_mps": 102.9556878695254,
+          "tracks": 94,
+          "rmse_m": {
+            "KF, best q": 217.86737319081035,
+            "IMM, CV + CT (7 modes)": 180.3752083999327,
+            "GRU (3 seeds)": 348.0315797605868,
+            "Transformer (3 seeds)": 240.7887391103435,
+            "KF, best q (real)": 179.7359302575084,
+            "IMM, CV + CT (7 modes, real)": 179.9901948895633,
+            "GRU, fine-tuned (3 seeds)": 181.35957594658683,
+            "Transformer, fine-tuned (3 seeds)": 182.32840245641592
+          }
+        }
+      ],
+      "correlation_with_excess_over_reference": {
+        "KF, best q": -0.5482898949897841,
+        "IMM, CV + CT (7 modes)": null,
+        "GRU (3 seeds)": 0.7858197018128805,
+        "Transformer (3 seeds)": 0.730273245973979,
+        "KF, best q (real)": -0.5204725721861311,
+        "IMM, CV + CT (7 modes, real)": 0.19801476332727114,
+        "GRU, fine-tuned (3 seeds)": -0.004551174505023125,
+        "Transformer, fine-tuned (3 seeds)": 0.18147102512719263
+      }
+    },
+    "real_test_slow": {
+      "run": "results/runs/2026-12-09_real_test_v2",
+      "tracks": 195,
+      "speed_change_mps": {
+        "median": 79.85157168339693,
+        "p90": 118.65001116664912
+      },
+      "reference": "IMM, CV + CT (7 modes)",
+      "bins": [
+        {
+          "from_mps": 19.781447394770304,
+          "to_mps": 67.60929313938063,
+          "tracks": 65,
+          "rmse_m": {
+            "KF, best q": 218.17185465379563,
+            "IMM, CV + CT (7 modes)": 167.14980046928886,
+            "GRU (3 seeds)": 310.06874162681817,
+            "Transformer (3 seeds)": 245.03030880480617,
+            "KF, best q (real)": 183.85168498213233,
+            "IMM, CV + CT (7 modes, real)": 166.8428598688921,
+            "GRU, fine-tuned (3 seeds)": 216.75202093474664,
+            "Transformer, fine-tuned (3 seeds)": 207.65311013550283
+          }
+        },
+        {
+          "from_mps": 67.84005081324672,
+          "to_mps": 95.25907548818215,
+          "tracks": 65,
+          "rmse_m": {
+            "KF, best q": 216.2095185586995,
+            "IMM, CV + CT (7 modes)": 190.61077041165086,
+            "GRU (3 seeds)": 433.85142703959247,
+            "Transformer (3 seeds)": 284.2575963845606,
+            "KF, best q (real)": 199.6686075630164,
+            "IMM, CV + CT (7 modes, real)": 195.12908175004407,
+            "GRU, fine-tuned (3 seeds)": 226.54715530821602,
+            "Transformer, fine-tuned (3 seeds)": 224.39474318809923
+          }
+        },
+        {
+          "from_mps": 95.88562765063885,
+          "to_mps": 148.97274095236284,
+          "tracks": 65,
+          "rmse_m": {
+            "KF, best q": 221.11536994902073,
+            "IMM, CV + CT (7 modes)": 211.47118095708603,
+            "GRU (3 seeds)": 503.2748040306046,
+            "Transformer (3 seeds)": 322.83719036336885,
+            "KF, best q (real)": 207.2486956069187,
+            "IMM, CV + CT (7 modes, real)": 217.31523761223357,
+            "GRU, fine-tuned (3 seeds)": 269.2604107451577,
+            "Transformer, fine-tuned (3 seeds)": 255.89098446546336
+          }
+        }
+      ],
+      "correlation_with_excess_over_reference": {
+        "KF, best q": -0.7139942880114474,
+        "IMM, CV + CT (7 modes)": null,
+        "GRU (3 seeds)": 0.7276536264152831,
+        "Transformer (3 seeds)": 0.496653408423856,
+        "KF, best q (real)": -0.34637795139190936,
+        "IMM, CV + CT (7 modes, real)": 0.40236803835651785,
+        "GRU, fine-tuned (3 seeds)": 0.07651653968119866,
+        "Transformer, fine-tuned (3 seeds)": 0.10795427787335393
+      }
+    }
+  }
+}

@@ -10,7 +10,7 @@ ELEC 642 Machine Learning for Signal Processing dersi projesi: Manevra yapan uç
 - Yöntemlerin nasıl ölçüldüğü: [docs/olcutler.md](docs/olcutler.md)
 - Bütün deney koşularının listesi: [results/LOG.md](results/LOG.md)
 
-**Durum:** Faz 0 (hazırlık), Faz 1 (sentetik veri seti), Faz 2 (klasik yöntemler ve değerlendirme altyapısı), Faz 3 (öğrenilen kazanç çerçevesi ve GRU'lu KalmanNet) Faz 4 (veri v2 ve transformer tabanlı kazanç) ve Faz 5 (ana deneyler) yapıldı. Sıradaki: Faz 6 (gerçek uçuş verisiyle test). Faz notları: [docs/notlar/](docs/notlar/).
+**Durum:** Faz 0 (hazırlık), Faz 1 (sentetik veri seti), Faz 2 (klasik yöntemler ve değerlendirme altyapısı), Faz 3 (öğrenilen kazanç çerçevesi ve GRU'lu KalmanNet) Faz 4 (veri v2 ve transformer tabanlı kazanç), Faz 5 (ana deneyler) ve Faz 6 (gerçek uçuş verisiyle test) yapıldı. Sıradaki: Faz 7 (menzil + açı ölçümü). Faz notları: [docs/notlar/](docs/notlar/).
 
 ## Kurulum
 
@@ -154,6 +154,38 @@ Komut altı koşuyu sırayla yapar; her birinin ayarı `configs/` altında, kayd
 
 Test-A, B, C ve D yalnızca `--final` bayrağıyla koşulur. Karşılaştırma kuralları test setlerinden önce [docs/analiz_plani.md](docs/analiz_plani.md) dosyasına yazıldı. Sonuçlar ve bitti ölçütlerinin kontrolü: [docs/notlar/faz-5.md](docs/notlar/faz-5.md).
 
+## Gerçek uçuş verisiyle test (Faz 6)
+
+Gerçek veri, `traffic` 2.13 kütüphanesiyle gelen örnek ADS-B uçuşlarıdır; hesap ve indirme gerekmez. `traffic` pandas 3 ile açılmadığı için ayrı bir ortama kurulur:
+
+```powershell
+python -m venv .venv-real
+.venv-real\Scripts\python -m pip install -r requirements-real.txt
+.venv-real\Scripts\python scripts/export_traffic_samples.py
+.venv\Scripts\python scripts/build_real_data.py
+```
+
+- `export_traffic_samples.py`, örnek uçuşların ham noktalarını `data/real/raw/traffic_samples.npz` dosyasına yazar.
+- `build_real_data.py`, ana ortamda çalışır (ayarlar `configs/realdata.yaml`). Noktaları temizler, yerel metreye çevirir, yumuşatır ve 300 s'lik kesitlere böler. Dönüşleri yön değişiminden etiketler ve sentetik setlerdeki radar gürültüsünü ekler.
+- Dört set çıkar: `real_test` (284 kesit), `real_test_slow` (195, 100 m/s'den yavaş), `real_validation` (161) ve `real_train` (54). Setler farklı günlerden gelir. Kontroller ve karşılaştırma şekilleri `results/data/real/` altına yazılır.
+
+Koşular (sırası `docs/analiz_plani_faz6.md` dosyasında):
+
+```powershell
+.venv\Scripts\python scripts/evaluate.py --config configs/real_validation_v2.yaml
+.venv\Scripts\python scripts/train.py --config configs/finetune_gru_v2_real.yaml --seed 1
+.venv\Scripts\python scripts/tune_baselines.py --config configs/tuning_real.yaml
+.venv\Scripts\python scripts/evaluate.py --config configs/real_test_v2.yaml --final
+.venv\Scripts\python scripts/analyze_speed_change.py --config configs/speed_change_real.yaml --final
+```
+
+1. `real_validation_v2.yaml`: Faz 5'in yöntemleri gerçek doğrulama günlerinde. "Belirgin kötüleşme" eşiği bu koşuya uygulanır.
+2. Eşik aşıldı. İnce ayar için iki ağ, her tohum kendi 60.000 izlik modelinden başlayarak gerçek eğitim kesitleriyle kısa bir ek eğitim alır (`finetune_{gru,transformer}_v2_real.yaml`, tohum 1, 2, 3). Kalman filtresi ve 7 modlu IMM gerçek doğrulamada yeniden ayarlanır.
+3. `real_test_v2.yaml`: Yalnızca sentetik veriyle eğitilen yöntemler ve gerçek veriye uyarlananlar, gerçek testte bir kez.
+4. `speed_change_real.yaml`: Hatanın kesit içindeki yer hızı değişimine göre dağılımı (test sonrası analiz).
+
+Sonuçlar ve bitti ölçütlerinin kontrolü: [docs/notlar/faz-6.md](docs/notlar/faz-6.md).
+
 ## Ön simülasyon (önerideki Tablo 1)
 
 ```powershell
@@ -190,7 +222,7 @@ src/kalman_tracking/     projenin Python paketi
   visualization/         şekiller
   learned/               öğrenilen kazançlı filtre, öznitelikler, ağlar (GRU, transformer), dikkat
                          kaydedici, eğitim döngüsü, kayıtlı modeller
-  realdata/              sonraki fazlarda dolacak
+  realdata/              gerçek ADS-B işlem hattı: temizleme, koordinat, yumuşatma, kesitler, dönüşler
 scripts/                 komut satırı betikleri
   preliminary/           önerideki özgün betikler (Tablo 1, Şekil 1)
 tests/                   birim ve regresyon testleri

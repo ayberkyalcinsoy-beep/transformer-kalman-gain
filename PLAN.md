@@ -338,6 +338,8 @@ Veri indirme ve işlem hattı Faz 2 bittikten sonra, model fazlarıyla paralel h
 
 **Bitti ölçütü:** En az 200 gerçek kesitte bütün yöntemlerin sonucu var.
 
+**Durum (9 Aralık):** Bu fazın işleri yapıldı. Gerçek veri yalnızca `traffic` örnek uçuşlarından (karar 23): test 284, yavaş test 195, doğrulama 161, ince ayar eğitimi 54 kesit. Gerçek doğrulamada eşik aşıldı; iki ağ 54 kesitle ince ayar aldı, en iyi q'lu Kalman filtresi ve 7 modlu IMM gerçek doğrulamada yeniden ayarlandı (kurallar önceden yazıldı: `docs/analiz_plani_faz6.md`). Gerçek test bir kez koşuldu: Yalnızca sentetik veriyle eğitilen transformer 201,3 m, GRU 268,4 m, 7 modlu IMM 165,1 m. İnce ayarlı transformer 165,6 m, ince ayarlı GRU 167,3 m, yeniden ayarlanan IMM 163,5 m; ince ayarlı transformer bu IMM'den genelde ve dönüşte ayırt edilemez. Ağların fazladan hatası kesit içindeki yer hızı değişimiyle güçlü ilişkili (sentetik izlerde hız sabit). Kontrol sonuçları ve tablolar: `docs/notlar/faz-6.md`.
+
 ## Faz 7 — Menzil + açı ölçümü (1–2 hafta)
 
 **Menzil + açı (önerideki 2. aşama):** Radar orijinde; uçaklar 20–150 km uzakta. Ölçüm: menzil ve açı (ör. σ_menzil = 100 m, σ_açı = 0,2°). Klasik tarafta EKF ve EKF tabanlı IMM; öğrenilen filtrelerde ölçüm fonksiyonu h(x) yapıda kalır. Bu aşamada ağa menzil bilgisini de vermek gerekir, çünkü açı hatasının metre karşılığı uzaklıkla büyür.
@@ -440,7 +442,8 @@ Fazlar sırayla yapılır; bir faz "bitti" ölçütünü sağlamadan sonrakine g
 23. **Gerçek veri yalnızca `traffic` örneklerinden (9 Aralık, proje sahibinin kararı):** Pakette gelen örnek uçuşlar (indirme yok) dönüş içeren ve hızı 100–250 m/s aralığında olan 499 kesit veriyor; bitti ölçütü (en az 200 kesit) bununla karşılanıyor. adsb.lol indirilmiyor; ince ayar gerekir ve gerçek eğitim kesitleri az gelirse yeniden sorulur. Günler, kesitler sayıldıktan sonra ve gerçek veride hiçbir filtre koşulmadan bölündü (`configs/realdata.yaml`):
     - Test: 2021-10-07, Paris çevresinde olağan trafik (`quickstart`, 237 uçuş); 284 kesit. Aynı günün 100 m/s'den yavaş 195 kesiti dağılım dışı test seti.
     - Doğrulama: tek bir ölçüm uçağının (SAVAN) 9 günü; 161 kesit.
-    - İnce ayar eğitimi: kalan günlerin özel uçuşları (tur uçuşu, havada yakıt ikmali, sıfır yerçekimi, test ve ölçüm uçuşları); 54 kesit.
+    - İnce ayar eğitimi: kalan günlerin özel uçuşları (ölçüm uçuşları, tur uçuşu, havada yakıt ikmali, sıfır yerçekimi); 54 kesit.
+    - Eşik aşılınca proje sahibi 54 kesitle ince ayarı seçti; ayrıntılar `docs/analiz_plani_faz6.md` içinde, ince ayardan önce yazıldı.
 
 ## Kısaltılmış yol
 

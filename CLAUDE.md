@@ -46,8 +46,17 @@ Bu klasör, claude.ai'deki bir sohbette hazırlanan proje önerisinin devamıdı
   - RQ2: Hızlı dönüşte (Test-B) transformer en iyi yarışan yöntem: 265,9 m; IMM 355,8, GRU 368,7, Kalman filtresi 276,0 m. Gürültü değişince (Test-C) IMM'den yine daha iyi. T = 4 s'de (Test-D) IMM'in gerisinde (291,9'a karşı 224,6 m) ama kararlı; GRU izlerin %5–13'ünde ıraksıyor.
   - RQ3: İki yöntem de IMM'i genel RMSE'de 3.000 izle, dönüşte 10.000 izle geçiyor; hata 60.000 izde de düşüyor.
   - Ablasyon: K₀'sız transformer, K₀ + ΔK ile ayırt edilemez. 60.000 izlik GRU dönüş zamanı ölçütünü (%5) geçti: yayılım %2,7–3,6.
-- Faz 6 (gerçek uçuş verisiyle test) sırada.
-- OpenSky: Kullanıcının hesabı var. Veri erişimi Faz 6'da denetlenecek (isteğe bağlı; aşağıda).
+- Faz 6 (gerçek uçuş verisiyle test) yapıldı. Kontrol sonuçları ve tablolar `docs/notlar/faz-6.md` dosyasında.
+  - Gerçek veri yalnızca `traffic` 2.13 kütüphanesinin örnek uçuşlarından; indirme yok (karar 23). Kesitler: test 284 (2021-10-07, Paris), yavaş test 195 (aynı gün, 100 m/s altı), doğrulama 161 (ölçüm uçağı SAVAN, 9 gün), ince ayar eğitimi 54.
+  - Gerçek dönüşler çok daha yumuşak: dönüş adımlarının ortanca dönüş hızı 0,8–1,0 °/s (sentetikte 2,9). Gerçek kesitlerde yer hızı da değişiyor (ortanca 28–48 m/s); sentetik izlerde hız sabit.
+  - Gerçek doğrulamada eşik aşıldı: dönüş kazancı GRU'da %3,1'e, transformer'da %9,9'a düştü (sınır %12,6). Proje sahibi 54 kesitle ince ayarı seçti. Kurallar ince ayardan önce yazıldı (`docs/analiz_plani_faz6.md`). Kalman filtresi ve 7 modlu IMM gerçek doğrulamada yeniden ayarlandı.
+  - Gerçek test (bir kez), genel RMSE:
+    - Yalnızca sentetik: transformer 201,3 m, GRU 268,4 m, 7 modlu IMM 165,1 m, Kalman filtresi en iyi q 217,1 m.
+    - Gerçeğe uyarlanmış: ince ayarlı transformer 165,6 m, ince ayarlı GRU 167,3 m, IMM 163,5 m. İnce ayarlı transformer bu IMM'den genelde ve dönüşte ayırt edilemez, dönüş sonrasında daha kötü.
+  - Ağların fazladan hatası kesit içindeki hız değişimiyle güçlü ilişkili (korelasyon GRU +0,79, transformer +0,73; ince ayardan sonra yaklaşık 0). Ağlar "hız sabit" kısayolunu da öğrenmiş.
+  - Yavaş testte en iyisi 2 CV modlu IMM (177 m); öğrenilen filtreler ince ayardan sonra da geride (230–239 m).
+- Faz 7 (menzil + açı ölçümü) sırada.
+- OpenSky: Kullanılmadı (karar 23).
 
 ## Problem ve amaç
 
@@ -122,6 +131,15 @@ Araştırma soruları:
   - Koşular üç kez üretildi; sayılar birebir aynı. Depodaki kayıtlar temiz commit'ten.
   - K₀'sız modellerin eğitim kaydındaki ezberleme değeri (237–239 m) anlamsız, çünkü eğitimden önceki filtre ölçümleri kullanmıyor (K = 0). Tablolara girmiyor.
   - Test kapsamı ve bozma denemesi bu fazda tekrarlanmadı (pytest-cov kurulu değil); genel son kontrolde yapılabilir.
+- **9 Aralık (Faz 6):** Gerçek veri yalnızca `traffic` örnek uçuşlarından; adsb.lol indirilmedi (proje sahibinin kararı, karar 23). Günler, gerçek veride hiçbir filtre koşulmadan bölündü: test 2021-10-07 (olağan Paris trafiği) ve aynı günün yavaş kesitleri, doğrulama SAVAN'ın 9 günü, ince ayar eğitimi kalan günler.
+- **9 Aralık:** Faz 6 bitti. Uygulamada verilen kararlar ve bulunanlar:
+  - Eşik gerçek veriden önce yazıldı (`fca699f`) ve gerçek doğrulamada aşıldı. Proje sahibi, eğitim kesitleri az olsa da (54) ince ayarı seçti; indirme yapılmadı.
+  - İnce ayar: Her tohum kendi 60.000 izlik modelinden, öğrenme hızı 1e-4, en çok 30 epok; başlangıç modeli de aday. Eğitim kodu `start_from` seçeneğini aldı.
+  - Yeniden ayar: Faz 4'ün ızgaraları; IMM'in dönüş hızı ızgarasına 0,5 °/s eklendi. Seçilen IMM'in dört ayarı ızgara ucunda; kural gereği genişletilmedi.
+  - Üst sınır gerçek koşulara girmedi: Gerçek dönüşlerin hızı sabit değil, bu yüzden sınır değil.
+  - Yumuşatma Savitzky–Golay, 15 s, 3. derece (2. derece dönüşte hızı %1,5 düşük buluyordu). Ham noktalardan biri rotadan 100 m'den fazla sapan kesit atılıyor.
+  - İnce ayarın ezberleme değeri anlamsız, çünkü eğitim ve doğrulama kesitleri farklı uçuş türlerinden. Tablolara girmiyor.
+  - Simülatör değiştirilmedi (yeni veri sürümü ve bütün eğitimlerin yeniden yapılması demek). Farklar raporda sınırlama ve kısayol bulgusu olarak yazılır.
 
 ## Ön simülasyon
 
@@ -211,7 +229,7 @@ Bu bölüm ile sonraki iki bölüm önerinin özetidir. Ayrıntılar ve onaylanm
 3. Öğrenilen kazanç çerçevesi ve GRU'lu KalmanNet (yapıldı)
 4. Transformer tabanlı kazanç, önce veri v2 (yapıldı)
 5. Ana deneyler (yapıldı)
-6. Gerçek uçuş verisiyle test (ADS-B)
+6. Gerçek uçuş verisiyle test (ADS-B) (yapıldı)
 7. Menzil + açı ölçümü
 8. Rapor ve final sunumu
 
@@ -242,7 +260,8 @@ src/kalman_tracking/     projenin Python paketi
   learned/               öğrenilen kazançlı filtre (K = K₀ + ΔK), öznitelikler, yerel çerçeve, ağlar
                          (GainNetwork; GRU, transformer), dikkat kaydedici (attention.py), eğitim
                          döngüsü, kayıtlı modeller (checkpoints)
-  realdata/              sonraki fazlarda dolacak
+  realdata/              gerçek ADS-B işlem hattı (Faz 6): ham noktalar (raw, ayrı ortamda da açılır),
+                         temizleme, WGS 84'ten yerel metreye, yumuşatma, kesitler ve dönüşler, setler
 scripts/                 ince komut satırı betikleri
   preliminary/           önerinin özgün betikleri; olduğu gibi saklanır
 tests/                   birim ve regresyon testleri (pytest)
@@ -269,11 +288,12 @@ Komutlar (kurulum README'de):
 - Kazanç ve dikkat analizi: `.venv\Scripts\python scripts/analyze_gain.py --config configs/gain_analysis_v2.yaml` (Test-E'de kazancın zaman içindeki değişimi ve transformer'ın dikkat ağırlıkları; `sweep` bölümü varsa dönüş kaydırılarak da). Faz 3'ün GRU'su için `configs/gain_analysis_gru_v1.yaml`.
 - Faz 5 eğitimleri: RQ3 için `configs/train_{gru,transformer}_v2_{1k,3k,10k,60k}.yaml`, ablasyon (K₀'sız, K = ΔK) için `configs/train_transformer_v2_direct.yaml`. Bunlar `base:` ile ana ayar dosyasını alır ve yalnızca birkaç satırı değiştirir; koşu kaydı birleşmiş ayarı yazar.
 - Faz 5 koşuları: `.venv\Scripts\python scripts/run_phase5.py --final` (altı koşu: boyut seçimi, ana koşu, RQ3, ablasyon, 60.000 izlik modellerle dönüş zamanı taraması, hata analizi; 10–12 dakika). Tek tek: `scripts/evaluate.py --config configs/{select_size,final,rq3,ablation}_v2.yaml --final`, `scripts/sweep_turn_start.py --config configs/sweep_v2_60k.yaml`, `scripts/analyze_errors.py --config configs/error_analysis_v2.yaml --final`.
+- Gerçek veri (Faz 6): `traffic` ayrı ortamda (`.venv-real`, `requirements-real.txt`). Ham noktalar: `.venv-real\Scripts\python scripts/export_traffic_samples.py`; setler: `.venv\Scripts\python scripts/build_real_data.py` (ayarlar `configs/realdata.yaml`; `--survey` gün başına sayım). Gerçek doğrulama: `scripts/evaluate.py --config configs/real_validation_v2.yaml`; ince ayar: `scripts/train.py --config configs/finetune_{gru,transformer}_v2_real.yaml --seed N`; yeniden ayar: `scripts/tune_baselines.py --config configs/tuning_real.yaml`; gerçek test: `scripts/evaluate.py --config configs/real_test_v2.yaml --final`; hız değişimi analizi: `scripts/analyze_speed_change.py --config configs/speed_change_real.yaml --final`.
 - Eğitimler ya da koşular sürerken `main` dalına commit atma ve izlenen dosyaları değiştirme: her kayıt, başladığı andaki commit'i ve değişiklik olup olmadığını yazar.
 
 ## Kullanıcıya sorulacaklar
 
-- OpenSky: Kullanıcının hesabı var (3 Aralık). Veri erişimi Faz 6'da denetlenecek; hesaba girişi kullanıcı kendisi yapar. Giriş bilgileri hiçbir dosyaya, nota ya da komuta yazılmaz. (İsteğe bağlı; ana kaynak adsb.lol.)
+- OpenSky: Kullanıcının hesabı var (3 Aralık). Faz 6'da kullanılmadı (karar 23). Kullanılırsa hesaba girişi kullanıcı kendisi yapar. Giriş bilgileri hiçbir dosyaya, nota ya da komuta yazılmaz.
 
 Hocaya sorulacak sorular (sunum geri bildirimi, teslim tarihi, rapor biçimi, sunum süresi, kod teslimi, yapay zekâ kuralı) 3 Aralık'ta listeden çıkarıldı; bunları sorma.
 

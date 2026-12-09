@@ -589,3 +589,27 @@ Sonuçlar ve şekiller `results/data/v2/` klasörüne yazılır.
 | `test_c_sigma500` | 4.448.527 | `ce820e64bc6cc57d225f04aca8388bb0f6b9420a0b303896816bcaf273ce6626` |
 | `test_d` | 2.306.381 | `d19fefe3b0132e390f91da943fe7c146ff655062c842d3108496a3e1c0b07f78` |
 | `test_e` | 2.367.880 | `61bca933ff53cf0678edf5816baaed5ac419245a82959cb7577baedfa744a19f` |
+
+## Gerçek uçuş verisi (Faz 6)
+
+Bu kart sentetik veriyi anlatır. Faz 6'nın gerçek setleri sentetik setlerle aynı dosya biçiminde ve aynı manifestte durur. Kısa özetleri bu bölümde; işlem hattının ayrıntıları ve sonuçlar `docs/notlar/faz-6.md` dosyasında.
+
+| | |
+|---|---|
+| Kaynak | `traffic` 2.13 kütüphanesinin örnek ADS-B uçuşları (65 dosya; gürültülü, yerdeki, hava sahası, başarım, fr24 ve readsb örnekleri hariç). İndirme yok (karar 23). |
+| Ham noktalar | `data/real/raw/traffic_samples.npz`: 1.783 uçuş, 792.910 nokta; SHA-256 `40b8c95e9d26d53930851347b4ed2884235f7a073c9ac994e7182dbdb5e9dfc8` |
+| Sürüm | `real_v1`; ayar dosyası `configs/realdata.yaml` |
+| Üretim | 9 Aralık 2026; commit `ab8fe2e`. Komutlar: `.venv-real\Scripts\python scripts/export_traffic_samples.py`, ardından `.venv\Scripts\python scripts/build_real_data.py` |
+| Gerçek yörünge | ADS-B konumu, 1 s'ye enterpole edilip Savitzky–Golay ile yumuşatılmış (15 s, 3. derece) ve 2 s'de bir örneklenmiş. "Yaklaşık gerçek": Zaman damgaları tam saniye. |
+| Radar | Sentetik setlerdeki gibi, eksen başına σ = 250 m; tohumlar 301–304 |
+| Evre etiketleri | Yön değişiminden: Aynı yönde 0,5 °/s'yi aşan adımlar dönüş; evreler sentetik verideki kodla |
+
+| Set | Günler | Kesit | Tohum | Bayt | SHA-256 |
+|---|---|---|---|---|---|
+| `real_train` | 6 gün, özel uçuşlar (2017–2020) | 54 | 301 | 542.650 | `de44a0b881d430f099363a4832cdaf3730053f84a192c9d2e5bef92592031884` |
+| `real_validation` | SAVAN, 9 gün (2022) | 161 | 302 | 1.555.339 | `ffe425cbbcb628f355a3c4a0e5e87333686a812f9d8c91f3da3861d6eab9b00f` |
+| `real_test` | 2021-10-07, Paris | 284 | 303 | 2.753.437 | `378877cad08537df3aa13248f1e8932c76d4606002e6bb645f4ba88c66989ef5` |
+| `real_test_slow` | 2021-10-07, 100 m/s'den yavaş | 195 | 304 | 1.904.832 | `8a1f04841fcbe6f722fd5fea44e4749d170344fc8bf1a75c084b3e71e46c6277` |
+
+- `real_test` ve `real_test_slow` kilitli; yalnızca `--final` ile okunur.
+- **Sentetik veriden farkları:** Gerçek dönüşler daha yumuşak (dönüş adımlarının ortanca dönüş hızı 0,76–1,04 °/s, sentetikte 2,89 °/s). Yer hızı kesit içinde değişiyor (ortanca 28–48 m/s; sentetik izlerde hız sabit). Hareket yine iki boyutlu; irtifa kullanılmıyor.

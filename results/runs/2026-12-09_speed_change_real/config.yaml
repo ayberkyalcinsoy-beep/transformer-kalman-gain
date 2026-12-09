@@ -1,0 +1,36 @@
+experiment:
+  name: speed_change_real
+  description: 'Phase 6: the error by the change of ground speed within a real segment (post hoc)'
+  datasets: configs/realdata.yaml
+  evaluation: configs/evaluation.yaml
+  runs:
+    real_validation: results/runs/2026-12-09_real_adapted_validation_v2
+    real_test: results/runs/2026-12-09_real_test_v2
+    real_test_slow: results/runs/2026-12-09_real_test_v2
+  bins: 3
+  reference: IMM, CV + CT (7 modes)
+  entities:
+    KF, best q:
+    - KF, best q
+    IMM, CV + CT (7 modes):
+    - IMM, CV + CT (7 modes)
+    GRU (3 seeds):
+    - GRU, seed 1
+    - GRU, seed 2
+    - GRU, seed 3
+    Transformer (3 seeds):
+    - Transformer, seed 1
+    - Transformer, seed 2
+    - Transformer, seed 3
+    KF, best q (real):
+    - KF, best q (real)
+    IMM, CV + CT (7 modes, real):
+    - IMM, CV + CT (7 modes, real)
+    GRU, fine-tuned (3 seeds):
+    - GRU, fine-tuned, seed 1
+    - GRU, fine-tuned, seed 2
+    - GRU, fine-tuned, seed 3
+    Transformer, fine-tuned (3 seeds):
+    - Transformer, fine-tuned, seed 1
+    - Transformer, fine-tuned, seed 2
+    - Transformer, fine-tuned, seed 3
