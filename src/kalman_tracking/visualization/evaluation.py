@@ -34,6 +34,9 @@ from kalman_tracking.visualization.style import (
 
 _DASHED = (0, (3, 2))
 _BAND_ALPHA = 0.18
+# A curve of a condition figure is left out of the zoom when its largest value is this many
+# times the smallest curve's: far enough that the filters which do not diverge all stay in.
+_CONDITION_SPREAD = 10.0
 Bands = Mapping[str, Mapping[str, tuple[np.ndarray, np.ndarray]]]
 
 
@@ -225,6 +228,9 @@ def plot_condition(
 ) -> Path:
     """RMSE against a condition of the sets, e.g. the measurement noise (RQ2).
 
+    When a method's error in a panel is far above the others (e.g. a filter that diverges),
+    a second row zooms in on the rest of that panel.
+
     Args:
         values: by set, the value of the condition (the x axis).
         panels: by panel title, by method or group, by set: the RMSE as (mean, smallest,
@@ -233,25 +239,39 @@ def plot_condition(
     """
     sets = sorted(values, key=lambda name: values[name])
     x = [values[name] for name in sets]
+    curves = {
+        title: {name: tuple(np.array(v) for v in zip(*(by_set[s] for s in sets), strict=True))
+                for name, by_set in spreads.items()}
+        for title, spreads in panels.items()
+    }
+    zooms = [zoom_limit([float(np.max(high)) for _, _, high in by_name.values()],
+                        spread=_CONDITION_SPREAD) for by_name in curves.values()]
+    rows = 1 if all(zoom is None for zoom in zooms) else 2
     with rc_context(STYLE):
-        figure = Figure(figsize=(3.7 * len(panels), 3.6), layout="constrained")
-        axes = np.atleast_1d(figure.subplots(1, len(panels), sharex=True))
-        for ax, (title, spreads) in zip(axes, panels.items(), strict=True):
-            for name, by_set in spreads.items():
-                mean, low, high = (np.array(v) for v in zip(*(by_set[s] for s in sets),
-                                                            strict=True))
-                if np.any(high > low):
-                    ax.fill_between(x, low, high, color=colors[name], alpha=_BAND_ALPHA,
-                                    linewidth=0)
-                ax.plot(x, mean, color=colors[name], linewidth=1.5, marker="o", markersize=3.5,
-                        label=name)
-            ax.set_xticks(x, [f"{value:g}\n{name}" for value, name in zip(x, sets, strict=True)])
-            ax.set_ylim(0.0, None)
-            ax.set_title(title, loc="left")
-            ax.set_xlabel(label)
-            ax.set_ylabel("RMSE (m)")
-            tidy(ax)
-        _legend_below(figure, axes[0])
+        figure = Figure(figsize=(3.7 * len(panels), 3.6 if rows == 1 else 6.0),
+                        layout="constrained")
+        axes = figure.subplots(rows, len(panels), squeeze=False)
+        for column, (title, by_name) in enumerate(curves.items()):
+            for row in range(rows):
+                ax = axes[row, column]
+                if row == 1 and zooms[column] is None:
+                    ax.set_visible(False)
+                    continue
+                for name, (mean, low, high) in by_name.items():
+                    if np.any(high > low):
+                        ax.fill_between(x, low, high, color=colors[name], alpha=_BAND_ALPHA,
+                                        linewidth=0)
+                    ax.plot(x, mean, color=colors[name], linewidth=1.5, marker="o",
+                            markersize=3.5, label=name)
+                ax.set_xticks(x, [f"{value:g}\n{name}"
+                                  for value, name in zip(x, sets, strict=True)])
+                ax.set_ylim(0.0, None if row == 0 else zooms[column])
+                ax.set_title(title if row == 0 else f"{title}, zoom: 0 to {zooms[column]:.0f} m",
+                             loc="left")
+                ax.set_xlabel(label)
+                ax.set_ylabel("RMSE (m)")
+                tidy(ax)
+        _legend_below(figure, axes[0, 0])
         return save(figure, path)
 
 

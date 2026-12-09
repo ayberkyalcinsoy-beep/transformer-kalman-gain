@@ -30,6 +30,7 @@ def show_epoch(name: str, record: EpochRecord) -> None:
 
 
 def main() -> int:
+    sys.stdout.reconfigure(errors="replace")  # a console without e.g. "Δ" prints "?"
     parser = argparse.ArgumentParser(description="Run the learning checks of Phase 3.")
     parser.add_argument("--config", default="configs/learning_checks.yaml")
     parser.add_argument("--device", help="override the device of the training config")

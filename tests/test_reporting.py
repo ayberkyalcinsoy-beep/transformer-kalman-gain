@@ -177,3 +177,30 @@ def test_turn_rate_figure_shades_the_rates_beyond_training(tmp_path, monkeypatch
         "Measurement noise (m)", tmp_path / "noise.png", colors,
     )
     assert imread(path).shape[0] > 0
+
+
+def test_condition_figure_zooms_in_below_a_diverging_filter(tmp_path, monkeypatch):
+    """A filter that diverges in one panel gets that panel a zoomed row without it; a panel
+    where every filter stays near the others gets no zoom."""
+    figures = []
+    original = evaluation_figures.save
+    monkeypatch.setattr(evaluation_figures, "save",
+                        lambda figure, path: figures.append(figure) or original(figure, path))
+    colors = method_colors(["A", "B", "C (3 seeds)"])
+    values = {"test_a": 2.0, "test_d": 4.0}
+    steady = {"A": {"test_a": (90.0, 90.0, 90.0), "test_d": (120.0, 120.0, 120.0)},
+              "B": {"test_a": (230.0, 230.0, 230.0), "test_d": (330.0, 330.0, 330.0)}}
+    diverging = {**steady, "C (3 seeds)": {"test_a": (160.0, 159.0, 161.0),
+                                           "test_d": (2e30, 6e6, 6e30)}}
+    path = plot_condition(values, {"Overall": diverging, "Turns": steady}, "T (s)",
+                          tmp_path / "t.png", colors)
+    assert imread(path).shape[0] > 0
+    shown = {ax.get_title(loc="left"): ax.get_ylim()[1] for ax in figures[-1].axes
+             if ax.get_visible()}
+    # B's largest value (330 m) is under ten times A's (120 m): it stays in the zoom.
+    assert list(shown) == ["Overall", "Turns", "Overall, zoom: 0 to 363 m"]  # by rows
+    assert shown["Overall"] > 1e30
+    assert shown["Overall, zoom: 0 to 363 m"] == pytest.approx(1.1 * 330.0)
+    assert shown["Turns"] < 400.0
+    plot_condition(values, {"Overall": steady}, "T (s)", tmp_path / "steady.png", colors)
+    assert [ax.get_title(loc="left") for ax in figures[-1].axes] == ["Overall"]  # no zoom

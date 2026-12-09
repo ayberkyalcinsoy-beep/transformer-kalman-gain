@@ -21,6 +21,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def main() -> int:
+    sys.stdout.reconfigure(errors="replace")  # a console without e.g. "Δ" prints "?"
     parser = argparse.ArgumentParser(description="Search the settings of a learned filter.")
     parser.add_argument("--config", default="configs/search_gru.yaml")
     parser.add_argument("--results-dir", default="results", help="runs/ and LOG.md go here")

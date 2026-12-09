@@ -33,6 +33,7 @@ def show_epoch(record: EpochRecord) -> None:
 
 
 def main() -> int:
+    sys.stdout.reconfigure(errors="replace")  # a console without e.g. "Δ" prints "?"
     parser = argparse.ArgumentParser(description="Train a learned-gain filter.")
     parser.add_argument("--config", default="configs/train_gru.yaml")
     parser.add_argument("--seed", type=int, required=True)

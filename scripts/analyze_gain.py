@@ -21,6 +21,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def main() -> int:
+    sys.stdout.reconfigure(errors="replace")  # a console without e.g. "Δ" prints "?"
     parser = argparse.ArgumentParser(description="Trace the learned gains on Test-E.")
     parser.add_argument("--config", required=True)
     parser.add_argument("--results-dir", default="results", help="runs/ and LOG.md go here")
