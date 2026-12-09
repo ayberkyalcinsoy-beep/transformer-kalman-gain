@@ -323,3 +323,30 @@ def test_speed_change_bins_and_correlation():
     corr = report["correlation_with_excess_over_reference"]
     assert corr["ref"] is None and corr["a"] == pytest.approx(1.0)
     assert pooled(np.array([3.0, 4.0])) == pytest.approx(np.sqrt(12.5))
+
+
+def test_tracks_binned_by_their_closest_approach_to_the_radar():
+    """Phase 7 (docs/analiz_plani_faz7.md): the same analysis by the closest approach."""
+    from types import SimpleNamespace
+
+    from kalman_tracking.experiments.speed_change import (
+        PROPERTIES,
+        _summary_lines,
+        closest_approach_km,
+        speed_change_report,
+    )
+
+    states = np.zeros((2, 3, 4))
+    states[0, :, 0] = [30_000.0, 5_000.0, 40_000.0]
+    states[1, :, 1] = [-80_000.0, -70_000.0, -75_000.0]
+    np.testing.assert_allclose(closest_approach_km(SimpleNamespace(states=states)), [5.0, 70.0])
+    prop = PROPERTIES["closest_approach"]
+    distances = np.array([5.0, 70.0, 30.0, 120.0])
+    report = speed_change_report(
+        distances, {"ref": np.full(4, 100.0), "a": 200.0 - distances}, {"a": ["a"]}, "ref", 2, prop
+    )
+    assert [(b["from_km"], b["to_km"]) for b in report["bins"]] == [(5.0, 30.0), (70.0, 120.0)]
+    assert report["closest_approach_km"]["median"] == pytest.approx(50.0)
+    assert report["correlation_with_excess_over_reference"]["a"] == pytest.approx(-1.0)
+    lines = _summary_lines("test_a", report, prop)
+    assert lines[4].startswith("| Closest approach to the radar (km) | Tracks |")

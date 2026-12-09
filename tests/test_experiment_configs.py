@@ -784,3 +784,28 @@ def test_the_range_bearing_bound_search_is_that_of_v2(repo_root):
     assert ours["sets"] == ["validation"] and ours["evaluation"] == "configs/evaluation_rb.yaml"
     known = {name: spec for name, spec in theirs["methods"].items() if spec["type"] == "known_maneuvers"}
     assert ours["methods"] == known
+
+
+@pytest.mark.parametrize("network", ["gru", "transformer"])
+def test_the_range_bearing_trainings_are_those_of_phase_5_with_the_new_radar(repo_root, network):
+    ours = load_training_config(repo_root / "configs" / f"train_{network}_v2_rb.yaml", repo_root)
+    theirs = load_training_config(repo_root / "configs" / f"train_{network}_v2_60k.yaml", repo_root)
+    assert ours["datasets"] == "configs/datasets_v2_rb.yaml"
+    assert ours["evaluation"] == "configs/evaluation_rb.yaml"
+    assert (ours["train_set"], ours["train_tracks"]) == ("train_60k", 60000)
+    assert ours["name"] == f"{network}_v2_rb_60k"
+    for key in ("validation_set", "device", "threads", "training"):
+        assert ours[key] == theirs[key], key
+    assert ours["model"]["network"] == theirs["model"]["network"]
+    assert ours["model"]["features"] == {**theirs["model"]["features"], "distance_scale_m": 100000.0}
+    # K0's q is the EKF's best q of the tuning on v2_rb
+    selected = load_yaml(repo_root / "results/runs/2026-12-09_tuning_v2_rb/selected.yaml")
+    assert ours["model"]["base"] == selected["KF, best q"]["motion"]
+    scoring = load_yaml(repo_root / "configs" / "evaluation_rb.yaml")
+    assert scoring["fixed_scenario"]["recovery"]["reference"] == selected["KF, best q"]
+    measurement = MEASUREMENT_MODELS.build(scoring["filter_measurement_model"])
+    model = build_learned_filter(ours["model"], 2.0, measurement)
+    first = build_learned_filter(theirs["model"], 2.0, MEASUREMENT_MODELS.build(
+        {"type": "position", "noise_std_m": 250.0}))
+    extra = 128 if network == "gru" else 64  # one more input feature: the predicted distance
+    assert parameter_count(model) == parameter_count(first) + extra

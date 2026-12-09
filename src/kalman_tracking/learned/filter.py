@@ -52,6 +52,8 @@ class LearnedGainFilter(nn.Module):
     interval (PLAN.md, Faz 5).
     """
 
+    local_frame = True  # every track is filtered relative to its start (see `frame`)
+
     def __init__(
         self,
         transition: FloatArray,
@@ -94,6 +96,10 @@ class LearnedGainFilter(nn.Module):
         self.dt_s = float(dt_s)
         self.features = features
         self.network = network
+
+    @property
+    def dtype(self) -> torch.dtype:
+        return self.base_gain.dtype
 
     def with_network(self, network: GainNetwork) -> "LearnedGainFilter":
         """This filter with another gain network, e.g. one that records what the trained

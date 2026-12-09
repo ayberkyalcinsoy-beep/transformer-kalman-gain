@@ -31,6 +31,9 @@ from kalman_tracking.learned import (
     KalmanNetFeatures,
     LearnedGainEstimator,
     LearnedGainFilter,
+    RangeBearingFeatures,
+    RangeBearingGainFilter,
+    RangeBearingScales,
     TransformerGainNetwork,
     read_checkpoint,
 )
@@ -267,7 +270,7 @@ def _transformer(
 
 def build_learned_filter(
     spec: Mapping[str, Any], dt_s: float, measurement: MeasurementModel
-) -> LearnedGainFilter:
+) -> LearnedGainFilter | RangeBearingGainFilter:
     """The learned filter of a `model` config section, for tracks sampled every `dt_s` s.
 
     `base` is the motion model of the filter's prediction; K0 is the settled Kalman gain of
@@ -278,6 +281,10 @@ def build_learned_filter(
     `gain` is "correction" (the default: K = K0 + dK) or "direct", for the ablation of
     PLAN.md, Faz 5: K0 is zero and the network gives the whole gain, K = dK. Everything else
     is the same, so a new direct filter starts with a zero gain.
+
+    With the range and bearing measurement (Phase 7) it is the filter of
+    `learned.range_bearing`; its K0 is set at every step for the predicted distance, and the
+    features need `distance_scale_m` too.
     """
     where = "the model config"
     form = str(spec.get("gain", "correction"))
@@ -285,12 +292,13 @@ def build_learned_filter(
         raise ConfigError(f"model gain '{form}' unknown; known: {', '.join(GAIN_FORMS)}")
     base = MOTION_MODELS.build(require(spec, "base", where), dt_s=dt_s)
     scales = require(spec, "features", where)
-    features = KalmanNetFeatures(
-        FeatureScales(
-            position_m=float(require(scales, "position_scale_m", "model.features")),
-            velocity_mps=float(require(scales, "velocity_scale_mps", "model.features")),
-        )
+    state_scales = FeatureScales(
+        position_m=float(require(scales, "position_scale_m", "model.features")),
+        velocity_mps=float(require(scales, "velocity_scale_mps", "model.features")),
     )
+    if isinstance(measurement, RangeBearingMeasurement):
+        return _range_bearing_filter(spec, form, base, state_scales, dt_s, measurement)
+    features = KalmanNetFeatures(state_scales)
     gain = steady_state_gain(base, measurement)
     if form == "direct":
         gain = np.zeros_like(gain)
@@ -302,6 +310,45 @@ def build_learned_filter(
         measurement_matrix(measurement, base.state_dim),
         gain,
         dt_s,
+        features,
+        network,
+    )
+
+
+def _range_bearing_filter(
+    spec: Mapping[str, Any],
+    form: str,
+    base: MotionModel,
+    state_scales: FeatureScales,
+    dt_s: float,
+    measurement: RangeBearingMeasurement,
+) -> RangeBearingGainFilter:
+    """The learned filter of the range and bearing stage (PLAN.md, Faz 7, design 4)."""
+    motion = require(spec, "base", "the model config")
+    if motion.get("type") != "constant_velocity" or form != "correction":
+        raise ConfigError(
+            "with range and bearing the model needs a constant_velocity base and the gain "
+            "K = K0 + dK"
+        )
+    features = RangeBearingFeatures(
+        RangeBearingScales(
+            range_std_m=measurement.range_std_m,
+            bearing_std_rad=measurement.bearing_std_rad,
+            state=state_scales,
+            distance_m=float(
+                require(require(spec, "features", "the model config"), "distance_scale_m", "model.features")
+            ),
+        )
+    )
+    network = NETWORKS.build(
+        require(spec, "network", "the model config"), n_features=features.n_features, n_outputs=8
+    )
+    return RangeBearingGainFilter(
+        base.transition_matrix,
+        float(motion["accel_std_mps2"]),
+        dt_s,
+        measurement.range_std_m,
+        measurement.bearing_std_rad,
         features,
         network,
     )

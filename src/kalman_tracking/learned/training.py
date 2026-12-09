@@ -215,7 +215,7 @@ def fit(
             improvement only below their RMSE. For a fine-tuning of a trained network.
     """
     model.to(device)
-    dtype = model.base_gain.dtype
+    dtype = model.dtype
     optimizer = torch.optim.Adam(model.parameters(), lr=settings.learning_rate)
     validation_tensors = validation.to(device, dtype)
     initial_rmse = validation_rmse(model, validation_tensors, settings.validation_batch_size)

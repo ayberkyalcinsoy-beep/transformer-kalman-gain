@@ -12,9 +12,14 @@ from kalman_tracking.state import POSITION
 from kalman_tracking.types import FloatArray
 
 
-def track_origins(initial_means: FloatArray) -> FloatArray:
-    """The starting position of every track, (n, 2), from its starting estimate (n, state_dim)."""
-    return np.array(np.asarray(initial_means, dtype=float)[:, POSITION])
+def track_origins(initial_means: FloatArray, local: bool = True) -> FloatArray:
+    """The starting position of every track, (n, 2), from its starting estimate (n, state_dim).
+
+    With `local` False the origins are zero, so nothing moves: a range and a bearing are
+    measured from the radar and cannot move with the track (Phase 7, `learned.range_bearing`).
+    """
+    origins = np.array(np.asarray(initial_means, dtype=float)[:, POSITION])
+    return origins if local else np.zeros_like(origins)
 
 
 def shift_positions(values: FloatArray, origins: FloatArray, sign: float) -> FloatArray:

@@ -1,0 +1,24 @@
+# Phase 7, the range and bearing stage (PLAN.md, Faz 7, design 4; decision 24): the transformer
+# gain of configs/train_transformer_v2.yaml retrained with the radar of data v2_rb, on the 60,000
+# tracks of train_60k (the tracks of the main tables). The network, the learning rate, the
+# device and the training rule are those of Phase 4 and 5; no new search. What changes:
+# - the filter keeps h(x): the innovation is taken in range and bearing and turned to metres
+#   along and across the line of sight (learned/range_bearing.py);
+# - K0 is set at every step for the predicted distance (filters/range_scaled.py), with the
+#   EKF's best q on validation of v2_rb: 11.6 m/s^2 (results/runs/<day>_tuning_v2_rb), the
+#   value of v2;
+# - the features are scaled by the noise of the range and of the bearing, and the predicted
+#   distance (divided by distance_scale_m) is one more feature.
+# tests/test_experiment_configs.py checks this.
+# Train with: python scripts/train.py --config configs/train_transformer_v2_rb.yaml --seed 1
+
+base: configs/train_transformer_v2.yaml
+name: transformer_v2_rb_60k
+description: "Phase 7: transformer gain with range and bearing, K = K0(r) + dK, 60,000 training tracks"
+datasets: configs/datasets_v2_rb.yaml
+evaluation: configs/evaluation_rb.yaml
+train_set: train_60k
+train_tracks: 60000
+model:
+  features:
+    distance_scale_m: 100000.0

@@ -1,0 +1,81 @@
+experiment:
+  name: upper_bound_v2_rb
+  description: 'Phase 7: the process noise of the upper-bound reference (known maneuvers), searched on
+    validation of data v2_rb'
+  datasets: configs/datasets_v2_rb.yaml
+  evaluation: configs/evaluation_rb.yaml
+  sets:
+  - validation
+  methods:
+    Known maneuvers, accel std 0:
+      type: known_maneuvers
+      accel_std_mps2: 0.0
+    Known maneuvers, accel std 0.003:
+      type: known_maneuvers
+      accel_std_mps2: 0.003
+    Known maneuvers, accel std 0.01:
+      type: known_maneuvers
+      accel_std_mps2: 0.01
+    Known maneuvers, accel std 0.03:
+      type: known_maneuvers
+      accel_std_mps2: 0.03
+    Known maneuvers, accel std 0.1:
+      type: known_maneuvers
+      accel_std_mps2: 0.1
+    Known maneuvers, accel std 0.3:
+      type: known_maneuvers
+      accel_std_mps2: 0.3
+    Known maneuvers, accel std 1:
+      type: known_maneuvers
+      accel_std_mps2: 1.0
+evaluation:
+  filter_measurement_model:
+    type: range_bearing
+    range_std_m: 100.0
+    bearing_std_deg: 0.2
+  initialization:
+    type: two_point
+  burn_in_s: 20.0
+  fixed_scenario:
+    set: test_e
+    burn_in_s: 60.0
+    recovery:
+      threshold_factor: 1.5
+      consecutive_steps: 3
+      reference:
+        type: kalman
+        motion:
+          type: constant_velocity
+          accel_std_mps2: 11.6
+  aligned_curves:
+    steps_before: 10
+    steps_after: 30
+  turn_rate_bins_dps:
+  - 1.0
+  - 2.0
+  - 3.0
+  - 4.0
+  - 5.0
+  - 6.0
+  - 7.0
+  - 8.0
+  bootstrap:
+    resamples: 2000
+    confidence: 0.95
+    seed: 642
+  runtime:
+    track: 0
+    warmup: 3
+    repeats: 20
+  locked_sets:
+  - test_a
+  - test_b
+  - test_c_half
+  - test_c_double
+  - test_d
+data:
+  version: v2_rb
+  sets:
+    validation:
+      file: data/synthetic/v2_rb/validation.npz
+      sha256: 100f22c622cc8bd58db1d7788c6a7adb690a583928edce9a1f7ba12e23e129f7

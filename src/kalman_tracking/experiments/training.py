@@ -38,6 +38,7 @@ from kalman_tracking.learned import (
     FilterData,
     LearnedGainFilter,
     LearningRateDecay,
+    RangeBearingGainFilter,
     Stage,
     TrainingResult,
     TrainingSettings,
@@ -48,7 +49,7 @@ from kalman_tracking.learned import (
     save_checkpoint,
     validation_rmse,
 )
-from kalman_tracking.models import MeasurementModel
+from kalman_tracking.models import MeasurementModel, PositionMeasurement
 from kalman_tracking.visualization.training import plot_training_curve
 
 
@@ -155,6 +156,12 @@ class TrainingData:
     initializer: Initializer
     burn_in_s: float
 
+    @property
+    def local_frame(self) -> bool:
+        """Whether the tracks are moved to local frames: for position measurements only (a
+        range and a bearing are measured from the radar; `learned.range_bearing`)."""
+        return isinstance(self.measurement, PositionMeasurement)
+
     def scored(self, measurements: np.ndarray, states: np.ndarray) -> FilterData:
         """Whole tracks to score after the burn-in, e.g. the validation tracks."""
         return filter_data(
@@ -162,6 +169,7 @@ class TrainingData:
             states,
             self.initializer,
             scored=self.validation.times > self.burn_in_s,
+            local_frame=self.local_frame,
         )
 
     def pieces(
@@ -171,7 +179,9 @@ class TrainingData:
         or whole tracks for None."""
 
         def cut(steps: int | None) -> FilterData:
-            return filter_data(measurements, states, self.initializer, steps)
+            return filter_data(
+                measurements, states, self.initializer, steps, local_frame=self.local_frame
+            )
 
         return cut
 
@@ -226,6 +236,23 @@ def load_start_weights(model: LearnedGainFilter, path: Path, spec: Mapping[str, 
     model.load_state_dict(content["state_dict"])
 
 
+def base_gain_record(model: LearnedGainFilter | RangeBearingGainFilter) -> Any:
+    """K0 for metrics.json: the matrix of the first stage, or, for range and bearing, where
+    it comes from and its value at three distances (rows: radial and cross-range positions
+    and velocities; columns: radial and cross-range innovations in metres)."""
+    if isinstance(model, LearnedGainFilter):
+        return model.base_gain.cpu().numpy()
+    distances_km = (20.0, 75.0, 150.0)
+    gains = model.base_gain(
+        torch.tensor([1e3 * value for value in distances_km], dtype=model.dtype)
+    ).cpu()
+    return {
+        "form": "range_scaled (filters.range_scaled)",
+        "accel_std_mps2": model.accel_std_mps2,
+        "at_distance_km": {str(value): gains[index].numpy() for index, value in enumerate(distances_km)},
+    }
+
+
 @dataclass(frozen=True)
 class GeneralizationGap:
     """RMSE after the burn-in on the training tracks and on the validation tracks, before
@@ -273,7 +300,7 @@ def tracks_rmse(
 ) -> float:
     """Pooled RMSE of the model over the scored steps of whole tracks, as in the validation."""
     model.to(device)
-    return validation_rmse(model, tracks.to(device, model.base_gain.dtype), batch_size)
+    return validation_rmse(model, tracks.to(device, model.dtype), batch_size)
 
 
 def _history_table(history: tuple[EpochRecord, ...]) -> tuple[list[str], list[list[Any]]]:
@@ -387,7 +414,7 @@ def run_training(
             "device": device,
             "threads": threads,
             "parameters": parameters,
-            "base_gain": model.base_gain.cpu().numpy(),
+            "base_gain": base_gain_record(model),
             "start": None
             if start is None
             else {"file": show(start), "sha256": sha256_of_file(start)},

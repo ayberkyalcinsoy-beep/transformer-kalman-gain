@@ -1,0 +1,598 @@
+{
+  "provenance": {
+    "git_commit": "51056f25a7fec17a51f719fad5befcae49f19e1e",
+    "git_dirty": false,
+    "package_version": "0.1.0",
+    "numpy_version": "2.5.5",
+    "created_at": "2026-12-09T07:54:24+00:00"
+  },
+  "sets": {
+    "train_60k": {
+      "tracks": 60000,
+      "steps": 150,
+      "sampling_interval_s": 2.0,
+      "duration_s": 300.0,
+      "noise_std_m": null,
+      "speed_mps": {
+        "min": 100.00381845853454,
+        "mean": 175.27093302401738,
+        "max": 249.9997149103464
+      },
+      "turns": 200755,
+      "turns_per_track": {
+        "mean": 3.3459166666666667,
+        "max": 10
+      },
+      "tracks_by_turn_count": [
+        400,
+        3780,
+        12240,
+        17793,
+        14510,
+        7665,
+        2709,
+        748,
+        135,
+        19,
+        1
+      ],
+      "straight_only_share": 0.006666666666666667,
+      "starts_in_turn_share": 0.34825,
+      "left_turn_share": 0.5001220393016363,
+      "turn_rate_dps": {
+        "min": 1.0000184232581408,
+        "mean": 2.9783027596384852,
+        "max": 4.99999777001496
+      },
+      "complete_turn_duration_s": {
+        "min": 2.9290776694779197e-05,
+        "mean": 30.394318527391473,
+        "max": 278.8903140624432
+      },
+      "heading_change_deg": {
+        "min": 0.00013434214491994982,
+        "mean": 90.42788361630144,
+        "max": 1206.7953151163583
+      },
+      "turns_over_full_circle": 4305,
+      "turns_between_two_steps": 6235,
+      "turns_cut_by_track_end": 21143,
+      "lateral_accel_g": {
+        "min": 0.1791100792317728,
+        "mean": 0.926618967155793,
+        "max": 1.9998445442316746
+      },
+      "first_turn_start_s": {
+        "min": 0.0008749361211048003,
+        "mean": 62.30135258322563,
+        "max": 299.809246130578
+      },
+      "step_share": {
+        "straight": 0.4207302222222222,
+        "turn": 0.34980055555555556,
+        "post_turn": 0.2294692222222222
+      },
+      "initial_range_km": {
+        "min": 20.001753308681575,
+        "mean": 84.92332216993924,
+        "max": 149.99948099785806
+      },
+      "closest_approach_to_radar_km": {
+        "min": 0.034745329518794506,
+        "mean": 74.91478165467319,
+        "max": 150.30419003689818
+      }
+    },
+    "validation": {
+      "tracks": 1000,
+      "steps": 150,
+      "sampling_interval_s": 2.0,
+      "duration_s": 300.0,
+      "noise_std_m": null,
+      "speed_mps": {
+        "min": 100.09890135444589,
+        "mean": 172.10141227117572,
+        "max": 249.98278600239885
+      },
+      "turns": 3392,
+      "turns_per_track": {
+        "mean": 3.392,
+        "max": 9
+      },
+      "tracks_by_turn_count": [
+        5,
+        51,
+        190,
+        329,
+        235,
+        125,
+        52,
+        9,
+        2,
+        2
+      ],
+      "straight_only_share": 0.005,
+      "starts_in_turn_share": 0.36,
+      "left_turn_share": 0.5047169811320755,
+      "turn_rate_dps": {
+        "min": 1.0018006911908834,
+        "mean": 2.9480231792500975,
+        "max": 4.998422229062353
+      },
+      "complete_turn_duration_s": {
+        "min": 0.034406123576218306,
+        "mean": 30.56872717254125,
+        "max": 229.88093402506593
+      },
+      "heading_change_deg": {
+        "min": 0.0942076081214224,
+        "mean": 89.8363974313747,
+        "max": 865.1463841285246
+      },
+      "turns_over_full_circle": 65,
+      "turns_between_two_steps": 99,
+      "turns_cut_by_track_end": 334,
+      "lateral_accel_g": {
+        "min": 0.1884707497184026,
+        "mean": 0.898893869912025,
+        "max": 1.9992203133231465
+      },
+      "first_turn_start_s": {
+        "min": 0.05132622686301544,
+        "mean": 61.06835350907118,
+        "max": 291.86858706102515
+      },
+      "step_share": {
+        "straight": 0.40932666666666667,
+        "turn": 0.35474,
+        "post_turn": 0.23593333333333333
+      },
+      "initial_range_km": {
+        "min": 20.041771814478277,
+        "mean": 85.11991188688062,
+        "max": 149.89814102369036
+      },
+      "closest_approach_to_radar_km": {
+        "min": 0.21415065817505352,
+        "mean": 75.68714036122357,
+        "max": 149.99848178016867
+      }
+    },
+    "test_a": {
+      "tracks": 1000,
+      "steps": 150,
+      "sampling_interval_s": 2.0,
+      "duration_s": 300.0,
+      "noise_std_m": null,
+      "speed_mps": {
+        "min": 100.4173145435574,
+        "mean": 175.84920102027007,
+        "max": 249.5139531274934
+      },
+      "turns": 3361,
+      "turns_per_track": {
+        "mean": 3.361,
+        "max": 8
+      },
+      "tracks_by_turn_count": [
+        5,
+        69,
+        200,
+        288,
+        235,
+        143,
+        48,
+        11,
+        1
+      ],
+      "straight_only_share": 0.005,
+      "starts_in_turn_share": 0.355,
+      "left_turn_share": 0.5147277595953585,
+      "turn_rate_dps": {
+        "min": 1.0001289030814557,
+        "mean": 2.989187443881265,
+        "max": 4.9960633647436925
+      },
+      "complete_turn_duration_s": {
+        "min": 0.006305476411640143,
+        "mean": 30.677898932990164,
+        "max": 219.19471123034475
+      },
+      "heading_change_deg": {
+        "min": 0.013904419591629925,
+        "mean": 90.75933457249614,
+        "max": 859.7541250621299
+      },
+      "turns_over_full_circle": 69,
+      "turns_between_two_steps": 101,
+      "turns_cut_by_track_end": 344,
+      "lateral_accel_g": {
+        "min": 0.19531349360282751,
+        "mean": 0.9321624341469645,
+        "max": 1.9932664027830618
+      },
+      "first_turn_start_s": {
+        "min": 0.03524765961338001,
+        "mean": 61.68143188096674,
+        "max": 299.7703312805592
+      },
+      "step_share": {
+        "straight": 0.41842,
+        "turn": 0.35066,
+        "post_turn": 0.23092
+      },
+      "initial_range_km": {
+        "min": 20.07406391258407,
+        "mean": 85.41261491792443,
+        "max": 149.95838815845562
+      },
+      "closest_approach_to_radar_km": {
+        "min": 0.6343328426669765,
+        "mean": 76.25154072123067,
+        "max": 150.05317502651903
+      }
+    },
+    "test_b": {
+      "tracks": 1000,
+      "steps": 150,
+      "sampling_interval_s": 2.0,
+      "duration_s": 300.0,
+      "noise_std_m": null,
+      "speed_mps": {
+        "min": 100.05591493712097,
+        "mean": 176.55341755960526,
+        "max": 249.85417725879933
+      },
+      "turns": 3372,
+      "turns_per_track": {
+        "mean": 3.372,
+        "max": 8
+      },
+      "tracks_by_turn_count": [
+        5,
+        51,
+        210,
+        298,
+        255,
+        123,
+        38,
+        16,
+        4
+      ],
+      "straight_only_share": 0.005,
+      "starts_in_turn_share": 0.322,
+      "left_turn_share": 0.48695136417556345,
+      "turn_rate_dps": {
+        "min": 5.000843128806747,
+        "mean": 6.391446796073992,
+        "max": 7.995692084714436
+      },
+      "complete_turn_duration_s": {
+        "min": 0.004315956285381617,
+        "mean": 30.33937936234961,
+        "max": 210.8263902831599
+      },
+      "heading_change_deg": {
+        "min": 0.030824610603770973,
+        "mean": 194.09366486174514,
+        "max": 1648.4281418833912
+      },
+      "turns_over_full_circle": 445,
+      "turns_between_two_steps": 117,
+      "turns_cut_by_track_end": 353,
+      "lateral_accel_g": {
+        "min": 0.9010538199007454,
+        "mean": 1.999973727385868,
+        "max": 2.999211629705779
+      },
+      "first_turn_start_s": {
+        "min": 0.0008301864366839594,
+        "mean": 60.58873369223725,
+        "max": 291.9418369431637
+      },
+      "step_share": {
+        "straight": 0.42088,
+        "turn": 0.34896666666666665,
+        "post_turn": 0.23015333333333332
+      },
+      "initial_range_km": {
+        "min": 20.56980611232572,
+        "mean": 84.40129813542202,
+        "max": 149.96399960620707
+      },
+      "closest_approach_to_radar_km": {
+        "min": 0.6193952731452967,
+        "mean": 75.2152384591737,
+        "max": 150.15904521643688
+      }
+    },
+    "test_c_half": {
+      "tracks": 500,
+      "steps": 150,
+      "sampling_interval_s": 2.0,
+      "duration_s": 300.0,
+      "noise_std_m": null,
+      "speed_mps": {
+        "min": 100.11549202720808,
+        "mean": 176.65571236758882,
+        "max": 249.67711577922822
+      },
+      "turns": 1691,
+      "turns_per_track": {
+        "mean": 3.382,
+        "max": 8
+      },
+      "tracks_by_turn_count": [
+        1,
+        29,
+        105,
+        150,
+        123,
+        55,
+        26,
+        9,
+        2
+      ],
+      "straight_only_share": 0.002,
+      "starts_in_turn_share": 0.362,
+      "left_turn_share": 0.5044352454169131,
+      "turn_rate_dps": {
+        "min": 1.00132470892357,
+        "mean": 2.9737758001578602,
+        "max": 4.999457337220045
+      },
+      "complete_turn_duration_s": {
+        "min": 0.00019166173404983056,
+        "mean": 29.664333499884734,
+        "max": 195.7945064388599
+      },
+      "heading_change_deg": {
+        "min": 0.000551897888541644,
+        "mean": 87.595523095244,
+        "max": 952.3628031311641
+      },
+      "turns_over_full_circle": 33,
+      "turns_between_two_steps": 52,
+      "turns_cut_by_track_end": 169,
+      "lateral_accel_g": {
+        "min": 0.18826617687748992,
+        "mean": 0.9282698678329554,
+        "max": 1.9927006706881063
+      },
+      "first_turn_start_s": {
+        "min": 0.01570583338325623,
+        "mean": 64.45721276072324,
+        "max": 283.8383473719
+      },
+      "step_share": {
+        "straight": 0.42190666666666665,
+        "turn": 0.3428,
+        "post_turn": 0.23529333333333333
+      },
+      "initial_range_km": {
+        "min": 20.11279786568098,
+        "mean": 85.89929327263616,
+        "max": 149.8555839247546
+      },
+      "closest_approach_to_radar_km": {
+        "min": 0.8950341598018036,
+        "mean": 75.80844691229834,
+        "max": 149.34122415741305
+      }
+    },
+    "test_c_double": {
+      "tracks": 500,
+      "steps": 150,
+      "sampling_interval_s": 2.0,
+      "duration_s": 300.0,
+      "noise_std_m": null,
+      "speed_mps": {
+        "min": 100.0270557576062,
+        "mean": 174.4770004720167,
+        "max": 249.62249056240088
+      },
+      "turns": 1659,
+      "turns_per_track": {
+        "mean": 3.318,
+        "max": 8
+      },
+      "tracks_by_turn_count": [
+        4,
+        30,
+        111,
+        142,
+        122,
+        63,
+        19,
+        8,
+        1
+      ],
+      "straight_only_share": 0.008,
+      "starts_in_turn_share": 0.324,
+      "left_turn_share": 0.5009041591320073,
+      "turn_rate_dps": {
+        "min": 1.0010026068254376,
+        "mean": 2.947996334909775,
+        "max": 4.99899959099797
+      },
+      "complete_turn_duration_s": {
+        "min": 0.03362811319772163,
+        "mean": 31.535305410262552,
+        "max": 173.95852890911704
+      },
+      "heading_change_deg": {
+        "min": 0.05540609263490841,
+        "mean": 94.02459838078758,
+        "max": 785.8897216640827
+      },
+      "turns_over_full_circle": 40,
+      "turns_between_two_steps": 50,
+      "turns_cut_by_track_end": 176,
+      "lateral_accel_g": {
+        "min": 0.19829917712796968,
+        "mean": 0.9109557766810095,
+        "max": 1.9770855969970627
+      },
+      "first_turn_start_s": {
+        "min": 0.03637748353920836,
+        "mean": 60.6307285359214,
+        "max": 290.35781522534194
+      },
+      "step_share": {
+        "straight": 0.4136533333333333,
+        "turn": 0.36001333333333335,
+        "post_turn": 0.22633333333333333
+      },
+      "initial_range_km": {
+        "min": 20.34713190299475,
+        "mean": 82.81978953339497,
+        "max": 149.83745902750775
+      },
+      "closest_approach_to_radar_km": {
+        "min": 1.0269825853621355,
+        "mean": 72.48348595158275,
+        "max": 149.7108714594675
+      }
+    },
+    "test_d": {
+      "tracks": 500,
+      "steps": 75,
+      "sampling_interval_s": 4.0,
+      "duration_s": 300.0,
+      "noise_std_m": null,
+      "speed_mps": {
+        "min": 100.2462303776833,
+        "mean": 178.29105408792844,
+        "max": 249.01922844898667
+      },
+      "turns": 1605,
+      "turns_per_track": {
+        "mean": 3.21,
+        "max": 7
+      },
+      "tracks_by_turn_count": [
+        8,
+        36,
+        118,
+        146,
+        96,
+        72,
+        17,
+        7
+      ],
+      "straight_only_share": 0.016,
+      "starts_in_turn_share": 0.322,
+      "left_turn_share": 0.5003115264797507,
+      "turn_rate_dps": {
+        "min": 1.0004565582023335,
+        "mean": 2.957028853781456,
+        "max": 4.997511488788387
+      },
+      "complete_turn_duration_s": {
+        "min": 0.010572301268439332,
+        "mean": 31.120629622154166,
+        "max": 223.64063854855397
+      },
+      "heading_change_deg": {
+        "min": 0.029437207987865446,
+        "mean": 91.54873505324312,
+        "max": 710.4563876424832
+      },
+      "turns_over_full_circle": 33,
+      "turns_between_two_steps": 100,
+      "turns_cut_by_track_end": 154,
+      "lateral_accel_g": {
+        "min": 0.17993449374829643,
+        "mean": 0.9354016173007584,
+        "max": 1.991796730951607
+      },
+      "first_turn_start_s": {
+        "min": 0.31836856780591516,
+        "mean": 59.45903906200945,
+        "max": 256.19254577797136
+      },
+      "step_share": {
+        "straight": 0.4293866666666667,
+        "turn": 0.34554666666666667,
+        "post_turn": 0.22506666666666666
+      },
+      "initial_range_km": {
+        "min": 20.273479584784994,
+        "mean": 81.90221571938841,
+        "max": 149.27253785777552
+      },
+      "closest_approach_to_radar_km": {
+        "min": 0.6014388180648456,
+        "mean": 71.99041520680066,
+        "max": 149.36317153131262
+      }
+    },
+    "test_e": {
+      "tracks": 300,
+      "steps": 135,
+      "sampling_interval_s": 2.0,
+      "duration_s": 270.0,
+      "noise_std_m": null,
+      "speed_mps": {
+        "min": 110.0,
+        "mean": 110.0,
+        "max": 110.0
+      },
+      "turns": 300,
+      "turns_per_track": {
+        "mean": 1.0,
+        "max": 1
+      },
+      "tracks_by_turn_count": [
+        0,
+        300
+      ],
+      "straight_only_share": 0.0,
+      "starts_in_turn_share": 0.0,
+      "left_turn_share": 1.0,
+      "turn_rate_dps": {
+        "min": 3.0,
+        "mean": 3.0,
+        "max": 3.0
+      },
+      "complete_turn_duration_s": {
+        "min": 60.0,
+        "mean": 60.0,
+        "max": 60.0
+      },
+      "heading_change_deg": {
+        "min": 180.0,
+        "mean": 180.0,
+        "max": 180.0
+      },
+      "turns_over_full_circle": 0,
+      "turns_between_two_steps": 0,
+      "turns_cut_by_track_end": 0,
+      "lateral_accel_g": {
+        "min": 0.5873143766302752,
+        "mean": 0.5873143766302752,
+        "max": 0.5873143766302752
+      },
+      "first_turn_start_s": {
+        "min": 120.0,
+        "mean": 120.0,
+        "max": 120.0
+      },
+      "step_share": {
+        "straight": 0.6666666666666666,
+        "turn": 0.2222222222222222,
+        "post_turn": 0.1111111111111111
+      },
+      "initial_range_km": {
+        "min": 50.0,
+        "mean": 50.0,
+        "max": 50.0
+      },
+      "closest_approach_to_radar_km": {
+        "min": 45.917046434578495,
+        "mean": 45.91704643457849,
+        "max": 45.917046434578495
+      }
+    }
+  }
+}

@@ -1,0 +1,139 @@
+experiment:
+  name: tuning_v2_rb
+  description: 'Phase 7: q of the EKF and the EKF-based 7-mode IMM, searched on validation of data v2_rb'
+  datasets: configs/datasets_v2_rb.yaml
+  evaluation: configs/evaluation_rb.yaml
+  set: validation
+  kalman:
+    accel_std_mps2:
+      geomspace:
+      - 0.1
+      - 30.0
+      - 31
+  imm:
+    max_sweeps: 20
+    grid:
+      cv_accel_std_mps2:
+      - 0.002
+      - 0.005
+      - 0.01
+      - 0.02
+      - 0.05
+      - 0.1
+      - 0.2
+      - 0.5
+      - 1.0
+      ct_accel_std_mps2:
+      - 0.5
+      - 1.0
+      - 2.0
+      - 3.0
+      - 4.0
+      - 6.0
+      turn_rate_dps:
+      - 1.0
+      - 1.5
+      - 2.0
+      - 2.5
+      - 3.0
+      - 3.5
+      - 4.0
+      - 4.5
+      - 5.0
+      straight_sojourn_s:
+      - 10.0
+      - 20.0
+      - 40.0
+      - 80.0
+      - 160.0
+      turn_sojourn_s:
+      - 5.0
+      - 10.0
+      - 20.0
+      - 40.0
+      - 80.0
+      turn_exit:
+      - to_straight
+      - uniform
+    banks:
+      IMM, CV + CT (7 modes):
+        turn_rates: 3
+        starts:
+        - cv_accel_std_mps2: 0.1
+          ct_accel_std_mps2: 1.0
+          turn_rate_dps:
+          - 2.0
+          - 3.5
+          - 5.0
+          straight_sojourn_s: 40.0
+          turn_sojourn_s: 20.0
+          turn_exit: to_straight
+        - cv_accel_std_mps2: 0.5
+          ct_accel_std_mps2: 2.0
+          turn_rate_dps:
+          - 1.5
+          - 3.0
+          - 4.5
+          straight_sojourn_s: 80.0
+          turn_sojourn_s: 40.0
+          turn_exit: uniform
+        - cv_accel_std_mps2: 0.05
+          ct_accel_std_mps2: 0.5
+          turn_rate_dps:
+          - 2.5
+          - 4.0
+          - 5.0
+          straight_sojourn_s: 20.0
+          turn_sojourn_s: 10.0
+          turn_exit: uniform
+evaluation:
+  filter_measurement_model:
+    type: range_bearing
+    range_std_m: 100.0
+    bearing_std_deg: 0.2
+  initialization:
+    type: two_point
+  burn_in_s: 20.0
+  fixed_scenario:
+    set: test_e
+    burn_in_s: 60.0
+    recovery:
+      threshold_factor: 1.5
+      consecutive_steps: 3
+      reference:
+        type: kalman
+        motion:
+          type: constant_velocity
+          accel_std_mps2: 11.6
+  aligned_curves:
+    steps_before: 10
+    steps_after: 30
+  turn_rate_bins_dps:
+  - 1.0
+  - 2.0
+  - 3.0
+  - 4.0
+  - 5.0
+  - 6.0
+  - 7.0
+  - 8.0
+  bootstrap:
+    resamples: 2000
+    confidence: 0.95
+    seed: 642
+  runtime:
+    track: 0
+    warmup: 3
+    repeats: 20
+  locked_sets:
+  - test_a
+  - test_b
+  - test_c_half
+  - test_c_double
+  - test_d
+data:
+  version: v2_rb
+  sets:
+    validation:
+      file: data/synthetic/v2_rb/validation.npz
+      sha256: 100f22c622cc8bd58db1d7788c6a7adb690a583928edce9a1f7ba12e23e129f7

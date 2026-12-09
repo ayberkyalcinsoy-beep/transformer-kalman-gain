@@ -65,6 +65,7 @@ def filter_data(
     initializer: Initializer,
     piece_steps: int | None = None,
     scored: BoolArray | None = None,
+    local_frame: bool = True,
 ) -> FilterData:
     """Start every track, or every piece of a track, with the initializer.
 
@@ -76,6 +77,8 @@ def filter_data(
             at the end of a track that do not fill a piece are left out. None keeps whole
             tracks.
         scored: which steps of a piece count, (piece_steps,); all of them when None.
+        local_frame: move every piece to its local frame (position measurements); False
+            keeps the positions where they are (range and bearing, Phase 7).
     """
     measurements = np.asarray(measurements, dtype=float)
     states = np.asarray(states, dtype=float)
@@ -97,7 +100,7 @@ def filter_data(
     pieces = measurements[:, :used].reshape(n_tracks * per_track, steps, measurement_dim)
     truth = states[:, :used].reshape(n_tracks * per_track, steps, states.shape[-1])
     starts = initializer.initialize(pieces).state.mean
-    origins = track_origins(starts)
+    origins = track_origins(starts, local_frame)
     return FilterData(
         measurements=shift_positions(pieces[:, first:], origins, -1.0),
         initial=shift_positions(starts, origins, -1.0),

@@ -7,6 +7,11 @@ from kalman_tracking.learned.estimator import LearnedGainEstimator
 from kalman_tracking.learned.features import FeatureScales, KalmanNetFeatures
 from kalman_tracking.learned.filter import FilterOutput, LearnedGainFilter, parameter_count
 from kalman_tracking.learned.frame import shift_positions, track_origins
+from kalman_tracking.learned.range_bearing import (
+    RangeBearingFeatures,
+    RangeBearingGainFilter,
+    RangeBearingScales,
+)
 from kalman_tracking.learned.networks import (
     EncoderLayer,
     GainNetwork,
@@ -41,6 +46,9 @@ __all__ = [
     "LearnedGainEstimator",
     "LearnedGainFilter",
     "LearningRateDecay",
+    "RangeBearingFeatures",
+    "RangeBearingGainFilter",
+    "RangeBearingScales",
     "Stage",
     "TrainingDiverged",
     "TrainingResult",

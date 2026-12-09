@@ -1,14 +1,19 @@
-"""The error of the filters by the change of ground speed within a real segment (Phase 6).
+"""The error of the filters by a property of the tracks (Phase 6 and 7).
 
-The synthetic tracks fly at one speed each; real aircraft speed up and slow down, and in a
-turn the wind changes their ground speed. This post-hoc analysis of the real runs splits the
-segments of a set into equal-count bins of that change and gives the RMSE of every method in
-each bin, with the correlation between the change and the excess error of a method over a
-reference. It chooses nothing. scripts/analyze_speed_change.py is a thin wrapper.
+Phase 6: the change of ground speed within a real segment. The synthetic tracks fly at one
+speed each; real aircraft speed up and slow down, and in a turn the wind changes their
+ground speed. Phase 7: the closest approach of a track to the radar, where a bearing changes
+fast and the linearization of the filters is worst (docs/analiz_plani_faz7.md).
+
+The analysis splits the tracks of a set into equal-count bins of the property and gives the
+RMSE of every method in each bin, with the correlation between the property and the excess
+error of a method over a reference. It chooses nothing. scripts/analyze_speed_change.py is a
+thin wrapper.
 """
 
 import csv
 from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -35,6 +40,30 @@ def speed_change_mps(track_set: TrackSet) -> FloatArray:
     return speeds.max(axis=1) - speeds.min(axis=1)
 
 
+def closest_approach_km(track_set: TrackSet) -> FloatArray:
+    """The smallest true distance of every track from the radar at the origin, in km."""
+    return np.linalg.norm(track_set.states[:, :, :2], axis=-1).min(axis=1) / 1e3
+
+
+@dataclass(frozen=True)
+class TrackProperty:
+    """A property the tracks are binned by: how it is computed, its key and unit in the
+    records, and its name in the summary."""
+
+    compute: Callable[[TrackSet], FloatArray]
+    key: str
+    unit: str
+    label: str
+
+
+PROPERTIES = {
+    "speed_change": TrackProperty(speed_change_mps, "speed_change_mps", "mps", "Speed change (m/s)"),
+    "closest_approach": TrackProperty(
+        closest_approach_km, "closest_approach_km", "km", "Closest approach to the radar (km)"
+    ),
+}
+
+
 def read_track_rmse(path: str | Path) -> dict[str, FloatArray]:
     """The per-track RMSE table of an evaluation run (<set>_tracks.csv), by method."""
     with open(path, encoding="utf-8", newline="") as stream:
@@ -45,7 +74,7 @@ def read_track_rmse(path: str | Path) -> dict[str, FloatArray]:
 
 
 def pooled(values: FloatArray) -> float:
-    """The RMSE over tracks from their RMSEs; every real segment has the same number of
+    """The RMSE over tracks from their RMSEs; every track of a set has the same number of
     scored steps, so this is the RMSE over all their steps."""
     return float(np.sqrt(np.mean(np.square(values))))
 
@@ -56,11 +85,12 @@ def speed_change_report(
     entities: Mapping[str, Sequence[str]],
     reference: str,
     bins: int,
+    prop: TrackProperty = PROPERTIES["speed_change"],
 ) -> dict[str, Any]:
     """RMSE of every entity (a method, or the seeds of one: the mean of their RMSEs) in
-    `bins` equal-count bins of the speed change, and the correlation over tracks between the
-    change and the excess of the entity's per-track RMSE (mean over its members) over the
-    reference's."""
+    `bins` equal-count bins of the property `changes` of the tracks (by default the speed
+    change), and the correlation over tracks between the property and the excess of the
+    entity's per-track RMSE (mean over its members) over the reference's."""
     missing = [m for names in entities.values() for m in names if m not in track_rmse]
     if reference not in track_rmse:
         missing.append(reference)
@@ -74,8 +104,8 @@ def speed_change_report(
     for part in parts:
         table.append(
             {
-                "from_mps": float(changes[part].min()),
-                "to_mps": float(changes[part].max()),
+                f"from_{prop.unit}": float(changes[part].min()),
+                f"to_{prop.unit}": float(changes[part].max()),
                 "tracks": int(len(part)),
                 "rmse_m": {
                     name: float(np.mean([pooled(track_rmse[m][part]) for m in members]))
@@ -89,7 +119,7 @@ def speed_change_report(
         correlation[name] = None if np.allclose(excess, 0.0) else float(np.corrcoef(changes, excess)[0, 1])
     return {
         "tracks": int(len(changes)),
-        "speed_change_mps": {
+        prop.key: {
             "median": float(np.median(changes)),
             "p90": float(np.percentile(changes, 90)),
         },
@@ -99,23 +129,31 @@ def speed_change_report(
     }
 
 
-def _summary_lines(name: str, report: Mapping[str, Any]) -> list[str]:
-    change = report["speed_change_mps"]
+def _summary_lines(
+    name: str, report: Mapping[str, Any], prop: TrackProperty = PROPERTIES["speed_change"]
+) -> list[str]:
+    spread = report[prop.key]
+    what = prop.label.split(" (")[0].lower()
+    shown = prop.label.split("(")[-1].rstrip(")")
+    tracks = "segments" if prop is PROPERTIES["speed_change"] else "tracks"
     lines = [
         f"## {name}",
         "",
-        f"{report['tracks']} segments; speed change median {change['median']:.1f} m/s, "
-        f"90th percentile {change['p90']:.1f} m/s. Position RMSE after the burn-in (m) by "
-        "equal-count bins of the speed change; for seeds, the mean of their RMSEs.",
+        f"{report['tracks']} {tracks}; {what} median {spread['median']:.1f} {shown}, "
+        f"90th percentile {spread['p90']:.1f} {shown}. Position RMSE after the burn-in (m) by "
+        f"equal-count bins of the {what}; for seeds, the mean of their RMSEs.",
         "",
     ]
     entities = list(report["bins"][0]["rmse_m"])
-    lines.append("| Speed change (m/s) | Segments | " + " | ".join(entities) + " |")
+    lines.append(f"| {prop.label} | {tracks.capitalize()} | " + " | ".join(entities) + " |")
     lines.append("|---|---|" + "---|" * len(entities))
     for row in report["bins"]:
         values = " | ".join(f"{row['rmse_m'][e]:.0f}" for e in entities)
-        lines.append(f"| {row['from_mps']:.1f}-{row['to_mps']:.1f} | {row['tracks']} | {values} |")
-    lines += ["", f"Correlation over segments between the speed change and the excess RMSE "
+        lines.append(
+            f"| {row[f'from_{prop.unit}']:.1f}-{row[f'to_{prop.unit}']:.1f} | {row['tracks']} "
+            f"| {values} |"
+        )
+    lines += ["", f"Correlation over {tracks} between the {what} and the excess RMSE "
               f"over {report['reference']}:", ""]
     for entity, value in report["correlation_with_excess_over_reference"].items():
         lines.append(f"- {entity}: {'-' if value is None else f'{value:+.2f}'}")
@@ -142,6 +180,10 @@ def run_speed_change(
     entities = {str(k): [str(m) for m in v] for k, v in require(config, "entities").items()}
     reference = str(require(config, "reference"))
     bins = int(config.get("bins", 3))
+    chosen = str(config.get("property", "speed_change"))
+    if chosen not in PROPERTIES:
+        raise ConfigError(f"property '{chosen}' unknown; known: {', '.join(PROPERTIES)}")
+    prop = PROPERTIES[chosen]
     reports: dict[str, Any] = {}
     for name in names:
         track_set, _ = experiment.load_set(name)
@@ -151,10 +193,12 @@ def run_speed_change(
             raise ConfigError(f"{table} does not hold the {track_set.n_tracks} tracks of {name}")
         reports[name] = {
             "run": runs[name],
-            **speed_change_report(speed_change_mps(track_set), track_rmse, entities, reference, bins),
+            **speed_change_report(
+                prop.compute(track_set), track_rmse, entities, reference, bins, prop
+            ),
         }
         if progress is not None:
-            progress(f"{name}: {track_set.n_tracks} segments")
+            progress(f"{name}: {track_set.n_tracks} tracks")
     run_dir = new_run_directory(results_dir / "runs", experiment.name, day)
     write_yaml(run_dir / "config.yaml", {"experiment": dict(config)})
     write_json(run_dir / "metrics.json", {"provenance": origin, "sets": reports})
@@ -162,7 +206,7 @@ def run_speed_change(
     lines = [f"# Run {run_dir.name}", "", f"- Config: {description}",
              f"- Git commit: {commit_note(origin)}", f"- Created: {origin['created_at']}", ""]
     for name, report in reports.items():
-        lines += [f"Run read: {report['run']}", "", *_summary_lines(name, report)]
+        lines += [f"Run read: {report['run']}", "", *_summary_lines(name, report, prop)]
     (run_dir / "summary.md").write_text("\n".join(lines), encoding="utf-8", newline="\n")
     if log:
         first = next(iter(reports.values()))
@@ -173,7 +217,8 @@ def run_speed_change(
             day,
             f"[{run_dir.name}](runs/{run_dir.name}/summary.md)",
             description,
-            f"{next(iter(reports))}: correlation of the speed change with the excess RMSE "
+            f"{next(iter(reports))}: correlation of the {prop.label.split(' (')[0].lower()} "
+            f"with the excess RMSE "
             f"over {reference}: {shown}",
         )
     return run_dir, reports

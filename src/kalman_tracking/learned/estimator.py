@@ -7,21 +7,24 @@ import torch
 from kalman_tracking.filters.base import GaussianState, StateEstimator, batch_shape_of
 from kalman_tracking.learned.filter import LearnedGainFilter
 from kalman_tracking.learned.frame import shift_positions, track_origins
+from kalman_tracking.learned.range_bearing import RangeBearingGainFilter
 from kalman_tracking.types import FloatArray
+
+GainFilter = LearnedGainFilter | RangeBearingGainFilter
 
 
 class LearnedGainEstimator(StateEstimator):
-    """Runs a `LearnedGainFilter` on numpy arrays: on the CPU, without gradients, in the
-    filter's dtype, each track in its local frame (see `frame`).
+    """Runs a learned-gain filter on numpy arrays: on the CPU, without gradients, in the
+    filter's dtype, each track in its local frame (see `frame`) when the filter uses one.
 
     The filter reports no covariance, so the evaluation gives it no NEES.
     """
 
-    def __init__(self, model: LearnedGainFilter) -> None:
+    def __init__(self, model: GainFilter) -> None:
         self._model = model.to("cpu").eval()
 
     @property
-    def model(self) -> LearnedGainFilter:
+    def model(self) -> GainFilter:
         return self._model
 
     def estimate(self, measurements: FloatArray, initial: GaussianState) -> FloatArray:
@@ -48,8 +51,8 @@ class LearnedGainEstimator(StateEstimator):
         tracks = tracks.reshape(-1, n_steps, measurement_dim)
         starts = np.broadcast_to(np.asarray(initial.mean, dtype=float), (*batch_shape, state_dim))
         starts = starts.reshape(-1, state_dim)
-        origins = track_origins(starts)
-        dtype = self._model.base_gain.dtype
+        origins = track_origins(starts, self._model.local_frame)
+        dtype = self._model.dtype
         with torch.no_grad():
             output = self._model(
                 torch.as_tensor(shift_positions(tracks, origins, -1.0), dtype=dtype),
