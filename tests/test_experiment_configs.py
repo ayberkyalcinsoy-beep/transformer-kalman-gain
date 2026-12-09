@@ -798,6 +798,8 @@ def test_the_range_bearing_trainings_are_those_of_phase_5_with_the_new_radar(rep
         assert ours[key] == theirs[key], key
     assert ours["model"]["network"] == theirs["model"]["network"]
     assert ours["model"]["features"] == {**theirs["model"]["features"], "distance_scale_m": 100000.0}
+    assert set(ours["model"]) == set(theirs["model"]) | {"fade_distance_m"}
+    assert ours["model"]["fade_distance_m"] == 5000.0
     # K0's q is the EKF's best q of the tuning on v2_rb
     selected = load_yaml(repo_root / "results/runs/2026-12-09_tuning_v2_rb/selected.yaml")
     assert ours["model"]["base"] == selected["KF, best q"]["motion"]

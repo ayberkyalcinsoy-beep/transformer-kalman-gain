@@ -15,9 +15,20 @@ each axis of that frame for the predicted distance. The network's last layer sta
 zero, so before training this filter is `RangeScaledGainFilter`. As in the first stage, the
 velocity rows of dK are the network's outputs divided by T.
 
-The network gets the features of KalmanNet, taken in the frame turned to the radar and
-scaled per component (`RangeBearingFeatures`), and the predicted distance, because the
-error of a bearing in metres grows with it.
+The network gets the features of KalmanNet, taken in the frame turned to the radar and in
+metres, scaled as in the first stage (`RangeBearingFeatures`), and the predicted distance,
+because the error of a bearing in metres grows with it.
+
+Near the radar (PLAN.md, Faz 7, design 4, changed on 9 Dec 2026). About 1 % of the
+training tracks pass within 5 km of the radar. There a position error of a few hundred
+metres turns the predicted bearing by tens of degrees, and K0 is close to the edge of
+stability (the cross-range noise r^ sigma_theta is a few metres). The first trainings
+diverged on such pieces, even with features in metres. So dK fades out near the radar,
+
+    dK_k = g(r^) dK_net,    g(r^) = r^2 / (r^2 + r0^2),
+
+with r0 = `fade_distance_m` (5 km: g is 0.5 there, 0.94 at 20 km, 0.99 at 50 km): close
+to the radar the filter is K0, which tracks those pieces without diverging.
 
 The tracks are not moved to local frames (`local_frame` is False): a range and a bearing
 are measured from the radar and do not move with the track. In float32 a position of 200 km
@@ -67,35 +78,32 @@ def rotation(cos: Tensor, sin: Tensor) -> Tensor:
 
 @dataclass(frozen=True)
 class RangeBearingScales:
-    """What the features of the range and bearing stage are divided by: the measurement
-    noise stds the filters assume (range in m, bearing in rad), the scales of the state
-    differences of the first stage, and a distance scale (PLAN.md: 100 km)."""
+    """What the features of the range and bearing stage are divided by: the scales of the
+    first stage (positions and measurements in metres by `state.position_m`, velocities by
+    `state.velocity_mps`) and a distance scale (PLAN.md: 100 km)."""
 
-    range_std_m: float
-    bearing_std_rad: float
     state: FeatureScales
     distance_m: float
 
     def __post_init__(self) -> None:
-        for name in ("range_std_m", "bearing_std_rad", "distance_m"):
-            value = getattr(self, name)
-            if not (math.isfinite(value) and value > 0.0):
-                raise ValueError(f"feature scale '{name}' must be positive, got {value}")
+        if not (math.isfinite(self.distance_m) and self.distance_m > 0.0):
+            raise ValueError(f"feature scale 'distance_m' must be positive, got {self.distance_m}")
 
 
 class RangeBearingFeatures:
     """The features of a step: 2 + 2 + 4 + 4 + 1 = 13 numbers.
 
-        z_k - z_{k-1}        range / sigma_r, wrapped bearing / sigma_theta
-        nu_k                 range / sigma_r, wrapped bearing / sigma_theta
+        z_k - z_{k-1}        range, and wrapped bearing x r^_k: metres along and across the
+                             line of sight, / position_m
+        nu_k                 the same
         x_{k-1} - x_{k-2}    in the frame turned to the radar, positions / position_m and
                              velocities / velocity_mps, as in the first stage
         x_{k-1} - x-_{k-1}   the same
         r^_k                 the predicted distance / distance_m
 
-    A bearing difference over its std is the cross-range difference in metres over the
-    cross-range noise r^ sigma_theta, so both measurement components are in units of
-    their noise.
+    So the measurement components are in metres, as in the first stage. Divided by the
+    bearing noise instead (the design of 9 Dec 2026, before the change), the bearing
+    difference of a track 400 m from the radar reached 846 against 30 elsewhere.
     """
 
     n_features = 13
@@ -108,12 +116,12 @@ class RangeBearingFeatures:
         return self._scales
 
     def inverse_scales(self) -> FloatArray:
-        """What the 13 numbers are multiplied by, in their order."""
-        measurement = [1.0 / self._scales.range_std_m, 1.0 / self._scales.bearing_std_rad]
+        """What the 13 numbers are multiplied by, in their order, once the bearings are in
+        metres."""
         state = self._scales.state
         positions, velocities = 1.0 / state.position_m, 1.0 / state.velocity_mps
         one_state = [positions, positions, velocities, velocities]
-        return np.array([*measurement, *measurement, *one_state, *one_state, 1.0 / self._scales.distance_m])
+        return np.array([*[positions] * 4, *one_state, *one_state, 1.0 / self._scales.distance_m])
 
     def __call__(
         self,
@@ -124,14 +132,19 @@ class RangeBearingFeatures:
         distance: Tensor,
         inverse_scales: Tensor | None = None,
     ) -> Tensor:
-        """Features (..., 13) from the two measurement differences (..., 2), the two state
-        differences in the turned frame (..., 4) and the predicted distance (...).
+        """Features (..., 13) from the two measurement differences (..., 2: range in m,
+        wrapped bearing in rad), the two state differences in the turned frame (..., 4) and
+        the predicted distance (...), which turns the bearings to metres.
 
         `inverse_scales` is `inverse_scales()` as a tensor where the features are; the filter
         keeps one, so that no tensor is made at every step.
         """
+        in_metres = [
+            torch.stack([pair[..., 0], pair[..., 1] * distance], dim=-1)
+            for pair in (measurement_difference, innovation)
+        ]
         values = torch.cat(
-            [measurement_difference, innovation, estimate_difference, update, distance.unsqueeze(-1)],
+            [*in_metres, estimate_difference, update, distance.unsqueeze(-1)],
             dim=-1,
         )
         if inverse_scales is None:
@@ -149,6 +162,7 @@ class RangeBearingGainFilter(nn.Module):
         range_std_m, bearing_std_rad: the measurement noise the filters assume, for K0.
         features: turns the filter's differences into the network's input.
         network: gives dK from the features; it needs 8 outputs.
+        fade_distance_m: r0 of the fade of dK near the radar (module docstring).
 
     As in `LearnedGainFilter`, F, K0 and T are rebuilt from the configuration and not saved
     with the weights.
@@ -165,6 +179,7 @@ class RangeBearingGainFilter(nn.Module):
         bearing_std_rad: float,
         features: RangeBearingFeatures,
         network: GainNetwork,
+        fade_distance_m: float,
     ) -> None:
         super().__init__()
         transition = np.asarray(transition, dtype=float)
@@ -175,6 +190,7 @@ class RangeBearingGainFilter(nn.Module):
             ("acceleration std", accel_std_mps2),
             ("range std", range_std_m),
             ("bearing std", bearing_std_rad),
+            ("fade distance", fade_distance_m),
         ):
             if not (math.isfinite(value) and value > 0.0):
                 raise ValueError(f"{name} must be positive, got {value}")
@@ -193,6 +209,7 @@ class RangeBearingGainFilter(nn.Module):
         self.accel_std_mps2 = float(accel_std_mps2)
         self.range_std_m = float(range_std_m)
         self.bearing_std_rad = float(bearing_std_rad)
+        self.fade_distance_m = float(fade_distance_m)
         # the range noise is the same at every distance, so the radial gains are numbers
         alpha, beta = alpha_beta_gains(self.accel_std_mps2 * self.dt_s**2 / self.range_std_m)
         self._radial_gains = (float(alpha), float(beta) / self.dt_s)
@@ -212,6 +229,11 @@ class RangeBearingGainFilter(nn.Module):
         share = index / (root + index) ** 2
         return 4.0 * root * share, (8.0 / self.dt_s) * index * share
 
+    def fade(self, distance: Tensor) -> Tensor:
+        """g(r^) = r^2 / (r^2 + r0^2), what dK is multiplied by at predicted distances (...)."""
+        square = distance.square()
+        return square / (square + self.fade_distance_m**2)
+
     def base_gain(self, distance: Tensor) -> Tensor:
         """K0 in the turned frame, (..., 4, 2), for predicted distances (...): the alpha-beta
         gain of each axis (`filters.range_scaled.range_scaled_gain`)."""
@@ -229,7 +251,7 @@ class RangeBearingGainFilter(nn.Module):
 
         At the first step the previous measurement is taken as h of the initial estimate
         (with the two-point start, the measurement before), and the two state differences
-        as zero. The gains kept are those of the turned frame.
+        as zero. The gains kept are those of the turned frame, K0 + g dK.
         """
         if (
             measurements.ndim != 3
@@ -274,6 +296,7 @@ class RangeBearingGainFilter(nn.Module):
             )
             correction, memory = self.network.step(features, memory)
             correction = correction.reshape(batch, STATE_DIM, MEASUREMENT_DIM) * row_scale
+            correction = correction * self.fade(distance)[:, None, None]
             radial, cross = innovation[:, 0], distance * innovation[:, 1]  # in metres
             cross_alpha, cross_beta = self._cross_gains(distance)
             # K0 nu without the zeros of K0, then dK nu

@@ -2,9 +2,9 @@
 
 The checks of the first stage, for this filter: with the network's output at zero it is the
 range-scaled fixed-gain filter; gradients flow through the whole chain; a batch gives the
-same estimates as the tracks one by one. Two more: a track turned around the radar gives
-turned estimates, so a bearing that crosses +-180 deg changes nothing; and K0 is the
-range-scaled gain.
+same estimates as the tracks one by one. More: a track turned around the radar gives
+turned estimates, so a bearing that crosses +-180 deg changes nothing; K0 is the
+range-scaled gain; and dK fades out near the radar.
 """
 
 import math
@@ -24,10 +24,10 @@ from kalman_tracking.learned.range_bearing import (
     residual,
     wrap,
 )
-from kalman_tracking.models import ConstantVelocity, RangeBearingMeasurement
+from kalman_tracking.models import ConstantVelocity, PositionMeasurement, RangeBearingMeasurement
 from kalman_tracking.simulation import Radar
 
-DT_S, ACCEL = 2.0, 11.6
+DT_S, ACCEL, FADE_M = 2.0, 11.6, 5000.0
 MEASUREMENT = RangeBearingMeasurement(100.0, 0.2)
 NETWORK_SPECS = {
     "gru": {"type": "gru", "hidden_size": 16},
@@ -44,8 +44,6 @@ def _model(network_spec=NETWORK_SPECS["gru"], seed=0, dt_s=DT_S):
     torch.manual_seed(seed)
     features = RangeBearingFeatures(
         RangeBearingScales(
-            range_std_m=MEASUREMENT.range_std_m,
-            bearing_std_rad=MEASUREMENT.bearing_std_rad,
             state=FeatureScales(position_m=250.0, velocity_mps=125.0),
             distance_m=1e5,
         )
@@ -59,6 +57,7 @@ def _model(network_spec=NETWORK_SPECS["gru"], seed=0, dt_s=DT_S):
         MEASUREMENT.bearing_std_rad,
         features,
         network,
+        FADE_M,
     )
 
 
@@ -98,14 +97,15 @@ def _run(model, measurements, initial):
 
 def test_the_feature_values_and_order():
     model = _model()
+    # the bearings are turned to metres with the predicted distance, 50 km: 0.01 rad is 500 m
     values = model.features(
-        torch.tensor([[200.0, math.radians(0.4)]]),
-        torch.tensor([[-100.0, math.radians(-0.2)]]),
+        torch.tensor([[250.0, 0.01]]),
+        torch.tensor([[-125.0, -0.005]]),
         torch.tensor([[250.0, 500.0, 125.0, -250.0]]),
         torch.tensor([[-250.0, 0.0, 62.5, 0.0]]),
         torch.tensor([50_000.0]),
     )
-    expected = [2.0, 2.0, -1.0, -1.0, 1.0, 2.0, 1.0, -2.0, -1.0, 0.0, 0.5, 0.0, 0.5]
+    expected = [1.0, 2.0, -0.5, -1.0, 1.0, 2.0, 1.0, -2.0, -1.0, 0.0, 0.5, 0.0, 0.5]
     np.testing.assert_allclose(values.numpy()[0], expected, rtol=1e-6)
     assert values.shape[-1] == RangeBearingFeatures.n_features
 
@@ -180,6 +180,22 @@ def test_a_track_turned_around_the_radar_gives_turned_estimates(network_spec):
     np.testing.assert_allclose(turned[..., 2:], estimates[..., 2:] @ turn.T, atol=1e-6)
 
 
+def test_the_correction_fades_out_near_the_radar():
+    model = _model().double()
+    distance = torch.tensor([0.0, FADE_M, 20_000.0, 50_000.0], dtype=torch.float64)
+    np.testing.assert_allclose(model.fade(distance).numpy(), [0.0, 0.5, 16.0 / 17.0, 100.0 / 101.0])
+    # with a fixed network output the kept dK is that output, rows of velocities / T, times g
+    measurements, states = _tracks(n_tracks=3, n_steps=15, near=True)
+    model.network = _Recorder()
+    output = model(torch.as_tensor(measurements[:, 1:]), torch.as_tensor(states[:, 0]), keep_gains=True)
+    before = torch.cat([torch.as_tensor(states[:, :1, :]), output.estimates[:, :-1]], dim=1)
+    predicted = observe(before @ model.transition.T)[..., 0]
+    assert float(predicted.min()) < 2 * FADE_M  # the tracks come near the radar
+    rows = torch.tensor([1.0, 1.0, 1.0 / DT_S, 1.0 / DT_S], dtype=torch.float64)[:, None]
+    expected = model.base_gain(predicted) + 1e-3 * rows * model.fade(predicted)[..., None, None]
+    torch.testing.assert_close(output.gains, expected)
+
+
 def test_the_gains_are_kept_on_request():
     measurements, states = _tracks(n_tracks=2, n_steps=10)
     model = _model().double()
@@ -202,10 +218,12 @@ def test_the_factory_builds_it_and_the_estimator_runs_it_where_the_tracks_are(ne
         "base": {"type": "constant_velocity", "accel_std_mps2": ACCEL},
         "features": {"position_scale_m": 250.0, "velocity_scale_mps": 125.0, "distance_scale_m": 1e5},
         "network": network_spec,
+        "fade_distance_m": FADE_M,
     }
     torch.manual_seed(0)
     model = build_learned_filter(spec, DT_S, MEASUREMENT)
     assert isinstance(model, RangeBearingGainFilter) and model.features.n_features == 13
+    assert model.fade_distance_m == FADE_M
     measurements, states = _tracks(n_tracks=5, n_steps=30)
     initializer = TwoPointInitializer(MEASUREMENT, DT_S)
     learned = Tracker(LearnedGainEstimator(model), initializer).track(measurements)
@@ -220,6 +238,11 @@ def test_the_factory_builds_it_and_the_estimator_runs_it_where_the_tracks_are(ne
     np.testing.assert_array_equal(data.positions, states[:, 2:, :2])
     with pytest.raises(Exception, match=r"K = K0 \+ dK"):
         build_learned_filter({**spec, "gain": "direct"}, DT_S, MEASUREMENT)
+    with pytest.raises(Exception, match="fade_distance_m"):
+        build_learned_filter({key: value for key, value in spec.items() if key != "fade_distance_m"}, DT_S, MEASUREMENT)
+    first_stage = {**spec, "features": {"position_scale_m": 250.0, "velocity_scale_mps": 125.0}}
+    with pytest.raises(Exception, match="fade_distance_m is for the range and bearing"):
+        build_learned_filter(first_stage, DT_S, PositionMeasurement(250.0))
 
 
 class _Recorder(torch.nn.Module):
@@ -259,9 +282,10 @@ def test_the_network_gets_the_features_of_the_docstring():
         cos, sin = np.cos(bearing), np.sin(bearing)
         local = [np.concatenate([to_local(s[:, :2], cos, sin), to_local(s[:, 2:], cos, sin)], -1)
                  for s in (change, update)]
+        in_metres = np.array([1.0, 0.0])[None, :] + np.array([0.0, 1.0])[None, :] * distance[:, None]
         expected = np.concatenate([
-            MEASUREMENT.residual(z[:, step], previous_z),
-            MEASUREMENT.residual(z[:, step], MEASUREMENT.observe(prior)),
+            MEASUREMENT.residual(z[:, step], previous_z) * in_metres,
+            MEASUREMENT.residual(z[:, step], MEASUREMENT.observe(prior)) * in_metres,
             *local, distance[:, None]], -1) * scales
         np.testing.assert_allclose(model.network.seen[step].numpy(), expected, rtol=1e-9, atol=1e-9)
         change, update = before[:, step + 1] - before[:, step], before[:, step + 1] - prior

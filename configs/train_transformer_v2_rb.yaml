@@ -7,8 +7,13 @@
 # - K0 is set at every step for the predicted distance (filters/range_scaled.py), with the
 #   EKF's best q on validation of v2_rb: 11.6 m/s^2 (results/runs/<day>_tuning_v2_rb), the
 #   value of v2;
-# - the features are scaled by the noise of the range and of the bearing, and the predicted
-#   distance (divided by distance_scale_m) is one more feature.
+# - the measurement features are in metres along and across the line of sight (the bearing
+#   times the predicted distance), scaled as in the first stage, and the predicted distance
+#   (divided by distance_scale_m) is one more feature;
+# - dK fades out near the radar, dK x r^2 / (r^2 + fade_distance_m^2), so that the filter is
+#   K0 where the bearing's linearization breaks. Both since 9 Dec 2026: the first trainings,
+#   with the features divided by the noise and no fade, diverged on tracks passing within a
+#   few km of the radar (docs/notlar/faz-7.md).
 # tests/test_experiment_configs.py checks this.
 # Train with: python scripts/train.py --config configs/train_transformer_v2_rb.yaml --seed 1
 
@@ -22,3 +27,4 @@ train_tracks: 60000
 model:
   features:
     distance_scale_m: 100000.0
+  fade_distance_m: 5000.0     # dK is half there, 94 % at 20 km, 99 % at 50 km; set before training

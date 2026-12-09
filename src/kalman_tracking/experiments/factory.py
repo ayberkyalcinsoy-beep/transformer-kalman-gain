@@ -283,8 +283,9 @@ def build_learned_filter(
     is the same, so a new direct filter starts with a zero gain.
 
     With the range and bearing measurement (Phase 7) it is the filter of
-    `learned.range_bearing`; its K0 is set at every step for the predicted distance, and the
-    features need `distance_scale_m` too.
+    `learned.range_bearing`; its K0 is set at every step for the predicted distance, the
+    features need `distance_scale_m` too, and `fade_distance_m` is where dK fades out near
+    the radar.
     """
     where = "the model config"
     form = str(spec.get("gain", "correction"))
@@ -298,6 +299,8 @@ def build_learned_filter(
     )
     if isinstance(measurement, RangeBearingMeasurement):
         return _range_bearing_filter(spec, form, base, state_scales, dt_s, measurement)
+    if "fade_distance_m" in spec:
+        raise ConfigError("fade_distance_m is for the range and bearing filter only")
     features = KalmanNetFeatures(state_scales)
     gain = steady_state_gain(base, measurement)
     if form == "direct":
@@ -332,8 +335,6 @@ def _range_bearing_filter(
         )
     features = RangeBearingFeatures(
         RangeBearingScales(
-            range_std_m=measurement.range_std_m,
-            bearing_std_rad=measurement.bearing_std_rad,
             state=state_scales,
             distance_m=float(
                 require(require(spec, "features", "the model config"), "distance_scale_m", "model.features")
@@ -351,6 +352,7 @@ def _range_bearing_filter(
         measurement.bearing_std_rad,
         features,
         network,
+        float(require(spec, "fade_distance_m", "the model config")),
     )
 
 

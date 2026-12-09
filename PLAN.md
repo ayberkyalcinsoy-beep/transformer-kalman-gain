@@ -344,7 +344,7 @@ Veri indirme ve işlem hattı Faz 2 bittikten sonra, model fazlarıyla paralel h
 
 **Menzil + açı (önerideki 2. aşama):** Radar orijinde; uçaklar 20–150 km uzakta. Ölçüm: menzil ve açı (ör. σ_menzil = 100 m, σ_açı = 0,2°). Klasik tarafta EKF ve EKF tabanlı IMM; öğrenilen filtrelerde ölçüm fonksiyonu h(x) yapıda kalır. Bu aşamada ağa menzil bilgisini de vermek gerekir, çünkü açı hatasının metre karşılığı uzaklıkla büyür.
    - Açı farkı sarmalanır: Ölçülen ve beklenen açı arasındaki fark −180° ile +180° arasına indirgenir. Yoksa bu sınırda fark 360° sıçrar ve filtre dağılır. Birim testi yazılır.
-   - Öznitelikler bileşen bazında ölçeklenir: menzil farkı σ_menzil'e, açı farkı σ_açı'ya bölünür.
+   - Öznitelikler bileşen bazında ölçeklenir: menzil farkı σ_menzil'e, açı farkı σ_açı'ya bölünür. (9 Aralık'ta değişti, karar 26: ölçüm öznitelikleri metreye çevrilir ve 1. aşamadaki gibi ölçeklenir.)
    - Öğrenilen filtreler bu ölçüm için yeniden eğitilir; sonuçlar 1. aşamayla aynı tablo düzeninde verilir.
 
 **Tasarım (9 Aralık, proje sahibinin onayı):**
@@ -354,11 +354,12 @@ Veri indirme ve işlem hattı Faz 2 bittikten sonra, model fazlarıyla paralel h
 4. **Öğrenilen filtreler:** Tahmin ve güncelleme yapısı aynı; ölçüm fonksiyonu h(x) yapıda kalır.
    - İnovasyon menzil ve açı cinsinden hesaplanır, açı farkı sarmalanır. Güncellemeden önce yerel bir çerçeveye çevrilir: radar yönünde menzil farkı, ona dik yönde açı farkı × tahmini menzil (metre).
    - K₀ bu yerel çerçevede, her eksen için oturmuş Kalman kazancıdır (CV modeli, en iyi q): radar yönünde σ_menzil ile, dik yönde tahmini menzil × σ_açı ile. Her adımda tahmini menzile göre yeniden hesaplanır. Ağ bu çerçevede ΔK verir; eğitimden önce filtre, uzaklığa göre ayarlanmış sabit kazançlı bir Kalman filtresidir.
-   - Öznitelikler: ölçüm farkı ve inovasyon σ_menzil ve σ_açı'ya bölünür; iki durum farkı yerel çerçeveye döndürülüp 1. aşamadaki gibi ölçeklenir; ayrıca tahmini menzil (100 km'ye bölünmüş).
+   - Öznitelikler (karar 26 ile değişti): Ölçüm farkı ve inovasyon metreye çevrilir: radar yönünde menzil farkı, dik yönde açı farkı × tahmini menzil. İkisi de 1. aşamadaki gibi 250 m'ye bölünür. İki durum farkı yerel çerçeveye döndürülüp 1. aşamadaki gibi ölçeklenir; ayrıca tahmini menzil (100 km'ye bölünmüş). İlk tasarımda ölçüm farkı ve inovasyon σ_menzil ve σ_açı'ya bölünüyordu.
+   - Radara yakında ΔK azalır (karar 26): ΔK × r̂²/(r̂² + r₀²), r₀ = 5 km. Düzeltmenin 5 km'de yarısı, 20 km'de %94'ü, 50 km'de %99'u kalır; radarın dibinde filtre K₀'dır.
    - Ağ ayarları Faz 4'te seçilenler (GRU 128 birim, 1 katman; transformer L = 32, d = 64, 2 katman); yeni arama yok. Eğitim kuralı 1. aşamanınki; 60.000 iz, üçer tohum (karar 24).
    - Birim testleri: açı sarmalama, eğitimden önce sabit kazançlı filtreye eşitlik, gradyan akışı, yığın ile tek tek aynı sonuç, radar etrafında döndürülen izin tahminlerinin de dönmesi.
 5. **Değerlendirme:** `configs/evaluation_rb.yaml` (filtrelerin ölçüm modeli menzil + açı; Test-E'nin toparlanma eşiği yeni en iyi q'lu filtreyle). Test setleri kilitli; ana koşu `--final` ile bir kez. Tablo düzeni Faz 5'inki; 1. aşamanın ana koşusu (60.000 izlik modeller, `results/runs/2026-12-09_final_v2`) yan yana verilir.
-6. **Bilinen risk:** Bazı izler radarın çok yakınından geçiyor (doğrulamada 1.000 izin 4'ü 5 km'den, 18'i 10 km'den yakın). Orada açı çok hızlı değişir ve doğrusallaştırma bozulur. İzler aynı kalır; radara en yakın geçişe göre hata ayrıca raporlanır.
+6. **Bilinen risk:** Bazı izler radarın çok yakınından geçiyor (doğrulamada 1.000 izin 4'ü 5 km'den, 18'i 10 km'den yakın). Orada açı çok hızlı değişir ve doğrusallaştırma bozulur. İzler aynı kalır; radara en yakın geçişe göre hata ayrıca raporlanır. Risk ilk eğitimlerde gerçekleşti; karar 26 bunun için.
 
 Önerideki iki isteğe bağlı ek, 1D CNN ile kazanç ve ROS 2 + RViz demosu, 4 Aralık'ta plandan çıkarıldı (karar 21).
 
@@ -460,6 +461,7 @@ Fazlar sırayla yapılır; bir faz "bitti" ölçütünü sağlamadan sonrakine g
 
 24. **Faz 7'de 60.000 iz (9 Aralık, proje sahibinin kararı):** Menzil + açı ölçümüyle GRU ve transformer 60.000 izle, üçer tohumla eğitilir. İlk karar 30.000 izdi; aynı gün 60.000'e çevrildi. Sebep: 2. aşamanın tablosu 1. aşamanın ana tablosuyla (60.000 izlik modeller) bütün test setlerinde birebir karşılaştırılsın. 30.000 izlik 1. aşama modelleri yalnızca Test-A ve Test-E'de ölçülmüştü; kilitli setler onlar için yeniden açılmaz. Eğitim boyu sonradan büyütülmez (karar 22).
 25. **Gerçek veride ek ince ayar, Faz 7'den sonra (9 Aralık, proje sahibinin kararı):** Faz 6'nın ince ayarı 54 gerçek kesitle yapıldı ve ağlar IMM'e yetişti, geçemedi. Faz 7 bitince Faz 6'ya bir ek yapılır: adsb.lol'dan ek eğitim günleri ve hiç bakılmamış yeni bir gerçek test günü (ilk test günü bir kez kullanıldı). İndirilecek dosyalar ve boyutları önce proje sahibinin onayına sunulur. Ayrıntılar ve kurallar ek başlamadan önce yazılır.
+26. **Menzil + açı filtresinde iki değişiklik (9 Aralık, proje sahibinin onayı):** İlk eğitimlerde GRU'nun üç tohumu da ıraksadı (biri 27. epokta, ikisi ilk epokta); transformer'lar 6. epoktaydı ve aynı tasarımı kullandıkları için durduruldu. Patlayan eğitim parçaları radarın 0,4–2,4 km yakınından geçiyordu; eğitim izlerinin %1'i radara 5 km'den yakın geçiyor. Orada açı farkı σ_açı'ya bölününce öznitelik 846'ya çıkıyordu (diğer izlerde en çok 30). K₀ da kararlılık sınırına yakın; ağın küçük bir düzeltmesi filtreyi patlatıyordu. K₀ tek başına bu izlerde ıraksamıyor (en kötü 187 m). Değişiklikler: (1) ölçüm öznitelikleri metreye çevrilir ve 1. aşamadaki gibi ölçeklenir; (2) ΔK radara yakında azalır, r₀ = 5 km (önceden seçildi, ayar araması yok). İlk epokta denendi: Yalnızca (1) ile üç tohumun ikisi yine ıraksadı; (1) ve (2) ile üçü de geçti, en büyük gradyan Faz 5 düzeyinde. Veri, klasik yöntemler, ayarları ve analiz planı değişmedi; altı eğitim baştan başladı.
 
 ## Kısaltılmış yol
 
