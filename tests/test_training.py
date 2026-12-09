@@ -58,7 +58,7 @@ def _settings(*stages, batch_size=8, learning_rate=3e-3):
     )
 
 
-def _train(measurements, states, settings, seed=0, progress=None):
+def _train(measurements, states, settings, seed=0, progress=None, keep_start=False):
     torch.manual_seed(seed)
     model = build_learned_filter(SPEC, DT_S, MEASUREMENT)
     validation = filter_data(measurements, states, INITIALIZER)
@@ -69,6 +69,7 @@ def _train(measurements, states, settings, seed=0, progress=None):
         settings,
         np.random.default_rng(seed),
         progress=progress,
+        keep_start=keep_start,
     )
     return model, result
 
@@ -204,6 +205,32 @@ def test_stages_patience_and_the_best_weights(monkeypatch):
     record = result.history[0]
     assert record.grad_norm_max >= record.grad_norm_median > 0
     assert 0.0 <= record.clipped_share <= 1.0 and record.seconds > 0
+
+
+def test_a_fine_tuning_keeps_its_start_when_no_epoch_beats_it(monkeypatch):
+    """With keep_start the weights the training starts from are epoch 0: kept when every
+    epoch is worse, and the patience counts from their RMSE (docs/analiz_plani_faz6.md)."""
+    scripted = iter([5.0, 6.0, 5.5, 5.2, 1.0])
+    monkeypatch.setattr(training_module, "validation_rmse", lambda *args: next(scripted))
+    measurements, states = _tracks(n_tracks=4, n_steps=12)
+    torch.manual_seed(0)
+    start = {
+        name: value.clone()
+        for name, value in build_learned_filter(SPEC, DT_S, MEASUREMENT).state_dict().items()
+    }
+    model, result = _train(
+        measurements, states, _settings(Stage(None, 10, patience=3)), keep_start=True
+    )
+    assert len(result.history) == 3  # three epochs not below the start, then the stage stops
+    assert result.best_epoch == 0 and result.best_validation_rmse_m == 5.0
+    for name, value in model.state_dict().items():
+        assert torch.equal(value, start[name]), name
+    # an epoch below the start is kept as usual
+    scripted = iter([5.0, 6.0, 4.0, 4.5, 4.4, 4.3, 1.0])
+    _, result = _train(
+        measurements, states, _settings(Stage(None, 10, patience=3)), keep_start=True
+    )
+    assert result.best_epoch == 2 and result.best_validation_rmse_m == 4.0
 
 
 def test_a_diverging_training_stops_with_an_error(monkeypatch):

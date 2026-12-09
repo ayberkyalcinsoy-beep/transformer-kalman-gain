@@ -1,0 +1,37 @@
+# Phase 6 (docs/analiz_plani_faz6.md, "İnce ayarın kuralları"; decision 19): the Kalman
+# filter's q and the 7-mode IMM searched again on the real validation days.
+# Run with: python scripts/tune_baselines.py --config configs/tuning_real.yaml
+# The grids and the starts are those of configs/tuning_v2.yaml; the one addition is a turn
+# rate of 0.5 deg/s, because the turn steps of the real segments have a median rate of
+# 0.8-1.0 deg/s (results/data/real/summary.json) and the synthetic grid starts at 1 deg/s.
+# Only the 7-mode bank is searched: it is the IMM of the main tables. tests/test_experiment_configs.py
+# checks this. Objective: the overall position RMSE on real_validation; no test set is read.
+
+name: tuning_real
+description: "Phase 6: q of the Kalman filter and the 7-mode IMM, searched on the real validation days"
+datasets: configs/realdata.yaml
+evaluation: configs/evaluation.yaml
+set: real_validation
+
+kalman:                       # CV model; one process noise for straight flight and turns
+  accel_std_mps2: {geomspace: [0.1, 30.0, 31]}
+
+imm:
+  max_sweeps: 20
+  grid:
+    cv_accel_std_mps2: [0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0]   # CV mode
+    ct_accel_std_mps2: [0.5, 1.0, 2.0, 3.0, 4.0, 6.0]     # process noise of every CT mode
+    turn_rate_dps: [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0]   # 0.5 added
+    straight_sojourn_s: [10.0, 20.0, 40.0, 80.0, 160.0]   # mean time in the CV mode
+    turn_sojourn_s: [5.0, 10.0, 20.0, 40.0, 80.0]         # mean time in a CT mode
+    turn_exit: [to_straight, uniform]   # a CT mode switches to CV only, or to any other mode
+  banks:
+    "IMM, CV + CT (7 modes)":   # CV and CT(±w1), CT(±w2), CT(±w3), with w1 < w2 < w3
+      turn_rates: 3
+      starts:
+        - {cv_accel_std_mps2: 0.1, ct_accel_std_mps2: 1.0, turn_rate_dps: [2.0, 3.5, 5.0],
+           straight_sojourn_s: 40.0, turn_sojourn_s: 20.0, turn_exit: to_straight}
+        - {cv_accel_std_mps2: 0.5, ct_accel_std_mps2: 2.0, turn_rate_dps: [1.5, 3.0, 4.5],
+           straight_sojourn_s: 80.0, turn_sojourn_s: 40.0, turn_exit: uniform}
+        - {cv_accel_std_mps2: 0.05, ct_accel_std_mps2: 0.5, turn_rate_dps: [2.5, 4.0, 5.0],
+           straight_sojourn_s: 20.0, turn_sojourn_s: 10.0, turn_exit: uniform}

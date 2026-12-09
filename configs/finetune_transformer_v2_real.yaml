@@ -1,0 +1,29 @@
+# Phase 6 (docs/analiz_plani_faz6.md, "İnce ayarın kuralları"; decision 19): the transformer gain
+# of the main tables (60,000 synthetic tracks) fine-tuned on the real training days. Every
+# seed starts from its own model; the network, the features and K0 stay those of
+# configs/train_transformer_v2.yaml, all weights are trained. The kept weights are those of the
+# lowest RMSE on the real validation days, the start model (epoch 0) included.
+# tests/test_experiment_configs.py checks this.
+# Train with: python scripts/train.py --config configs/finetune_transformer_v2_real.yaml --seed 1
+# (on the GPU, as the main trainings)
+
+base: configs/train_transformer_v2.yaml
+name: transformer_v2_60k_real
+description: "Phase 6: the 60,000-track transformer gain fine-tuned on the real training days (54 segments)"
+selected_in: docs/analiz_plani_faz6.md   # the fine-tuning rules, written before it ran
+datasets: configs/realdata.yaml
+train_set: real_train                   # 54 segments, days apart from validation and test
+train_tracks: null                      # all of them
+validation_set: real_validation         # 161 segments of the SAVAN days
+start_from: checkpoints/2026-12-07_transformer_v2_60k_seed{seed}/model.pt
+
+training:
+  batch_size: 8             # 7 batches per epoch
+  learning_rate: 1.0e-4     # a tenth of the main training's
+  lr_decay:                 # halve the rate after every 5 epochs without a better
+    factor: 0.5             # validation RMSE, down to 1e-6
+    patience: 5
+    minimum: 1.0e-6
+  stages:
+    - {piece_steps: null, epochs: 30, patience: 10}   # whole segments; stop after 10 epochs
+                                                      # without 0.1 m below the best so far

@@ -41,11 +41,14 @@ def plot_step_curves(
         return save(figure, path)
 
 
-def plot_training_curve(result: TrainingResult, path: str | Path, title: str) -> Path:
+def plot_training_curve(
+    result: TrainingResult, path: str | Path, title: str, start: str = "before training (K0)"
+) -> Path:
     """Training and validation RMSE after every epoch.
 
     The dashed line is the validation RMSE before training (the Kalman filter with the fixed
-    gain K0); the large dot marks the epoch whose weights were kept. Dotted lines separate
+    gain K0; for a fine-tuning, the model it starts from, labelled `start`); the large dot
+    marks the epoch whose weights were kept, at epoch 0 when no epoch beat the start. Dotted lines separate
     the training stages; small triangles at the bottom mark the first epoch of every lower
     learning rate. The training RMSE covers every filtered step of the training pieces, the
     validation RMSE only the steps after the burn-in.
@@ -65,7 +68,7 @@ def plot_training_curve(result: TrainingResult, path: str | Path, title: str) ->
                     marker="v", markersize=5, color=INK_SECONDARY, linestyle="none",
                     label="learning rate lowered")
         ax.axhline(result.initial_validation_rmse_m, color=INK, linewidth=0.9, linestyle=_DASHED)
-        ax.text(epochs[-1], result.initial_validation_rmse_m, "before training (K0)",
+        ax.text(epochs[-1], result.initial_validation_rmse_m, start,
                 color=INK, va="bottom", ha="right", fontsize=7.5)
         ax.plot(epochs, [record.train_rmse_m for record in history], color=CATEGORICAL[0],
                 linewidth=1.5, label="training pieces, all filtered steps")
@@ -74,7 +77,7 @@ def plot_training_curve(result: TrainingResult, path: str | Path, title: str) ->
         ax.plot(result.best_epoch, result.best_validation_rmse_m, marker="o", markersize=7,
                 color=CATEGORICAL[1], markeredgecolor="white", markeredgewidth=1.5,
                 linestyle="none", label=f"kept: epoch {result.best_epoch}")
-        ax.set_xlim(0.5, epochs[-1] + 0.5)
+        ax.set_xlim(min(0.5, result.best_epoch - 0.5), epochs[-1] + 0.5)
         ax.set_xlabel("Epoch")
         ax.set_ylabel("Position RMSE (m)")
         ax.set_title(title, loc="left")

@@ -174,6 +174,39 @@ def test_a_direct_gain_trains_from_a_zero_gain(workspace, repo_root):
     assert content["model"]["gain"] == "direct"
 
 
+def test_a_fine_tuning_starts_from_the_model_of_its_seed(workspace, repo_root):
+    """start_from names a checkpoint per seed; the run starts from its weights, records the
+    file, and a model of another config is refused (docs/analiz_plani_faz6.md)."""
+    for seed in (1, 2):
+        _train(workspace, _config(workspace, repo_root, name="start"), seed=seed)
+    template = str(workspace / "checkpoints" / "2026-12-04_start_seed{seed}" / "model.pt")
+    config = _config(workspace, repo_root, name="tuned", start_from=template)
+    config["training"].update(
+        learning_rate=1e-9, stages=[{"piece_steps": None, "epochs": 1}]
+    )
+    run_dir, result = _train(workspace, config, seed=2)
+    start = read_checkpoint(template.format(seed=2))
+    assert result.initial_validation_rmse_m == pytest.approx(start["best_validation_rmse_m"])
+    assert result.best_epoch in (0, 1)
+    tuned = read_checkpoint(workspace / "checkpoints" / run_dir.name / "model.pt")
+    assert tuned["start_from"].endswith("2026-12-04_start_seed2/model.pt")
+    for name, value in start["state_dict"].items():
+        assert torch.allclose(tuned["state_dict"][name], value, atol=1e-6), name
+    metrics = json.loads((run_dir / "metrics.json").read_text(encoding="utf-8"))
+    assert metrics["start"]["file"].endswith("2026-12-04_start_seed2/model.pt")
+    assert len(metrics["start"]["sha256"]) == 64
+    summary = (run_dir / "summary.md").read_text(encoding="utf-8")
+    assert "of the start model" in summary and "before training (K0)" not in summary
+
+    other = _config(workspace, repo_root, name="other", start_from=template)
+    other["model"]["network"]["hidden_size"] = 6
+    with pytest.raises(ConfigError, match="differs from the model"):
+        _train(workspace, other, seed=1)
+    missing = _config(workspace, repo_root, name="missing", start_from=template)
+    with pytest.raises(ConfigError, match="does not exist"):
+        _train(workspace, missing, seed=3)
+
+
 def test_training_run_measures_memorization(workspace, repo_root):
     """The training tracks are scored like the validation tracks, before training (the
     fixed gain K0) and with the kept weights; the numbers are those of the evaluation path."""

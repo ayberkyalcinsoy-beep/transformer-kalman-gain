@@ -44,6 +44,7 @@ from kalman_tracking.learned import (
     filter_data,
     fit,
     parameter_count,
+    read_checkpoint,
     save_checkpoint,
     validation_rmse,
 )
@@ -203,11 +204,33 @@ def load_training_data(experiment: Experiment, config: Mapping[str, Any]) -> Tra
     )
 
 
+def start_checkpoint(config: Mapping[str, Any], root: str | Path, seed: int) -> Path | None:
+    """The trained model a fine-tuning starts from: `start_from`, a checkpoint path in which
+    "{seed}" stands for the seed of the run, so that every seed fine-tunes its own model
+    (docs/analiz_plani_faz6.md). None (no `start_from`): a new network is trained."""
+    template = config.get("start_from")
+    if template is None:
+        return None
+    path = resolve(Path(root), str(template).format(seed=seed))
+    if not path.is_file():
+        raise ConfigError(f"start_from: {path} does not exist")
+    return path
+
+
+def load_start_weights(model: LearnedGainFilter, path: Path, spec: Mapping[str, Any]) -> None:
+    """Put the weights of the checkpoint `path` into `model`. The checkpoint must hold the
+    model of the training config: the same network, features and K0."""
+    content = read_checkpoint(path)
+    if content["model"] != dict(spec):
+        raise ConfigError(f"{path}: its model differs from the model of the training config")
+    model.load_state_dict(content["state_dict"])
+
+
 @dataclass(frozen=True)
 class GeneralizationGap:
     """RMSE after the burn-in on the training tracks and on the validation tracks, before
-    training (the Kalman filter with the fixed gain K0) and with the kept weights
-    (docs/olcutler.md, "Ezberleme").
+    training (the Kalman filter with the fixed gain K0; for a fine-tuning, the model it
+    starts from) and with the kept weights (docs/olcutler.md, "Ezberleme").
 
     The gap is the validation RMSE minus the training RMSE. Before training it only shows
     how much the two sets differ; how much it grows during training is what the network
@@ -282,12 +305,15 @@ def run_training(
     the history and the memorization, history.csv, the learning curve, summary.md) and the
     trained model with its config to checkpoints_dir/<the same folder name>/ (model.pt,
     config.yaml); with `log`, adds a line to results_dir/LOG.md. `device` overrides the
-    device of the config.
+    device of the config. With `start_from` (`start_checkpoint`) the network starts from
+    that trained model instead of new weights, and the start is a candidate for the kept
+    weights (`fit`, `keep_start`).
     """
     root = Path(root)
     results_dir = Path(results_dir)
     origin = provenance(root)  # before the training: the code that runs
     experiment = Experiment.load(config, root)
+    show = experiment.layout.show
     model_spec = require(config, "model")
     training = training_settings(config)
     device = str(device or config.get("device", "cpu"))
@@ -299,13 +325,23 @@ def run_training(
     weights_seed, order_seed = training_seeds(seed)
     torch.manual_seed(weights_seed)
     model = build_learned_filter(model_spec, data.dt_s, data.measurement)
+    start = start_checkpoint(config, root, seed)
+    if start is not None:
+        load_start_weights(model, start, model_spec)
     # The training tracks are scored like the validation tracks, before and after training,
     # to measure memorization; scoring changes nothing in the training itself.
     train_tracks = data.scored(data.train.measurements, data.train.states)
     batch_size = training.validation_batch_size
     train_before = tracks_rmse(model, train_tracks, device, batch_size)
     result = fit(
-        model, pieces, validation, training, np.random.default_rng(order_seed), device, progress
+        model,
+        pieces,
+        validation,
+        training,
+        np.random.default_rng(order_seed),
+        device,
+        progress,
+        keep_start=start is not None,
     )
     gap = GeneralizationGap(
         train_before_m=train_before,
@@ -325,12 +361,12 @@ def run_training(
         {
             "seed": seed,
             "run": run_dir.name,
+            "start_from": None if start is None else show(start),
             "git_commit": origin["git_commit"],
             "best_epoch": result.best_epoch,
             "best_validation_rmse_m": result.best_validation_rmse_m,
         },
     )
-    show = experiment.layout.show
     recorded = {
         "training": dict(config),
         "evaluation": dict(experiment.evaluation_config),
@@ -352,6 +388,9 @@ def run_training(
             "threads": threads,
             "parameters": parameters,
             "base_gain": model.base_gain.cpu().numpy(),
+            "start": None
+            if start is None
+            else {"file": show(start), "sha256": sha256_of_file(start)},
             "initial_validation_rmse_m": result.initial_validation_rmse_m,
             "best_epoch": result.best_epoch,
             "best_validation_rmse_m": result.best_validation_rmse_m,
@@ -364,12 +403,18 @@ def run_training(
     )
     write_csv(run_dir / "tables" / "history.csv", *_history_table(result.history))
     description = str(config.get("description", experiment.name))
-    plot_training_curve(
-        result, run_dir / "figures" / "training_curve.png", f"{description}, seed {seed}"
-    )
     found = (
         f"{result.best_validation_rmse_m:.1f} m at epoch {result.best_epoch} "
         f"of {len(result.history)}"
+    )
+    if result.best_epoch == 0:
+        found += " (the start model: no epoch beat it)"
+    before = "before training (K0)" if start is None else "of the start model"
+    plot_training_curve(
+        result,
+        run_dir / "figures" / "training_curve.png",
+        f"{description}, seed {seed}",
+        "before training (K0)" if start is None else "the start model",
     )
     train_name, validation_name = data.records
     rows = {
@@ -379,12 +424,13 @@ def run_training(
         "Data": f"{train_name}: {data.train.n_tracks} tracks; "
         f"{validation_name}: {data.validation.n_tracks} tracks",
         "Parameters": f"{parameters:,}",
-        "Validation RMSE before training (K0)": f"{result.initial_validation_rmse_m:.1f} m",
+        **({} if start is None else {"Start": show(start)}),
+        f"Validation RMSE {before}": f"{result.initial_validation_rmse_m:.1f} m",
         "Best validation RMSE": found,
-        "Training tracks, RMSE after the burn-in": f"{gap.train_before_m:.1f} m before training "
-        f"(K0), {gap.train_after_m:.1f} m with the kept weights",
+        "Training tracks, RMSE after the burn-in": f"{gap.train_before_m:.1f} m {before}, "
+        f"{gap.train_after_m:.1f} m with the kept weights",
         "Memorization": f"{gap.memorization_m:.1f} m: validation minus training RMSE "
-        f"{gap.after_m:+.1f} m with the kept weights, {gap.before_m:+.1f} m before training",
+        f"{gap.after_m:+.1f} m with the kept weights, {gap.before_m:+.1f} m {before}",
         "Learning rate": f"{result.history[0].learning_rate:.2g} at the start, "
         f"{result.history[-1].learning_rate:.2g} in the last epoch",
         "Training time": f"{seconds / 60:.1f} min",
@@ -402,7 +448,7 @@ def run_training(
             f"[{run_dir.name}](runs/{run_dir.name}/summary.md)",
             f"{description}, seed {seed}",
             f"validation RMSE after the burn-in (m): {result.initial_validation_rmse_m:.0f} "
-            f"before training (K0), {found}; training tracks {gap.train_after_m:.1f} m, "
+            f"{before}, {found}; training tracks {gap.train_after_m:.1f} m, "
             f"memorization {gap.memorization_m:.1f} m; {parameters:,} parameters; "
             f"{seconds / 60:.0f} min on {device}",
         )

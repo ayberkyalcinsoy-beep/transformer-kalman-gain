@@ -633,3 +633,53 @@ def test_the_real_runs_use_the_methods_of_the_main_run_without_the_bound(repo_ro
     assert real["datasets"] == "configs/realdata.yaml" and "gap_closed" not in real
     datasets = load_yaml(repo_root / "configs" / "realdata.yaml")
     assert set(real["sets"]) <= set(datasets["sets"])
+
+
+@pytest.mark.parametrize("method,day", [("gru", "2026-12-06"), ("transformer", "2026-12-07")])
+def test_the_fine_tunings_follow_the_rules_of_the_phase_6_plan(repo_root, method, day):
+    """docs/analiz_plani_faz6.md, "İnce ayarın kuralları": every seed starts from its 60,000-
+    track model of the main tables; the same network, features and K0; real training and
+    validation days; a tenth of the learning rate, batches of 8, at most 30 whole-segment
+    epochs with a patience of 10. The two methods follow the same rule."""
+    main = load_yaml(repo_root / "configs" / f"train_{method}_v2.yaml")
+    config = load_training_config(
+        repo_root / "configs" / f"finetune_{method}_v2_real.yaml", repo_root)
+    assert config["base"] == f"configs/train_{method}_v2.yaml"
+    assert config["start_from"] == f"checkpoints/{day}_{method}_v2_60k_seed{{seed}}/model.pt"
+    assert config["model"] == main["model"] and config["device"] == main["device"]
+    assert (config["datasets"], config["train_set"], config["validation_set"]) == (
+        "configs/realdata.yaml", "real_train", "real_validation")
+    assert config["train_tracks"] is None
+    training = config["training"]
+    assert training["learning_rate"] == pytest.approx(main["training"]["learning_rate"] / 10)
+    assert training["batch_size"] == 8 and training["stages"] == [
+        {"piece_steps": None, "epochs": 30, "patience": 10}]
+    assert training["lr_decay"] == {"factor": 0.5, "patience": 5, "minimum": 1.0e-6}
+    same = ("grad_clip_norm", "min_improvement_m", "validation_batch_size")
+    assert all(training[key] == main["training"][key] for key in same)
+    sixty = load_training_config(
+        repo_root / "configs" / f"train_{method}_v2_60k.yaml", repo_root)
+    assert sixty["model"] == config["model"]  # the start models hold this model
+    other = "transformer" if method == "gru" else "gru"
+    twin = load_training_config(
+        repo_root / "configs" / f"finetune_{other}_v2_real.yaml", repo_root)
+    assert twin["training"] == training
+
+
+def test_the_real_tuning_is_the_v2_tuning_of_the_7_mode_bank_with_a_slower_rate(repo_root):
+    """docs/analiz_plani_faz6.md: the grids and starts of configs/tuning_v2.yaml on the real
+    validation days, the 7-mode bank only, with 0.5 deg/s added to the turn rates."""
+    v2 = load_yaml(repo_root / "configs" / "tuning_v2.yaml")
+    real = load_yaml(repo_root / "configs" / "tuning_real.yaml")
+    assert (real["datasets"], real["set"]) == ("configs/realdata.yaml", "real_validation")
+    assert real["kalman"] == v2["kalman"]
+    assert real["imm"]["max_sweeps"] == v2["imm"]["max_sweeps"]
+    grid = dict(real["imm"]["grid"])
+    assert grid.pop("turn_rate_dps") == [0.5, *v2["imm"]["grid"]["turn_rate_dps"]]
+    assert grid == {k: v for k, v in v2["imm"]["grid"].items() if k != "turn_rate_dps"}
+    bank = "IMM, CV + CT (7 modes)"
+    assert real["imm"]["banks"] == {bank: v2["imm"]["banks"][bank]}
+    for start in real["imm"]["banks"][bank]["starts"]:
+        params = start_params(start, 3)
+        options = imm_grid(real["imm"]["grid"], 3)
+        assert all(params[name] in options[name] for name in options)

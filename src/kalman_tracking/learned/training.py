@@ -130,7 +130,8 @@ class TrainingResult:
     """The history of a training and the epoch whose weights were kept.
 
     `initial_validation_rmse_m` is the validation RMSE before training: that of the Kalman
-    filter with the fixed gain K0, when the network is new.
+    filter with the fixed gain K0, when the network is new. `best_epoch` 0 means that no
+    epoch beat the weights the training started from, which were kept (`fit`, `keep_start`).
     """
 
     history: tuple[EpochRecord, ...]
@@ -197,6 +198,7 @@ def fit(
     rng: np.random.Generator,
     device: torch.device | str = "cpu",
     progress: Callable[[EpochRecord], None] | None = None,
+    keep_start: bool = False,
 ) -> TrainingResult:
     """Train the network of `model` and leave the best weights in it.
 
@@ -208,6 +210,9 @@ def fit(
         rng: the order of the pieces in every epoch.
         device: where to train.
         progress: called after every epoch.
+        keep_start: the weights the training starts from are a candidate too (epoch 0), so
+            they are kept if no epoch has a lower validation RMSE, and an epoch counts as an
+            improvement only below their RMSE. For a fine-tuning of a trained network.
     """
     model.to(device)
     dtype = model.base_gain.dtype
@@ -217,6 +222,9 @@ def fit(
     history: list[EpochRecord] = []
     best_rmse, best_epoch, best_state = math.inf, 0, None
     reference = math.inf  # the last validation RMSE that counted as an improvement
+    if keep_start and math.isfinite(initial_rmse):
+        best_rmse = reference = initial_rmse
+        best_state = {name: value.clone() for name, value in model.state_dict().items()}
     epoch = 0
     for stage_number, stage in enumerate(settings.stages, start=1):
         data = pieces(stage.piece_steps).to(device, dtype)
