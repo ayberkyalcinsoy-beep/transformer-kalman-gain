@@ -1,0 +1,13 @@
+group,metric,phase,mean,min,max,members
+Transformer K0 + ΔK (3 seeds),rmse_m,overall,148.3693105865318,147.56126537584288,149.04417570435405,"Transformer K0 + ΔK, seed 1; Transformer K0 + ΔK, seed 2; Transformer K0 + ΔK, seed 3"
+Transformer K0 + ΔK (3 seeds),rmse_m,before_turn,122.67046697891705,121.67652771517136,123.2650912003246,"Transformer K0 + ΔK, seed 1; Transformer K0 + ΔK, seed 2; Transformer K0 + ΔK, seed 3"
+Transformer K0 + ΔK (3 seeds),rmse_m,in_turn,182.58628113564103,181.63774066774752,183.09446717711518,"Transformer K0 + ΔK, seed 1; Transformer K0 + ΔK, seed 2; Transformer K0 + ΔK, seed 3"
+Transformer K0 + ΔK (3 seeds),rmse_m,after_turn,138.22917946827167,137.62920815465247,139.17985978839192,"Transformer K0 + ΔK, seed 1; Transformer K0 + ΔK, seed 2; Transformer K0 + ΔK, seed 3"
+Transformer K0 + ΔK (3 seeds),peak_m,,279.21861031413897,276.8067025140097,282.99215726569685,"Transformer K0 + ΔK, seed 1; Transformer K0 + ΔK, seed 2; Transformer K0 + ΔK, seed 3"
+Transformer K0 + ΔK (3 seeds),recovery_s,,2.0,2.0,2.0,"Transformer K0 + ΔK, seed 1; Transformer K0 + ΔK, seed 2; Transformer K0 + ΔK, seed 3"
+Transformer ΔK alone (3 seeds),rmse_m,overall,148.97102758496737,148.83615080985524,149.09949481260142,"Transformer ΔK alone, seed 1; Transformer ΔK alone, seed 2; Transformer ΔK alone, seed 3"
+Transformer ΔK alone (3 seeds),rmse_m,before_turn,123.64761774896859,121.90824030826411,124.90531720843332,"Transformer ΔK alone, seed 1; Transformer ΔK alone, seed 2; Transformer ΔK alone, seed 3"
+Transformer ΔK alone (3 seeds),rmse_m,in_turn,183.51021541754992,181.6383999924603,185.17116043185587,"Transformer ΔK alone, seed 1; Transformer ΔK alone, seed 2; Transformer ΔK alone, seed 3"
+Transformer ΔK alone (3 seeds),rmse_m,after_turn,138.3344252618281,137.91299431209882,138.89769049884288,"Transformer ΔK alone, seed 1; Transformer ΔK alone, seed 2; Transformer ΔK alone, seed 3"
+Transformer ΔK alone (3 seeds),peak_m,,280.8207710494907,277.2839955379643,285.40542747270183,"Transformer ΔK alone, seed 1; Transformer ΔK alone, seed 2; Transformer ΔK alone, seed 3"
+Transformer ΔK alone (3 seeds),recovery_s,,2.0,2.0,2.0,"Transformer ΔK alone, seed 1; Transformer ΔK alone, seed 2; Transformer ΔK alone, seed 3"

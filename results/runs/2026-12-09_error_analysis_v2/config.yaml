@@ -1,0 +1,32 @@
+analysis:
+  name: error_analysis_v2
+  run: results/runs/2026-12-09_final_v2
+  selection_run: results/runs/2026-12-09_select_size_v2
+  set: test_a
+  worst: 10
+  methods:
+  - KF, best q
+  - IMM, CV + CT (7 modes)
+  seeds:
+    GRU:
+    - GRU, seed 1
+    - GRU, seed 2
+    - GRU, seed 3
+    Transformer:
+    - Transformer, seed 1
+    - Transformer, seed 2
+    - Transformer, seed 3
+  tags:
+    fast_turn_dps: 4.0
+    high_acceleration_g: 1.5
+    consecutive_gap_s: 20.0
+    short_turn_s: 10.0
+    early_turn_s: 40.0
+data:
+  sets:
+    test_a:
+      file: data/synthetic/v2/test_a.npz
+      sha256: ce73db0784a38192702693dda63b062dbc4ea6342e7acb5e8d010a7793413494
+  checkpoints:
+    checkpoints/2026-12-06_gru_v2_60k_seed1/model.pt: 7ed1d979e27b9ee2b1fe1d9a92f421317e59882c76df1be742bfb3630e8c500e
+    checkpoints/2026-12-07_transformer_v2_60k_seed1/model.pt: 2a86c98880a6ec626ffac6769a5c7445f6b5a708faae237bd5c7b974fc63bfdd

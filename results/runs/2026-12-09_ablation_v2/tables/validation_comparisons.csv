@@ -1,0 +1,13 @@
+first,second,phase,rmse_difference_m,ci_low,ci_high,significant
+"Transformer ΔK alone, seed 1","Transformer K0 + ΔK, seed 1",overall,-0.17947769731708263,-0.6492295513697854,0.2893146019382584,False
+"Transformer ΔK alone, seed 1","Transformer K0 + ΔK, seed 1",straight,-0.5714165770212105,-1.3074037900640008,0.2531736631317756,False
+"Transformer ΔK alone, seed 1","Transformer K0 + ΔK, seed 1",turn,0.26252045914515065,-0.33890806783361427,0.8795774377316832,False
+"Transformer ΔK alone, seed 1","Transformer K0 + ΔK, seed 1",post_turn,-0.4126393625572575,-1.0999646395283378,0.2637343502153726,False
+"Transformer ΔK alone, seed 2","Transformer K0 + ΔK, seed 2",overall,0.3685096036691391,-0.07913888142124392,0.7903812339546619,False
+"Transformer ΔK alone, seed 2","Transformer K0 + ΔK, seed 2",straight,-0.13760029996763024,-0.8662153687953094,0.5772078158966849,False
+"Transformer ΔK alone, seed 2","Transformer K0 + ΔK, seed 2",turn,0.3097214100508552,-0.2703912775984918,0.869960152454297,False
+"Transformer ΔK alone, seed 2","Transformer K0 + ΔK, seed 2",post_turn,1.0730795296149154,0.3263171125259703,1.8255177382404213,True
+"Transformer ΔK alone, seed 3","Transformer K0 + ΔK, seed 3",overall,-0.5351908179225973,-0.9654092696519854,-0.11868547638113114,True
+"Transformer ΔK alone, seed 3","Transformer K0 + ΔK, seed 3",straight,-0.6428702466292862,-1.3710398547850673,0.08158078715851502,False
+"Transformer ΔK alone, seed 3","Transformer K0 + ΔK, seed 3",turn,-0.6691030725433791,-1.2501487300166048,-0.09697361899463885,True
+"Transformer ΔK alone, seed 3","Transformer K0 + ΔK, seed 3",post_turn,-0.23139063592057596,-0.8374585040416207,0.36079507958351087,False

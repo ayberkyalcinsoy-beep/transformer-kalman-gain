@@ -308,6 +308,8 @@ Bu bölüm v1 verisini anlatır. 4 Aralık'ta zamanlaması değişen v2 verisi F
 
 **Bitti ölçütü:** Bütün tablolar ve şekiller `results/` altında, tek komutla yeniden üretilebiliyor; sonuç günlüğü yazıldı.
 
+**Durum (9 Aralık):** Bu fazın işleri yapıldı. 27 eğitim bitti; karar 19'da iki yöntem için de 60.000 iz seçildi, daha büyük set eğitilmedi (karar 22). Altı koşu tek komutla üretiliyor (`scripts/run_phase5.py --final`); üç üretimin sayıları birebir aynı. Test-A'da transformer 7 modlu IMM'den daha iyi (166,1'e karşı 181,2 m), GRU'dan ayırt edilemez (165,5 m). Hızlı dönüşte (Test-B) en iyi yarışan yöntem transformer; T = 4 s'de (Test-D) IMM'in gerisinde, GRU ıraksıyor. RQ3: IMM'i genel RMSE'de geçmek için iki yöntemde de 3.000 iz yetiyor. K₀'sız transformer K₀ + ΔK ile ayırt edilemez. Kontrol sonuçları ve tablolar: `docs/notlar/faz-5.md`.
+
 ## Faz 6 — Gerçek uçuş verisiyle test (3–5 gün)
 
 **Amaç:** Sentetik veride eğitilen filtrelerin gerçek uçuş hareketlerinde de çalıştığını göstermek.
@@ -434,6 +436,7 @@ Fazlar sırayla yapılır; bir faz "bitti" ölçütünü sağlamadan sonrakine g
     - İki adımda da karar doğrulama verisinde verilir; test setleri bir kez koşulur. Ayrıntılar Faz 5 ve Faz 6'da.
 20. **Üst sınır referansı (4 Aralık, proje sahibinin kararı):** Faz 2'de isteğe bağlı bırakılan, her izin gerçek manevra çizelgesini bilen Kalman filtresi Faz 5'e eklenir. Yarışan bir yöntem değildir; ulaşılabilecek en düşük hatayı ve her yöntemin bu sınıra ne kadar yaklaştığını gösterir (ayrıntılar Faz 5'te).
 21. **İsteğe bağlı ekler çıkarıldı (4 Aralık, proje sahibinin kararı):** 1D CNN ile kazanç ve ROS 2 + RViz demosu yapılmaz. Sebep: süre; proje gereksiz yere uzamasın. Üç araştırma sorusu ve önerinin iki ölçüm aşaması bunlar olmadan da cevaplanıyor. Dersin konusundaki "CNNs or transformers" seçeneği transformer ile karşılanıyor.
+22. **60.000 izde kalındı (9 Aralık, proje sahibinin kararı):** Karar 19'un doğrulama koşusunda (`results/runs/2026-12-09_select_size_v2`) iki yöntemde de 60.000 iz seçildi ve düşüş analiz planındaki tanıma göre belirgin çıktı: GRU 167,56 → 165,53 m (%1,21), transformer 169,06 → 166,41 m (%1,56). Kural gereği daha büyük bir set eğitilmeden önce soruldu; proje sahibi daha büyük set eğitilmemesine karar verdi. Sebep: süre (120.000 izle yaklaşık 2 gün makine süresi). Soru test setlerinden önce soruldu ve cevaplandı. Raporda sınırlama olarak yazılır: Veri arttıkça hata hâlâ düşüyor.
 
 ## Kısaltılmış yol
 
@@ -460,7 +463,7 @@ Bağlayıcı tanım öneri PDF'idir. Bu plan şu noktalarda ondan ayrılıyor; h
 | Gerçek veri | OpenSky, isteğe bağlı | adsb.lol ve `traffic` örnekleri, çekirdek; OpenSky onay gelirse | Başvuru beklememek |
 | Toparlanma süresi | "Manevra başladıktan sonra" | Dönüş bitişinden, ortak eşikle | Yöntemler karşılaştırılabilsin diye |
 | Takvim | 10 Kasım'dan itibaren 8 hafta | 2 Aralık'tan itibaren 8–9 hafta | Geç başlangıç |
-| Eğitim verisi | 10.000 iz; RQ3'te 1.000, 3.000 ve 10.000 | 30.000 iz (ilk 10.000'i öneri boyutundaki set); RQ3'te 1.000, 3.000, 10.000, 30.000 ve 60.000; ana tablolarda 30.000 ya da 60.000, doğrulamada hangisi iyiyse | Faz 3'te ölçülen ezberleme; proje sahibinin 3 ve 4 Aralık kararları (karar 19) |
+| Eğitim verisi | 10.000 iz; RQ3'te 1.000, 3.000 ve 10.000 | 30.000 iz (ilk 10.000'i öneri boyutundaki set); RQ3'te 1.000, 3.000, 10.000, 30.000 ve 60.000; ana tablolarda doğrulamada seçilen 60.000 iz (karar 19 ve 22) | Faz 3'te ölçülen ezberleme; proje sahibinin 3, 4 ve 9 Aralık kararları (karar 19 ve 22) |
 | Gerçek verinin rolü | Yalnızca kontrol | Test; öğrenilen filtreler gerçek rotalarda belirgin kötüleşirse ince ayar da (koşullu) | Modelin gerçek uçuşta da iyi olması; proje sahibinin 4 Aralık kararı (karar 19) |
 | İsteğe bağlı ekler | 1D CNN ile kazanç ve ROS 2 + RViz demosu, isteğe bağlı | Yapılmıyor (karar 21) | Proje sahibinin kararı: süre |
 

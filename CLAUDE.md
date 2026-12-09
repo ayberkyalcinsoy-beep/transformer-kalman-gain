@@ -12,7 +12,7 @@ Bu klasör, claude.ai'deki bir sohbette hazırlanan proje önerisinin devamıdı
 - Her faz bitince o fazın bitti ölçütlerini tek tek denetle ve sonucu `docs/notlar/faz-N.md` dosyasına yaz. Sonra değişiklikleri `main` dalına commit'le, `faz-N` etiketini at ve GitHub'a gönder (push). Bütün fazlar bitince genel bir son kontrol yap.
 - İşe başlamadan önce sohbette konuşulanların tamamı için `docs/sohbet_gecmisi.md` dosyasını oku. Bu dosya yalnızca yerelde durur, depoya girmez.
 
-## Durum (6 Aralık 2026)
+## Durum (9 Aralık 2026)
 
 - Öneri hazırlandı ve sisteme yüklendi (İngilizce, 3 sayfa).
 - 10 Kasım 2026'da derste 5 dakikalık sözlü sunum yapıldı; slayt açılmadı.
@@ -40,7 +40,13 @@ Bu klasör, claude.ai'deki bir sohbette hazırlanan proje önerisinin devamıdı
   - Doğrulamada genel RMSE'ler: transformer 168–170 m, GRU 167–168 m, 7 modlu IMM 182 m, Kalman filtresi en iyi q 232 m. Transformer IMM'i 12–13 m geçiyor, aynı tohumlu GRU'nun 1–2 m gerisinde.
   - Test-E: transformer 148–149 m, GRU 145–147 m, IMM 164 m; dönüşte 182–183, 181–183 ve 203 m. Taramada transformer tohumlarının yayılımı %2,7–3,6.
   - Kazanç dönüş başlayınca iki ağda da yükseliyor; transformer dönüşte en yeni adıma daha çok bakıyor (`results/runs/2026-12-06_gain_analysis_v2`).
-- Faz 5 (ana deneyler) sırada.
+- Faz 5 (ana deneyler) yapıldı. Kontrol sonuçları ve bütün tablolar `docs/notlar/faz-5.md` dosyasında. Altı koşu tek komutla üretiliyor: `scripts/run_phase5.py --final`. Analiz planı test setlerinden önce yazıldı: `docs/analiz_plani.md`.
+  - 27 eğitim: RQ3 boyutları, 60.000 iz, K₀'sız ablasyon. Karar 19'da iki yöntem için de 60.000 iz seçildi. Düşüş belirgin çıktı; proje sahibi daha büyük set eğitilmemesine karar verdi (karar 22).
+  - RQ1, Test-A: transformer 166,1 m, GRU 165,5 m, 7 modlu IMM 181,2 m, Kalman filtresi en iyi q 233,1 m, üst sınır 92,7 m. Transformer IMM'den daha iyi (−15,1 m; dönüşte −16,5 m), GRU'dan ayırt edilemez. Öğrenilen ikisi Kalman filtresiyle üst sınır arasındaki açığın %48'ini kapatıyor, IMM %37'sini.
+  - RQ2: Hızlı dönüşte (Test-B) transformer en iyi yarışan yöntem: 265,9 m; IMM 355,8, GRU 368,7, Kalman filtresi 276,0 m. Gürültü değişince (Test-C) IMM'den yine daha iyi. T = 4 s'de (Test-D) IMM'in gerisinde (291,9'a karşı 224,6 m) ama kararlı; GRU izlerin %5–13'ünde ıraksıyor.
+  - RQ3: İki yöntem de IMM'i genel RMSE'de 3.000 izle, dönüşte 10.000 izle geçiyor; hata 60.000 izde de düşüyor.
+  - Ablasyon: K₀'sız transformer, K₀ + ΔK ile ayırt edilemez. 60.000 izlik GRU dönüş zamanı ölçütünü (%5) geçti: yayılım %2,7–3,6.
+- Faz 6 (gerçek uçuş verisiyle test) sırada.
 - OpenSky: Kullanıcının hesabı var. Veri erişimi Faz 6'da denetlenecek (isteğe bağlı; aşağıda).
 
 ## Problem ve amaç
@@ -110,6 +116,12 @@ Araştırma soruları:
   - İki adımda da karar doğrulama verisinde verilir; test setleri bir kez koşulur.
 - **4 Aralık:** Üst sınır referansı Faz 5'e eklendi (proje sahibinin kararı, karar 20; ayrıntılar `PLAN.md`, Faz 5). Dönüşlerin ne zaman başlayıp bittiğini ve dönüş hızını bilen bir Kalman filtresi. Gerçekte kullanılamaz; bu ölçümlerle ulaşılabilecek en düşük hatayı gösterir. Sebep: Hata sıfıra inemez (radar gürültüsü ve önceden bilinmeyen dönüşler); öğrenilen filtrelerin bu sınıra ne kadar yaklaştığı görülsün. Tablolarda yarışan yöntemlerden ayrı satırda; her yöntem için en iyi q'lu Kalman filtresiyle bu sınır arasındaki farkın kapanan payı da verilir.
 - **4 Aralık:** İsteğe bağlı iki ek, 1D CNN ile kazanç ve ROS 2 + RViz demosu, plandan çıkarıldı (proje sahibinin kararı, karar 21). Sebep: süre; proje gereksiz yere uzamasın. Faz 7 yalnızca menzil + açı ölçümü.
+- **9 Aralık:** 60.000 izde kalındı (proje sahibinin kararı, karar 22). Karar 19'un doğrulama koşusunda 60.000 iz iki yöntemde de 30.000'den belirgin iyi çıktı: GRU %1,21, transformer %1,56. Kural gereği daha büyük set eğitilmeden önce soruldu. Proje sahibi süre yüzünden daha büyük set eğitilmemesine karar verdi. Raporda sınırlama: Veri arttıkça hata hâlâ düşüyor.
+- **9 Aralık:** Faz 5 bitti. Uygulamada verilen kararlar ve bulunanlar:
+  - Test setleri, analiz planı yazılıp commit'lendikten sonra koşuldu. Sonuçlar görüldükten sonra yalnızca bir şekil düzeltildi: GRU Test-D'de ıraksadığı için T'ye göre RMSE şekli okunmuyordu; şekle yakın plan satırı eklendi.
+  - Koşular üç kez üretildi; sayılar birebir aynı. Depodaki kayıtlar temiz commit'ten.
+  - K₀'sız modellerin eğitim kaydındaki ezberleme değeri (237–239 m) anlamsız, çünkü eğitimden önceki filtre ölçümleri kullanmıyor (K = 0). Tablolara girmiyor.
+  - Test kapsamı ve bozma denemesi bu fazda tekrarlanmadı (pytest-cov kurulu değil); genel son kontrolde yapılabilir.
 
 ## Ön simülasyon
 
@@ -198,7 +210,7 @@ Bu bölüm ile sonraki iki bölüm önerinin özetidir. Ayrıntılar ve onaylanm
 2. Klasik yöntemler ve değerlendirme altyapısı (yapıldı)
 3. Öğrenilen kazanç çerçevesi ve GRU'lu KalmanNet (yapıldı)
 4. Transformer tabanlı kazanç, önce veri v2 (yapıldı)
-5. Ana deneyler
+5. Ana deneyler (yapıldı)
 6. Gerçek uçuş verisiyle test (ADS-B)
 7. Menzil + açı ölçümü
 8. Rapor ve final sunumu
@@ -218,11 +230,13 @@ src/kalman_tracking/     projenin Python paketi
   datasets/              sentetik setler: üretim, evre etiketleri, tablolar, npz dosyaları, manifest, kontroller,
                          dönüş zamanlaması (timing.py, v2)
   filters/               tahminciler (StateEstimator; kovaryans da verenler GaussianEstimator):
-                         Kalman filtresi, IMM, mod geçiş zinciri, iki nokta başlatma, Tracker
+                         Kalman filtresi, IMM, mod geçiş zinciri, iki nokta başlatma, Tracker,
+                         üst sınır (bilinen manevralar, scheduled.py)
   evaluation/            ölçütler, evre maskeleri, bootstrap, hizalanmış eğriler, çalışma süresi, NEES
   experiments/           ayar dosyasından nesne kurma (kayıt listeleri); veri akışı, değerlendirme
                          (evaluate, pipeline, reporting), koşu kaydı (runs), ayar araması (tuning),
-                         dönüş zamanı taraması (turn_sweep), kazanç ve dikkat analizi (gain_analysis)
+                         dönüş zamanı taraması (turn_sweep), kazanç ve dikkat analizi (gain_analysis),
+                         şekillerin seçimi (views), RQ3 raporu (data_need), hata analizi (error_analysis)
   visualization/         şekiller: veri kartı, değerlendirme, eğitim, kazanç ve dikkat (gains.py);
                          ortak stil (style.py)
   learned/               öğrenilen kazançlı filtre (K = K₀ + ΔK), öznitelikler, yerel çerçeve, ağlar
@@ -254,7 +268,8 @@ Komutlar (kurulum README'de):
 - Transformer: öğrenme kontrolleri `scripts/check_learning.py --config configs/learning_checks_transformer.yaml`; arama `scripts/search.py --config configs/search_transformer_v2.yaml` (aynı anda işlemcide 3, GPU'da 4 eğitim); eğitim `configs/train_transformer_v2.yaml` (GPU'da); karşılaştırma `configs/compare_transformer_v2.yaml` (en çok 8 yöntem: bir şekil 8 renk taşır); dönüş zamanı taraması `configs/sweep_transformer_v2.yaml` (ölçütsüz)
 - Kazanç ve dikkat analizi: `.venv\Scripts\python scripts/analyze_gain.py --config configs/gain_analysis_v2.yaml` (Test-E'de kazancın zaman içindeki değişimi ve transformer'ın dikkat ağırlıkları; `sweep` bölümü varsa dönüş kaydırılarak da). Faz 3'ün GRU'su için `configs/gain_analysis_gru_v1.yaml`.
 - Faz 5 eğitimleri: RQ3 için `configs/train_{gru,transformer}_v2_{1k,3k,10k,60k}.yaml`, ablasyon (K₀'sız, K = ΔK) için `configs/train_transformer_v2_direct.yaml`. Bunlar `base:` ile ana ayar dosyasını alır ve yalnızca birkaç satırı değiştirir; koşu kaydı birleşmiş ayarı yazar.
-- Eğitimler sürerken `main` dalına commit atma: her eğitim, başladığı andaki commit'i kaydeder.
+- Faz 5 koşuları: `.venv\Scripts\python scripts/run_phase5.py --final` (altı koşu: boyut seçimi, ana koşu, RQ3, ablasyon, 60.000 izlik modellerle dönüş zamanı taraması, hata analizi; 10–12 dakika). Tek tek: `scripts/evaluate.py --config configs/{select_size,final,rq3,ablation}_v2.yaml --final`, `scripts/sweep_turn_start.py --config configs/sweep_v2_60k.yaml`, `scripts/analyze_errors.py --config configs/error_analysis_v2.yaml --final`.
+- Eğitimler ya da koşular sürerken `main` dalına commit atma ve izlenen dosyaları değiştirme: her kayıt, başladığı andaki commit'i ve değişiklik olup olmadığını yazar.
 
 ## Kullanıcıya sorulacaklar
 

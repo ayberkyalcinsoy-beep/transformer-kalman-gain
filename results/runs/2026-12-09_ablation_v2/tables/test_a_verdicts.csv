@@ -1,0 +1,5 @@
+verdict,phase,outcome,mean_difference_m,mean_difference_percent,pairs
+ΔK alone vs K0 + ΔK,overall,indistinguishable,-0.1010769753817821,-0.05978244030673811,"Transformer ΔK alone, seed 1 - Transformer K0 + ΔK, seed 1; Transformer ΔK alone, seed 2 - Transformer K0 + ΔK, seed 2; Transformer ΔK alone, seed 3 - Transformer K0 + ΔK, seed 3"
+ΔK alone vs K0 + ΔK,straight,indistinguishable,0.14441948935086657,0.10909253372755337,"Transformer ΔK alone, seed 1 - Transformer K0 + ΔK, seed 1; Transformer ΔK alone, seed 2 - Transformer K0 + ΔK, seed 2; Transformer ΔK alone, seed 3 - Transformer K0 + ΔK, seed 3"
+ΔK alone vs K0 + ΔK,turn,indistinguishable,-0.38285310709533366,-0.19617929783925156,"Transformer ΔK alone, seed 1 - Transformer K0 + ΔK, seed 1; Transformer ΔK alone, seed 2 - Transformer K0 + ΔK, seed 2; Transformer ΔK alone, seed 3 - Transformer K0 + ΔK, seed 3"
+ΔK alone vs K0 + ΔK,post_turn,indistinguishable,0.03458989424479834,0.018895573822951428,"Transformer ΔK alone, seed 1 - Transformer K0 + ΔK, seed 1; Transformer ΔK alone, seed 2 - Transformer K0 + ΔK, seed 2; Transformer ΔK alone, seed 3 - Transformer K0 + ΔK, seed 3"

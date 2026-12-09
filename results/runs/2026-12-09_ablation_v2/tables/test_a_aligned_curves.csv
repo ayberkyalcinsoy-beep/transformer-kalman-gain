@@ -1,0 +1,575 @@
+method,anchor,offset_steps,time_s,rmse_m,turns
+"KF, best q",turn_start,-10,-20.0,227.70298609781244,2608
+"KF, best q",turn_start,-9,-18.0,229.194138045111,2634
+"KF, best q",turn_start,-8,-16.0,227.09478339158363,2645
+"KF, best q",turn_start,-7,-14.0,227.98058049454772,2666
+"KF, best q",turn_start,-6,-12.0,225.76451421344603,2689
+"KF, best q",turn_start,-5,-10.0,225.23158256675862,2707
+"KF, best q",turn_start,-4,-8.0,221.05456446658843,2728
+"KF, best q",turn_start,-3,-6.0,223.46028142620972,2748
+"KF, best q",turn_start,-2,-4.0,221.10162506087755,2771
+"KF, best q",turn_start,-1,-2.0,221.64921620242035,2795
+"KF, best q",turn_start,0,0.0,217.9401576944471,2807
+"KF, best q",turn_start,1,2.0,218.34986896245434,2811
+"KF, best q",turn_start,2,4.0,220.31437893607423,2814
+"KF, best q",turn_start,3,6.0,230.8229991120047,2815
+"KF, best q",turn_start,4,8.0,240.9549266293784,2805
+"KF, best q",turn_start,5,10.0,246.993477432679,2812
+"KF, best q",turn_start,6,12.0,253.46310793129578,2808
+"KF, best q",turn_start,7,14.0,253.4923094716879,2815
+"KF, best q",turn_start,8,16.0,255.62348673650598,2825
+"KF, best q",turn_start,9,18.0,254.04439174318006,2817
+"KF, best q",turn_start,10,20.0,253.29265534833524,2822
+"KF, best q",turn_start,11,22.0,252.25038292410636,2802
+"KF, best q",turn_start,12,24.0,250.67281005241887,2775
+"KF, best q",turn_start,13,26.0,249.70092387973244,2754
+"KF, best q",turn_start,14,28.0,243.99918862603198,2738
+"KF, best q",turn_start,15,30.0,240.95550262215332,2718
+"KF, best q",turn_start,16,32.0,239.35390031524364,2697
+"KF, best q",turn_start,17,34.0,238.88938118968898,2678
+"KF, best q",turn_start,18,36.0,243.03769027229094,2660
+"KF, best q",turn_start,19,38.0,241.01687780303314,2636
+"KF, best q",turn_start,20,40.0,238.6049085031838,2615
+"KF, best q",turn_start,21,42.0,237.97979497496857,2600
+"KF, best q",turn_start,22,44.0,236.2860704686155,2582
+"KF, best q",turn_start,23,46.0,234.04180362326954,2558
+"KF, best q",turn_start,24,48.0,236.10376664220118,2539
+"KF, best q",turn_start,25,50.0,236.81837149255102,2518
+"KF, best q",turn_start,26,52.0,237.07354300819193,2504
+"KF, best q",turn_start,27,54.0,238.93469080874664,2484
+"KF, best q",turn_start,28,56.0,240.14986750647148,2467
+"KF, best q",turn_start,29,58.0,235.89448285151155,2446
+"KF, best q",turn_start,30,60.0,238.3266092916663,2424
+"KF, best q",turn_end,-10,-20.0,243.52866936858243,2569
+"KF, best q",turn_end,-9,-18.0,241.6989939229503,2590
+"KF, best q",turn_end,-8,-16.0,243.37384881924194,2612
+"KF, best q",turn_end,-7,-14.0,247.37280096539922,2630
+"KF, best q",turn_end,-6,-12.0,246.86262327671477,2646
+"KF, best q",turn_end,-5,-10.0,247.38662219045585,2664
+"KF, best q",turn_end,-4,-8.0,250.44764908793604,2683
+"KF, best q",turn_end,-3,-6.0,250.3378087081316,2704
+"KF, best q",turn_end,-2,-4.0,248.00703543529983,2723
+"KF, best q",turn_end,-1,-2.0,255.7154986179806,2741
+"KF, best q",turn_end,0,0.0,255.6935907380189,2767
+"KF, best q",turn_end,1,2.0,255.98323392074275,2782
+"KF, best q",turn_end,2,4.0,247.1434220042917,2788
+"KF, best q",turn_end,3,6.0,234.79827815730442,2795
+"KF, best q",turn_end,4,8.0,228.99007400792493,2790
+"KF, best q",turn_end,5,10.0,223.17038540925148,2802
+"KF, best q",turn_end,6,12.0,221.63020421695512,2800
+"KF, best q",turn_end,7,14.0,220.52774801498282,2798
+"KF, best q",turn_end,8,16.0,218.18521511360743,2799
+"KF, best q",turn_end,9,18.0,218.64821214131513,2787
+"KF, best q",turn_end,10,20.0,219.8176055163442,2795
+"KF, best q",turn_end,11,22.0,222.03431581202443,2802
+"KF, best q",turn_end,12,24.0,222.7401099657583,2785
+"KF, best q",turn_end,13,26.0,225.06742962499285,2761
+"KF, best q",turn_end,14,28.0,223.71944729201266,2742
+"KF, best q",turn_end,15,30.0,223.44770557700664,2723
+"KF, best q",turn_end,16,32.0,224.24339535892375,2708
+"KF, best q",turn_end,17,34.0,224.37995564353994,2695
+"KF, best q",turn_end,18,36.0,226.17608184226083,2683
+"KF, best q",turn_end,19,38.0,230.847217513349,2669
+"KF, best q",turn_end,20,40.0,230.57189909051968,2655
+"KF, best q",turn_end,21,42.0,232.809037026025,2627
+"KF, best q",turn_end,22,44.0,230.17482637018426,2607
+"KF, best q",turn_end,23,46.0,231.5986547340593,2592
+"KF, best q",turn_end,24,48.0,232.099215814382,2576
+"KF, best q",turn_end,25,50.0,227.9109300682319,2553
+"KF, best q",turn_end,26,52.0,229.24131127472364,2536
+"KF, best q",turn_end,27,54.0,229.96060085995418,2518
+"KF, best q",turn_end,28,56.0,235.3439914241468,2493
+"KF, best q",turn_end,29,58.0,235.81244467487514,2470
+"KF, best q",turn_end,30,60.0,235.80808880698734,2452
+"Transformer K0 + ΔK, seed 1",turn_start,-10,-20.0,165.51531155996335,2608
+"Transformer K0 + ΔK, seed 1",turn_start,-9,-18.0,164.19061225422843,2634
+"Transformer K0 + ΔK, seed 1",turn_start,-8,-16.0,160.82638721125087,2645
+"Transformer K0 + ΔK, seed 1",turn_start,-7,-14.0,162.18152765763912,2666
+"Transformer K0 + ΔK, seed 1",turn_start,-6,-12.0,161.7863043754719,2689
+"Transformer K0 + ΔK, seed 1",turn_start,-5,-10.0,156.86346554401308,2707
+"Transformer K0 + ΔK, seed 1",turn_start,-4,-8.0,157.01764929628476,2728
+"Transformer K0 + ΔK, seed 1",turn_start,-3,-6.0,155.51689245511503,2748
+"Transformer K0 + ΔK, seed 1",turn_start,-2,-4.0,155.27458840748108,2771
+"Transformer K0 + ΔK, seed 1",turn_start,-1,-2.0,154.58370955386837,2795
+"Transformer K0 + ΔK, seed 1",turn_start,0,0.0,154.8781527274881,2807
+"Transformer K0 + ΔK, seed 1",turn_start,1,2.0,154.60994581117427,2811
+"Transformer K0 + ΔK, seed 1",turn_start,2,4.0,168.3038231994445,2814
+"Transformer K0 + ΔK, seed 1",turn_start,3,6.0,200.01511856840605,2815
+"Transformer K0 + ΔK, seed 1",turn_start,4,8.0,236.0842032548944,2805
+"Transformer K0 + ΔK, seed 1",turn_start,5,10.0,250.00612506890366,2812
+"Transformer K0 + ΔK, seed 1",turn_start,6,12.0,246.93049174061548,2808
+"Transformer K0 + ΔK, seed 1",turn_start,7,14.0,231.47391415160993,2815
+"Transformer K0 + ΔK, seed 1",turn_start,8,16.0,215.86862369253967,2825
+"Transformer K0 + ΔK, seed 1",turn_start,9,18.0,208.72589684893993,2817
+"Transformer K0 + ΔK, seed 1",turn_start,10,20.0,202.32428111544897,2822
+"Transformer K0 + ΔK, seed 1",turn_start,11,22.0,195.72192589236658,2802
+"Transformer K0 + ΔK, seed 1",turn_start,12,24.0,190.99284305699732,2775
+"Transformer K0 + ΔK, seed 1",turn_start,13,26.0,189.06020702429223,2754
+"Transformer K0 + ΔK, seed 1",turn_start,14,28.0,184.00821976726334,2738
+"Transformer K0 + ΔK, seed 1",turn_start,15,30.0,184.03796670928926,2718
+"Transformer K0 + ΔK, seed 1",turn_start,16,32.0,183.4663007319865,2697
+"Transformer K0 + ΔK, seed 1",turn_start,17,34.0,179.50192265021542,2678
+"Transformer K0 + ΔK, seed 1",turn_start,18,36.0,181.59454100793516,2660
+"Transformer K0 + ΔK, seed 1",turn_start,19,38.0,177.36771267279366,2636
+"Transformer K0 + ΔK, seed 1",turn_start,20,40.0,174.35052413304558,2615
+"Transformer K0 + ΔK, seed 1",turn_start,21,42.0,172.66696016971605,2600
+"Transformer K0 + ΔK, seed 1",turn_start,22,44.0,171.15190790184002,2582
+"Transformer K0 + ΔK, seed 1",turn_start,23,46.0,170.767809658701,2558
+"Transformer K0 + ΔK, seed 1",turn_start,24,48.0,169.45959481815666,2539
+"Transformer K0 + ΔK, seed 1",turn_start,25,50.0,168.67456256431123,2518
+"Transformer K0 + ΔK, seed 1",turn_start,26,52.0,169.12382713852867,2504
+"Transformer K0 + ΔK, seed 1",turn_start,27,54.0,168.80404131070082,2484
+"Transformer K0 + ΔK, seed 1",turn_start,28,56.0,172.10008647253096,2467
+"Transformer K0 + ΔK, seed 1",turn_start,29,58.0,172.64494323835683,2446
+"Transformer K0 + ΔK, seed 1",turn_start,30,60.0,175.56614210980797,2424
+"Transformer K0 + ΔK, seed 1",turn_end,-10,-20.0,179.98170717193162,2569
+"Transformer K0 + ΔK, seed 1",turn_end,-9,-18.0,177.72412403880304,2590
+"Transformer K0 + ΔK, seed 1",turn_end,-8,-16.0,181.39804689598543,2612
+"Transformer K0 + ΔK, seed 1",turn_end,-7,-14.0,186.44187789683284,2630
+"Transformer K0 + ΔK, seed 1",turn_end,-6,-12.0,185.72823278817634,2646
+"Transformer K0 + ΔK, seed 1",turn_end,-5,-10.0,185.04648436857534,2664
+"Transformer K0 + ΔK, seed 1",turn_end,-4,-8.0,185.134533246602,2683
+"Transformer K0 + ΔK, seed 1",turn_end,-3,-6.0,188.91474632169508,2704
+"Transformer K0 + ΔK, seed 1",turn_end,-2,-4.0,189.91416666291732,2723
+"Transformer K0 + ΔK, seed 1",turn_end,-1,-2.0,193.53763551264223,2741
+"Transformer K0 + ΔK, seed 1",turn_end,0,0.0,193.58431055813273,2767
+"Transformer K0 + ΔK, seed 1",turn_end,1,2.0,196.24972068624905,2782
+"Transformer K0 + ΔK, seed 1",turn_end,2,4.0,188.68720463989627,2788
+"Transformer K0 + ΔK, seed 1",turn_end,3,6.0,186.733160991453,2795
+"Transformer K0 + ΔK, seed 1",turn_end,4,8.0,191.12726782805885,2790
+"Transformer K0 + ΔK, seed 1",turn_end,5,10.0,196.18630943775625,2802
+"Transformer K0 + ΔK, seed 1",turn_end,6,12.0,199.46877570510784,2800
+"Transformer K0 + ΔK, seed 1",turn_end,7,14.0,199.9606050842809,2798
+"Transformer K0 + ΔK, seed 1",turn_end,8,16.0,194.01873874691455,2799
+"Transformer K0 + ΔK, seed 1",turn_end,9,18.0,190.74171946404607,2787
+"Transformer K0 + ΔK, seed 1",turn_end,10,20.0,186.06594364974387,2795
+"Transformer K0 + ΔK, seed 1",turn_end,11,22.0,182.95690106076378,2802
+"Transformer K0 + ΔK, seed 1",turn_end,12,24.0,177.98389365382775,2785
+"Transformer K0 + ΔK, seed 1",turn_end,13,26.0,177.4880592437792,2761
+"Transformer K0 + ΔK, seed 1",turn_end,14,28.0,175.0435808610701,2742
+"Transformer K0 + ΔK, seed 1",turn_end,15,30.0,174.08156572874572,2723
+"Transformer K0 + ΔK, seed 1",turn_end,16,32.0,173.02254301735616,2708
+"Transformer K0 + ΔK, seed 1",turn_end,17,34.0,172.4166602648542,2695
+"Transformer K0 + ΔK, seed 1",turn_end,18,36.0,170.8755157358943,2683
+"Transformer K0 + ΔK, seed 1",turn_end,19,38.0,172.5088501610728,2669
+"Transformer K0 + ΔK, seed 1",turn_end,20,40.0,170.48110092617105,2655
+"Transformer K0 + ΔK, seed 1",turn_end,21,42.0,172.0662315342374,2627
+"Transformer K0 + ΔK, seed 1",turn_end,22,44.0,166.6256365997021,2607
+"Transformer K0 + ΔK, seed 1",turn_end,23,46.0,167.47033100606805,2592
+"Transformer K0 + ΔK, seed 1",turn_end,24,48.0,168.7422892545494,2576
+"Transformer K0 + ΔK, seed 1",turn_end,25,50.0,166.0067122119039,2553
+"Transformer K0 + ΔK, seed 1",turn_end,26,52.0,166.45013568026428,2536
+"Transformer K0 + ΔK, seed 1",turn_end,27,54.0,164.1861846936702,2518
+"Transformer K0 + ΔK, seed 1",turn_end,28,56.0,168.83222440819725,2493
+"Transformer K0 + ΔK, seed 1",turn_end,29,58.0,169.11693958769825,2470
+"Transformer K0 + ΔK, seed 1",turn_end,30,60.0,171.6239231402057,2452
+"Transformer K0 + ΔK, seed 2",turn_start,-10,-20.0,165.08687283038284,2608
+"Transformer K0 + ΔK, seed 2",turn_start,-9,-18.0,163.72404972005344,2634
+"Transformer K0 + ΔK, seed 2",turn_start,-8,-16.0,160.7217550801718,2645
+"Transformer K0 + ΔK, seed 2",turn_start,-7,-14.0,162.73833670716414,2666
+"Transformer K0 + ΔK, seed 2",turn_start,-6,-12.0,162.27916435800304,2689
+"Transformer K0 + ΔK, seed 2",turn_start,-5,-10.0,157.04076968044228,2707
+"Transformer K0 + ΔK, seed 2",turn_start,-4,-8.0,157.0374972631588,2728
+"Transformer K0 + ΔK, seed 2",turn_start,-3,-6.0,155.75775343683623,2748
+"Transformer K0 + ΔK, seed 2",turn_start,-2,-4.0,155.24653317063303,2771
+"Transformer K0 + ΔK, seed 2",turn_start,-1,-2.0,154.10340031752352,2795
+"Transformer K0 + ΔK, seed 2",turn_start,0,0.0,154.02638893743094,2807
+"Transformer K0 + ΔK, seed 2",turn_start,1,2.0,153.97777306741327,2811
+"Transformer K0 + ΔK, seed 2",turn_start,2,4.0,168.47052010779316,2814
+"Transformer K0 + ΔK, seed 2",turn_start,3,6.0,199.80031723631006,2815
+"Transformer K0 + ΔK, seed 2",turn_start,4,8.0,236.1884428767615,2805
+"Transformer K0 + ΔK, seed 2",turn_start,5,10.0,249.81083889406628,2812
+"Transformer K0 + ΔK, seed 2",turn_start,6,12.0,245.82407414653656,2808
+"Transformer K0 + ΔK, seed 2",turn_start,7,14.0,230.33343381762938,2815
+"Transformer K0 + ΔK, seed 2",turn_start,8,16.0,214.4661295766453,2825
+"Transformer K0 + ΔK, seed 2",turn_start,9,18.0,208.17613343424557,2817
+"Transformer K0 + ΔK, seed 2",turn_start,10,20.0,201.7195949749607,2822
+"Transformer K0 + ΔK, seed 2",turn_start,11,22.0,195.7639205578465,2802
+"Transformer K0 + ΔK, seed 2",turn_start,12,24.0,190.61719383360423,2775
+"Transformer K0 + ΔK, seed 2",turn_start,13,26.0,188.7604481152273,2754
+"Transformer K0 + ΔK, seed 2",turn_start,14,28.0,184.34538432579282,2738
+"Transformer K0 + ΔK, seed 2",turn_start,15,30.0,183.658621817105,2718
+"Transformer K0 + ΔK, seed 2",turn_start,16,32.0,182.6689472100517,2697
+"Transformer K0 + ΔK, seed 2",turn_start,17,34.0,179.00353138431123,2678
+"Transformer K0 + ΔK, seed 2",turn_start,18,36.0,180.88445449020097,2660
+"Transformer K0 + ΔK, seed 2",turn_start,19,38.0,176.3693766300844,2636
+"Transformer K0 + ΔK, seed 2",turn_start,20,40.0,173.88766046976355,2615
+"Transformer K0 + ΔK, seed 2",turn_start,21,42.0,171.6234352602522,2600
+"Transformer K0 + ΔK, seed 2",turn_start,22,44.0,170.59552379417073,2582
+"Transformer K0 + ΔK, seed 2",turn_start,23,46.0,169.3458425765945,2558
+"Transformer K0 + ΔK, seed 2",turn_start,24,48.0,168.9986822586607,2539
+"Transformer K0 + ΔK, seed 2",turn_start,25,50.0,168.4696976140645,2518
+"Transformer K0 + ΔK, seed 2",turn_start,26,52.0,168.87021639927164,2504
+"Transformer K0 + ΔK, seed 2",turn_start,27,54.0,168.39635753861933,2484
+"Transformer K0 + ΔK, seed 2",turn_start,28,56.0,171.71603448291594,2467
+"Transformer K0 + ΔK, seed 2",turn_start,29,58.0,171.4162294286677,2446
+"Transformer K0 + ΔK, seed 2",turn_start,30,60.0,174.90014090405063,2424
+"Transformer K0 + ΔK, seed 2",turn_end,-10,-20.0,180.08649982917493,2569
+"Transformer K0 + ΔK, seed 2",turn_end,-9,-18.0,177.63116745374927,2590
+"Transformer K0 + ΔK, seed 2",turn_end,-8,-16.0,180.5382764477269,2612
+"Transformer K0 + ΔK, seed 2",turn_end,-7,-14.0,185.85552428711142,2630
+"Transformer K0 + ΔK, seed 2",turn_end,-6,-12.0,184.8586469340069,2646
+"Transformer K0 + ΔK, seed 2",turn_end,-5,-10.0,183.63416533607446,2664
+"Transformer K0 + ΔK, seed 2",turn_end,-4,-8.0,183.5714668483034,2683
+"Transformer K0 + ΔK, seed 2",turn_end,-3,-6.0,188.375608232261,2704
+"Transformer K0 + ΔK, seed 2",turn_end,-2,-4.0,189.16876842902803,2723
+"Transformer K0 + ΔK, seed 2",turn_end,-1,-2.0,192.4044745230037,2741
+"Transformer K0 + ΔK, seed 2",turn_end,0,0.0,193.09832405908418,2767
+"Transformer K0 + ΔK, seed 2",turn_end,1,2.0,195.2387804923868,2782
+"Transformer K0 + ΔK, seed 2",turn_end,2,4.0,187.26974101241308,2788
+"Transformer K0 + ΔK, seed 2",turn_end,3,6.0,185.7804497758428,2795
+"Transformer K0 + ΔK, seed 2",turn_end,4,8.0,191.25311574564094,2790
+"Transformer K0 + ΔK, seed 2",turn_end,5,10.0,197.97495631302183,2802
+"Transformer K0 + ΔK, seed 2",turn_end,6,12.0,200.40196004218294,2800
+"Transformer K0 + ΔK, seed 2",turn_end,7,14.0,199.83145717963953,2798
+"Transformer K0 + ΔK, seed 2",turn_end,8,16.0,192.6938167242156,2799
+"Transformer K0 + ΔK, seed 2",turn_end,9,18.0,188.68575903786945,2787
+"Transformer K0 + ΔK, seed 2",turn_end,10,20.0,185.1882338928834,2795
+"Transformer K0 + ΔK, seed 2",turn_end,11,22.0,181.910717786385,2802
+"Transformer K0 + ΔK, seed 2",turn_end,12,24.0,176.0684145652055,2785
+"Transformer K0 + ΔK, seed 2",turn_end,13,26.0,176.74719569616659,2761
+"Transformer K0 + ΔK, seed 2",turn_end,14,28.0,174.7339098618272,2742
+"Transformer K0 + ΔK, seed 2",turn_end,15,30.0,173.7968930731535,2723
+"Transformer K0 + ΔK, seed 2",turn_end,16,32.0,173.56035035783881,2708
+"Transformer K0 + ΔK, seed 2",turn_end,17,34.0,172.55546523203694,2695
+"Transformer K0 + ΔK, seed 2",turn_end,18,36.0,171.32493383501662,2683
+"Transformer K0 + ΔK, seed 2",turn_end,19,38.0,172.01523130165523,2669
+"Transformer K0 + ΔK, seed 2",turn_end,20,40.0,170.493427391576,2655
+"Transformer K0 + ΔK, seed 2",turn_end,21,42.0,170.99459249053422,2627
+"Transformer K0 + ΔK, seed 2",turn_end,22,44.0,165.46175603853584,2607
+"Transformer K0 + ΔK, seed 2",turn_end,23,46.0,166.3747731248733,2592
+"Transformer K0 + ΔK, seed 2",turn_end,24,48.0,167.7430232084159,2576
+"Transformer K0 + ΔK, seed 2",turn_end,25,50.0,164.92757349893128,2553
+"Transformer K0 + ΔK, seed 2",turn_end,26,52.0,166.0485302731712,2536
+"Transformer K0 + ΔK, seed 2",turn_end,27,54.0,162.78857012485545,2518
+"Transformer K0 + ΔK, seed 2",turn_end,28,56.0,167.50930468494718,2493
+"Transformer K0 + ΔK, seed 2",turn_end,29,58.0,168.49170816204347,2470
+"Transformer K0 + ΔK, seed 2",turn_end,30,60.0,171.1024793392302,2452
+"Transformer K0 + ΔK, seed 3",turn_start,-10,-20.0,166.42446831302837,2608
+"Transformer K0 + ΔK, seed 3",turn_start,-9,-18.0,165.40553540647508,2634
+"Transformer K0 + ΔK, seed 3",turn_start,-8,-16.0,161.62886301412738,2645
+"Transformer K0 + ΔK, seed 3",turn_start,-7,-14.0,162.49714188249104,2666
+"Transformer K0 + ΔK, seed 3",turn_start,-6,-12.0,161.44740339153694,2689
+"Transformer K0 + ΔK, seed 3",turn_start,-5,-10.0,156.510062286174,2707
+"Transformer K0 + ΔK, seed 3",turn_start,-4,-8.0,156.25014476802303,2728
+"Transformer K0 + ΔK, seed 3",turn_start,-3,-6.0,154.8846621980293,2748
+"Transformer K0 + ΔK, seed 3",turn_start,-2,-4.0,154.5247768976928,2771
+"Transformer K0 + ΔK, seed 3",turn_start,-1,-2.0,154.40856990631113,2795
+"Transformer K0 + ΔK, seed 3",turn_start,0,0.0,154.05620058756784,2807
+"Transformer K0 + ΔK, seed 3",turn_start,1,2.0,153.96664284978104,2811
+"Transformer K0 + ΔK, seed 3",turn_start,2,4.0,168.36045503666892,2814
+"Transformer K0 + ΔK, seed 3",turn_start,3,6.0,199.7647657961827,2815
+"Transformer K0 + ΔK, seed 3",turn_start,4,8.0,236.44814047069795,2805
+"Transformer K0 + ΔK, seed 3",turn_start,5,10.0,250.02223324166405,2812
+"Transformer K0 + ΔK, seed 3",turn_start,6,12.0,246.92074913282661,2808
+"Transformer K0 + ΔK, seed 3",turn_start,7,14.0,230.97832657062978,2815
+"Transformer K0 + ΔK, seed 3",turn_start,8,16.0,215.86057833671646,2825
+"Transformer K0 + ΔK, seed 3",turn_start,9,18.0,209.2339585661964,2817
+"Transformer K0 + ΔK, seed 3",turn_start,10,20.0,202.9290769808494,2822
+"Transformer K0 + ΔK, seed 3",turn_start,11,22.0,196.05120543469917,2802
+"Transformer K0 + ΔK, seed 3",turn_start,12,24.0,190.88086201849595,2775
+"Transformer K0 + ΔK, seed 3",turn_start,13,26.0,188.76711480716236,2754
+"Transformer K0 + ΔK, seed 3",turn_start,14,28.0,184.15967925497947,2738
+"Transformer K0 + ΔK, seed 3",turn_start,15,30.0,183.96877404807628,2718
+"Transformer K0 + ΔK, seed 3",turn_start,16,32.0,182.95559335980764,2697
+"Transformer K0 + ΔK, seed 3",turn_start,17,34.0,179.32854723436978,2678
+"Transformer K0 + ΔK, seed 3",turn_start,18,36.0,181.1897685409813,2660
+"Transformer K0 + ΔK, seed 3",turn_start,19,38.0,177.46459469703237,2636
+"Transformer K0 + ΔK, seed 3",turn_start,20,40.0,174.61539571764334,2615
+"Transformer K0 + ΔK, seed 3",turn_start,21,42.0,173.3952690220566,2600
+"Transformer K0 + ΔK, seed 3",turn_start,22,44.0,172.29998553517524,2582
+"Transformer K0 + ΔK, seed 3",turn_start,23,46.0,171.91334195806928,2558
+"Transformer K0 + ΔK, seed 3",turn_start,24,48.0,171.47153935244995,2539
+"Transformer K0 + ΔK, seed 3",turn_start,25,50.0,170.5690285916683,2518
+"Transformer K0 + ΔK, seed 3",turn_start,26,52.0,170.68992778171193,2504
+"Transformer K0 + ΔK, seed 3",turn_start,27,54.0,170.28617297980372,2484
+"Transformer K0 + ΔK, seed 3",turn_start,28,56.0,172.9557503399666,2467
+"Transformer K0 + ΔK, seed 3",turn_start,29,58.0,173.1838808969372,2446
+"Transformer K0 + ΔK, seed 3",turn_start,30,60.0,176.2398299711992,2424
+"Transformer K0 + ΔK, seed 3",turn_end,-10,-20.0,180.55761023135426,2569
+"Transformer K0 + ΔK, seed 3",turn_end,-9,-18.0,178.27008169231323,2590
+"Transformer K0 + ΔK, seed 3",turn_end,-8,-16.0,181.3326671930259,2612
+"Transformer K0 + ΔK, seed 3",turn_end,-7,-14.0,186.21561671100196,2630
+"Transformer K0 + ΔK, seed 3",turn_end,-6,-12.0,186.76258527506513,2646
+"Transformer K0 + ΔK, seed 3",turn_end,-5,-10.0,186.38981766190267,2664
+"Transformer K0 + ΔK, seed 3",turn_end,-4,-8.0,186.7791674315187,2683
+"Transformer K0 + ΔK, seed 3",turn_end,-3,-6.0,191.39705387311918,2704
+"Transformer K0 + ΔK, seed 3",turn_end,-2,-4.0,191.99429704721118,2723
+"Transformer K0 + ΔK, seed 3",turn_end,-1,-2.0,194.86937569260036,2741
+"Transformer K0 + ΔK, seed 3",turn_end,0,0.0,194.56514791404564,2767
+"Transformer K0 + ΔK, seed 3",turn_end,1,2.0,197.15227899924838,2782
+"Transformer K0 + ΔK, seed 3",turn_end,2,4.0,190.72792980068903,2788
+"Transformer K0 + ΔK, seed 3",turn_end,3,6.0,187.51467073373792,2795
+"Transformer K0 + ΔK, seed 3",turn_end,4,8.0,191.0415622321243,2790
+"Transformer K0 + ΔK, seed 3",turn_end,5,10.0,195.73450747527235,2802
+"Transformer K0 + ΔK, seed 3",turn_end,6,12.0,198.36999145760998,2800
+"Transformer K0 + ΔK, seed 3",turn_end,7,14.0,199.27992691031878,2798
+"Transformer K0 + ΔK, seed 3",turn_end,8,16.0,192.83587841209172,2799
+"Transformer K0 + ΔK, seed 3",turn_end,9,18.0,189.65519972831726,2787
+"Transformer K0 + ΔK, seed 3",turn_end,10,20.0,185.8585438113242,2795
+"Transformer K0 + ΔK, seed 3",turn_end,11,22.0,182.7042039777955,2802
+"Transformer K0 + ΔK, seed 3",turn_end,12,24.0,177.30763275735129,2785
+"Transformer K0 + ΔK, seed 3",turn_end,13,26.0,177.35862513352836,2761
+"Transformer K0 + ΔK, seed 3",turn_end,14,28.0,175.64318393704073,2742
+"Transformer K0 + ΔK, seed 3",turn_end,15,30.0,174.60756468863687,2723
+"Transformer K0 + ΔK, seed 3",turn_end,16,32.0,174.17936550946231,2708
+"Transformer K0 + ΔK, seed 3",turn_end,17,34.0,172.88647689873713,2695
+"Transformer K0 + ΔK, seed 3",turn_end,18,36.0,170.8525928700602,2683
+"Transformer K0 + ΔK, seed 3",turn_end,19,38.0,172.2356678954308,2669
+"Transformer K0 + ΔK, seed 3",turn_end,20,40.0,170.33118896054904,2655
+"Transformer K0 + ΔK, seed 3",turn_end,21,42.0,171.3479697395085,2627
+"Transformer K0 + ΔK, seed 3",turn_end,22,44.0,165.5451385585897,2607
+"Transformer K0 + ΔK, seed 3",turn_end,23,46.0,166.5734129445504,2592
+"Transformer K0 + ΔK, seed 3",turn_end,24,48.0,167.7839552021042,2576
+"Transformer K0 + ΔK, seed 3",turn_end,25,50.0,165.5994852930308,2553
+"Transformer K0 + ΔK, seed 3",turn_end,26,52.0,166.63891896244078,2536
+"Transformer K0 + ΔK, seed 3",turn_end,27,54.0,164.45893639525113,2518
+"Transformer K0 + ΔK, seed 3",turn_end,28,56.0,168.00507033470845,2493
+"Transformer K0 + ΔK, seed 3",turn_end,29,58.0,168.26075316452878,2470
+"Transformer K0 + ΔK, seed 3",turn_end,30,60.0,171.44226935255855,2452
+"Transformer ΔK alone, seed 1",turn_start,-10,-20.0,166.25332512519094,2608
+"Transformer ΔK alone, seed 1",turn_start,-9,-18.0,164.25840827752788,2634
+"Transformer ΔK alone, seed 1",turn_start,-8,-16.0,160.7319442633,2645
+"Transformer ΔK alone, seed 1",turn_start,-7,-14.0,163.1973483568318,2666
+"Transformer ΔK alone, seed 1",turn_start,-6,-12.0,163.12341476553868,2689
+"Transformer ΔK alone, seed 1",turn_start,-5,-10.0,157.74539690423538,2707
+"Transformer ΔK alone, seed 1",turn_start,-4,-8.0,157.69829558101316,2728
+"Transformer ΔK alone, seed 1",turn_start,-3,-6.0,156.46577672312645,2748
+"Transformer ΔK alone, seed 1",turn_start,-2,-4.0,155.62511983939976,2771
+"Transformer ΔK alone, seed 1",turn_start,-1,-2.0,155.12451964013897,2795
+"Transformer ΔK alone, seed 1",turn_start,0,0.0,155.03643158960642,2807
+"Transformer ΔK alone, seed 1",turn_start,1,2.0,154.5023472350473,2811
+"Transformer ΔK alone, seed 1",turn_start,2,4.0,168.61744996201531,2814
+"Transformer ΔK alone, seed 1",turn_start,3,6.0,199.44748039551592,2815
+"Transformer ΔK alone, seed 1",turn_start,4,8.0,236.58463248323778,2805
+"Transformer ΔK alone, seed 1",turn_start,5,10.0,249.9345325230438,2812
+"Transformer ΔK alone, seed 1",turn_start,6,12.0,246.40589294629365,2808
+"Transformer ΔK alone, seed 1",turn_start,7,14.0,230.84142081712955,2815
+"Transformer ΔK alone, seed 1",turn_start,8,16.0,215.4652332795356,2825
+"Transformer ΔK alone, seed 1",turn_start,9,18.0,208.3051221371512,2817
+"Transformer ΔK alone, seed 1",turn_start,10,20.0,201.8844641369411,2822
+"Transformer ΔK alone, seed 1",turn_start,11,22.0,194.99613015096864,2802
+"Transformer ΔK alone, seed 1",turn_start,12,24.0,190.7845690117984,2775
+"Transformer ΔK alone, seed 1",turn_start,13,26.0,188.22797475672107,2754
+"Transformer ΔK alone, seed 1",turn_start,14,28.0,183.3495817953899,2738
+"Transformer ΔK alone, seed 1",turn_start,15,30.0,183.50334315085234,2718
+"Transformer ΔK alone, seed 1",turn_start,16,32.0,183.38397368641733,2697
+"Transformer ΔK alone, seed 1",turn_start,17,34.0,179.08658744446842,2678
+"Transformer ΔK alone, seed 1",turn_start,18,36.0,181.7867197921485,2660
+"Transformer ΔK alone, seed 1",turn_start,19,38.0,176.43191254724684,2636
+"Transformer ΔK alone, seed 1",turn_start,20,40.0,174.20211950796877,2615
+"Transformer ΔK alone, seed 1",turn_start,21,42.0,172.3779354664656,2600
+"Transformer ΔK alone, seed 1",turn_start,22,44.0,172.01437208817694,2582
+"Transformer ΔK alone, seed 1",turn_start,23,46.0,171.31760413201945,2558
+"Transformer ΔK alone, seed 1",turn_start,24,48.0,169.98867942517745,2539
+"Transformer ΔK alone, seed 1",turn_start,25,50.0,168.9681219488528,2518
+"Transformer ΔK alone, seed 1",turn_start,26,52.0,169.53019131550778,2504
+"Transformer ΔK alone, seed 1",turn_start,27,54.0,168.6686498734567,2484
+"Transformer ΔK alone, seed 1",turn_start,28,56.0,171.96725039000657,2467
+"Transformer ΔK alone, seed 1",turn_start,29,58.0,172.1674888400844,2446
+"Transformer ΔK alone, seed 1",turn_start,30,60.0,175.79321801640327,2424
+"Transformer ΔK alone, seed 1",turn_end,-10,-20.0,179.79839868728857,2569
+"Transformer ΔK alone, seed 1",turn_end,-9,-18.0,176.8072309410929,2590
+"Transformer ΔK alone, seed 1",turn_end,-8,-16.0,180.6562749243623,2612
+"Transformer ΔK alone, seed 1",turn_end,-7,-14.0,185.93270000571223,2630
+"Transformer ΔK alone, seed 1",turn_end,-6,-12.0,186.03049848672566,2646
+"Transformer ΔK alone, seed 1",turn_end,-5,-10.0,184.9379815123169,2664
+"Transformer ΔK alone, seed 1",turn_end,-4,-8.0,185.5635242558905,2683
+"Transformer ΔK alone, seed 1",turn_end,-3,-6.0,189.6777251442952,2704
+"Transformer ΔK alone, seed 1",turn_end,-2,-4.0,190.7799348492058,2723
+"Transformer ΔK alone, seed 1",turn_end,-1,-2.0,193.68247635567096,2741
+"Transformer ΔK alone, seed 1",turn_end,0,0.0,193.9615166830647,2767
+"Transformer ΔK alone, seed 1",turn_end,1,2.0,197.21800121132594,2782
+"Transformer ΔK alone, seed 1",turn_end,2,4.0,189.24410460792006,2788
+"Transformer ΔK alone, seed 1",turn_end,3,6.0,186.66222996413538,2795
+"Transformer ΔK alone, seed 1",turn_end,4,8.0,190.8063237934508,2790
+"Transformer ΔK alone, seed 1",turn_end,5,10.0,196.5234049709351,2802
+"Transformer ΔK alone, seed 1",turn_end,6,12.0,200.30381291782766,2800
+"Transformer ΔK alone, seed 1",turn_end,7,14.0,199.07971838934833,2798
+"Transformer ΔK alone, seed 1",turn_end,8,16.0,192.67283575949608,2799
+"Transformer ΔK alone, seed 1",turn_end,9,18.0,189.5186297775114,2787
+"Transformer ΔK alone, seed 1",turn_end,10,20.0,185.73660368195826,2795
+"Transformer ΔK alone, seed 1",turn_end,11,22.0,182.72690510807175,2802
+"Transformer ΔK alone, seed 1",turn_end,12,24.0,177.04202148202066,2785
+"Transformer ΔK alone, seed 1",turn_end,13,26.0,176.79076464455565,2761
+"Transformer ΔK alone, seed 1",turn_end,14,28.0,175.33850019794173,2742
+"Transformer ΔK alone, seed 1",turn_end,15,30.0,174.24988599212426,2723
+"Transformer ΔK alone, seed 1",turn_end,16,32.0,173.25156698155163,2708
+"Transformer ΔK alone, seed 1",turn_end,17,34.0,171.91811827394298,2695
+"Transformer ΔK alone, seed 1",turn_end,18,36.0,170.5836586751715,2683
+"Transformer ΔK alone, seed 1",turn_end,19,38.0,172.03052791054554,2669
+"Transformer ΔK alone, seed 1",turn_end,20,40.0,170.20474656792828,2655
+"Transformer ΔK alone, seed 1",turn_end,21,42.0,171.38487229711313,2627
+"Transformer ΔK alone, seed 1",turn_end,22,44.0,165.8165925067796,2607
+"Transformer ΔK alone, seed 1",turn_end,23,46.0,166.86729428241068,2592
+"Transformer ΔK alone, seed 1",turn_end,24,48.0,167.92314608850742,2576
+"Transformer ΔK alone, seed 1",turn_end,25,50.0,165.2623518696792,2553
+"Transformer ΔK alone, seed 1",turn_end,26,52.0,167.02749237793515,2536
+"Transformer ΔK alone, seed 1",turn_end,27,54.0,164.25063524311858,2518
+"Transformer ΔK alone, seed 1",turn_end,28,56.0,168.20783108056008,2493
+"Transformer ΔK alone, seed 1",turn_end,29,58.0,168.4665297953465,2470
+"Transformer ΔK alone, seed 1",turn_end,30,60.0,171.506507009443,2452
+"Transformer ΔK alone, seed 2",turn_start,-10,-20.0,165.5019411813936,2608
+"Transformer ΔK alone, seed 2",turn_start,-9,-18.0,163.76839421115443,2634
+"Transformer ΔK alone, seed 2",turn_start,-8,-16.0,160.4934030518164,2645
+"Transformer ΔK alone, seed 2",turn_start,-7,-14.0,161.9055264713547,2666
+"Transformer ΔK alone, seed 2",turn_start,-6,-12.0,162.1568593396386,2689
+"Transformer ΔK alone, seed 2",turn_start,-5,-10.0,157.03766996643273,2707
+"Transformer ΔK alone, seed 2",turn_start,-4,-8.0,157.00788457543672,2728
+"Transformer ΔK alone, seed 2",turn_start,-3,-6.0,155.6681113268137,2748
+"Transformer ΔK alone, seed 2",turn_start,-2,-4.0,155.0649953258306,2771
+"Transformer ΔK alone, seed 2",turn_start,-1,-2.0,154.37498506326847,2795
+"Transformer ΔK alone, seed 2",turn_start,0,0.0,154.62362977139176,2807
+"Transformer ΔK alone, seed 2",turn_start,1,2.0,154.48042071149,2811
+"Transformer ΔK alone, seed 2",turn_start,2,4.0,168.2495044641306,2814
+"Transformer ΔK alone, seed 2",turn_start,3,6.0,199.44708514830663,2815
+"Transformer ΔK alone, seed 2",turn_start,4,8.0,235.3310254668498,2805
+"Transformer ΔK alone, seed 2",turn_start,5,10.0,248.58951521700135,2812
+"Transformer ΔK alone, seed 2",turn_start,6,12.0,244.74455675177143,2808
+"Transformer ΔK alone, seed 2",turn_start,7,14.0,228.56951708364187,2815
+"Transformer ΔK alone, seed 2",turn_start,8,16.0,213.38108340317376,2825
+"Transformer ΔK alone, seed 2",turn_start,9,18.0,206.84001054669147,2817
+"Transformer ΔK alone, seed 2",turn_start,10,20.0,201.02437745935526,2822
+"Transformer ΔK alone, seed 2",turn_start,11,22.0,194.8256002109765,2802
+"Transformer ΔK alone, seed 2",turn_start,12,24.0,190.3779062629169,2775
+"Transformer ΔK alone, seed 2",turn_start,13,26.0,188.83513576213295,2754
+"Transformer ΔK alone, seed 2",turn_start,14,28.0,183.80523495045327,2738
+"Transformer ΔK alone, seed 2",turn_start,15,30.0,182.87611215070606,2718
+"Transformer ΔK alone, seed 2",turn_start,16,32.0,181.9741826974182,2697
+"Transformer ΔK alone, seed 2",turn_start,17,34.0,178.85588793973398,2678
+"Transformer ΔK alone, seed 2",turn_start,18,36.0,181.1919723956205,2660
+"Transformer ΔK alone, seed 2",turn_start,19,38.0,176.30798595323841,2636
+"Transformer ΔK alone, seed 2",turn_start,20,40.0,173.60498913457263,2615
+"Transformer ΔK alone, seed 2",turn_start,21,42.0,171.8639169573481,2600
+"Transformer ΔK alone, seed 2",turn_start,22,44.0,171.62958771498518,2582
+"Transformer ΔK alone, seed 2",turn_start,23,46.0,170.44474941485956,2558
+"Transformer ΔK alone, seed 2",turn_start,24,48.0,168.95287622599204,2539
+"Transformer ΔK alone, seed 2",turn_start,25,50.0,168.82183776054217,2518
+"Transformer ΔK alone, seed 2",turn_start,26,52.0,169.1841387642651,2504
+"Transformer ΔK alone, seed 2",turn_start,27,54.0,168.72307064214894,2484
+"Transformer ΔK alone, seed 2",turn_start,28,56.0,172.07071261543078,2467
+"Transformer ΔK alone, seed 2",turn_start,29,58.0,172.09377424513352,2446
+"Transformer ΔK alone, seed 2",turn_start,30,60.0,175.53621662550094,2424
+"Transformer ΔK alone, seed 2",turn_end,-10,-20.0,178.80358088192838,2569
+"Transformer ΔK alone, seed 2",turn_end,-9,-18.0,176.5759233405784,2590
+"Transformer ΔK alone, seed 2",turn_end,-8,-16.0,180.23126510705757,2612
+"Transformer ΔK alone, seed 2",turn_end,-7,-14.0,185.44055862413074,2630
+"Transformer ΔK alone, seed 2",turn_end,-6,-12.0,185.47590947274517,2646
+"Transformer ΔK alone, seed 2",turn_end,-5,-10.0,184.3340679817962,2664
+"Transformer ΔK alone, seed 2",turn_end,-4,-8.0,184.6732353675249,2683
+"Transformer ΔK alone, seed 2",turn_end,-3,-6.0,189.01369627954236,2704
+"Transformer ΔK alone, seed 2",turn_end,-2,-4.0,189.70190178637904,2723
+"Transformer ΔK alone, seed 2",turn_end,-1,-2.0,192.67314541735547,2741
+"Transformer ΔK alone, seed 2",turn_end,0,0.0,192.29983036895308,2767
+"Transformer ΔK alone, seed 2",turn_end,1,2.0,194.92118558382214,2782
+"Transformer ΔK alone, seed 2",turn_end,2,4.0,188.32169651173194,2788
+"Transformer ΔK alone, seed 2",turn_end,3,6.0,185.5788257079968,2795
+"Transformer ΔK alone, seed 2",turn_end,4,8.0,190.01072642743694,2790
+"Transformer ΔK alone, seed 2",turn_end,5,10.0,197.78010495455638,2802
+"Transformer ΔK alone, seed 2",turn_end,6,12.0,200.5121683204989,2800
+"Transformer ΔK alone, seed 2",turn_end,7,14.0,199.61099894400823,2798
+"Transformer ΔK alone, seed 2",turn_end,8,16.0,192.54810879430988,2799
+"Transformer ΔK alone, seed 2",turn_end,9,18.0,189.10824392577072,2787
+"Transformer ΔK alone, seed 2",turn_end,10,20.0,185.99550269839838,2795
+"Transformer ΔK alone, seed 2",turn_end,11,22.0,182.57527572586886,2802
+"Transformer ΔK alone, seed 2",turn_end,12,24.0,177.3029672878094,2785
+"Transformer ΔK alone, seed 2",turn_end,13,26.0,177.01041600808557,2761
+"Transformer ΔK alone, seed 2",turn_end,14,28.0,174.4175756896883,2742
+"Transformer ΔK alone, seed 2",turn_end,15,30.0,173.4792383230522,2723
+"Transformer ΔK alone, seed 2",turn_end,16,32.0,173.62363767724187,2708
+"Transformer ΔK alone, seed 2",turn_end,17,34.0,171.94818064547044,2695
+"Transformer ΔK alone, seed 2",turn_end,18,36.0,170.6322294308371,2683
+"Transformer ΔK alone, seed 2",turn_end,19,38.0,172.04320755076324,2669
+"Transformer ΔK alone, seed 2",turn_end,20,40.0,170.2841759599655,2655
+"Transformer ΔK alone, seed 2",turn_end,21,42.0,171.26776304440023,2627
+"Transformer ΔK alone, seed 2",turn_end,22,44.0,165.68260110988723,2607
+"Transformer ΔK alone, seed 2",turn_end,23,46.0,165.6758212006062,2592
+"Transformer ΔK alone, seed 2",turn_end,24,48.0,166.95160874503628,2576
+"Transformer ΔK alone, seed 2",turn_end,25,50.0,164.58211061137905,2553
+"Transformer ΔK alone, seed 2",turn_end,26,52.0,165.69540645452642,2536
+"Transformer ΔK alone, seed 2",turn_end,27,54.0,163.78302041582566,2518
+"Transformer ΔK alone, seed 2",turn_end,28,56.0,167.97670010466408,2493
+"Transformer ΔK alone, seed 2",turn_end,29,58.0,168.5755233213426,2470
+"Transformer ΔK alone, seed 2",turn_end,30,60.0,171.22065204928936,2452
+"Transformer ΔK alone, seed 3",turn_start,-10,-20.0,165.30982511097037,2608
+"Transformer ΔK alone, seed 3",turn_start,-9,-18.0,164.14586171682816,2634
+"Transformer ΔK alone, seed 3",turn_start,-8,-16.0,160.8809988813507,2645
+"Transformer ΔK alone, seed 3",turn_start,-7,-14.0,162.6373006913646,2666
+"Transformer ΔK alone, seed 3",turn_start,-6,-12.0,162.08031614503236,2689
+"Transformer ΔK alone, seed 3",turn_start,-5,-10.0,157.1286622175536,2707
+"Transformer ΔK alone, seed 3",turn_start,-4,-8.0,156.6060757666962,2728
+"Transformer ΔK alone, seed 3",turn_start,-3,-6.0,155.75780618936415,2748
+"Transformer ΔK alone, seed 3",turn_start,-2,-4.0,155.59829533103814,2771
+"Transformer ΔK alone, seed 3",turn_start,-1,-2.0,154.90334938729492,2795
+"Transformer ΔK alone, seed 3",turn_start,0,0.0,154.51501534148105,2807
+"Transformer ΔK alone, seed 3",turn_start,1,2.0,154.20967089644645,2811
+"Transformer ΔK alone, seed 3",turn_start,2,4.0,168.40996366258054,2814
+"Transformer ΔK alone, seed 3",turn_start,3,6.0,199.7662910635924,2815
+"Transformer ΔK alone, seed 3",turn_start,4,8.0,235.8918149278915,2805
+"Transformer ΔK alone, seed 3",turn_start,5,10.0,249.31666020627497,2812
+"Transformer ΔK alone, seed 3",turn_start,6,12.0,245.5523990910781,2808
+"Transformer ΔK alone, seed 3",turn_start,7,14.0,229.75302249392576,2815
+"Transformer ΔK alone, seed 3",turn_start,8,16.0,214.72199791252928,2825
+"Transformer ΔK alone, seed 3",turn_start,9,18.0,208.5628782933495,2817
+"Transformer ΔK alone, seed 3",turn_start,10,20.0,201.62746367785303,2822
+"Transformer ΔK alone, seed 3",turn_start,11,22.0,194.8432377487867,2802
+"Transformer ΔK alone, seed 3",turn_start,12,24.0,190.51563405524524,2775
+"Transformer ΔK alone, seed 3",turn_start,13,26.0,188.59344336349804,2754
+"Transformer ΔK alone, seed 3",turn_start,14,28.0,184.161173676804,2738
+"Transformer ΔK alone, seed 3",turn_start,15,30.0,183.63536554476207,2718
+"Transformer ΔK alone, seed 3",turn_start,16,32.0,183.0361558598455,2697
+"Transformer ΔK alone, seed 3",turn_start,17,34.0,179.58636484270764,2678
+"Transformer ΔK alone, seed 3",turn_start,18,36.0,181.49784948786387,2660
+"Transformer ΔK alone, seed 3",turn_start,19,38.0,176.9101701411756,2636
+"Transformer ΔK alone, seed 3",turn_start,20,40.0,174.70862885901994,2615
+"Transformer ΔK alone, seed 3",turn_start,21,42.0,172.6357498406892,2600
+"Transformer ΔK alone, seed 3",turn_start,22,44.0,171.0486465390843,2582
+"Transformer ΔK alone, seed 3",turn_start,23,46.0,171.45991024120283,2558
+"Transformer ΔK alone, seed 3",turn_start,24,48.0,170.78892206511802,2539
+"Transformer ΔK alone, seed 3",turn_start,25,50.0,169.65312312854627,2518
+"Transformer ΔK alone, seed 3",turn_start,26,52.0,169.9732508389898,2504
+"Transformer ΔK alone, seed 3",turn_start,27,54.0,169.4284625592046,2484
+"Transformer ΔK alone, seed 3",turn_start,28,56.0,172.86485060761305,2467
+"Transformer ΔK alone, seed 3",turn_start,29,58.0,172.713501630654,2446
+"Transformer ΔK alone, seed 3",turn_start,30,60.0,175.70316244063002,2424
+"Transformer ΔK alone, seed 3",turn_end,-10,-20.0,179.5178784770131,2569
+"Transformer ΔK alone, seed 3",turn_end,-9,-18.0,177.69004280694432,2590
+"Transformer ΔK alone, seed 3",turn_end,-8,-16.0,181.2703345822882,2612
+"Transformer ΔK alone, seed 3",turn_end,-7,-14.0,186.54474510722613,2630
+"Transformer ΔK alone, seed 3",turn_end,-6,-12.0,185.73274353594928,2646
+"Transformer ΔK alone, seed 3",turn_end,-5,-10.0,185.0298016517186,2664
+"Transformer ΔK alone, seed 3",turn_end,-4,-8.0,185.90528279055462,2683
+"Transformer ΔK alone, seed 3",turn_end,-3,-6.0,190.12677075104725,2704
+"Transformer ΔK alone, seed 3",turn_end,-2,-4.0,190.30021201035945,2723
+"Transformer ΔK alone, seed 3",turn_end,-1,-2.0,194.02851802446773,2741
+"Transformer ΔK alone, seed 3",turn_end,0,0.0,193.95920652606998,2767
+"Transformer ΔK alone, seed 3",turn_end,1,2.0,196.92398274518675,2782
+"Transformer ΔK alone, seed 3",turn_end,2,4.0,189.14543258367027,2788
+"Transformer ΔK alone, seed 3",turn_end,3,6.0,186.7931936126046,2795
+"Transformer ΔK alone, seed 3",turn_end,4,8.0,190.74480921317272,2790
+"Transformer ΔK alone, seed 3",turn_end,5,10.0,196.78532489794765,2802
+"Transformer ΔK alone, seed 3",turn_end,6,12.0,198.9393737974126,2800
+"Transformer ΔK alone, seed 3",turn_end,7,14.0,199.17400252598205,2798
+"Transformer ΔK alone, seed 3",turn_end,8,16.0,193.0142773324805,2799
+"Transformer ΔK alone, seed 3",turn_end,9,18.0,189.6241851835139,2787
+"Transformer ΔK alone, seed 3",turn_end,10,20.0,185.9487925768061,2795
+"Transformer ΔK alone, seed 3",turn_end,11,22.0,182.2663386989364,2802
+"Transformer ΔK alone, seed 3",turn_end,12,24.0,176.49033697061216,2785
+"Transformer ΔK alone, seed 3",turn_end,13,26.0,177.13458324283272,2761
+"Transformer ΔK alone, seed 3",turn_end,14,28.0,175.48316519900877,2742
+"Transformer ΔK alone, seed 3",turn_end,15,30.0,174.29982937482814,2723
+"Transformer ΔK alone, seed 3",turn_end,16,32.0,173.92224865676755,2708
+"Transformer ΔK alone, seed 3",turn_end,17,34.0,172.45463089906264,2695
+"Transformer ΔK alone, seed 3",turn_end,18,36.0,170.70156382536203,2683
+"Transformer ΔK alone, seed 3",turn_end,19,38.0,172.1553021271158,2669
+"Transformer ΔK alone, seed 3",turn_end,20,40.0,169.9079469630839,2655
+"Transformer ΔK alone, seed 3",turn_end,21,42.0,171.19319798952415,2627
+"Transformer ΔK alone, seed 3",turn_end,22,44.0,166.4727037223946,2607
+"Transformer ΔK alone, seed 3",turn_end,23,46.0,166.40346992451842,2592
+"Transformer ΔK alone, seed 3",turn_end,24,48.0,167.59949118896085,2576
+"Transformer ΔK alone, seed 3",turn_end,25,50.0,164.81627817515096,2553
+"Transformer ΔK alone, seed 3",turn_end,26,52.0,165.74043766588144,2536
+"Transformer ΔK alone, seed 3",turn_end,27,54.0,164.1612699820195,2518
+"Transformer ΔK alone, seed 3",turn_end,28,56.0,168.5881927700112,2493
+"Transformer ΔK alone, seed 3",turn_end,29,58.0,168.5936520964221,2470
+"Transformer ΔK alone, seed 3",turn_end,30,60.0,171.48856994838664,2452

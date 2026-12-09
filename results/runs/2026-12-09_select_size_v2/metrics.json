@@ -1,10 +1,10 @@
 {
   "provenance": {
-    "git_commit": "17b9babba88c7371f496502e59a486066cba44c0",
+    "git_commit": "211a7e021bfb0ffc3f2942da665f31456a15ba1f",
     "git_dirty": false,
     "package_version": "0.1.0",
     "numpy_version": "2.5.5",
-    "created_at": "2026-12-08T21:59:40+00:00"
+    "created_at": "2026-12-09T05:19:02+00:00"
   },
   "sets": {
     "validation": {
@@ -57,7 +57,7 @@
               "high": 184.36437091519835
             }
           },
-          "runtime_us_per_step": 188.2883333018981,
+          "runtime_us_per_step": 349.6806666710957,
           "nees": null,
           "peak_m": null,
           "peak_time_after_turn_start_s": null,
@@ -108,7 +108,7 @@
               "high": 183.80392635024978
             }
           },
-          "runtime_us_per_step": 183.03266658525294,
+          "runtime_us_per_step": 354.0706666535698,
           "nees": null,
           "peak_m": null,
           "peak_time_after_turn_start_s": null,
@@ -159,7 +159,7 @@
               "high": 184.89227642820524
             }
           },
-          "runtime_us_per_step": 189.3949999551599,
+          "runtime_us_per_step": 308.43633332551684,
           "nees": null,
           "peak_m": null,
           "peak_time_after_turn_start_s": null,
@@ -210,7 +210,7 @@
               "high": 182.3668971942251
             }
           },
-          "runtime_us_per_step": 203.42100004199892,
+          "runtime_us_per_step": 339.76400000634993,
           "nees": null,
           "peak_m": null,
           "peak_time_after_turn_start_s": null,
@@ -261,7 +261,7 @@
               "high": 182.8569817441685
             }
           },
-          "runtime_us_per_step": 240.38733342119184,
+          "runtime_us_per_step": 328.0086666685141,
           "nees": null,
           "peak_m": null,
           "peak_time_after_turn_start_s": null,
@@ -312,7 +312,7 @@
               "high": 183.1407525520796
             }
           },
-          "runtime_us_per_step": 185.99333328893408,
+          "runtime_us_per_step": 375.4046666654176,
           "nees": null,
           "peak_m": null,
           "peak_time_after_turn_start_s": null,
@@ -363,7 +363,7 @@
               "high": 185.85012547124572
             }
           },
-          "runtime_us_per_step": 447.59566672534373,
+          "runtime_us_per_step": 763.0233333232658,
           "nees": null,
           "peak_m": null,
           "peak_time_after_turn_start_s": null,
@@ -414,7 +414,7 @@
               "high": 184.61534315344505
             }
           },
-          "runtime_us_per_step": 425.6673332808229,
+          "runtime_us_per_step": 781.2870000028246,
           "nees": null,
           "peak_m": null,
           "peak_time_after_turn_start_s": null,
@@ -465,7 +465,7 @@
               "high": 185.5421431360016
             }
           },
-          "runtime_us_per_step": 567.6506666350178,
+          "runtime_us_per_step": 772.134333322659,
           "nees": null,
           "peak_m": null,
           "peak_time_after_turn_start_s": null,
@@ -516,7 +516,7 @@
               "high": 183.81849227531333
             }
           },
-          "runtime_us_per_step": 545.6303334600913,
+          "runtime_us_per_step": 802.8419999997519,
           "nees": null,
           "peak_m": null,
           "peak_time_after_turn_start_s": null,
@@ -567,7 +567,7 @@
               "high": 183.66444650165295
             }
           },
-          "runtime_us_per_step": 483.10533330853406,
+          "runtime_us_per_step": 781.6870000048463,
           "nees": null,
           "peak_m": null,
           "peak_time_after_turn_start_s": null,
@@ -618,7 +618,7 @@
               "high": 184.03982625540002
             }
           },
-          "runtime_us_per_step": 519.2419999123861,
+          "runtime_us_per_step": 780.9290000053201,
           "nees": null,
           "peak_m": null,
           "peak_time_after_turn_start_s": null,

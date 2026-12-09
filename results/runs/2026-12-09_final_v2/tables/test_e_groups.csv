@@ -1,0 +1,13 @@
+group,metric,phase,mean,min,max,members
+GRU (3 seeds),rmse_m,overall,144.67439355844277,144.06092518638707,145.4276668683687,"GRU, seed 1; GRU, seed 2; GRU, seed 3"
+GRU (3 seeds),rmse_m,before_turn,120.52476457736452,119.76639297427583,121.24578223174375,"GRU, seed 1; GRU, seed 2; GRU, seed 3"
+GRU (3 seeds),rmse_m,in_turn,179.61309855376416,179.4357081550802,179.75247707360134,"GRU, seed 1; GRU, seed 2; GRU, seed 3"
+GRU (3 seeds),rmse_m,after_turn,132.83932732104066,131.89961670975032,134.28119955045256,"GRU, seed 1; GRU, seed 2; GRU, seed 3"
+GRU (3 seeds),peak_m,,275.50160822977597,273.66075112846084,277.1216972414233,"GRU, seed 1; GRU, seed 2; GRU, seed 3"
+GRU (3 seeds),recovery_s,,2.0,2.0,2.0,"GRU, seed 1; GRU, seed 2; GRU, seed 3"
+Transformer (3 seeds),rmse_m,overall,146.52851839998638,146.16147854559262,146.82274606571252,"Transformer, seed 1; Transformer, seed 2; Transformer, seed 3"
+Transformer (3 seeds),rmse_m,before_turn,121.4938392523523,120.67809952028563,122.22007979991604,"Transformer, seed 1; Transformer, seed 2; Transformer, seed 3"
+Transformer (3 seeds),rmse_m,in_turn,181.00489681866557,180.54616327182944,181.64682450987715,"Transformer, seed 1; Transformer, seed 2; Transformer, seed 3"
+Transformer (3 seeds),rmse_m,after_turn,135.70168994119993,134.75028103555638,136.55333347447853,"Transformer, seed 1; Transformer, seed 2; Transformer, seed 3"
+Transformer (3 seeds),peak_m,,278.3624615625364,276.21809418858595,281.1419644699067,"Transformer, seed 1; Transformer, seed 2; Transformer, seed 3"
+Transformer (3 seeds),recovery_s,,2.0,2.0,2.0,"Transformer, seed 1; Transformer, seed 2; Transformer, seed 3"

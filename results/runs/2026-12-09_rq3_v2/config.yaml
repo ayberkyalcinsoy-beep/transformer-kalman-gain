@@ -1,0 +1,336 @@
+experiment:
+  name: rq3_v2
+  description: 'Phase 5, RQ3: GRU and transformer trained on 1k to 60k tracks, on validation and Test-A
+    of data v2'
+  datasets: configs/datasets_v2.yaml
+  evaluation: configs/evaluation.yaml
+  sets:
+  - validation
+  - test_a
+  methods:
+    KF, best q:
+      type: kalman
+      motion:
+        type: constant_velocity
+        accel_std_mps2: 11.6
+    IMM, CV + CT (7 modes):
+      type: imm
+      modes:
+      - type: constant_velocity
+        accel_std_mps2: 0.002
+      - type: coordinated_turn
+        turn_rate_dps: 1.5
+        accel_std_mps2: 0.5
+      - type: coordinated_turn
+        turn_rate_dps: -1.5
+        accel_std_mps2: 0.5
+      - type: coordinated_turn
+        turn_rate_dps: 2.5
+        accel_std_mps2: 0.5
+      - type: coordinated_turn
+        turn_rate_dps: -2.5
+        accel_std_mps2: 0.5
+      - type: coordinated_turn
+        turn_rate_dps: 4.5
+        accel_std_mps2: 0.5
+      - type: coordinated_turn
+        turn_rate_dps: -4.5
+        accel_std_mps2: 0.5
+      sojourn_s:
+      - 160.0
+      - 20.0
+      - 20.0
+      - 20.0
+      - 20.0
+      - 20.0
+      - 20.0
+      exit_probabilities:
+      - - 0.0
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+      - - 0.16666666666666666
+        - 0.0
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+      - - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.0
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+      - - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.0
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+      - - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.0
+        - 0.16666666666666666
+        - 0.16666666666666666
+      - - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.0
+        - 0.16666666666666666
+      - - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.0
+    Upper bound (known maneuvers):
+      type: known_maneuvers
+      accel_std_mps2: 0.0
+    GRU 1k, seed 1:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-06_gru_v2_1k_seed1/model.pt
+    GRU 1k, seed 2:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-06_gru_v2_1k_seed2/model.pt
+    GRU 1k, seed 3:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-06_gru_v2_1k_seed3/model.pt
+    GRU 3k, seed 1:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-06_gru_v2_3k_seed1/model.pt
+    GRU 3k, seed 2:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-06_gru_v2_3k_seed2/model.pt
+    GRU 3k, seed 3:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-06_gru_v2_3k_seed3/model.pt
+    GRU 10k, seed 1:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-06_gru_v2_10k_seed1/model.pt
+    GRU 10k, seed 2:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-06_gru_v2_10k_seed2/model.pt
+    GRU 10k, seed 3:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-06_gru_v2_10k_seed3/model.pt
+    GRU 30k, seed 1:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-04_gru_v2_30k_seed1/model.pt
+    GRU 30k, seed 2:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-04_gru_v2_30k_seed2/model.pt
+    GRU 30k, seed 3:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-04_gru_v2_30k_seed3/model.pt
+    GRU 60k, seed 1:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-06_gru_v2_60k_seed1/model.pt
+    GRU 60k, seed 2:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-06_gru_v2_60k_seed2/model.pt
+    GRU 60k, seed 3:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-06_gru_v2_60k_seed3/model.pt
+    Transformer 1k, seed 1:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-06_transformer_v2_1k_seed1/model.pt
+    Transformer 1k, seed 2:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-06_transformer_v2_1k_seed2/model.pt
+    Transformer 1k, seed 3:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-06_transformer_v2_1k_seed3/model.pt
+    Transformer 3k, seed 1:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-06_transformer_v2_3k_seed1/model.pt
+    Transformer 3k, seed 2:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-06_transformer_v2_3k_seed2/model.pt
+    Transformer 3k, seed 3:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-06_transformer_v2_3k_seed3/model.pt
+    Transformer 10k, seed 1:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-06_transformer_v2_10k_seed1/model.pt
+    Transformer 10k, seed 2:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-06_transformer_v2_10k_seed2/model.pt
+    Transformer 10k, seed 3:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-06_transformer_v2_10k_seed3/model.pt
+    Transformer 30k, seed 1:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-05_transformer_v2_30k_seed1/model.pt
+    Transformer 30k, seed 2:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-05_transformer_v2_30k_seed2/model.pt
+    Transformer 30k, seed 3:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-05_transformer_v2_30k_seed3/model.pt
+    Transformer 60k, seed 1:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-07_transformer_v2_60k_seed1/model.pt
+    Transformer 60k, seed 2:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-07_transformer_v2_60k_seed2/model.pt
+    Transformer 60k, seed 3:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-07_transformer_v2_60k_seed3/model.pt
+  groups:
+    GRU 1k (3 seeds):
+    - GRU 1k, seed 1
+    - GRU 1k, seed 2
+    - GRU 1k, seed 3
+    GRU 3k (3 seeds):
+    - GRU 3k, seed 1
+    - GRU 3k, seed 2
+    - GRU 3k, seed 3
+    GRU 10k (3 seeds):
+    - GRU 10k, seed 1
+    - GRU 10k, seed 2
+    - GRU 10k, seed 3
+    GRU 30k (3 seeds):
+    - GRU 30k, seed 1
+    - GRU 30k, seed 2
+    - GRU 30k, seed 3
+    GRU 60k (3 seeds):
+    - GRU 60k, seed 1
+    - GRU 60k, seed 2
+    - GRU 60k, seed 3
+    Transformer 1k (3 seeds):
+    - Transformer 1k, seed 1
+    - Transformer 1k, seed 2
+    - Transformer 1k, seed 3
+    Transformer 3k (3 seeds):
+    - Transformer 3k, seed 1
+    - Transformer 3k, seed 2
+    - Transformer 3k, seed 3
+    Transformer 10k (3 seeds):
+    - Transformer 10k, seed 1
+    - Transformer 10k, seed 2
+    - Transformer 10k, seed 3
+    Transformer 30k (3 seeds):
+    - Transformer 30k, seed 1
+    - Transformer 30k, seed 2
+    - Transformer 30k, seed 3
+    Transformer 60k (3 seeds):
+    - Transformer 60k, seed 1
+    - Transformer 60k, seed 2
+    - Transformer 60k, seed 3
+  rq3:
+    methods:
+      GRU:
+        '1000': GRU 1k (3 seeds)
+        '3000': GRU 3k (3 seeds)
+        '10000': GRU 10k (3 seeds)
+        '30000': GRU 30k (3 seeds)
+        '60000': GRU 60k (3 seeds)
+      Transformer:
+        '1000': Transformer 1k (3 seeds)
+        '3000': Transformer 3k (3 seeds)
+        '10000': Transformer 10k (3 seeds)
+        '30000': Transformer 30k (3 seeds)
+        '60000': Transformer 60k (3 seeds)
+    references:
+    - IMM, CV + CT (7 modes)
+    - KF, best q
+    - Upper bound (known maneuvers)
+    against: IMM, CV + CT (7 modes)
+    answer_set: test_a
+  figures:
+    methods: false
+evaluation:
+  filter_measurement_model:
+    type: position
+    noise_std_m: 250.0
+  initialization:
+    type: two_point
+  burn_in_s: 20.0
+  fixed_scenario:
+    set: test_e
+    burn_in_s: 60.0
+    recovery:
+      threshold_factor: 1.5
+      consecutive_steps: 3
+      reference:
+        type: kalman
+        motion:
+          type: constant_velocity
+          accel_std_mps2: 11.6
+  aligned_curves:
+    steps_before: 10
+    steps_after: 30
+  turn_rate_bins_dps:
+  - 1.0
+  - 2.0
+  - 3.0
+  - 4.0
+  - 5.0
+  - 6.0
+  - 7.0
+  - 8.0
+  bootstrap:
+    resamples: 2000
+    confidence: 0.95
+    seed: 642
+  runtime:
+    track: 0
+    warmup: 3
+    repeats: 20
+  locked_sets:
+  - test_a
+  - test_b
+  - test_c_sigma125
+  - test_c_sigma500
+  - test_d
+data:
+  version: v2
+  sets:
+    validation:
+      file: data/synthetic/v2/validation.npz
+      sha256: 2a798ef86a8a8deaa439ffd5f2f4983063284dd3bbb3418ca6391375ffb49d2b
+    test_a:
+      file: data/synthetic/v2/test_a.npz
+      sha256: ce73db0784a38192702693dda63b062dbc4ea6342e7acb5e8d010a7793413494
+  checkpoints:
+    checkpoints/2026-12-06_gru_v2_1k_seed1/model.pt: 1ddb03ba9c433279686930cdc1b47ad8abb710e478c2711695d785ac44e59dd8
+    checkpoints/2026-12-06_gru_v2_1k_seed2/model.pt: 947757999257cf5d91ae9660ee4e7aad4890bdf782126e59adf925130ad5c15c
+    checkpoints/2026-12-06_gru_v2_1k_seed3/model.pt: 55f7576726b322f4de23ff3006631389b13438506e7145dfb9567bf33ffdd342
+    checkpoints/2026-12-06_gru_v2_3k_seed1/model.pt: cd2254c8e7a0d8b3c3c456aa3e7d728afd7542f7c2c1ac97f50641d1713040f2
+    checkpoints/2026-12-06_gru_v2_3k_seed2/model.pt: eb1d0dec9b4c471b2aaa354cc161e2fc03a99d0ccf379b522d540b802b680544
+    checkpoints/2026-12-06_gru_v2_3k_seed3/model.pt: 9463bcbb360d58a84231880c1ee9c8c562c8e82ba987671e2565272b7fc765b5
+    checkpoints/2026-12-06_gru_v2_10k_seed1/model.pt: acc8560de8a93382330b8d99209080fc444a92e12f4b1c87381dcefc686e98f6
+    checkpoints/2026-12-06_gru_v2_10k_seed2/model.pt: efe511be3309dba0204dc6ccb17f1e0954a197b4cda51dd4deddd404a8eeaf6b
+    checkpoints/2026-12-06_gru_v2_10k_seed3/model.pt: d76f79567c9145fb0e1f7a0d4aefde67c9ff68cab2c747f7bf5ed71f6ad6cd3e
+    checkpoints/2026-12-04_gru_v2_30k_seed1/model.pt: d2c1988530e30fca0587f02ba2d63d9edd231f0127496154f71c88db8a1a3843
+    checkpoints/2026-12-04_gru_v2_30k_seed2/model.pt: bfc93b3e798864e489a70abd1e0922c3613347798daa2000b6357ac284afa45f
+    checkpoints/2026-12-04_gru_v2_30k_seed3/model.pt: 223b1aa689d7653426b0a68b4fb5fecdc5e289e7a0d690cf7d33e65d00a52e48
+    checkpoints/2026-12-06_gru_v2_60k_seed1/model.pt: 7ed1d979e27b9ee2b1fe1d9a92f421317e59882c76df1be742bfb3630e8c500e
+    checkpoints/2026-12-06_gru_v2_60k_seed2/model.pt: 5468d8804f4522f20bdb8b5a1c662a410527fc7daf84c278925356884d52e013
+    checkpoints/2026-12-06_gru_v2_60k_seed3/model.pt: 61828968ddd4ab7ce54b1c13b69bd91de9dcfb21079d4c1a1269b946fa83216b
+    checkpoints/2026-12-06_transformer_v2_1k_seed1/model.pt: 54c7a36e91cb4cab30a6cd397c8c9ff9e48db6cad7ff198d4e30eee61aef4b47
+    checkpoints/2026-12-06_transformer_v2_1k_seed2/model.pt: d081794713fc823aa274b240b7335ba0fe38a7d2cb6dfe2ae169d1eee1ab585a
+    checkpoints/2026-12-06_transformer_v2_1k_seed3/model.pt: 0f978935592b0fef75a03e9596ca64d90901819edab30ee0b1b0ee22513f0a60
+    checkpoints/2026-12-06_transformer_v2_3k_seed1/model.pt: b6212afd371b00c4184dfba1393aba1411b2dc32dc3439770601aa4349387e35
+    checkpoints/2026-12-06_transformer_v2_3k_seed2/model.pt: 3bf1afbdb7decbc37a1358bc67d5ec0ee9dee24050ca72ab1c2bd3008dfc5930
+    checkpoints/2026-12-06_transformer_v2_3k_seed3/model.pt: d3f8b294f5f6552557c857c9630f4498d9fa5a1df0414a3d9cbd4b23b476f74b
+    checkpoints/2026-12-06_transformer_v2_10k_seed1/model.pt: cf51765fa16e20c08daafe0e423e92c681bcf3e4023c50f42d11cdb41965c5fb
+    checkpoints/2026-12-06_transformer_v2_10k_seed2/model.pt: 61ba5603e580687b4c6d35ecde926e8982ef47604cf85627163e898778f22ba4
+    checkpoints/2026-12-06_transformer_v2_10k_seed3/model.pt: 09e88f3eb5597e52befc8f42e33f1f89f23593374dbfe84672595270f694b52a
+    checkpoints/2026-12-05_transformer_v2_30k_seed1/model.pt: efb63236799680aa6d257722cafd363d3f2298be42ccd5491120eaed4da6d787
+    checkpoints/2026-12-05_transformer_v2_30k_seed2/model.pt: 5de01633a497b9d496ac1935480df547f088343f34071d0770e1efd931c47b0d
+    checkpoints/2026-12-05_transformer_v2_30k_seed3/model.pt: caf80aafb3ead6a98d1ca36f3fcd6b58ea6a035350fff6e4c04c346388b6b6c7
+    checkpoints/2026-12-07_transformer_v2_60k_seed1/model.pt: 2a86c98880a6ec626ffac6769a5c7445f6b5a708faae237bd5c7b974fc63bfdd
+    checkpoints/2026-12-07_transformer_v2_60k_seed2/model.pt: b9a8ec184e6cf95d68200bfb238d38c0bab117249d4554498655a8f29e6ac295
+    checkpoints/2026-12-07_transformer_v2_60k_seed3/model.pt: ed415ba48a3ca8e60229290df060ab003ab9c39a232c8a37cb5dfdd3f1e3d0d7

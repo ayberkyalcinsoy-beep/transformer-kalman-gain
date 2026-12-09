@@ -1,0 +1,114 @@
+experiment:
+  name: ablation_v2
+  description: 'Phase 5, ablation: the transformer with K0 + ΔK and with ΔK alone (30k tracks), on validation,
+    Test-A and Test-E'
+  datasets: configs/datasets_v2.yaml
+  evaluation: configs/evaluation.yaml
+  sets:
+  - validation
+  - test_a
+  - test_e
+  methods:
+    KF, best q:
+      type: kalman
+      motion:
+        type: constant_velocity
+        accel_std_mps2: 11.6
+    Transformer K0 + ΔK, seed 1:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-05_transformer_v2_30k_seed1/model.pt
+    Transformer K0 + ΔK, seed 2:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-05_transformer_v2_30k_seed2/model.pt
+    Transformer K0 + ΔK, seed 3:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-05_transformer_v2_30k_seed3/model.pt
+    Transformer ΔK alone, seed 1:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-08_transformer_v2_30k_direct_seed1/model.pt
+    Transformer ΔK alone, seed 2:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-08_transformer_v2_30k_direct_seed2/model.pt
+    Transformer ΔK alone, seed 3:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-08_transformer_v2_30k_direct_seed3/model.pt
+  groups:
+    Transformer K0 + ΔK (3 seeds):
+    - Transformer K0 + ΔK, seed 1
+    - Transformer K0 + ΔK, seed 2
+    - Transformer K0 + ΔK, seed 3
+    Transformer ΔK alone (3 seeds):
+    - Transformer ΔK alone, seed 1
+    - Transformer ΔK alone, seed 2
+    - Transformer ΔK alone, seed 3
+  verdicts:
+    ΔK alone vs K0 + ΔK:
+    - - Transformer ΔK alone, seed 1
+      - Transformer K0 + ΔK, seed 1
+    - - Transformer ΔK alone, seed 2
+      - Transformer K0 + ΔK, seed 2
+    - - Transformer ΔK alone, seed 3
+      - Transformer K0 + ΔK, seed 3
+evaluation:
+  filter_measurement_model:
+    type: position
+    noise_std_m: 250.0
+  initialization:
+    type: two_point
+  burn_in_s: 20.0
+  fixed_scenario:
+    set: test_e
+    burn_in_s: 60.0
+    recovery:
+      threshold_factor: 1.5
+      consecutive_steps: 3
+      reference:
+        type: kalman
+        motion:
+          type: constant_velocity
+          accel_std_mps2: 11.6
+  aligned_curves:
+    steps_before: 10
+    steps_after: 30
+  turn_rate_bins_dps:
+  - 1.0
+  - 2.0
+  - 3.0
+  - 4.0
+  - 5.0
+  - 6.0
+  - 7.0
+  - 8.0
+  bootstrap:
+    resamples: 2000
+    confidence: 0.95
+    seed: 642
+  runtime:
+    track: 0
+    warmup: 3
+    repeats: 20
+  locked_sets:
+  - test_a
+  - test_b
+  - test_c_sigma125
+  - test_c_sigma500
+  - test_d
+data:
+  version: v2
+  sets:
+    validation:
+      file: data/synthetic/v2/validation.npz
+      sha256: 2a798ef86a8a8deaa439ffd5f2f4983063284dd3bbb3418ca6391375ffb49d2b
+    test_a:
+      file: data/synthetic/v2/test_a.npz
+      sha256: ce73db0784a38192702693dda63b062dbc4ea6342e7acb5e8d010a7793413494
+    test_e:
+      file: data/synthetic/v2/test_e.npz
+      sha256: 61bca933ff53cf0678edf5816baaed5ac419245a82959cb7577baedfa744a19f
+  checkpoints:
+    checkpoints/2026-12-05_transformer_v2_30k_seed1/model.pt: efb63236799680aa6d257722cafd363d3f2298be42ccd5491120eaed4da6d787
+    checkpoints/2026-12-05_transformer_v2_30k_seed2/model.pt: 5de01633a497b9d496ac1935480df547f088343f34071d0770e1efd931c47b0d
+    checkpoints/2026-12-05_transformer_v2_30k_seed3/model.pt: caf80aafb3ead6a98d1ca36f3fcd6b58ea6a035350fff6e4c04c346388b6b6c7
+    checkpoints/2026-12-08_transformer_v2_30k_direct_seed1/model.pt: e3d8065f54340754dd2476cd490cc12668a730f1b3c8da8547c33956f2c544dc
+    checkpoints/2026-12-08_transformer_v2_30k_direct_seed2/model.pt: c7634ec7a168e3b0ec4e0ca8e4a5c67155fe6857fd7b21d2db6169b6527ae438
+    checkpoints/2026-12-08_transformer_v2_30k_direct_seed3/model.pt: 3ef7e3c58d959b9f3cda5100f64dc7d57ce625eee6e0125c6dfca443391bde28

@@ -10,7 +10,7 @@ ELEC 642 Machine Learning for Signal Processing dersi projesi: Manevra yapan uç
 - Yöntemlerin nasıl ölçüldüğü: [docs/olcutler.md](docs/olcutler.md)
 - Bütün deney koşularının listesi: [results/LOG.md](results/LOG.md)
 
-**Durum:** Faz 0 (hazırlık), Faz 1 (sentetik veri seti), Faz 2 (klasik yöntemler ve değerlendirme altyapısı), Faz 3 (öğrenilen kazanç çerçevesi ve GRU'lu KalmanNet) ve Faz 4 (veri v2 ve transformer tabanlı kazanç) yapıldı. Sıradaki: Faz 5 (ana deneyler; test setleri bu fazda bir kez koşulur). Faz notları: [docs/notlar/](docs/notlar/).
+**Durum:** Faz 0 (hazırlık), Faz 1 (sentetik veri seti), Faz 2 (klasik yöntemler ve değerlendirme altyapısı), Faz 3 (öğrenilen kazanç çerçevesi ve GRU'lu KalmanNet) Faz 4 (veri v2 ve transformer tabanlı kazanç) ve Faz 5 (ana deneyler) yapıldı. Sıradaki: Faz 6 (gerçek uçuş verisiyle test). Faz notları: [docs/notlar/](docs/notlar/).
 
 ## Kurulum
 
@@ -44,7 +44,7 @@ Windows'ta proje klasörünün tam yolu 100 karakteri geçmemeli. PyTorch çok u
 .venv\Scripts\python -m pytest
 ```
 
-Testler bu bilgisayarda yaklaşık 1 dakika sürer. Aralarında önerideki Tablo 1'i yeniden üreten regresyon testi de var.
+Testler bu bilgisayarda yaklaşık 2 dakika sürer. Aralarında önerideki Tablo 1'i yeniden üreten regresyon testi de var.
 
 ## Veri seti
 
@@ -123,7 +123,7 @@ Eğitimler işlemcide, 3 iş parçacığıyla koşar; bu modellerde GPU işlemci
 
 Karşılaştırma, tarama ve analiz ayarları modelleri eğitildikleri günün tarihini taşıyan yollarla bulur; eğitim başka bir gün yeniden yapılırsa yollar düzeltilmelidir. Aynı tohum, aynı bilgisayarda ve aynı cihazda aynı ağırlıkları verir.
 
-## Ana deneyler (Faz 5, sürüyor)
+## Ana deneyler (Faz 5)
 
 RQ3 (veri ihtiyacı) için GRU ve transformer 1.000, 3.000, 10.000 ve 60.000 izle de eğitilir; 30.000 izlik modeller Faz 4'ünkilerdir. Her boyut üç tohumla (1, 2, 3) eğitilir:
 
@@ -135,7 +135,24 @@ RQ3 (veri ihtiyacı) için GRU ve transformer 1.000, 3.000, 10.000 ve 60.000 izl
 
 - `train_gru_v2_<boyut>.yaml` ve `train_transformer_v2_<boyut>.yaml` (boyut 1k, 3k, 10k, 60k): ana ayar dosyasının (`base:`) aynısı; yalnızca eğitim izlerinin sayısı ve koşunun adı farklı. Küçük setler `train_30k`'nın ilk izleridir. 60.000 izlik set `train_60k`'dır; ilk 30.000 izi `train_30k`'nın aynısıdır.
 - `train_transformer_v2_direct.yaml`: ablasyon. Transformer, K₀ olmadan kazancın tamamını öğrenir (K = ΔK); başka her şey ana ayarın aynısıdır.
-- GRU'lar işlemcide, transformer'lar GPU'da eğitilir.
+- GRU'lar işlemcide, transformer'lar GPU'da eğitilir. 60.000 izle bir GRU eğitimi 3–4 saat, bir transformer eğitimi (GPU'da üç eğitim aynı anda) 22–26 saat sürdü.
+
+Eğitimler bitince bütün Faz 5 koşuları tek komutla yapılır (bu bilgisayarda 10–12 dakika):
+
+```powershell
+.venv\Scripts\python scripts/run_phase5.py --final
+```
+
+Komut altı koşuyu sırayla yapar; her birinin ayarı `configs/` altında, kaydı `results/runs/` altındadır:
+
+1. `select_size_v2.yaml`: 30.000 ve 60.000 izlik modeller doğrulama setinde; ana tablolara girecek boyut buradan seçilir (karar 19).
+2. `final_v2.yaml`: Ana koşu. Klasik yöntemler, seçilen boyuttaki GRU ve transformer (üçer tohum) ve üst sınır (her dönüşü bilen Kalman filtresi) Test-A, B, C, D ve E'de.
+3. `rq3_v2.yaml`: Her eğitim boyutu (1.000–60.000 iz) doğrulama setinde ve Test-A'da; IMM'i geçmek için gereken en küçük boyut.
+4. `ablation_v2.yaml`: K₀'lı ve K₀'sız transformer.
+5. `sweep_v2_60k.yaml`: Test-E'nin dönüşü 40–140 s'ye kaydırılarak.
+6. `error_analysis_v2.yaml`: Test-A'da her yöntemin en kötü 10 izi ve ortak özellikleri.
+
+Test-A, B, C ve D yalnızca `--final` bayrağıyla koşulur. Karşılaştırma kuralları test setlerinden önce [docs/analiz_plani.md](docs/analiz_plani.md) dosyasına yazıldı. Sonuçlar ve bitti ölçütlerinin kontrolü: [docs/notlar/faz-5.md](docs/notlar/faz-5.md).
 
 ## Ön simülasyon (önerideki Tablo 1)
 

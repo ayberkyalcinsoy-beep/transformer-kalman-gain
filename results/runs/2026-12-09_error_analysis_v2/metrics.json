@@ -1,0 +1,660 @@
+{
+  "provenance": {
+    "git_commit": "211a7e021bfb0ffc3f2942da665f31456a15ba1f",
+    "git_dirty": false,
+    "package_version": "0.1.0",
+    "numpy_version": "2.5.5",
+    "created_at": "2026-12-09T05:30:57+00:00"
+  },
+  "main_run": "2026-12-09_final_v2",
+  "set": "test_a",
+  "methods": {
+    "KF, best q": "KF, best q",
+    "IMM, CV + CT (7 modes)": "IMM, CV + CT (7 modes)",
+    "GRU": "GRU, seed 1",
+    "Transformer": "Transformer, seed 1"
+  },
+  "thresholds": {
+    "fast_turn_dps": 4.0,
+    "high_acceleration_g": 1.5,
+    "consecutive_gap_s": 20.0,
+    "short_turn_s": 10.0,
+    "early_turn_s": 40.0
+  },
+  "worst": {
+    "KF, best q": [
+      {
+        "track": 167,
+        "rmse_m": {
+          "KF, best q": 337.46,
+          "IMM, CV + CT (7 modes)": 194.02,
+          "GRU": 175.96,
+          "Transformer": 191.08
+        },
+        "tags": [
+          "fast turn",
+          "high acceleration",
+          "consecutive turns",
+          "short turn",
+          "turn near the start"
+        ]
+      },
+      {
+        "track": 234,
+        "rmse_m": {
+          "KF, best q": 323.52,
+          "IMM, CV + CT (7 modes)": 199.07,
+          "GRU": 206.97,
+          "Transformer": 205.65
+        },
+        "tags": [
+          "fast turn",
+          "high acceleration",
+          "consecutive turns",
+          "short turn",
+          "turn near the start"
+        ]
+      },
+      {
+        "track": 852,
+        "rmse_m": {
+          "KF, best q": 315.06,
+          "IMM, CV + CT (7 modes)": 166.77,
+          "GRU": 160.51,
+          "Transformer": 157.83
+        },
+        "tags": [
+          "fast turn",
+          "high acceleration",
+          "consecutive turns"
+        ]
+      },
+      {
+        "track": 481,
+        "rmse_m": {
+          "KF, best q": 307.99,
+          "IMM, CV + CT (7 modes)": 166.5,
+          "GRU": 150.7,
+          "Transformer": 143.91
+        },
+        "tags": [
+          "fast turn",
+          "high acceleration"
+        ]
+      },
+      {
+        "track": 152,
+        "rmse_m": {
+          "KF, best q": 307.52,
+          "IMM, CV + CT (7 modes)": 172.94,
+          "GRU": 156.24,
+          "Transformer": 163.22
+        },
+        "tags": [
+          "fast turn",
+          "high acceleration",
+          "turn near the start"
+        ]
+      },
+      {
+        "track": 935,
+        "rmse_m": {
+          "KF, best q": 306.29,
+          "IMM, CV + CT (7 modes)": 223.4,
+          "GRU": 220.77,
+          "Transformer": 214.97
+        },
+        "tags": [
+          "fast turn",
+          "high acceleration",
+          "consecutive turns",
+          "turn near the start"
+        ]
+      },
+      {
+        "track": 188,
+        "rmse_m": {
+          "KF, best q": 301.44,
+          "IMM, CV + CT (7 modes)": 211.4,
+          "GRU": 193.77,
+          "Transformer": 190.47
+        },
+        "tags": [
+          "fast turn",
+          "high acceleration"
+        ]
+      },
+      {
+        "track": 97,
+        "rmse_m": {
+          "KF, best q": 300.55,
+          "IMM, CV + CT (7 modes)": 234.28,
+          "GRU": 204.28,
+          "Transformer": 197.89
+        },
+        "tags": [
+          "high acceleration",
+          "consecutive turns",
+          "short turn"
+        ]
+      },
+      {
+        "track": 379,
+        "rmse_m": {
+          "KF, best q": 299.4,
+          "IMM, CV + CT (7 modes)": 210.78,
+          "GRU": 183.22,
+          "Transformer": 185.02
+        },
+        "tags": [
+          "fast turn",
+          "high acceleration",
+          "turn near the start"
+        ]
+      },
+      {
+        "track": 264,
+        "rmse_m": {
+          "KF, best q": 294.36,
+          "IMM, CV + CT (7 modes)": 205.05,
+          "GRU": 160.91,
+          "Transformer": 149.91
+        },
+        "tags": [
+          "fast turn",
+          "high acceleration"
+        ]
+      }
+    ],
+    "IMM, CV + CT (7 modes)": [
+      {
+        "track": 738,
+        "rmse_m": {
+          "KF, best q": 271.44,
+          "IMM, CV + CT (7 modes)": 259.29,
+          "GRU": 237.33,
+          "Transformer": 232.46
+        },
+        "tags": [
+          "fast turn",
+          "short turn",
+          "turn near the start"
+        ]
+      },
+      {
+        "track": 990,
+        "rmse_m": {
+          "KF, best q": 269.09,
+          "IMM, CV + CT (7 modes)": 254.05,
+          "GRU": 236.77,
+          "Transformer": 227.07
+        },
+        "tags": [
+          "fast turn",
+          "consecutive turns",
+          "short turn",
+          "turn near the start"
+        ]
+      },
+      {
+        "track": 964,
+        "rmse_m": {
+          "KF, best q": 272.4,
+          "IMM, CV + CT (7 modes)": 251.59,
+          "GRU": 234.2,
+          "Transformer": 234.34
+        },
+        "tags": [
+          "fast turn",
+          "high acceleration",
+          "consecutive turns",
+          "short turn",
+          "turn near the start"
+        ]
+      },
+      {
+        "track": 927,
+        "rmse_m": {
+          "KF, best q": 266.39,
+          "IMM, CV + CT (7 modes)": 241.9,
+          "GRU": 233.21,
+          "Transformer": 225.14
+        },
+        "tags": [
+          "fast turn",
+          "consecutive turns",
+          "turn near the start"
+        ]
+      },
+      {
+        "track": 66,
+        "rmse_m": {
+          "KF, best q": 293.94,
+          "IMM, CV + CT (7 modes)": 241.62,
+          "GRU": 216.97,
+          "Transformer": 204.79
+        },
+        "tags": [
+          "fast turn",
+          "high acceleration"
+        ]
+      },
+      {
+        "track": 244,
+        "rmse_m": {
+          "KF, best q": 272.15,
+          "IMM, CV + CT (7 modes)": 240.83,
+          "GRU": 223.74,
+          "Transformer": 230.46
+        },
+        "tags": [
+          "fast turn",
+          "consecutive turns",
+          "short turn",
+          "turn near the start"
+        ]
+      },
+      {
+        "track": 328,
+        "rmse_m": {
+          "KF, best q": 259.45,
+          "IMM, CV + CT (7 modes)": 239.49,
+          "GRU": 222.28,
+          "Transformer": 226.42
+        },
+        "tags": [
+          "fast turn",
+          "consecutive turns",
+          "turn near the start"
+        ]
+      },
+      {
+        "track": 802,
+        "rmse_m": {
+          "KF, best q": 282.78,
+          "IMM, CV + CT (7 modes)": 239.48,
+          "GRU": 221.88,
+          "Transformer": 218.02
+        },
+        "tags": [
+          "high acceleration",
+          "consecutive turns",
+          "turn near the start"
+        ]
+      },
+      {
+        "track": 996,
+        "rmse_m": {
+          "KF, best q": 269.13,
+          "IMM, CV + CT (7 modes)": 239.45,
+          "GRU": 219.49,
+          "Transformer": 229.53
+        },
+        "tags": [
+          "fast turn",
+          "high acceleration",
+          "consecutive turns",
+          "short turn",
+          "turn near the start"
+        ]
+      },
+      {
+        "track": 97,
+        "rmse_m": {
+          "KF, best q": 300.55,
+          "IMM, CV + CT (7 modes)": 234.28,
+          "GRU": 204.28,
+          "Transformer": 197.89
+        },
+        "tags": [
+          "high acceleration",
+          "consecutive turns",
+          "short turn"
+        ]
+      }
+    ],
+    "GRU": [
+      {
+        "track": 738,
+        "rmse_m": {
+          "KF, best q": 271.44,
+          "IMM, CV + CT (7 modes)": 259.29,
+          "GRU": 237.33,
+          "Transformer": 232.46
+        },
+        "tags": [
+          "fast turn",
+          "short turn",
+          "turn near the start"
+        ]
+      },
+      {
+        "track": 990,
+        "rmse_m": {
+          "KF, best q": 269.09,
+          "IMM, CV + CT (7 modes)": 254.05,
+          "GRU": 236.77,
+          "Transformer": 227.07
+        },
+        "tags": [
+          "fast turn",
+          "consecutive turns",
+          "short turn",
+          "turn near the start"
+        ]
+      },
+      {
+        "track": 964,
+        "rmse_m": {
+          "KF, best q": 272.4,
+          "IMM, CV + CT (7 modes)": 251.59,
+          "GRU": 234.2,
+          "Transformer": 234.34
+        },
+        "tags": [
+          "fast turn",
+          "high acceleration",
+          "consecutive turns",
+          "short turn",
+          "turn near the start"
+        ]
+      },
+      {
+        "track": 927,
+        "rmse_m": {
+          "KF, best q": 266.39,
+          "IMM, CV + CT (7 modes)": 241.9,
+          "GRU": 233.21,
+          "Transformer": 225.14
+        },
+        "tags": [
+          "fast turn",
+          "consecutive turns",
+          "turn near the start"
+        ]
+      },
+      {
+        "track": 844,
+        "rmse_m": {
+          "KF, best q": 269.97,
+          "IMM, CV + CT (7 modes)": 230.47,
+          "GRU": 227.94,
+          "Transformer": 228.83
+        },
+        "tags": [
+          "fast turn",
+          "consecutive turns",
+          "turn near the start"
+        ]
+      },
+      {
+        "track": 364,
+        "rmse_m": {
+          "KF, best q": 254.81,
+          "IMM, CV + CT (7 modes)": 219.62,
+          "GRU": 226.21,
+          "Transformer": 235.37
+        },
+        "tags": [
+          "fast turn",
+          "short turn",
+          "turn near the start"
+        ]
+      },
+      {
+        "track": 244,
+        "rmse_m": {
+          "KF, best q": 272.15,
+          "IMM, CV + CT (7 modes)": 240.83,
+          "GRU": 223.74,
+          "Transformer": 230.46
+        },
+        "tags": [
+          "fast turn",
+          "consecutive turns",
+          "short turn",
+          "turn near the start"
+        ]
+      },
+      {
+        "track": 902,
+        "rmse_m": {
+          "KF, best q": 241.13,
+          "IMM, CV + CT (7 modes)": 213.89,
+          "GRU": 223.18,
+          "Transformer": 219.37
+        },
+        "tags": [
+          "consecutive turns",
+          "turn near the start"
+        ]
+      },
+      {
+        "track": 328,
+        "rmse_m": {
+          "KF, best q": 259.45,
+          "IMM, CV + CT (7 modes)": 239.49,
+          "GRU": 222.28,
+          "Transformer": 226.42
+        },
+        "tags": [
+          "fast turn",
+          "consecutive turns",
+          "turn near the start"
+        ]
+      },
+      {
+        "track": 802,
+        "rmse_m": {
+          "KF, best q": 282.78,
+          "IMM, CV + CT (7 modes)": 239.48,
+          "GRU": 221.88,
+          "Transformer": 218.02
+        },
+        "tags": [
+          "high acceleration",
+          "consecutive turns",
+          "turn near the start"
+        ]
+      }
+    ],
+    "Transformer": [
+      {
+        "track": 364,
+        "rmse_m": {
+          "KF, best q": 254.81,
+          "IMM, CV + CT (7 modes)": 219.62,
+          "GRU": 226.21,
+          "Transformer": 235.37
+        },
+        "tags": [
+          "fast turn",
+          "short turn",
+          "turn near the start"
+        ]
+      },
+      {
+        "track": 964,
+        "rmse_m": {
+          "KF, best q": 272.4,
+          "IMM, CV + CT (7 modes)": 251.59,
+          "GRU": 234.2,
+          "Transformer": 234.34
+        },
+        "tags": [
+          "fast turn",
+          "high acceleration",
+          "consecutive turns",
+          "short turn",
+          "turn near the start"
+        ]
+      },
+      {
+        "track": 738,
+        "rmse_m": {
+          "KF, best q": 271.44,
+          "IMM, CV + CT (7 modes)": 259.29,
+          "GRU": 237.33,
+          "Transformer": 232.46
+        },
+        "tags": [
+          "fast turn",
+          "short turn",
+          "turn near the start"
+        ]
+      },
+      {
+        "track": 244,
+        "rmse_m": {
+          "KF, best q": 272.15,
+          "IMM, CV + CT (7 modes)": 240.83,
+          "GRU": 223.74,
+          "Transformer": 230.46
+        },
+        "tags": [
+          "fast turn",
+          "consecutive turns",
+          "short turn",
+          "turn near the start"
+        ]
+      },
+      {
+        "track": 996,
+        "rmse_m": {
+          "KF, best q": 269.13,
+          "IMM, CV + CT (7 modes)": 239.45,
+          "GRU": 219.49,
+          "Transformer": 229.53
+        },
+        "tags": [
+          "fast turn",
+          "high acceleration",
+          "consecutive turns",
+          "short turn",
+          "turn near the start"
+        ]
+      },
+      {
+        "track": 844,
+        "rmse_m": {
+          "KF, best q": 269.97,
+          "IMM, CV + CT (7 modes)": 230.47,
+          "GRU": 227.94,
+          "Transformer": 228.83
+        },
+        "tags": [
+          "fast turn",
+          "consecutive turns",
+          "turn near the start"
+        ]
+      },
+      {
+        "track": 694,
+        "rmse_m": {
+          "KF, best q": 264.54,
+          "IMM, CV + CT (7 modes)": 232.44,
+          "GRU": 218.37,
+          "Transformer": 227.6
+        },
+        "tags": [
+          "fast turn",
+          "consecutive turns",
+          "short turn",
+          "turn near the start"
+        ]
+      },
+      {
+        "track": 990,
+        "rmse_m": {
+          "KF, best q": 269.09,
+          "IMM, CV + CT (7 modes)": 254.05,
+          "GRU": 236.77,
+          "Transformer": 227.07
+        },
+        "tags": [
+          "fast turn",
+          "consecutive turns",
+          "short turn",
+          "turn near the start"
+        ]
+      },
+      {
+        "track": 328,
+        "rmse_m": {
+          "KF, best q": 259.45,
+          "IMM, CV + CT (7 modes)": 239.49,
+          "GRU": 222.28,
+          "Transformer": 226.42
+        },
+        "tags": [
+          "fast turn",
+          "consecutive turns",
+          "turn near the start"
+        ]
+      },
+      {
+        "track": 927,
+        "rmse_m": {
+          "KF, best q": 266.39,
+          "IMM, CV + CT (7 modes)": 241.9,
+          "GRU": 233.21,
+          "Transformer": 225.14
+        },
+        "tags": [
+          "fast turn",
+          "consecutive turns",
+          "turn near the start"
+        ]
+      }
+    ]
+  },
+  "tag_rates": {
+    "all tracks": {
+      "fast_turn": 0.58,
+      "high_acceleration": 0.29,
+      "consecutive_turns": 0.505,
+      "short_turn": 0.512,
+      "track_start": 0.643
+    },
+    "KF, best q": {
+      "fast_turn": 0.9,
+      "high_acceleration": 1.0,
+      "consecutive_turns": 0.5,
+      "short_turn": 0.3,
+      "track_start": 0.5
+    },
+    "IMM, CV + CT (7 modes)": {
+      "fast_turn": 0.8,
+      "high_acceleration": 0.5,
+      "consecutive_turns": 0.8,
+      "short_turn": 0.6,
+      "track_start": 0.8
+    },
+    "GRU": {
+      "fast_turn": 0.8,
+      "high_acceleration": 0.2,
+      "consecutive_turns": 0.8,
+      "short_turn": 0.5,
+      "track_start": 1.0
+    },
+    "Transformer": {
+      "fast_turn": 1.0,
+      "high_acceleration": 0.2,
+      "consecutive_turns": 0.8,
+      "short_turn": 0.7,
+      "track_start": 1.0
+    }
+  },
+  "overlaps": {
+    "KF, best q & IMM, CV + CT (7 modes)": 1,
+    "KF, best q & GRU": 0,
+    "KF, best q & Transformer": 0,
+    "IMM, CV + CT (7 modes) & GRU": 7,
+    "IMM, CV + CT (7 modes) & Transformer": 7,
+    "GRU & Transformer": 8
+  },
+  "check": {
+    "tracks": 23,
+    "largest_difference_m": 0.005048141825113817
+  }
+}

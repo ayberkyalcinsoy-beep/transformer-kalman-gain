@@ -1,0 +1,57 @@
+method,phase,gap_closed
+"KF, low q",overall,-3.6070546546772495
+"KF, low q",straight,-0.7445899905035486
+"KF, low q",turn,-4.635822416829973
+"KF, low q",post_turn,-4.688266786606078
+"KF, high q",overall,0.08637022685634832
+"KF, high q",straight,0.2256218362965847
+"KF, high q",turn,-0.04988465107191457
+"KF, high q",post_turn,0.11172227707140746
+"KF, best q",overall,0.0
+"KF, best q",straight,0.0
+"KF, best q",turn,0.0
+"KF, best q",post_turn,0.0
+"IMM, 2 CV modes (proposal)",overall,0.12562478826342033
+"IMM, 2 CV modes (proposal)",straight,0.2599410696457006
+"IMM, 2 CV modes (proposal)",turn,0.018418217293766966
+"IMM, 2 CV modes (proposal)",post_turn,0.10736747936283418
+"IMM, CV + CT (7 modes)",overall,0.1494266473864486
+"IMM, CV + CT (7 modes)",straight,0.17925106337336644
+"IMM, CV + CT (7 modes)",turn,0.1570498836378693
+"IMM, CV + CT (7 modes)",post_turn,0.09279320609812643
+Upper bound (known maneuvers),overall,1.0
+Upper bound (known maneuvers),straight,1.0
+Upper bound (known maneuvers),turn,1.0
+Upper bound (known maneuvers),post_turn,1.0
+"GRU, seed 1",overall,0.34280201031908747
+"GRU, seed 1",straight,0.3755781310417993
+"GRU, seed 1",turn,0.3314646443982966
+"GRU, seed 1",post_turn,0.31051736593935003
+"GRU, seed 2",overall,0.3410686236024971
+"GRU, seed 2",straight,0.3761619623883685
+"GRU, seed 2",turn,0.32941598023716545
+"GRU, seed 2",post_turn,0.3058938844741897
+"GRU, seed 3",overall,0.34951732846266464
+"GRU, seed 3",straight,0.39278685855501344
+"GRU, seed 3",turn,0.3333513445026547
+"GRU, seed 3",post_turn,0.3095069235821943
+"Transformer, seed 1",overall,0.3356398320762429
+"Transformer, seed 1",straight,0.3712132516624128
+"Transformer, seed 1",turn,0.32682432568302905
+"Transformer, seed 1",post_turn,0.29533521350797703
+"Transformer, seed 2",overall,0.34650516444438106
+"Transformer, seed 2",straight,0.3937267668538953
+"Transformer, seed 2",turn,0.3283617627724153
+"Transformer, seed 2",post_turn,0.3039117770472958
+"Transformer, seed 3",overall,0.347824504191433
+"Transformer, seed 3",straight,0.39598691192044
+"Transformer, seed 3",turn,0.33111315346105163
+"Transformer, seed 3",post_turn,0.3016206077866321
+GRU (3 seeds),overall,0.344462654128083
+GRU (3 seeds),straight,0.3815089839950605
+GRU (3 seeds),turn,0.33141065637937217
+GRU (3 seeds),post_turn,0.3086393913319115
+Transformer (3 seeds),overall,0.34332316690401893
+Transformer (3 seeds),straight,0.3869756434789162
+Transformer (3 seeds),turn,0.32876641397216533
+Transformer (3 seeds),post_turn,0.3002891994473017

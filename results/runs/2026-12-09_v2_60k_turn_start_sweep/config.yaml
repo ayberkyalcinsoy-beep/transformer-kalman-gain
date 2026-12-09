@@ -1,0 +1,333 @@
+experiment:
+  name: v2_60k_turn_start_sweep
+  description: 'Phase 5: the Test-E turn started after 40–140 s of straight flight, the GRU and the transformer
+    trained on 60k tracks of v2'
+  datasets: configs/datasets_v2.yaml
+  evaluation: configs/evaluation.yaml
+  sweep:
+    start_times_s:
+    - 40
+    - 60
+    - 80
+    - 100
+    - 120
+    - 140
+    seed: 4242
+    runs: 300
+  criterion:
+    max_spread: 0.05
+    methods:
+    - GRU, seed 1
+    - GRU, seed 2
+    - GRU, seed 3
+  figure:
+    marker:
+      at_s: 120
+      label: Test-E
+  methods:
+    KF, best q:
+      type: kalman
+      motion:
+        type: constant_velocity
+        accel_std_mps2: 11.6
+    IMM, CV + CT (7 modes):
+      type: imm
+      modes:
+      - type: constant_velocity
+        accel_std_mps2: 0.002
+      - type: coordinated_turn
+        turn_rate_dps: 1.5
+        accel_std_mps2: 0.5
+      - type: coordinated_turn
+        turn_rate_dps: -1.5
+        accel_std_mps2: 0.5
+      - type: coordinated_turn
+        turn_rate_dps: 2.5
+        accel_std_mps2: 0.5
+      - type: coordinated_turn
+        turn_rate_dps: -2.5
+        accel_std_mps2: 0.5
+      - type: coordinated_turn
+        turn_rate_dps: 4.5
+        accel_std_mps2: 0.5
+      - type: coordinated_turn
+        turn_rate_dps: -4.5
+        accel_std_mps2: 0.5
+      sojourn_s:
+      - 160.0
+      - 20.0
+      - 20.0
+      - 20.0
+      - 20.0
+      - 20.0
+      - 20.0
+      exit_probabilities:
+      - - 0.0
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+      - - 0.16666666666666666
+        - 0.0
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+      - - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.0
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+      - - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.0
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+      - - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.0
+        - 0.16666666666666666
+        - 0.16666666666666666
+      - - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.0
+        - 0.16666666666666666
+      - - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.0
+    GRU, seed 1:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-06_gru_v2_60k_seed1/model.pt
+    GRU, seed 2:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-06_gru_v2_60k_seed2/model.pt
+    GRU, seed 3:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-06_gru_v2_60k_seed3/model.pt
+    Transformer, seed 1:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-07_transformer_v2_60k_seed1/model.pt
+    Transformer, seed 2:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-07_transformer_v2_60k_seed2/model.pt
+    Transformer, seed 3:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-07_transformer_v2_60k_seed3/model.pt
+  groups:
+    GRU (3 seeds):
+    - GRU, seed 1
+    - GRU, seed 2
+    - GRU, seed 3
+    Transformer (3 seeds):
+    - Transformer, seed 1
+    - Transformer, seed 2
+    - Transformer, seed 3
+evaluation:
+  filter_measurement_model:
+    type: position
+    noise_std_m: 250.0
+  initialization:
+    type: two_point
+  burn_in_s: 20.0
+  fixed_scenario:
+    set: test_e
+    burn_in_s: 60.0
+    recovery:
+      threshold_factor: 1.5
+      consecutive_steps: 3
+      reference:
+        type: kalman
+        motion:
+          type: constant_velocity
+          accel_std_mps2: 11.6
+  aligned_curves:
+    steps_before: 10
+    steps_after: 30
+  turn_rate_bins_dps:
+  - 1.0
+  - 2.0
+  - 3.0
+  - 4.0
+  - 5.0
+  - 6.0
+  - 7.0
+  - 8.0
+  bootstrap:
+    resamples: 2000
+    confidence: 0.95
+    seed: 642
+  runtime:
+    track: 0
+    warmup: 3
+    repeats: 20
+  locked_sets:
+  - test_a
+  - test_b
+  - test_c_sigma125
+  - test_c_sigma500
+  - test_d
+data:
+  version: v2
+  scenario: test_e
+  sets:
+    turn_at_40s:
+      tracks: 300
+      sampling_interval_s: 2.0
+      post_turn_window_s: 30.0
+      rng_mode: per_track
+      generator:
+        type: fixed
+        speed_mps: 110.0
+        initial_position_m:
+        - 0.0
+        - -50000.0
+        initial_heading_deg: 0.0
+        segments:
+        - duration_s: 40.0
+          turn_rate_dps: 0.0
+        - duration_s: 60.0
+          turn_rate_dps: 3.0
+        - duration_s: 170.0
+          turn_rate_dps: 0.0
+      radar:
+        type: position
+        noise_std_m: 250.0
+      seed: 4242
+    turn_at_60s:
+      tracks: 300
+      sampling_interval_s: 2.0
+      post_turn_window_s: 30.0
+      rng_mode: per_track
+      generator:
+        type: fixed
+        speed_mps: 110.0
+        initial_position_m:
+        - 0.0
+        - -50000.0
+        initial_heading_deg: 0.0
+        segments:
+        - duration_s: 60.0
+          turn_rate_dps: 0.0
+        - duration_s: 60.0
+          turn_rate_dps: 3.0
+        - duration_s: 150.0
+          turn_rate_dps: 0.0
+      radar:
+        type: position
+        noise_std_m: 250.0
+      seed: 4242
+    turn_at_80s:
+      tracks: 300
+      sampling_interval_s: 2.0
+      post_turn_window_s: 30.0
+      rng_mode: per_track
+      generator:
+        type: fixed
+        speed_mps: 110.0
+        initial_position_m:
+        - 0.0
+        - -50000.0
+        initial_heading_deg: 0.0
+        segments:
+        - duration_s: 80.0
+          turn_rate_dps: 0.0
+        - duration_s: 60.0
+          turn_rate_dps: 3.0
+        - duration_s: 130.0
+          turn_rate_dps: 0.0
+      radar:
+        type: position
+        noise_std_m: 250.0
+      seed: 4242
+    turn_at_100s:
+      tracks: 300
+      sampling_interval_s: 2.0
+      post_turn_window_s: 30.0
+      rng_mode: per_track
+      generator:
+        type: fixed
+        speed_mps: 110.0
+        initial_position_m:
+        - 0.0
+        - -50000.0
+        initial_heading_deg: 0.0
+        segments:
+        - duration_s: 100.0
+          turn_rate_dps: 0.0
+        - duration_s: 60.0
+          turn_rate_dps: 3.0
+        - duration_s: 110.0
+          turn_rate_dps: 0.0
+      radar:
+        type: position
+        noise_std_m: 250.0
+      seed: 4242
+    turn_at_120s:
+      tracks: 300
+      sampling_interval_s: 2.0
+      post_turn_window_s: 30.0
+      rng_mode: per_track
+      generator:
+        type: fixed
+        speed_mps: 110.0
+        initial_position_m:
+        - 0.0
+        - -50000.0
+        initial_heading_deg: 0.0
+        segments:
+        - duration_s: 120.0
+          turn_rate_dps: 0.0
+        - duration_s: 60.0
+          turn_rate_dps: 3.0
+        - duration_s: 90.0
+          turn_rate_dps: 0.0
+      radar:
+        type: position
+        noise_std_m: 250.0
+      seed: 4242
+    turn_at_140s:
+      tracks: 300
+      sampling_interval_s: 2.0
+      post_turn_window_s: 30.0
+      rng_mode: per_track
+      generator:
+        type: fixed
+        speed_mps: 110.0
+        initial_position_m:
+        - 0.0
+        - -50000.0
+        initial_heading_deg: 0.0
+        segments:
+        - duration_s: 140.0
+          turn_rate_dps: 0.0
+        - duration_s: 60.0
+          turn_rate_dps: 3.0
+        - duration_s: 70.0
+          turn_rate_dps: 0.0
+      radar:
+        type: position
+        noise_std_m: 250.0
+      seed: 4242
+  checkpoints:
+    checkpoints/2026-12-06_gru_v2_60k_seed1/model.pt: 7ed1d979e27b9ee2b1fe1d9a92f421317e59882c76df1be742bfb3630e8c500e
+    checkpoints/2026-12-06_gru_v2_60k_seed2/model.pt: 5468d8804f4522f20bdb8b5a1c662a410527fc7daf84c278925356884d52e013
+    checkpoints/2026-12-06_gru_v2_60k_seed3/model.pt: 61828968ddd4ab7ce54b1c13b69bd91de9dcfb21079d4c1a1269b946fa83216b
+    checkpoints/2026-12-07_transformer_v2_60k_seed1/model.pt: 2a86c98880a6ec626ffac6769a5c7445f6b5a708faae237bd5c7b974fc63bfdd
+    checkpoints/2026-12-07_transformer_v2_60k_seed2/model.pt: b9a8ec184e6cf95d68200bfb238d38c0bab117249d4554498655a8f29e6ac295
+    checkpoints/2026-12-07_transformer_v2_60k_seed3/model.pt: ed415ba48a3ca8e60229290df060ab003ab9c39a232c8a37cb5dfdd3f1e3d0d7

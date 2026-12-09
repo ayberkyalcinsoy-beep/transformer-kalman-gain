@@ -1,0 +1,9 @@
+group,metric,phase,mean,min,max,members
+Transformer K0 + ΔK (3 seeds),rmse_m,overall,169.0746895964193,168.56597509325965,169.41915065591758,"Transformer K0 + ΔK, seed 1; Transformer K0 + ΔK, seed 2; Transformer K0 + ΔK, seed 3"
+Transformer K0 + ΔK (3 seeds),rmse_m,straight,132.38256039733974,131.76422640520175,132.86239747063397,"Transformer K0 + ΔK, seed 1; Transformer K0 + ΔK, seed 2; Transformer K0 + ΔK, seed 3"
+Transformer K0 + ΔK (3 seeds),rmse_m,turn,195.15469334029413,193.83287987965528,196.31199396713987,"Transformer K0 + ΔK, seed 1; Transformer K0 + ΔK, seed 2; Transformer K0 + ΔK, seed 3"
+Transformer K0 + ΔK (3 seeds),rmse_m,post_turn,183.05818372545994,182.5729879824084,183.33445496667653,"Transformer K0 + ΔK, seed 1; Transformer K0 + ΔK, seed 2; Transformer K0 + ΔK, seed 3"
+Transformer ΔK alone (3 seeds),rmse_m,overall,168.9736126210375,168.71544152747433,169.2291405593242,"Transformer ΔK alone, seed 1; Transformer ΔK alone, seed 2; Transformer ΔK alone, seed 3"
+Transformer ΔK alone (3 seeds),rmse_m,straight,132.52697988669064,132.35798002441595,132.72320569920868,"Transformer ΔK alone, seed 1; Transformer ΔK alone, seed 2; Transformer ΔK alone, seed 3"
+Transformer ΔK alone (3 seeds),rmse_m,turn,194.7718402331988,194.06528714242373,195.38676438835859,"Transformer ΔK alone, seed 1; Transformer ΔK alone, seed 2; Transformer ΔK alone, seed 3"
+Transformer ΔK alone (3 seeds),rmse_m,post_turn,183.09277361970476,182.9595982515299,183.16924293023848,"Transformer ΔK alone, seed 1; Transformer ΔK alone, seed 2; Transformer ΔK alone, seed 3"

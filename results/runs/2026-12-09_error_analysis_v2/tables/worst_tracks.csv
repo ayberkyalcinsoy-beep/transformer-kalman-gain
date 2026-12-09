@@ -1,0 +1,41 @@
+worst_of,rank,track,"KF, best q","IMM, CV + CT (7 modes)",GRU,Transformer,fast_turn,high_acceleration,consecutive_turns,short_turn,track_start
+"KF, best q",1,167,337.46,194.02,175.96,191.08,True,True,True,True,True
+"KF, best q",2,234,323.52,199.07,206.97,205.65,True,True,True,True,True
+"KF, best q",3,852,315.06,166.77,160.51,157.83,True,True,True,False,False
+"KF, best q",4,481,307.99,166.5,150.7,143.91,True,True,False,False,False
+"KF, best q",5,152,307.52,172.94,156.24,163.22,True,True,False,False,True
+"KF, best q",6,935,306.29,223.4,220.77,214.97,True,True,True,False,True
+"KF, best q",7,188,301.44,211.4,193.77,190.47,True,True,False,False,False
+"KF, best q",8,97,300.55,234.28,204.28,197.89,False,True,True,True,False
+"KF, best q",9,379,299.4,210.78,183.22,185.02,True,True,False,False,True
+"KF, best q",10,264,294.36,205.05,160.91,149.91,True,True,False,False,False
+"IMM, CV + CT (7 modes)",1,738,271.44,259.29,237.33,232.46,True,False,False,True,True
+"IMM, CV + CT (7 modes)",2,990,269.09,254.05,236.77,227.07,True,False,True,True,True
+"IMM, CV + CT (7 modes)",3,964,272.4,251.59,234.2,234.34,True,True,True,True,True
+"IMM, CV + CT (7 modes)",4,927,266.39,241.9,233.21,225.14,True,False,True,False,True
+"IMM, CV + CT (7 modes)",5,66,293.94,241.62,216.97,204.79,True,True,False,False,False
+"IMM, CV + CT (7 modes)",6,244,272.15,240.83,223.74,230.46,True,False,True,True,True
+"IMM, CV + CT (7 modes)",7,328,259.45,239.49,222.28,226.42,True,False,True,False,True
+"IMM, CV + CT (7 modes)",8,802,282.78,239.48,221.88,218.02,False,True,True,False,True
+"IMM, CV + CT (7 modes)",9,996,269.13,239.45,219.49,229.53,True,True,True,True,True
+"IMM, CV + CT (7 modes)",10,97,300.55,234.28,204.28,197.89,False,True,True,True,False
+GRU,1,738,271.44,259.29,237.33,232.46,True,False,False,True,True
+GRU,2,990,269.09,254.05,236.77,227.07,True,False,True,True,True
+GRU,3,964,272.4,251.59,234.2,234.34,True,True,True,True,True
+GRU,4,927,266.39,241.9,233.21,225.14,True,False,True,False,True
+GRU,5,844,269.97,230.47,227.94,228.83,True,False,True,False,True
+GRU,6,364,254.81,219.62,226.21,235.37,True,False,False,True,True
+GRU,7,244,272.15,240.83,223.74,230.46,True,False,True,True,True
+GRU,8,902,241.13,213.89,223.18,219.37,False,False,True,False,True
+GRU,9,328,259.45,239.49,222.28,226.42,True,False,True,False,True
+GRU,10,802,282.78,239.48,221.88,218.02,False,True,True,False,True
+Transformer,1,364,254.81,219.62,226.21,235.37,True,False,False,True,True
+Transformer,2,964,272.4,251.59,234.2,234.34,True,True,True,True,True
+Transformer,3,738,271.44,259.29,237.33,232.46,True,False,False,True,True
+Transformer,4,244,272.15,240.83,223.74,230.46,True,False,True,True,True
+Transformer,5,996,269.13,239.45,219.49,229.53,True,True,True,True,True
+Transformer,6,844,269.97,230.47,227.94,228.83,True,False,True,False,True
+Transformer,7,694,264.54,232.44,218.37,227.6,True,False,True,True,True
+Transformer,8,990,269.09,254.05,236.77,227.07,True,False,True,True,True
+Transformer,9,328,259.45,239.49,222.28,226.42,True,False,True,False,True
+Transformer,10,927,266.39,241.9,233.21,225.14,True,False,True,False,True

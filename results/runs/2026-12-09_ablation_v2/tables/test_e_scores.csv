@@ -1,0 +1,57 @@
+method,metric,phase,value,ci_low,ci_high
+"KF, best q",rmse_m,overall,221.1539780687624,219.45328940911838,222.87950698900104
+"KF, best q",rmse_m,before_turn,217.83276241410644,214.59680986014325,221.07794005721442
+"KF, best q",rmse_m,in_turn,231.86755086230892,228.2231515138909,235.7425850606276
+"KF, best q",rmse_m,after_turn,215.9754824525063,213.55003286087225,218.57115373828339
+"KF, best q",runtime_us_per_step,,25.999629630219985,,
+"KF, best q",peak_m,,249.65821609894132,245.84837485299767,266.6382266809881
+"KF, best q",peak_time_after_turn_start_s,,52.0,,
+"KF, best q",recovery_s,,2.0,2.0,2.0
+"Transformer K0 + ΔK, seed 1",rmse_m,overall,148.50249067939853,146.26441782017386,150.83355844464265
+"Transformer K0 + ΔK, seed 1",rmse_m,before_turn,123.06978202125518,118.44318620749326,127.73166315799156
+"Transformer K0 + ΔK, seed 1",rmse_m,in_turn,183.09446717711518,178.7079549652842,187.3165101580703
+"Transformer K0 + ΔK, seed 1",rmse_m,after_turn,137.87847046177055,134.844918633518,140.93283510842906
+"Transformer K0 + ΔK, seed 1",runtime_us_per_step,,637.5766666611459,,
+"Transformer K0 + ΔK, seed 1",peak_m,,282.99215726569685,268.724179352969,297.1549281043884
+"Transformer K0 + ΔK, seed 1",peak_time_after_turn_start_s,,14.0,,
+"Transformer K0 + ΔK, seed 1",recovery_s,,2.0,2.0,2.0
+"Transformer K0 + ΔK, seed 2",rmse_m,overall,147.56126537584288,145.25809305082151,150.01342197003547
+"Transformer K0 + ΔK, seed 2",rmse_m,before_turn,121.67652771517136,117.33714309737535,125.9334958029533
+"Transformer K0 + ΔK, seed 2",rmse_m,in_turn,181.63774066774752,177.2788809598365,185.94598569745398
+"Transformer K0 + ΔK, seed 2",rmse_m,after_turn,137.62920815465247,134.57966016880525,140.8177656877718
+"Transformer K0 + ΔK, seed 2",runtime_us_per_step,,689.8007407370541,,
+"Transformer K0 + ΔK, seed 2",peak_m,,277.8569711627105,263.5991913457443,292.1568374310065
+"Transformer K0 + ΔK, seed 2",peak_time_after_turn_start_s,,14.0,,
+"Transformer K0 + ΔK, seed 2",recovery_s,,2.0,2.0,2.0
+"Transformer K0 + ΔK, seed 3",rmse_m,overall,149.04417570435405,146.75520226922464,151.36947132360402
+"Transformer K0 + ΔK, seed 3",rmse_m,before_turn,123.2650912003246,118.69617185034761,127.92763751780193
+"Transformer K0 + ΔK, seed 3",rmse_m,in_turn,183.02663556206036,178.90271792705875,187.23893009500208
+"Transformer K0 + ΔK, seed 3",rmse_m,after_turn,139.17985978839192,136.33401469770874,142.12090962686537
+"Transformer K0 + ΔK, seed 3",runtime_us_per_step,,740.5677777704248,,
+"Transformer K0 + ΔK, seed 3",peak_m,,276.8067025140097,262.37497447118966,291.4150343482501
+"Transformer K0 + ΔK, seed 3",peak_time_after_turn_start_s,,14.0,,
+"Transformer K0 + ΔK, seed 3",recovery_s,,2.0,2.0,2.0
+"Transformer ΔK alone, seed 1",rmse_m,overall,148.97743713244543,146.77295459968207,151.32540020730232
+"Transformer ΔK alone, seed 1",rmse_m,before_turn,121.90824030826411,117.40600778111295,126.3915459103312
+"Transformer ΔK alone, seed 1",rmse_m,in_turn,185.17116043185587,180.82788202088466,189.31050962662053
+"Transformer ΔK alone, seed 1",rmse_m,after_turn,137.91299431209882,134.68009760071573,141.12121812108563
+"Transformer ΔK alone, seed 1",runtime_us_per_step,,742.0111111127038,,
+"Transformer ΔK alone, seed 1",peak_m,,285.40542747270183,270.7360778896472,299.7601579950588
+"Transformer ΔK alone, seed 1",peak_time_after_turn_start_s,,14.0,,
+"Transformer ΔK alone, seed 1",recovery_s,,2.0,2.0,2.0
+"Transformer ΔK alone, seed 2",rmse_m,overall,148.83615080985524,146.5623842206844,151.1842507959864
+"Transformer ΔK alone, seed 2",rmse_m,before_turn,124.90531720843332,120.24796831285829,129.62337690167894
+"Transformer ΔK alone, seed 2",rmse_m,in_turn,181.6383999924603,177.38206476512758,185.771754137227
+"Transformer ΔK alone, seed 2",rmse_m,after_turn,138.89769049884288,135.9550027006895,141.91973234853225
+"Transformer ΔK alone, seed 2",runtime_us_per_step,,820.0496296248511,,
+"Transformer ΔK alone, seed 2",peak_m,,277.2839955379643,262.57426811005456,291.759024182371
+"Transformer ΔK alone, seed 2",peak_time_after_turn_start_s,,14.0,,
+"Transformer ΔK alone, seed 2",recovery_s,,2.0,2.0,2.0
+"Transformer ΔK alone, seed 3",rmse_m,overall,149.09949481260142,146.7452261095725,151.46900729363995
+"Transformer ΔK alone, seed 3",rmse_m,before_turn,124.12929573020838,119.23445047042883,129.0298983574304
+"Transformer ΔK alone, seed 3",rmse_m,in_turn,183.72108582833354,179.4324629681226,188.02362849541097
+"Transformer ΔK alone, seed 3",rmse_m,after_turn,138.1925909745427,135.25228239473174,141.327369404614
+"Transformer ΔK alone, seed 3",runtime_us_per_step,,755.8581481538972,,
+"Transformer ΔK alone, seed 3",peak_m,,279.772890137806,265.1875998878856,293.77740694650726
+"Transformer ΔK alone, seed 3",peak_time_after_turn_start_s,,14.0,,
+"Transformer ΔK alone, seed 3",recovery_s,,2.0,2.0,2.0
