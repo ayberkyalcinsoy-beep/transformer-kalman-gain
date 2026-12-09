@@ -348,16 +348,16 @@ Veri indirme ve işlem hattı Faz 2 bittikten sonra, model fazlarıyla paralel h
    - Öğrenilen filtreler bu ölçüm için yeniden eğitilir; sonuçlar 1. aşamayla aynı tablo düzeninde verilir.
 
 **Tasarım (9 Aralık, proje sahibinin onayı):**
-1. **Veri (`configs/datasets_v2_rb.yaml`, sürüm `v2_rb`):** v2'nin aynı izleri (karar 9); aynı tohumlar, aynı yörünge üreteci. Yalnızca radar değişir: menzil σ = 100 m, açı σ = 0,2°; açı x ekseninden saat yönünün tersine, −180° ile +180° arası. Setler: `train` ve `train_30k`, `validation`, Test-A, B, D ve E; Test-C'de iki σ birlikte yarıya (`test_c_half`) ve iki katına (`test_c_double`). Veri kontrolü: Gerçek yörüngeler v2 ile bayt bayt aynı; ölçüm hataları menzilde ve açıda beklenen dağılımda.
+1. **Veri (`configs/datasets_v2_rb.yaml`, sürüm `v2_rb`):** v2'nin aynı izleri (karar 9); aynı tohumlar, aynı yörünge üreteci. Yalnızca radar değişir: menzil σ = 100 m, açı σ = 0,2°; açı x ekseninden saat yönünün tersine, −180° ile +180° arası. Setler: `train_60k` (v2'nin `train_60k`'sının izleri), `validation`, Test-A, B, D ve E; Test-C'de iki σ birlikte yarıya (`test_c_half`) ve iki katına (`test_c_double`). Veri kontrolü: Gerçek yörüngeler v2 ile bayt bayt aynı; ölçüm hataları menzilde ve açıda beklenen dağılımda.
 2. **Klasik yöntemler:** EKF ve EKF'li IMM (güncelleme adımı ölçüm modelini tahmin edilen durumda doğrusallaştırır; kod bunu zaten yapıyor). Önerinin sabit ayarlı üçü (düşük ve yüksek q'lu filtre, 2 CV modlu IMM) aynı ayarlarla. En iyi q ve 7 modlu IMM doğrulamada Faz 4'ün ızgaralarıyla yeniden aranır. Üst sınır da (bilinen manevralar) aynı ölçümle, süreç gürültüsü doğrulamada seçilerek.
 3. **Başlatma:** İlk iki ölçüm doğu–kuzey konumuna çevrilir; konum kovaryansı dönüşümün Jacobian'ıyla hesaplanır (iki nokta farkı, 1. aşamadaki gibi).
 4. **Öğrenilen filtreler:** Tahmin ve güncelleme yapısı aynı; ölçüm fonksiyonu h(x) yapıda kalır.
    - İnovasyon menzil ve açı cinsinden hesaplanır, açı farkı sarmalanır. Güncellemeden önce yerel bir çerçeveye çevrilir: radar yönünde menzil farkı, ona dik yönde açı farkı × tahmini menzil (metre).
    - K₀ bu yerel çerçevede, her eksen için oturmuş Kalman kazancıdır (CV modeli, en iyi q): radar yönünde σ_menzil ile, dik yönde tahmini menzil × σ_açı ile. Her adımda tahmini menzile göre yeniden hesaplanır. Ağ bu çerçevede ΔK verir; eğitimden önce filtre, uzaklığa göre ayarlanmış sabit kazançlı bir Kalman filtresidir.
    - Öznitelikler: ölçüm farkı ve inovasyon σ_menzil ve σ_açı'ya bölünür; iki durum farkı yerel çerçeveye döndürülüp 1. aşamadaki gibi ölçeklenir; ayrıca tahmini menzil (100 km'ye bölünmüş).
-   - Ağ ayarları Faz 4'te seçilenler (GRU 128 birim, 1 katman; transformer L = 32, d = 64, 2 katman); yeni arama yok. Eğitim kuralı 1. aşamanınki; 30.000 iz, üçer tohum (karar 24).
+   - Ağ ayarları Faz 4'te seçilenler (GRU 128 birim, 1 katman; transformer L = 32, d = 64, 2 katman); yeni arama yok. Eğitim kuralı 1. aşamanınki; 60.000 iz, üçer tohum (karar 24).
    - Birim testleri: açı sarmalama, eğitimden önce sabit kazançlı filtreye eşitlik, gradyan akışı, yığın ile tek tek aynı sonuç, radar etrafında döndürülen izin tahminlerinin de dönmesi.
-5. **Değerlendirme:** `configs/evaluation_rb.yaml` (filtrelerin ölçüm modeli menzil + açı; Test-E'nin toparlanma eşiği yeni en iyi q'lu filtreyle). Test setleri kilitli; ana koşu `--final` ile bir kez. Tablo düzeni Faz 5'inki; 1. aşamanın 30.000 izlik modelleri yan yana verilir (`results/runs/2026-12-09_rq3_v2`).
+5. **Değerlendirme:** `configs/evaluation_rb.yaml` (filtrelerin ölçüm modeli menzil + açı; Test-E'nin toparlanma eşiği yeni en iyi q'lu filtreyle). Test setleri kilitli; ana koşu `--final` ile bir kez. Tablo düzeni Faz 5'inki; 1. aşamanın ana koşusu (60.000 izlik modeller, `results/runs/2026-12-09_final_v2`) yan yana verilir.
 6. **Bilinen risk:** Bazı izler radarın çok yakınından geçiyor (doğrulamada 1.000 izin 4'ü 5 km'den, 18'i 10 km'den yakın). Orada açı çok hızlı değişir ve doğrusallaştırma bozulur. İzler aynı kalır; radara en yakın geçişe göre hata ayrıca raporlanır.
 
 Önerideki iki isteğe bağlı ek, 1D CNN ile kazanç ve ROS 2 + RViz demosu, 4 Aralık'ta plandan çıkarıldı (karar 21).
@@ -458,7 +458,7 @@ Fazlar sırayla yapılır; bir faz "bitti" ölçütünü sağlamadan sonrakine g
     - İnce ayar eğitimi: kalan günlerin özel uçuşları (ölçüm uçuşları, tur uçuşu, havada yakıt ikmali, sıfır yerçekimi); 54 kesit.
     - Eşik aşılınca proje sahibi 54 kesitle ince ayarı seçti; ayrıntılar `docs/analiz_plani_faz6.md` içinde, ince ayardan önce yazıldı.
 
-24. **Faz 7'de 30.000 iz (9 Aralık, proje sahibinin kararı):** Menzil + açı ölçümüyle GRU ve transformer 30.000 izle, üçer tohumla eğitilir. Sebep: süre (transformer eğitimleri bir gece; 60.000 izle yaklaşık bir gün). 1. aşamanın 30.000 izlik modelleriyle karşılaştırılır.
+24. **Faz 7'de 60.000 iz (9 Aralık, proje sahibinin kararı):** Menzil + açı ölçümüyle GRU ve transformer 60.000 izle, üçer tohumla eğitilir. İlk karar 30.000 izdi; aynı gün 60.000'e çevrildi. Sebep: 2. aşamanın tablosu 1. aşamanın ana tablosuyla (60.000 izlik modeller) bütün test setlerinde birebir karşılaştırılsın. 30.000 izlik 1. aşama modelleri yalnızca Test-A ve Test-E'de ölçülmüştü; kilitli setler onlar için yeniden açılmaz. Eğitim boyu sonradan büyütülmez (karar 22).
 25. **Gerçek veride ek ince ayar, Faz 7'den sonra (9 Aralık, proje sahibinin kararı):** Faz 6'nın ince ayarı 54 gerçek kesitle yapıldı ve ağlar IMM'e yetişti, geçemedi. Faz 7 bitince Faz 6'ya bir ek yapılır: adsb.lol'dan ek eğitim günleri ve hiç bakılmamış yeni bir gerçek test günü (ilk test günü bir kez kullanıldı). İndirilecek dosyalar ve boyutları önce proje sahibinin onayına sunulur. Ayrıntılar ve kurallar ek başlamadan önce yazılır.
 
 ## Kısaltılmış yol
