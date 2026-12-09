@@ -40,3 +40,40 @@ Gerçek doğrulama günlerinde, bir öğrenilen yöntem için aşağıdakilerden
 - **Aşılırsa:** İki öğrenilen yöntem birlikte ince ayar alır (adil karşılaştırma için), klasik yöntemler gerçek eğitim ve doğrulama günlerinde yeniden ayarlanır. İnce ayarın ayrıntıları (epok sayısı, öğrenme hızı, erken durdurma) gerçek test günlerine bakmadan yazılır. Yalnızca sentetik veriyle eğitilen ve ayarlanan yöntemler de tabloda kalır.
 - **Aşılmazsa:** İnce ayar yapılmaz. Gerçek test yalnızca sentetik veriyle eğitilen ve ayarlanan yöntemlerle koşulur.
 - İki durumda da gerçek test bir kez koşulur.
+
+## Sonuç: eşik aşıldı (9 Aralık)
+
+Gerçek doğrulama koşusu: `results/runs/2026-12-09_real_validation_v2` (161 kesit, oturma süresinden sonra 3.713 dönüş adımı; dönüş ölçütleri uygulanır). En iyi q'lu Kalman filtresi genelde 216,8 m, dönüşte 219,2 m.
+
+| Yöntem | RMSE, genel | RMSE, dönüş | G, genel | G, dönüş | Sınır (genel / dönüş) |
+|---|---|---|---|---|---|
+| GRU (3 tohum) | 175,1 m | 212,4 m | %19,2 | %3,1 | %14,4 / %12,6 |
+| Transformer (3 tohum) | 157,9 m | 197,5 m | %27,2 | %9,9 | %14,2 / %12,6 |
+| 7 modlu IMM | 151,6 m | 194,7 m | | | |
+
+- Dönüş kazancı iki ağda da sınırın altında (1. ölçüt).
+- İki ağ da 7 modlu IMM'den genelde "daha kötü"; GRU dönüşte de "daha kötü", transformer dönüşte ayırt edilemez (2. ölçüt).
+- Karar: İnce ayar yapılır. Proje sahibi 54 gerçek eğitim kesitiyle ince ayarı seçti (9 Aralık; indirme yok, karar 23).
+
+## İnce ayarın kuralları
+
+Bu bölüm, hiçbir ince ayar eğitimi ve hiçbir yeniden ayar koşulmadan, gerçek test günlerine bakılmadan yazıldı.
+
+**Ağlar (GRU ve transformer, aynı kural):**
+- Her tohum kendi 60.000 izlik modelinden başlar (`checkpoints/2026-12-06_gru_v2_60k_seedN`, `checkpoints/2026-12-07_transformer_v2_60k_seedN`; N = 1, 2, 3). Ağın yapısı, öznitelikler ve K₀ değişmez; bütün ağırlıklar eğitilir.
+- Eğitim: `real_train`, 54 kesit, bütün kesit (parça yok). Doğrulama: `real_validation`, 161 kesit.
+- Adam, öğrenme hızı 1e-4 (ana eğitimin 1/10'u); yığın 8 kesit; gradyan kırpma 1,0.
+- En çok 30 epok. 10 epok boyunca doğrulama RMSE'si 0,1 m'den fazla düşmezse durur; 5 epokta bir düşmezse öğrenme hızı yarıya iner (en az 1e-6).
+- Saklanan ağırlıklar: gerçek doğrulamada en düşük RMSE'yi veren epok. Başlangıç modeli de (0. epok, ince ayarsız) adaydır; hiçbir epok onu geçmezse ince ayarsız model kalır.
+- Eğitim sırası tohumu, modelin tohumuyla aynı (1, 2, 3). GRU işlemcide 3 iş parçacığıyla, transformer GPU'da, ana eğitimlerdeki gibi.
+
+**Klasik yöntemler:**
+- Yeniden ayarlananlar: en iyi q'lu Kalman filtresi ve 7 modlu IMM. Düşük ve yüksek q'lu Kalman filtresi ile önerinin 2 CV modlu IMM'i önerideki sabit ayarlarıyla kalır.
+- Ayar, Faz 2 ve 4'teki gibi doğrulama setinde (`real_validation`) genel RMSE'yi en aza indirerek aranır. Klasik yöntemler eğitim verisi kullanmaz.
+- Izgaralar ve üç başlangıç `configs/tuning_v2.yaml` ile aynı. Tek ek: IMM'in dönüş hızı ızgarasına 0,5 °/s eklenir. Sebep: Gerçek kesitlerde dönüş adımlarının ortanca dönüş hızı 0,8–1,0 °/s (`results/data/real/summary.json`); sentetik ızgara 1 °/s'den başlıyor. Bu bilgi gerçek verinin dağılımından gelir, hiçbir filtre sonucundan gelmez.
+
+**Gerçek doğrulama ve test:**
+- İnce ayarlı ağlar ve yeniden ayarlanmış klasik yöntemler önce gerçek doğrulamada skorlanır (yalnızca kayıt için; seçim yukarıdaki kurallarla yapılmış olur).
+- Gerçek test (`real_test`, 284 kesit; `real_test_slow`, 195 kesit) bir kez, `--final` ile koşulur. Tabloda iki grup yan yana: yalnızca sentetik veriyle eğitilip ayarlanan yöntemler ve gerçek veriye uyarlanan yöntemler.
+- Karşılaştırmalar Faz 5'in kuralıyla (eşleştirilmiş bootstrap, üç tohumun hepsi aynı yönde): uyarlanmış transformer – uyarlanmış 7 modlu IMM, uyarlanmış transformer – uyarlanmış GRU, uyarlanmış GRU – uyarlanmış 7 modlu IMM; her ağın ince ayarlısı – ince ayarsızı; sentetik gruptaki Faz 5 çiftleri. Genel ve dönüş evresi birincil ölçüttür.
+- Yavaş set (`real_test_slow`) dağılım dışıdır: Hız eğitim aralığının altında. Sonucu ayrı raporlanır, hiçbir seçimde kullanılmaz.
