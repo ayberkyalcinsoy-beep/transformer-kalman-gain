@@ -723,3 +723,26 @@ def test_the_real_test_scores_the_synthetic_only_and_the_adapted_methods(repo_ro
     shown = [name for name in methods if not any(name in g for g in test["groups"].values())]
     shown = [name for name in shown if name not in test["figures"]["hidden"]]
     assert len(shown) + len(test["groups"]) == len(CATEGORICAL)
+
+
+def test_the_range_bearing_sets_are_the_v2_tracks_with_another_radar(repo_root):
+    from kalman_tracking.experiments.factory import build_dataset_specs
+
+    config = load_yaml(repo_root / "configs" / "datasets_v2_rb.yaml")
+    ours = build_dataset_specs(config)
+    theirs = build_dataset_specs(load_yaml(repo_root / "configs" / "datasets_v2.yaml"))
+    pairs = config["checks"]["same_tracks"]["sets"]
+    assert config["checks"]["same_tracks"]["config"] == "configs/datasets_v2.yaml"
+    assert set(pairs) == set(ours)
+    for name, other in pairs.items():
+        mine, v2 = dict(ours[name].metadata["spec"]), dict(theirs[other].metadata["spec"])
+        assert mine.pop("radar")["type"] == "range_bearing"
+        assert v2.pop("radar")["type"] == "position"
+        v2.pop("extends", None)
+        assert mine == v2, name
+        assert ours[name].rng_mode == theirs[other].rng_mode
+    radar = {name: ours[name].metadata["spec"]["radar"] for name in ours}
+    assert radar["validation"] == {"type": "range_bearing", "range_std_m": 100.0, "bearing_std_deg": 0.2}
+    assert radar["test_c_half"]["range_std_m"] == 50.0 and radar["test_c_half"]["bearing_std_deg"] == 0.1
+    assert radar["test_c_double"]["range_std_m"] == 200.0
+    assert radar["test_c_double"]["bearing_std_deg"] == 0.4

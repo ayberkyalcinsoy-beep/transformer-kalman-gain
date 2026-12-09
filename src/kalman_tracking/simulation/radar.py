@@ -18,7 +18,8 @@ class Radar:
         self._noise_factor = np.linalg.cholesky(model.noise_covariance)
 
     def measure(self, states: FloatArray, rng: np.random.Generator) -> FloatArray:
-        """Noisy measurements for states of shape (..., state_dim)."""
+        """Noisy measurements for states of shape (..., state_dim), as the sensor reports
+        them (`MeasurementModel.normalize`: a bearing stays in [-pi, pi))."""
         clean = self._model.observe(states)
         noise = rng.standard_normal(clean.shape) @ self._noise_factor.T
-        return clean + noise
+        return self._model.normalize(clean + noise)

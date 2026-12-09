@@ -14,6 +14,7 @@ from kalman_tracking.filters import (
     Initializer,
     InteractingMultipleModel,
     KalmanFilter,
+    RangeScaledGainFilter,
     StateEstimator,
     Tracker,
     TwoPointInitializer,
@@ -39,6 +40,7 @@ from kalman_tracking.models import (
     MeasurementModel,
     MotionModel,
     PositionMeasurement,
+    RangeBearingMeasurement,
 )
 from kalman_tracking.simulation import (
     FixedScenarioGenerator,
@@ -73,6 +75,11 @@ def _coordinated_turn(*, turn_rate_dps: float, accel_std_mps2: float, dt_s: floa
 @MEASUREMENT_MODELS.register("position")
 def _position(*, noise_std_m: float) -> MeasurementModel:
     return PositionMeasurement(noise_std_m=noise_std_m)
+
+
+@MEASUREMENT_MODELS.register("range_bearing")
+def _range_bearing(*, range_std_m: float, bearing_std_deg: float) -> MeasurementModel:
+    return RangeBearingMeasurement(range_std_m=range_std_m, bearing_std_deg=bearing_std_deg)
 
 
 @TRAJECTORY_GENERATORS.register("fixed")
@@ -202,6 +209,20 @@ def _fixed_gain_kalman(
     learned filters before training (K0)."""
     model = MOTION_MODELS.build(motion, dt_s=dt_s)
     return FixedGainFilter(model, measurement, steady_state_gain(model, measurement))
+
+
+@ESTIMATORS.register("range_scaled_gain")
+def _range_scaled_gain(
+    *, motion: Mapping[str, Any], dt_s: float, measurement: MeasurementModel
+) -> StateEstimator:
+    """The constant-velocity filter whose gain is set at every step for the predicted
+    distance from the radar: the learned filters of the range and bearing stage before
+    training (K0; PLAN.md, Faz 7). `motion` is a constant-velocity model."""
+    if motion.get("type") != "constant_velocity":
+        raise ConfigError("a range-scaled gain needs a constant_velocity motion model")
+    if not isinstance(measurement, RangeBearingMeasurement):
+        raise ConfigError("a range-scaled gain needs the range_bearing measurement model")
+    return RangeScaledGainFilter(float(motion["accel_std_mps2"]), dt_s, measurement)
 
 
 @SET_ESTIMATORS.register("known_maneuvers")

@@ -24,7 +24,9 @@ from kalman_tracking.datasets.checks import (
     check_geometry,
     check_labels,
     check_matched_model,
+    check_measurement_noise,
     check_noise,
+    check_same_tracks,
     check_trajectory_reference,
     check_turn_share,
     check_turn_timing,
@@ -326,6 +328,14 @@ def run_matched_model_check(settings: Mapping[str, Any]) -> CheckResult:
     )
 
 
+def _noise_check(track_set: TrackSet, radar: Mapping[str, Any], sigmas: float) -> CheckResult:
+    """The noise check of the radar of a set: in metres for the position radar of data v1
+    and v2, in standard deviations of each component for any other (Phase 7)."""
+    if radar.get("type", "position") == "position":
+        return check_noise(track_set, float(radar["noise_std_m"]), sigmas)
+    return check_measurement_noise(track_set, MEASUREMENT_MODELS.build(radar), sigmas)
+
+
 def check_track_set(
     track_set: TrackSet, spec: Mapping[str, Any], settings: Mapping[str, Any]
 ) -> list[CheckResult]:
@@ -338,7 +348,7 @@ def check_track_set(
         ),
         check_geometry(track_set),
         check_labels(track_set),
-        check_noise(track_set, float(spec["radar"]["noise_std_m"]), sigmas),
+        _noise_check(track_set, spec["radar"], sigmas),
     ]
     generator = spec["generator"]
     kind = generator.get("type")
@@ -439,9 +449,30 @@ def audit_datasets(
                 float(known.get("rtol", 1e-9)),
             )
         )
+    same = settings.get("same_tracks")
+    if same and any(name in track_sets for name in require(same, "sets", "checks.same_tracks")):
+        audit.across_sets.append(_same_tracks_check(same, layout.root, track_sets))
     if settings.get("matched_model"):
         audit.across_sets.append(run_matched_model_check(settings["matched_model"]))
     return audit, track_sets
+
+
+def _same_tracks_check(
+    settings: Mapping[str, Any], root: Path, track_sets: Mapping[str, TrackSet]
+) -> CheckResult:
+    """`check_same_tracks` against the sets of another datasets config (`config`), paired by
+    `sets` (name here: name there). Only the loaded sets are compared; the other files are
+    read from that config's folder."""
+    other = DataLayout.from_config(
+        load_yaml(resolve(root, require(settings, "config", "checks.same_tracks"))), root
+    )
+    pairs = require(settings, "sets", "checks.same_tracks")
+    others = {
+        name: load_track_set(other.file_of(str(theirs)))
+        for name, theirs in pairs.items()
+        if name in track_sets
+    }
+    return check_same_tracks(track_sets, others)
 
 
 def _jsonable(value: Any) -> Any:

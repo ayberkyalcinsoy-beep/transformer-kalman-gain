@@ -299,6 +299,82 @@ def check_noise(track_set: TrackSet, noise_std_m: float, sigmas: float = 4.0) ->
     return CheckResult("measurement_noise", passed, details)
 
 
+def check_measurement_noise(
+    track_set: TrackSet, model: MeasurementModel, sigmas: float = 4.0
+) -> CheckResult:
+    """Measurement errors of a sensor other than the position radar (`check_noise`), e.g.
+    the range and bearing radar of Phase 7: the errors z - h(x), with the bearing wrapped,
+    divided by the standard deviation of their component, have zero mean, unit standard
+    deviation and no correlation between the components or between consecutive steps (each
+    within `sigmas` standard errors)."""
+    stds = np.sqrt(np.diag(model.noise_covariance))
+    errors = model.residual(track_set.measurements, model.observe(track_set.states)) / stds
+    dim = errors.shape[-1]
+    flat = errors.reshape(-1, dim)
+    count = len(flat)
+    mean = flat.mean(axis=0)
+    std = flat.std(axis=0, ddof=1)
+    correlation = np.corrcoef(flat.T)
+    between = [float(correlation[a, b]) for a in range(dim) for b in range(a + 1, dim)]
+    before, after = errors[:, :-1, :].reshape(-1, dim), errors[:, 1:, :].reshape(-1, dim)
+    lag_correlation = [float(np.corrcoef(before[:, a], after[:, a])[0, 1]) for a in range(dim)]
+    limits = {
+        "mean_in_stds": sigmas / math.sqrt(count),
+        "std_relative": sigmas / math.sqrt(2.0 * count),
+        "component_correlation": sigmas / math.sqrt(count),
+        "lag1_correlation": sigmas / math.sqrt(len(before)),
+    }
+    details = {
+        "samples": count,
+        "expected_std": stds.tolist(),
+        "mean_in_stds": mean.tolist(),
+        "std_relative_to_expected": std.tolist(),
+        "component_correlation": between,
+        "lag1_correlation": lag_correlation,
+        "allowed": limits,
+    }
+    passed = (
+        bool(np.all(np.abs(mean) <= limits["mean_in_stds"]))
+        and bool(np.all(np.abs(std - 1.0) <= limits["std_relative"]))
+        and all(abs(value) <= limits["component_correlation"] for value in between)
+        and all(abs(value) <= limits["lag1_correlation"] for value in lag_correlation)
+    )
+    return CheckResult("measurement_noise", passed, details)
+
+
+def check_same_tracks(
+    track_sets: Mapping[str, TrackSet], others: Mapping[str, TrackSet]
+) -> CheckResult:
+    """Each set flies exactly the tracks of the set of another data version it is paired
+    with (`others`, by the name of the set here): every array but the measurements (times,
+    true states, labels, turn rates, speeds, the segment and turn tables) is equal. The range
+    and bearing sets of Phase 7 are the tracks of data v2 measured by another radar
+    (PLAN.md, Faz 7)."""
+    pairs: dict[str, dict[str, Any]] = {}
+    for name, other in others.items():
+        if name not in track_sets:
+            continue
+        own, theirs = track_set_arrays(track_sets[name]), track_set_arrays(other)
+        differing = [
+            key
+            for key in own
+            if key not in ("metadata", "measurements")
+            and (key not in theirs or not np.array_equal(own[key], theirs[key]))
+        ]
+        pairs[name] = {
+            "other_set": other.name,
+            "tracks": track_sets[name].n_tracks,
+            "tracks_of_other_set": other.n_tracks,
+            "differing_arrays": differing,
+            "passed": track_sets[name].n_tracks == other.n_tracks and not differing,
+        }
+    return CheckResult(
+        "same_tracks_as_other_version",
+        bool(pairs) and all(pair["passed"] for pair in pairs.values()),
+        {"pairs": pairs},
+    )
+
+
 def check_matched_model(
     motion: MotionModel,
     measurement: MeasurementModel,

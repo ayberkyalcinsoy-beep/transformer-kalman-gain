@@ -20,14 +20,17 @@ from kalman_tracking.datasets.checks import (
     check_generator_limits,
     check_geometry,
     check_labels,
+    check_measurement_noise,
     check_noise,
+    check_same_tracks,
     check_trajectory_reference,
     check_turn_share,
     check_turn_timing,
     summarize,
 )
 from kalman_tracking.experiments.factory import TRAJECTORY_GENERATORS, build_dataset_specs
-from kalman_tracking.simulation import FixedScenarioGenerator, Segment
+from kalman_tracking.models import RangeBearingMeasurement
+from kalman_tracking.simulation import FixedScenarioGenerator, Radar, Segment
 
 
 @pytest.fixture(scope="module")
@@ -120,6 +123,39 @@ def test_noise_check_catches_wrong_level_bias_and_correlation(track_set):
     smoothed[:, 1:] = (errors[:, 1:] + errors[:, :-1]) / np.sqrt(2.0)
     result = check_noise(changed(track_set, measurements=truth + smoothed), 250.0)
     assert not result.passed and min(result.details["lag1_correlation"]) > 0.4
+
+
+RANGE_BEARING = RangeBearingMeasurement(100.0, 0.2)
+
+
+@pytest.fixture(scope="module")
+def range_bearing_set(spec):
+    return simulate_track_set(dataclasses.replace(spec, radar=Radar(RANGE_BEARING)))
+
+
+def test_the_range_and_bearing_noise_check(range_bearing_set):
+    result = check_measurement_noise(range_bearing_set, RANGE_BEARING)
+    assert result.passed, result.details
+    # the tracks fly in every direction: some bearings are near +-180 deg, where a
+    # difference that is not wrapped would be off by 360 deg
+    assert np.any(np.abs(range_bearing_set.measurements[..., 1]) > np.radians(179.0))
+    assert not check_measurement_noise(range_bearing_set, RangeBearingMeasurement(100.0, 0.15)).passed
+    assert not check_measurement_noise(range_bearing_set, RangeBearingMeasurement(80.0, 0.2)).passed
+    biased = changed(range_bearing_set, measurements=range_bearing_set.measurements + [5.0, 0.0])
+    assert not check_measurement_noise(biased, RANGE_BEARING).passed
+
+
+def test_the_same_tracks_under_another_radar(track_set, range_bearing_set):
+    result = check_same_tracks({"rb": range_bearing_set}, {"rb": track_set})
+    assert result.passed, result.details
+    assert not np.array_equal(range_bearing_set.measurements, track_set.measurements)
+    states = track_set.states.copy()
+    states[5, 40, 1] += 1e-6
+    moved = check_same_tracks({"rb": range_bearing_set}, {"rb": changed(track_set, states=states)})
+    assert not moved.passed and moved.details["pairs"]["rb"]["differing_arrays"] == ["states"]
+    fewer = check_same_tracks({"rb": range_bearing_set}, {"rb": track_set.head(100)})
+    assert not fewer.passed
+    assert not check_same_tracks({"other": range_bearing_set}, {"rb": track_set}).passed
 
 
 def test_label_check_catches_inconsistencies(track_set):

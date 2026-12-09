@@ -20,6 +20,11 @@ from kalman_tracking.filters.initialization import (
 )
 from kalman_tracking.filters.kalman import KalmanFilter, kalman_update
 from kalman_tracking.filters.markov import sojourn_transition_matrix, stationary_distribution
+from kalman_tracking.filters.range_scaled import (
+    RangeScaledGainFilter,
+    alpha_beta_gains,
+    range_scaled_gain,
+)
 from kalman_tracking.filters.scheduled import (
     ScheduledKalmanFilter,
     flown_motion,
@@ -38,14 +43,17 @@ __all__ = [
     "InteractingMultipleModel",
     "KalmanFilter",
     "PerTrackEstimator",
+    "RangeScaledGainFilter",
     "ScheduledKalmanFilter",
     "StateEstimator",
     "Tracker",
     "TwoPointInitializer",
+    "alpha_beta_gains",
     "flown_motion",
     "kalman_update",
     "known_maneuver_filter",
     "measurement_matrix",
+    "range_scaled_gain",
     "sojourn_transition_matrix",
     "stationary_distribution",
     "steady_state_gain",

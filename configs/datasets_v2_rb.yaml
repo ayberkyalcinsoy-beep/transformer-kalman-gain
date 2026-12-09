@@ -1,0 +1,110 @@
+# Synthetic datasets, version v2_rb (PLAN.md, Faz 7): the range and bearing stage of the
+# proposal. The tracks are those of data v2 (configs/datasets_v2.yaml): the same seeds, the
+# same generator, so the same true states and labels; the checks compare them byte for byte.
+# Only the radar differs. It stands at the origin and reports the range (std 100 m) and the
+# bearing (std 0.2 deg, counterclockwise from east, in [-180, 180) deg). Across the line of
+# sight the bearing noise is about 70 m at 20 km and 520 m at 150 km.
+# Generate:  python scripts/generate_data.py --config configs/datasets_v2_rb.yaml
+# Check:     python scripts/check_data.py --config configs/datasets_v2_rb.yaml
+#
+# The measurement noise is drawn from the same stream as in v2 (the same standard normal
+# numbers, scaled to the new radar). Sets are frozen once generated: a change of content
+# needs a new `version`, which writes to a new folder.
+version: v2_rb
+output_dir: data/synthetic          # files go to <output_dir>/<version>/<set>.npz
+manifest: data/manifest.json        # shared with v1 and v2; entries are keyed <version>/<set>
+results_dir: results/data/v2_rb     # checks.json and summary.json
+
+defaults:
+  tracks: 1000
+  sampling_interval_s: 2.0
+  post_turn_window_s: 30.0
+  rng_mode: per_track
+  generator:                        # the generator of data v2
+    type: memoryless_maneuver
+    duration_s: 300.0
+    speed_mps: [100.0, 250.0]
+    turn_rate_dps: [1.0, 5.0]
+    mean_straight_s: 65.0
+    mean_turn_s: 35.0
+    max_lateral_accel_g: 2.0
+    initial_range_m: [20000.0, 150000.0]
+  radar: {type: range_bearing, range_std_m: 100.0, bearing_std_deg: 0.2}
+
+sets:
+  train_60k:                        # the tracks of v2 train_60k (decision 24); v2's train and
+    seed: 201                       # train_30k are its first tracks, so no set here needs them
+    tracks: 60000
+  validation:
+    seed: 202
+  test_a:
+    seed: 203
+  test_b:                           # fast turns, not seen in training
+    seed: 204
+    generator: {turn_rate_dps: [5.0, 8.0], max_lateral_accel_g: 3.0}
+  test_c_half:                      # both noise stds halved (v2: test_c_sigma125)
+    seed: 205
+    tracks: 500
+    radar: {range_std_m: 50.0, bearing_std_deg: 0.1}
+  test_c_double:                    # both noise stds doubled (v2: test_c_sigma500)
+    seed: 206
+    tracks: 500
+    radar: {range_std_m: 200.0, bearing_std_deg: 0.4}
+  test_d:                           # a measurement every 4 s
+    seed: 207
+    tracks: 500
+    sampling_interval_s: 4.0
+  test_e:
+    # The 180-degree turn of the preliminary simulation, 300 runs with the noise draws of
+    # configs/preliminary.yaml in run order. The track starts 50 km south of the radar and
+    # flies north; its turn is 37 to 41 km from the radar.
+    seed: 42
+    tracks: 300
+    rng_mode: sequential
+    generator:
+      type: fixed
+      speed_mps: 110.0
+      initial_position_m: [0.0, -50000.0]
+      initial_heading_deg: 0.0
+      segments:
+        - {duration_s: 60.0, turn_rate_dps: 0.0}
+        - {duration_s: 60.0, turn_rate_dps: 0.0}
+        - {duration_s: 60.0, turn_rate_dps: 3.0}
+        - {duration_s: 90.0, turn_rate_dps: 0.0}
+
+# Checks run by scripts/check_data.py. Those of the tracks repeat the checks of v2; the noise
+# check is in standard deviations of the range and of the bearing.
+checks:
+  reference_tolerance_m: 0.01
+  turn_step_share: [0.30, 0.40]
+  sigmas: 4.0
+  timing:
+    bin_s: 20.0
+    longest_bin_s: 120.0
+    min_expected_ends: 10.0
+  same_tracks:                      # every array but the measurements equals the v2 set's
+    config: configs/datasets_v2.yaml
+    sets:
+      train_60k: train_60k
+      validation: validation
+      test_a: test_a
+      test_b: test_b
+      test_c_half: test_c_sigma125
+      test_c_double: test_c_sigma500
+      test_d: test_d
+      test_e: test_e
+  matched_model:                    # the EKF on tracks drawn from its own CV model, 40-55 km
+    seed: 2026                      # from the radar: its NEES must average the state dimension
+    tracks: 4000
+    steps: 60
+    sampling_interval_s: 2.0
+    motion: {type: constant_velocity, accel_std_mps2: 1.5}
+    radar: {type: range_bearing, range_std_m: 100.0, bearing_std_deg: 0.2}
+    initial_mean: [-10000.0, 50000.0, 150.0, -50.0]
+    initial_std: [250.0, 250.0, 20.0, 20.0]
+    alternatives:
+      "CV, accel std 0.75": {type: constant_velocity, accel_std_mps2: 0.75}
+      "CV, accel std 3.0": {type: constant_velocity, accel_std_mps2: 3.0}
+
+# The tracks and their figures are those of v2 (results/data/v2); no new figure.
+figures: {}
