@@ -64,6 +64,7 @@ from kalman_tracking.visualization.evaluation import (
     plot_step_rmse,
     plot_turn_rate,
 )
+from kalman_tracking.visualization.style import CATEGORICAL
 
 
 @dataclass(frozen=True)
@@ -232,6 +233,26 @@ def report_data_need(
     return content, data_need_markdown(rows, plan, answer)
 
 
+def figure_series(
+    methods: Sequence[str],
+    groups: Mapping[str, Sequence[str]],
+    plan: FigurePlan,
+    names: Sequence[str],
+    settings: EvaluationSettings,
+) -> list[str]:
+    """The lines that need a colour in the figures of a run (`series_names`), none when the
+    run draws no method figures. The hidden methods are drawn only for the fixed scenario;
+    a run without it that has more lines than a figure has colours gives them none (Phase 6:
+    the synthetic-only and the adapted methods side by side). Otherwise every line keeps its
+    colour, as in the runs before."""
+    if not plan.methods:
+        return []
+    series = series_names(list(methods), groups)
+    if len(series) > len(CATEGORICAL) and settings.fixed_scenario_set not in names:
+        series = [name for name in series if name not in plan.hidden]
+    return series
+
+
 def run_evaluation(
     config: Mapping[str, Any],
     root: str | Path,
@@ -264,7 +285,7 @@ def run_evaluation(
             raise ConfigError(f"gap_closed names unknown method(s): {', '.join(unknown)}")
     names = experiment.check_sets(require(config, "sets"), final)
     plan = FigurePlan.from_config(config.get("figures"), list(methods), names)
-    colors = method_colors(series_names(list(methods), groups)) if plan.methods else {}
+    colors = method_colors(figure_series(list(methods), groups, plan, names, settings))
     data_need = None
     if config.get("rq3") is not None:
         data_need = DataNeedPlan.from_config(config["rq3"], list(methods), groups, names)

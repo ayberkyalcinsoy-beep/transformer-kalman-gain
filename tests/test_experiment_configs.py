@@ -683,3 +683,43 @@ def test_the_real_tuning_is_the_v2_tuning_of_the_7_mode_bank_with_a_slower_rate(
         params = start_params(start, 3)
         options = imm_grid(real["imm"]["grid"], 3)
         assert all(params[name] in options[name] for name in options)
+
+
+def test_the_real_test_scores_the_synthetic_only_and_the_adapted_methods(repo_root):
+    """docs/analiz_plani_faz6.md, "Gerçek doğrulama ve test": the synthetic-only methods of
+    the real validation run, then the classical filters retuned on the real validation days
+    and the networks fine-tuned from their own seeds; the planned pairs; the same methods on
+    the real validation days and on the two real test sets."""
+    synthetic = load_yaml(repo_root / "configs" / "real_validation_v2.yaml")
+    test = load_yaml(repo_root / "configs" / "real_test_v2.yaml")
+    validation = load_yaml(repo_root / "configs" / "real_adapted_validation_v2.yaml")
+    assert test["sets"] == ["real_test", "real_test_slow"]
+    assert validation["sets"] == ["real_validation"]
+    for key in ("datasets", "methods", "groups", "verdicts", "figures"):
+        assert validation[key] == test[key], key
+    methods = list(test["methods"])
+    assert methods[: len(synthetic["methods"])] == list(synthetic["methods"])
+    assert {k: test["methods"][k] for k in synthetic["methods"]} == synthetic["methods"]
+    selected = load_yaml(repo_root / "results" / "runs" / "2026-12-09_tuning_real" / "selected.yaml")
+    assert test["methods"]["KF, best q (real)"] == selected["KF, best q"]
+    assert test["methods"]["IMM, CV + CT (7 modes, real)"] == selected["IMM, CV + CT (7 modes)"]
+    for net, label in (("gru", "GRU"), ("transformer", "Transformer")):
+        for seed in (1, 2, 3):
+            spec = test["methods"][f"{label}, fine-tuned, seed {seed}"]
+            run = f"2026-12-09_{net}_v2_60k_real_seed{seed}"
+            assert spec == {"type": "learned_gain", "checkpoint": f"checkpoints/{run}/model.pt"}
+            record = load_yaml(repo_root / "results" / "runs" / run / "config.yaml")
+            assert record["training"]["start_from"] == load_training_config(
+                repo_root / "configs" / f"finetune_{net}_v2_real.yaml", repo_root)["start_from"]
+            assert record["seed"] == seed
+    assert len(methods) == len(synthetic["methods"]) + 8
+    for name, pairs in synthetic["verdicts"].items():
+        assert test["verdicts"][name] == pairs
+    adapted = {name: pairs for name, pairs in test["verdicts"].items()
+               if name not in synthetic["verdicts"]}
+    assert len(adapted) == 5 and all(len(pairs) == 3 for pairs in adapted.values())
+    assert all(member in methods for pairs in test["verdicts"].values()
+               for pair in pairs for member in pair)
+    shown = [name for name in methods if not any(name in g for g in test["groups"].values())]
+    shown = [name for name in shown if name not in test["figures"]["hidden"]]
+    assert len(shown) + len(test["groups"]) == len(CATEGORICAL)

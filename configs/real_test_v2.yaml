@@ -1,0 +1,182 @@
+# Phase 6 (docs/analiz_plani_faz6.md): the real test, run once, with --final. The
+# synthetic-only methods (those of configs/real_validation_v2.yaml) and the methods adapted
+# to the real data side by side. real_test_slow is out of distribution (slower than the
+# training speeds): reported apart, used in no choice.
+# Run with: python scripts/evaluate.py --config configs/real_test_v2.yaml --final
+
+name: real_test_v2
+description: "Phase 6: the synthetic-only and the adapted methods on the real test day (2021-10-07)"
+datasets: configs/realdata.yaml
+evaluation: configs/evaluation.yaml
+sets: [real_test, real_test_slow]
+
+methods:   # figures colour the methods in this order
+  "KF, low q":                     # the proposal's Table 1
+    type: kalman
+    motion: {type: constant_velocity, accel_std_mps2: 0.5}
+  "KF, high q":                    # the proposal's Table 1
+    type: kalman
+    motion: {type: constant_velocity, accel_std_mps2: 6.0}
+  "KF, best q":                    # tuned on validation of v2
+    type: kalman
+    motion: {type: constant_velocity, accel_std_mps2: 11.6}
+  "IMM, 2 CV modes (proposal)":    # the proposal's Table 1; per-step matrix for T = 2 s
+    type: imm
+    modes:
+      - {type: constant_velocity, accel_std_mps2: 0.05}
+      - {type: constant_velocity, accel_std_mps2: 8.0}
+    transition_matrix: [[0.98, 0.02], [0.05, 0.95]]
+    initial_mode_probabilities: [0.95, 0.05]
+  "IMM, CV + CT (7 modes)":        # tuned on validation of v2; the method to beat (RQ1)
+    type: imm
+    modes:
+      - {type: constant_velocity, accel_std_mps2: 0.002}
+      - {type: coordinated_turn, turn_rate_dps: 1.5, accel_std_mps2: 0.5}
+      - {type: coordinated_turn, turn_rate_dps: -1.5, accel_std_mps2: 0.5}
+      - {type: coordinated_turn, turn_rate_dps: 2.5, accel_std_mps2: 0.5}
+      - {type: coordinated_turn, turn_rate_dps: -2.5, accel_std_mps2: 0.5}
+      - {type: coordinated_turn, turn_rate_dps: 4.5, accel_std_mps2: 0.5}
+      - {type: coordinated_turn, turn_rate_dps: -4.5, accel_std_mps2: 0.5}
+    sojourn_s: [160.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0]
+    exit_probabilities:            # every mode ends in any of the six others, 1/6 each
+      - [0.0, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666,
+         0.16666666666666666, 0.16666666666666666, 0.16666666666666666]
+      - [0.16666666666666666, 0.0, 0.16666666666666666, 0.16666666666666666,
+         0.16666666666666666, 0.16666666666666666, 0.16666666666666666]
+      - [0.16666666666666666, 0.16666666666666666, 0.0, 0.16666666666666666,
+         0.16666666666666666, 0.16666666666666666, 0.16666666666666666]
+      - [0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.0,
+         0.16666666666666666, 0.16666666666666666, 0.16666666666666666]
+      - [0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666,
+         0.0, 0.16666666666666666, 0.16666666666666666]
+      - [0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666,
+         0.16666666666666666, 0.0, 0.16666666666666666]
+      - [0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666,
+         0.16666666666666666, 0.16666666666666666, 0.0]
+  "GRU, seed 1":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-06_gru_v2_60k_seed1/model.pt
+  "GRU, seed 2":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-06_gru_v2_60k_seed2/model.pt
+  "GRU, seed 3":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-06_gru_v2_60k_seed3/model.pt
+  "Transformer, seed 1":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-07_transformer_v2_60k_seed1/model.pt
+  "Transformer, seed 2":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-07_transformer_v2_60k_seed2/model.pt
+  "Transformer, seed 3":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-07_transformer_v2_60k_seed3/model.pt
+
+  # Adapted to the real data (docs/analiz_plani_faz6.md, "İnce ayarın kuralları"): the
+  # Kalman filter and the 7-mode IMM searched again on the real validation days
+  # (results/runs/2026-12-09_tuning_real/selected.yaml), the networks fine-tuned on the real
+  # training days from the models above (each seed from its own).
+  "KF, best q (real)":
+    type: kalman
+    motion: {type: constant_velocity, accel_std_mps2: 3.06}
+  "IMM, CV + CT (7 modes, real)":
+    type: imm
+    modes:
+    - {type: constant_velocity, accel_std_mps2: 0.002}
+    - {type: coordinated_turn, turn_rate_dps: 0.5, accel_std_mps2: 0.5}
+    - {type: coordinated_turn, turn_rate_dps: -0.5, accel_std_mps2: 0.5}
+    - {type: coordinated_turn, turn_rate_dps: 1.0, accel_std_mps2: 0.5}
+    - {type: coordinated_turn, turn_rate_dps: -1.0, accel_std_mps2: 0.5}
+    - {type: coordinated_turn, turn_rate_dps: 2.5, accel_std_mps2: 0.5}
+    - {type: coordinated_turn, turn_rate_dps: -2.5, accel_std_mps2: 0.5}
+    sojourn_s: [160.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0]
+    exit_probabilities:
+    - [0.0, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666,
+      0.16666666666666666, 0.16666666666666666]
+    - [0.16666666666666666, 0.0, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666,
+      0.16666666666666666, 0.16666666666666666]
+    - [0.16666666666666666, 0.16666666666666666, 0.0, 0.16666666666666666, 0.16666666666666666,
+      0.16666666666666666, 0.16666666666666666]
+    - [0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.0, 0.16666666666666666,
+      0.16666666666666666, 0.16666666666666666]
+    - [0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.0,
+      0.16666666666666666, 0.16666666666666666]
+    - [0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666,
+      0.0, 0.16666666666666666]
+    - [0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666,
+      0.16666666666666666, 0.0]
+  "GRU, fine-tuned, seed 1":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-09_gru_v2_60k_real_seed1/model.pt
+  "GRU, fine-tuned, seed 2":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-09_gru_v2_60k_real_seed2/model.pt
+  "GRU, fine-tuned, seed 3":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-09_gru_v2_60k_real_seed3/model.pt
+  "Transformer, fine-tuned, seed 1":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-09_transformer_v2_60k_real_seed1/model.pt
+  "Transformer, fine-tuned, seed 2":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-09_transformer_v2_60k_real_seed2/model.pt
+  "Transformer, fine-tuned, seed 3":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-09_transformer_v2_60k_real_seed3/model.pt
+
+groups:  # the seeds of a learned filter: one line in the figures, mean and range in the tables
+  "GRU (3 seeds)": ["GRU, seed 1", "GRU, seed 2", "GRU, seed 3"]
+  "Transformer (3 seeds)": ["Transformer, seed 1", "Transformer, seed 2", "Transformer, seed 3"]
+  "GRU, fine-tuned (3 seeds)": ["GRU, fine-tuned, seed 1", "GRU, fine-tuned, seed 2", "GRU, fine-tuned, seed 3"]
+  "Transformer, fine-tuned (3 seeds)":
+    ["Transformer, fine-tuned, seed 1", "Transformer, fine-tuned, seed 2", "Transformer, fine-tuned, seed 3"]
+
+# The comparison rule (docs/analiz_plani.md): a verdict is "better" when the 95 % interval of
+# the paired difference lies below zero for all three seeds, "worse" when above zero for all
+# three, otherwise "indistinguishable". Two learned methods pair their seeds by number. The
+# pairs are those of docs/analiz_plani_faz6.md: the adapted methods, every network against
+# itself before the fine-tuning, and the Phase 5 pairs of the synthetic-only methods.
+verdicts:
+  "Fine-tuned transformer vs IMM (7 modes, real)":
+    - ["Transformer, fine-tuned, seed 1", "IMM, CV + CT (7 modes, real)"]
+    - ["Transformer, fine-tuned, seed 2", "IMM, CV + CT (7 modes, real)"]
+    - ["Transformer, fine-tuned, seed 3", "IMM, CV + CT (7 modes, real)"]
+  "Fine-tuned transformer vs fine-tuned GRU":
+    - ["Transformer, fine-tuned, seed 1", "GRU, fine-tuned, seed 1"]
+    - ["Transformer, fine-tuned, seed 2", "GRU, fine-tuned, seed 2"]
+    - ["Transformer, fine-tuned, seed 3", "GRU, fine-tuned, seed 3"]
+  "Fine-tuned GRU vs IMM (7 modes, real)":
+    - ["GRU, fine-tuned, seed 1", "IMM, CV + CT (7 modes, real)"]
+    - ["GRU, fine-tuned, seed 2", "IMM, CV + CT (7 modes, real)"]
+    - ["GRU, fine-tuned, seed 3", "IMM, CV + CT (7 modes, real)"]
+  "Fine-tuned transformer vs transformer":
+    - ["Transformer, fine-tuned, seed 1", "Transformer, seed 1"]
+    - ["Transformer, fine-tuned, seed 2", "Transformer, seed 2"]
+    - ["Transformer, fine-tuned, seed 3", "Transformer, seed 3"]
+  "Fine-tuned GRU vs GRU":
+    - ["GRU, fine-tuned, seed 1", "GRU, seed 1"]
+    - ["GRU, fine-tuned, seed 2", "GRU, seed 2"]
+    - ["GRU, fine-tuned, seed 3", "GRU, seed 3"]
+  "Transformer vs IMM (7 modes)":
+    - ["Transformer, seed 1", "IMM, CV + CT (7 modes)"]
+    - ["Transformer, seed 2", "IMM, CV + CT (7 modes)"]
+    - ["Transformer, seed 3", "IMM, CV + CT (7 modes)"]
+  "Transformer vs GRU":
+    - ["Transformer, seed 1", "GRU, seed 1"]
+    - ["Transformer, seed 2", "GRU, seed 2"]
+    - ["Transformer, seed 3", "GRU, seed 3"]
+  "GRU vs IMM (7 modes)":
+    - ["GRU, seed 1", "IMM, CV + CT (7 modes)"]
+    - ["GRU, seed 2", "IMM, CV + CT (7 modes)"]
+    - ["GRU, seed 3", "IMM, CV + CT (7 modes)"]
+  "Transformer vs KF, best q":
+    - ["Transformer, seed 1", "KF, best q"]
+    - ["Transformer, seed 2", "KF, best q"]
+    - ["Transformer, seed 3", "KF, best q"]
+  "GRU vs KF, best q":
+    - ["GRU, seed 1", "KF, best q"]
+    - ["GRU, seed 2", "KF, best q"]
+    - ["GRU, seed 3", "KF, best q"]
+
+figures:  # 8 lines: the proposal's fixed settings stay in the tables only
+  hidden: ["KF, low q", "KF, high q", "IMM, 2 CV modes (proposal)"]

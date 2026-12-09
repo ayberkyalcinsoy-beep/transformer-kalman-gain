@@ -546,3 +546,24 @@ def test_without_bins_there_are_no_turn_rates(workspace):
     result = score_random_set(track_set, trackers, settings)
     assert result.scores["KF"].rmse_by_turn_rate is None
     assert "turn_rate_bins_steps" not in result.details
+
+
+def test_hidden_methods_lose_their_colour_only_when_the_lines_outnumber_the_colours():
+    """Phase 6: a run of the real sets with more lines than a figure has colours hides some
+    methods and colours the rest; every other run keeps one colour per line, as before."""
+    from types import SimpleNamespace
+
+    from kalman_tracking.experiments.pipeline import figure_series
+    from kalman_tracking.experiments.views import FigurePlan
+    from kalman_tracking.visualization.style import CATEGORICAL
+
+    settings = SimpleNamespace(fixed_scenario_set="test_e")
+    many = [f"m{i}" for i in range(len(CATEGORICAL) + 2)]
+    plan = FigurePlan(hidden=("m0", "m1"))
+    assert figure_series(many, {}, plan, ["real_test"], settings) == many[2:]
+    assert figure_series(many, {}, plan, ["test_e"], settings) == many  # too many: an error later
+    few = many[: len(CATEGORICAL)]
+    assert figure_series(few, {}, plan, ["real_test"], settings) == few
+    grouped = figure_series(many, {"g": many[2:5]}, plan, ["real_test"], settings)
+    assert grouped == [*many[:2], *many[5:], "g"]  # a group is one line: 8 lines, all kept
+    assert figure_series(many, {}, FigurePlan(methods=False), ["real_test"], settings) == []

@@ -1,0 +1,101 @@
+training:
+  name: gru_v2_60k_real
+  description: 'Phase 6: the 60,000-track GRU gain fine-tuned on the real training days (54 segments)'
+  selected_in: docs/analiz_plani_faz6.md
+  datasets: configs/realdata.yaml
+  evaluation: configs/evaluation.yaml
+  train_set: real_train
+  train_tracks: null
+  validation_set: real_validation
+  device: cpu
+  threads: 3
+  model:
+    base:
+      type: constant_velocity
+      accel_std_mps2: 11.6
+    features:
+      position_scale_m: 250.0
+      velocity_scale_mps: 125.0
+    network:
+      type: gru
+      hidden_size: 128
+      layers: 1
+  training:
+    batch_size: 8
+    learning_rate: 0.0001
+    lr_decay:
+      factor: 0.5
+      patience: 5
+      minimum: 1.0e-06
+    grad_clip_norm: 1.0
+    min_improvement_m: 0.1
+    validation_batch_size: 1000
+    stages:
+    - piece_steps: null
+      epochs: 30
+      patience: 10
+  base: configs/train_gru_v2.yaml
+  start_from: checkpoints/2026-12-06_gru_v2_60k_seed{seed}/model.pt
+evaluation:
+  filter_measurement_model:
+    type: position
+    noise_std_m: 250.0
+  initialization:
+    type: two_point
+  burn_in_s: 20.0
+  fixed_scenario:
+    set: test_e
+    burn_in_s: 60.0
+    recovery:
+      threshold_factor: 1.5
+      consecutive_steps: 3
+      reference:
+        type: kalman
+        motion:
+          type: constant_velocity
+          accel_std_mps2: 11.6
+  aligned_curves:
+    steps_before: 10
+    steps_after: 30
+  turn_rate_bins_dps:
+  - 1.0
+  - 2.0
+  - 3.0
+  - 4.0
+  - 5.0
+  - 6.0
+  - 7.0
+  - 8.0
+  bootstrap:
+    resamples: 2000
+    confidence: 0.95
+    seed: 642
+  runtime:
+    track: 0
+    warmup: 3
+    repeats: 20
+  locked_sets:
+  - test_a
+  - test_b
+  - test_c_sigma125
+  - test_c_sigma500
+  - test_d
+  - real_test
+  - real_test_slow
+data:
+  version: real_v1
+  sets:
+    real_train:
+      file: data/real/real_v1/real_train.npz
+      sha256: de44a0b881d430f099363a4832cdaf3730053f84a192c9d2e5bef92592031884
+      tracks: 54
+    real_validation:
+      file: data/real/real_v1/real_validation.npz
+      sha256: ffe425cbbcb628f355a3c4a0e5e87333686a812f9d8c91f3da3861d6eab9b00f
+      tracks: 161
+seed: 3
+seeds:
+  weights: 1576890651
+  order: 2902887791
+device: cpu
+threads: 3
