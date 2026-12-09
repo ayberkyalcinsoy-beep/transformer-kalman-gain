@@ -1,0 +1,21 @@
+# The range and bearing stage (PLAN.md, Faz 7; decision 20): the process noise of the
+# upper-bound reference, chosen on validation of data v2_rb as in configs/upper_bound_v2.yaml.
+# The reference knows the legs every track flies and the set's measurement noise; with range
+# and bearing it is an EKF. The value with the lowest overall validation RMSE is kept in the
+# Phase 7 configs; tests/test_experiment_configs.py checks that they use it.
+# Run with: python scripts/evaluate.py --config configs/upper_bound_v2_rb.yaml
+
+name: upper_bound_v2_rb
+description: "Phase 7: the process noise of the upper-bound reference (known maneuvers), searched on validation of data v2_rb"
+datasets: configs/datasets_v2_rb.yaml
+evaluation: configs/evaluation_rb.yaml
+sets: [validation]
+
+methods:   # the white acceleration std of every axis (m/s^2); 0 trusts the known legs fully
+  "Known maneuvers, accel std 0":     {type: known_maneuvers, accel_std_mps2: 0.0}
+  "Known maneuvers, accel std 0.003": {type: known_maneuvers, accel_std_mps2: 0.003}
+  "Known maneuvers, accel std 0.01":  {type: known_maneuvers, accel_std_mps2: 0.01}
+  "Known maneuvers, accel std 0.03":  {type: known_maneuvers, accel_std_mps2: 0.03}
+  "Known maneuvers, accel std 0.1":   {type: known_maneuvers, accel_std_mps2: 0.1}
+  "Known maneuvers, accel std 0.3":   {type: known_maneuvers, accel_std_mps2: 0.3}
+  "Known maneuvers, accel std 1":     {type: known_maneuvers, accel_std_mps2: 1.0}

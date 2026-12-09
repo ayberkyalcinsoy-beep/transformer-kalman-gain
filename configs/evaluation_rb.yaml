@@ -1,0 +1,50 @@
+# How every method is scored in the range and bearing stage (PLAN.md, Faz 7): the scoring of
+# configs/evaluation.yaml, with two changes. The filters assume the radar of data v2_rb
+# (configs/datasets_v2_rb.yaml), and the reference that sets the recovery threshold of Test-E
+# is the EKF with the q tuned on validation of v2_rb. Everything else, the metric
+# definitions included, is that file's; tests/test_experiment_configs.py checks this.
+
+filter_measurement_model:   # what every filter assumes about the radar, on every set
+  type: range_bearing
+  range_std_m: 100.0
+  bearing_std_deg: 0.2
+initialization:             # every method starts from its first two measurements
+  type: two_point
+
+burn_in_s: 20.0             # steps up to 20 s enter no metric (10 steps at T = 2 s, 5 at T = 4 s)
+
+fixed_scenario:             # Test-E, scored in the windows of Table 1 of the proposal
+  set: test_e
+  burn_in_s: 60.0           # before the turn (60, 120] s, in it (120, 180] s, after it (180, 270] s
+  recovery:
+    threshold_factor: 1.5   # recovered: step RMSE below 1.5 x the reference's RMSE before the turn
+    consecutive_steps: 3
+    # the EKF with the best q on validation of v2_rb: "KF, best q" of the tuning run
+    # results/runs/<day>_tuning_v2_rb (tests/test_experiment_configs.py checks that they
+    # match). The tuning itself reads no Test-E score; until it ran this was the v2 value.
+    reference:
+      type: kalman
+      motion: {type: constant_velocity, accel_std_mps2: 11.6}
+
+aligned_curves:             # random sets: RMSE around the first and the last step of every turn
+  steps_before: 10
+  steps_after: 30
+
+# Random sets, RQ2 (Phase 5, docs/analiz_plani.md): the RMSE of the turn steps in bins of the
+# rate of their turn, in deg/s; a bin is closed on the left, the last one on both sides.
+turn_rate_bins_dps: [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0]
+
+bootstrap:                  # 95 % intervals over tracks; every method sees the same resamples
+  resamples: 2000
+  confidence: 0.95
+  seed: 642
+
+runtime:                    # time per step: one track on the CPU, median after warm-up runs
+  track: 0
+  warmup: 3
+  repeats: 20
+
+# Test sets of v2_rb that may be scored only once per method (PLAN.md, test set
+# discipline), in the main run of Phase 7. scripts/evaluate.py refuses them unless it is
+# given --final.
+locked_sets: [test_a, test_b, test_c_half, test_c_double, test_d]

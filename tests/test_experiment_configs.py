@@ -746,3 +746,41 @@ def test_the_range_bearing_sets_are_the_v2_tracks_with_another_radar(repo_root):
     assert radar["test_c_half"]["range_std_m"] == 50.0 and radar["test_c_half"]["bearing_std_deg"] == 0.1
     assert radar["test_c_double"]["range_std_m"] == 200.0
     assert radar["test_c_double"]["bearing_std_deg"] == 0.4
+
+
+def test_the_range_bearing_scoring_is_the_v2_scoring_with_the_new_radar(repo_root, evaluation):
+    scoring = load_yaml(repo_root / "configs" / "evaluation_rb.yaml")
+    assert scoring["filter_measurement_model"] == {
+        "type": "range_bearing", "range_std_m": 100.0, "bearing_std_deg": 0.2
+    }
+    assert scoring["locked_sets"] == ["test_a", "test_b", "test_c_half", "test_c_double", "test_d"]
+    for key in set(evaluation) | set(scoring):
+        if key in ("filter_measurement_model", "locked_sets", "fixed_scenario"):
+            continue
+        assert scoring[key] == evaluation[key], key
+    ours, theirs = dict(scoring["fixed_scenario"]), dict(evaluation["fixed_scenario"])
+    ours["recovery"], theirs["recovery"] = dict(ours["recovery"]), dict(theirs["recovery"])
+    ours["recovery"].pop("reference"), theirs["recovery"].pop("reference")
+    assert ours == theirs
+    EvaluationSettings.from_config(scoring)
+
+
+def test_the_range_bearing_tuning_is_the_v2_tuning_of_the_7_mode_bank(repo_root):
+    ours = load_yaml(repo_root / "configs" / "tuning_v2_rb.yaml")
+    theirs = load_yaml(repo_root / "configs" / "tuning_v2.yaml")
+    assert ours["datasets"] == "configs/datasets_v2_rb.yaml"
+    assert ours["evaluation"] == "configs/evaluation_rb.yaml"
+    assert ours["set"] == "validation"
+    assert ours["kalman"] == theirs["kalman"]
+    assert ours["imm"]["grid"] == theirs["imm"]["grid"]
+    assert ours["imm"]["max_sweeps"] == theirs["imm"]["max_sweeps"]
+    assert list(ours["imm"]["banks"]) == ["IMM, CV + CT (7 modes)"]
+    assert ours["imm"]["banks"]["IMM, CV + CT (7 modes)"] == theirs["imm"]["banks"]["IMM, CV + CT (7 modes)"]
+
+
+def test_the_range_bearing_bound_search_is_that_of_v2(repo_root):
+    ours = load_yaml(repo_root / "configs" / "upper_bound_v2_rb.yaml")
+    theirs = load_yaml(repo_root / "configs" / "upper_bound_v2.yaml")
+    assert ours["sets"] == ["validation"] and ours["evaluation"] == "configs/evaluation_rb.yaml"
+    known = {name: spec for name, spec in theirs["methods"].items() if spec["type"] == "known_maneuvers"}
+    assert ours["methods"] == known
