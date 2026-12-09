@@ -1,0 +1,79 @@
+# Phase 5: the turn-start sweep of the learned filters trained on 60,000 tracks, which enter the
+# main tables by decision 19 (docs/analiz_plani.md, "Ek analizler", "Dönüş zamanı taraması";
+# "Koşu sırası", step 5). The scenario, start times, seed, runs and classical methods of
+# configs/sweep_transformer_v2.yaml; the GRU and transformer seeds of configs/final_v2.yaml.
+# Run with: python scripts/sweep_turn_start.py --config configs/sweep_v2_60k.yaml
+#
+# The criterion written on 4 Dec for the GRU of v2 (configs/sweep_gru_v2.yaml) holds for the
+# GRU seeds: the worst RMSE in the turn over the start times is at most 5 % above the best. No
+# criterion for the transformer (as in Phase 4): its spread is reported next to it.
+
+name: v2_60k_turn_start_sweep
+description: "Phase 5: the Test-E turn started after 40–140 s of straight flight, the GRU and the transformer trained on 60k tracks of v2"
+datasets: configs/datasets_v2.yaml
+evaluation: configs/evaluation.yaml
+
+sweep:
+  start_times_s: [40, 60, 80, 100, 120, 140]
+  seed: 4242
+  runs: 300
+
+criterion:
+  max_spread: 0.05
+  methods: ["GRU, seed 1", "GRU, seed 2", "GRU, seed 3"]
+
+figure:
+  marker: {at_s: 120, label: "Test-E"}
+
+methods:   # figures colour the methods in this order
+  "KF, best q":
+    type: kalman
+    motion: {type: constant_velocity, accel_std_mps2: 11.6}
+  "IMM, CV + CT (7 modes)":        # tuned on validation of v2
+    type: imm
+    modes:
+      - {type: constant_velocity, accel_std_mps2: 0.002}
+      - {type: coordinated_turn, turn_rate_dps: 1.5, accel_std_mps2: 0.5}
+      - {type: coordinated_turn, turn_rate_dps: -1.5, accel_std_mps2: 0.5}
+      - {type: coordinated_turn, turn_rate_dps: 2.5, accel_std_mps2: 0.5}
+      - {type: coordinated_turn, turn_rate_dps: -2.5, accel_std_mps2: 0.5}
+      - {type: coordinated_turn, turn_rate_dps: 4.5, accel_std_mps2: 0.5}
+      - {type: coordinated_turn, turn_rate_dps: -4.5, accel_std_mps2: 0.5}
+    sojourn_s: [160.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0]
+    exit_probabilities:            # every mode ends in any of the six others, 1/6 each
+      - [0.0, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666,
+         0.16666666666666666, 0.16666666666666666, 0.16666666666666666]
+      - [0.16666666666666666, 0.0, 0.16666666666666666, 0.16666666666666666,
+         0.16666666666666666, 0.16666666666666666, 0.16666666666666666]
+      - [0.16666666666666666, 0.16666666666666666, 0.0, 0.16666666666666666,
+         0.16666666666666666, 0.16666666666666666, 0.16666666666666666]
+      - [0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.0,
+         0.16666666666666666, 0.16666666666666666, 0.16666666666666666]
+      - [0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666,
+         0.0, 0.16666666666666666, 0.16666666666666666]
+      - [0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666,
+         0.16666666666666666, 0.0, 0.16666666666666666]
+      - [0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666,
+         0.16666666666666666, 0.16666666666666666, 0.0]
+  "GRU, seed 1":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-06_gru_v2_60k_seed1/model.pt
+  "GRU, seed 2":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-06_gru_v2_60k_seed2/model.pt
+  "GRU, seed 3":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-06_gru_v2_60k_seed3/model.pt
+  "Transformer, seed 1":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-07_transformer_v2_60k_seed1/model.pt
+  "Transformer, seed 2":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-07_transformer_v2_60k_seed2/model.pt
+  "Transformer, seed 3":
+    type: learned_gain
+    checkpoint: checkpoints/2026-12-07_transformer_v2_60k_seed3/model.pt
+
+groups:    # mean, smallest and largest score over the seeds
+  "GRU (3 seeds)": ["GRU, seed 1", "GRU, seed 2", "GRU, seed 3"]
+  "Transformer (3 seeds)": ["Transformer, seed 1", "Transformer, seed 2", "Transformer, seed 3"]

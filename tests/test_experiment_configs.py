@@ -600,3 +600,20 @@ def test_the_error_analysis_reads_the_main_run_with_the_planned_tags(repo_root):
     assert analysis["tags"] == {"fast_turn_dps": 4.0, "high_acceleration_g": 1.5,
                                 "consecutive_gap_s": 20.0, "short_turn_s": 10.0,
                                 "early_turn_s": 40.0}
+
+
+def test_the_60k_turn_sweep_repeats_the_sweep_of_phase_4_with_the_main_models(repo_root):
+    """docs/analiz_plani.md, "Dönüş zamanı taraması": the scenario and classical methods of
+    the Phase 4 sweep, the learned seeds of the main run, and the 5 % criterion for the GRU."""
+    sweep = load_yaml(repo_root / "configs" / "sweep_v2_60k.yaml")
+    old = load_yaml(repo_root / "configs" / "sweep_transformer_v2.yaml")
+    gru = load_yaml(repo_root / "configs" / "sweep_gru_v2.yaml")
+    final = load_yaml(repo_root / "configs" / "final_v2.yaml")["methods"]
+    for key in ("datasets", "evaluation", "sweep", "figure"):
+        assert sweep[key] == old[key], key
+    assert sweep["criterion"] == gru["criterion"]
+    assert list(sweep["methods"]) == list(old["methods"])
+    for name, spec in sweep["methods"].items():
+        source = final if spec["type"] == "learned_gain" else old["methods"]
+        assert spec == source[name], name
+    assert sweep["groups"] == old["groups"]
