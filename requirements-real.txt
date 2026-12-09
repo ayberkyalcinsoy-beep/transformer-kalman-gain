@@ -1,5 +1,6 @@
-# Phase 6: the real-data tools (traffic 2.13), in their own environment because traffic
-# needs pandas < 3 while the main environment has pandas 3 (docs/notlar/faz-0.md).
+# Phase 6: the real-data tools (traffic 2.13), in their own environment: traffic 2.13 does
+# not open with pandas 3, which pip picks by default (docs/notlar/faz-0.md), and its
+# ~100 packages stay out of the main environment.
 #   python -m venv .venv-real
 #   .venv-real\Scripts\python -m pip install -r requirements-real.txt
 altair==6.4.0
