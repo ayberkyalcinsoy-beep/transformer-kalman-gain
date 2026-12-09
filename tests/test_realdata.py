@@ -296,3 +296,30 @@ def test_settings_check_their_numbers():
     with pytest.raises(ValueError, match="speed range"):
         settings(speed_range_mps=(250.0, 100.0))
     assert settings().n_steps == 150 and settings().stride == 2
+
+
+def test_speed_change_bins_and_correlation():
+    """The post-hoc analysis of Phase 6: equal-count bins of the speed change, the RMSE over
+    the tracks of a bin from their RMSEs, seeds averaged, and the correlation with the excess
+    over the reference."""
+    from kalman_tracking.experiments.speed_change import pooled, speed_change_report
+
+    changes = np.array([30.0, 10.0, 20.0, 60.0, 50.0, 40.0])
+    reference = np.full(6, 100.0)
+    worse = 100.0 + changes  # grows with the change
+    report = speed_change_report(
+        changes,
+        {"ref": reference, "a1": worse, "a2": worse + 2.0},
+        {"ref": ["ref"], "a": ["a1", "a2"]},
+        "ref",
+        bins=3,
+    )
+    assert [(b["from_mps"], b["to_mps"], b["tracks"]) for b in report["bins"]] == [
+        (10.0, 20.0, 2), (30.0, 40.0, 2), (50.0, 60.0, 2)]
+    first = report["bins"][0]["rmse_m"]
+    assert first["ref"] == pytest.approx(100.0)
+    assert first["a"] == pytest.approx((pooled(np.array([110.0, 120.0]))
+                                        + pooled(np.array([112.0, 122.0]))) / 2)
+    corr = report["correlation_with_excess_over_reference"]
+    assert corr["ref"] is None and corr["a"] == pytest.approx(1.0)
+    assert pooled(np.array([3.0, 4.0])) == pytest.approx(np.sqrt(12.5))
