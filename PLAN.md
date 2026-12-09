@@ -437,6 +437,10 @@ Fazlar sırayla yapılır; bir faz "bitti" ölçütünü sağlamadan sonrakine g
 20. **Üst sınır referansı (4 Aralık, proje sahibinin kararı):** Faz 2'de isteğe bağlı bırakılan, her izin gerçek manevra çizelgesini bilen Kalman filtresi Faz 5'e eklenir. Yarışan bir yöntem değildir; ulaşılabilecek en düşük hatayı ve her yöntemin bu sınıra ne kadar yaklaştığını gösterir (ayrıntılar Faz 5'te).
 21. **İsteğe bağlı ekler çıkarıldı (4 Aralık, proje sahibinin kararı):** 1D CNN ile kazanç ve ROS 2 + RViz demosu yapılmaz. Sebep: süre; proje gereksiz yere uzamasın. Üç araştırma sorusu ve önerinin iki ölçüm aşaması bunlar olmadan da cevaplanıyor. Dersin konusundaki "CNNs or transformers" seçeneği transformer ile karşılanıyor.
 22. **60.000 izde kalındı (9 Aralık, proje sahibinin kararı):** Karar 19'un doğrulama koşusunda (`results/runs/2026-12-09_select_size_v2`) iki yöntemde de 60.000 iz seçildi ve düşüş analiz planındaki tanıma göre belirgin çıktı: GRU 167,56 → 165,53 m (%1,21), transformer 169,06 → 166,41 m (%1,56). Kural gereği daha büyük bir set eğitilmeden önce soruldu; proje sahibi daha büyük set eğitilmemesine karar verdi. Sebep: süre (120.000 izle yaklaşık 2 gün makine süresi). Soru test setlerinden önce soruldu ve cevaplandı. Raporda sınırlama olarak yazılır: Veri arttıkça hata hâlâ düşüyor.
+23. **Gerçek veri yalnızca `traffic` örneklerinden (9 Aralık, proje sahibinin kararı):** Pakette gelen örnek uçuşlar (indirme yok) dönüş içeren ve hızı 100–250 m/s aralığında olan 499 kesit veriyor; bitti ölçütü (en az 200 kesit) bununla karşılanıyor. adsb.lol indirilmiyor; ince ayar gerekir ve gerçek eğitim kesitleri az gelirse yeniden sorulur. Günler, kesitler sayıldıktan sonra ve gerçek veride hiçbir filtre koşulmadan bölündü (`configs/realdata.yaml`):
+    - Test: 2021-10-07, Paris çevresinde olağan trafik (`quickstart`, 237 uçuş); 284 kesit. Aynı günün 100 m/s'den yavaş 195 kesiti dağılım dışı test seti.
+    - Doğrulama: tek bir ölçüm uçağının (SAVAN) 9 günü; 161 kesit.
+    - İnce ayar eğitimi: kalan günlerin özel uçuşları (tur uçuşu, havada yakıt ikmali, sıfır yerçekimi, test ve ölçüm uçuşları); 54 kesit.
 
 ## Kısaltılmış yol
 
@@ -460,7 +464,7 @@ Bağlayıcı tanım öneri PDF'idir. Bu plan şu noktalarda ondan ayrılıyor; h
 | GRU'lu karşılaştırma yöntemi | Orijinal KalmanNet | Aynı çerçevede KalmanNet tarzı GRU | Tek fark ağ olsun diye |
 | Başlatma | Belirtilmemiş (ön simülasyonda gerçek durum) | İlk iki ölçümden | Gerçekçilik ve adillik |
 | Deneme sayısı | En az 100 Monte Carlo denemesi | 1.000 izlik test setleri ve bootstrap güven aralığı; Test-E'de 300 koşu | Daha güçlü istatistik |
-| Gerçek veri | OpenSky, isteğe bağlı | adsb.lol ve `traffic` örnekleri, çekirdek; OpenSky onay gelirse | Başvuru beklememek |
+| Gerçek veri | OpenSky, isteğe bağlı | Çekirdek; `traffic` örnek uçuşları (karar 23); adsb.lol ve OpenSky kullanılmadı | Başvuru ve indirme beklememek; örnekler bitti ölçütünü karşılıyor |
 | Toparlanma süresi | "Manevra başladıktan sonra" | Dönüş bitişinden, ortak eşikle | Yöntemler karşılaştırılabilsin diye |
 | Takvim | 10 Kasım'dan itibaren 8 hafta | 2 Aralık'tan itibaren 8–9 hafta | Geç başlangıç |
 | Eğitim verisi | 10.000 iz; RQ3'te 1.000, 3.000 ve 10.000 | 30.000 iz (ilk 10.000'i öneri boyutundaki set); RQ3'te 1.000, 3.000, 10.000, 30.000 ve 60.000; ana tablolarda doğrulamada seçilen 60.000 iz (karar 19 ve 22) | Faz 3'te ölçülen ezberleme; proje sahibinin 3, 4 ve 9 Aralık kararları (karar 19 ve 22) |

@@ -1,0 +1,170 @@
+# Real flights, Phase 6 (PLAN.md, Faz 6): ADS-B positions turned into 300 s segments that the
+# filters score like a synthetic set. Two steps:
+#   1. in the real-data environment (.venv-real, requirements-real.txt), export the raw points
+#      of the traffic sample flights; no download, they come with the traffic package:
+#        .venv-real\Scripts\python scripts/export_traffic_samples.py
+#   2. in the main environment, clean, project, resample, smooth, cut, label and split them:
+#        .venv\Scripts\python scripts/build_real_data.py
+#
+# This file is also the datasets config of the real sets: scripts/evaluate.py reads `version`,
+# `output_dir`, `manifest` and `sets` from it, as from configs/datasets_v2.yaml.
+version: real_v1
+output_dir: data/real               # sets go to <output_dir>/<version>/<set>.npz
+manifest: data/manifest.json        # shared with the synthetic sets; keys <version>/<set>
+results_dir: results/data/real      # counts, smoothing check and figures of the real data
+evaluation: configs/evaluation.yaml # its burn-in: a segment must turn after it
+
+raw:
+  traffic_samples: data/real/raw/traffic_samples.npz
+
+# The synthetic set the real sets are compared with in the figures of results_dir.
+compare_with:
+  datasets: configs/datasets_v2.yaml
+  set: validation
+  max_lateral_accel_g: 2.0          # the simulator's limit (configs/datasets_v2.yaml)
+  real_sets: [real_validation, real_test]
+
+# The traffic 2.13 sample files to export (path under traffic/data/samples, without .json.gz):
+# every file of flights except noisy/ (deliberately corrupted examples) and onground/
+# (taxiing). airspaces/ and performance/ hold no flights; fr24/ and readsb/ other formats.
+traffic_samples:
+  - ambulances/rega_sg
+  - ambulances/rega_zh
+  - ambulances/samu31
+  - calibration/ajaccio
+  - calibration/bornholm
+  - calibration/brussels_ils
+  - calibration/brussels_vor
+  - calibration/cardiff
+  - calibration/funchal
+  - calibration/guatemala
+  - calibration/kingston
+  - calibration/kiruna
+  - calibration/kota_kinabalu
+  - calibration/liege_sprimont
+  - calibration/lisbon
+  - calibration/london_gatwick
+  - calibration/london_heathrow
+  - calibration/monastir
+  - calibration/montreal
+  - calibration/munich
+  - calibration/nice
+  - calibration/noumea
+  - calibration/perth
+  - calibration/sydney
+  - calibration/toulouse
+  - calibration/vancouver
+  - calibration/vienna
+  - collections/quickstart
+  - collections/savan
+  - collections/switzerland
+  - featured/airbus_tree
+  - featured/anzac_day
+  - featured/belevingsvlucht
+  - featured/dreamliner_airfrance
+  - featured/dreamliner_boeing
+  - featured/easter_rabbit
+  - featured/elal747
+  - featured/kiwi
+  - featured/qantas747
+  - featured/switzerland_map
+  - featured/texas_longhorn
+  - featured/thankyou
+  - featured/turkish_flag
+  - featured/zero_gravity
+  - firefighting/calfire
+  - gliders/alpi_italiane
+  - gliders/alto_adige
+  - gliders/cevennes
+  - gliders/danube_valley
+  - gliders/franconia
+  - gliders/luberon
+  - gliders/oxford_cambridge
+  - gliders/sisteron
+  - military/aircraft_carrier
+  - military/inflight_refuelling
+  - surveillance/border_control
+  - surveys/georeal_fyn_island
+  - surveys/ign_fontainebleau
+  - surveys/ign_lot_et_garonne
+  - surveys/ign_mercantour
+  - surveys/indiana
+  - surveys/liguria
+  - surveys/mecsek_mountains
+  - surveys/pixair_toulouse
+  - surveys/texas
+
+pipeline:
+  ground_speed_mps: 25.0        # flagged on the ground, or reported slower (about 50 kt)
+  max_gap_s: 5.0                # a longer gap between kept points ends a continuous stretch
+  grid_step_s: 1.0              # interpolation grid
+  smoothing:                    # Savitzky-Golay; 15 s keeps the offset across the path at
+    window_s: 15.0              # 1-2 m in turns on sample flights, 31 s starts to flatten
+    polyorder: 3                # them. Order 3 gives the positions of order 2 and a velocity
+                                # without the 1.5 % loss of speed of order 2 in a 3 deg/s
+                                # turn (docs/notlar/faz-6.md)
+  segment_s: 300.0              # 150 steps of 2 s, as the synthetic tracks
+  sampling_interval_s: 2.0      # radar update interval T
+  turn_threshold_dps: 0.5       # a step turning faster is a turn step (PLAN.md, Faz 6)
+  post_turn_window_s: 30.0      # as configs/datasets_v2.yaml
+  speed_mps: [100.0, 250.0]     # the training speeds: segments inside form the main sets
+  max_across_m: 100.0           # a raw point farther across the smoothed path is a position
+                                # glitch and its segment is not used; in clean data 99 % of
+                                # the points lie within 3-5 m across (docs/notlar/faz-6.md)
+
+radar: {type: position, noise_std_m: 250.0}   # the radar of the synthetic sets
+
+# The three parts, by UTC day of the flight: a flight, and a day, is in one part only
+# (PLAN.md, Faz 6, decision 23). Chosen from the segment counts per day
+# (scripts/build_real_data.py --survey), before any filter ran on real data.
+parts:
+  test:                 # collections/quickstart: ordinary traffic around Paris, 237 flights
+    - "2021-10-07"
+  validation:           # collections/savan: one flight-inspection aircraft, 9 days
+    - "2022-03-16"
+    - "2022-03-21"
+    - "2022-03-22"
+    - "2022-03-23"
+    - "2022-03-24"
+    - "2022-03-25"
+    - "2022-03-28"
+    - "2022-03-29"
+    - "2022-04-15"
+  train:                # every other day: special flights (sightseeing, refuelling, zero-g,
+    - "2017-03-08"      # test and calibration flights); only used if the threshold of
+    - "2017-06-16"      # docs/analiz_plani_faz6.md is crossed
+    - "2017-11-05"
+    - "2017-12-01"
+    - "2017-12-13"
+    - "2018-01-12"
+    - "2018-03-26"
+    - "2018-05-30"
+    - "2018-06-26"
+    - "2018-10-06"
+    - "2018-11-10"
+    - "2018-11-13"
+    - "2018-11-20"
+    - "2018-11-21"
+    - "2018-11-23"
+    - "2018-11-26"
+    - "2018-12-08"
+    - "2018-12-11"
+    - "2019-01-22"
+    - "2019-01-30"
+    - "2019-02-15"
+    - "2019-02-28"
+    - "2019-03-04"
+    - "2019-04-27"
+    - "2019-05-23"
+    - "2020-06-25"
+    - "2020-06-30"
+    - "2020-09-14"
+
+# The sets: a part and a speed class: in_range (all speeds within speed_mps) or slower (some
+# below, none above). A segment enters a set only if it turns after the burn-in and holds no
+# position glitch. Each set has its own seed for the radar noise.
+sets:
+  real_train:      {part: train, speeds: in_range, seed: 301}
+  real_validation: {part: validation, speeds: in_range, seed: 302}
+  real_test:       {part: test, speeds: in_range, seed: 303}
+  real_test_slow:  {part: test, speeds: slower, seed: 304}   # out of distribution: slower

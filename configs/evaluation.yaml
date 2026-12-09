@@ -41,6 +41,7 @@ runtime:                    # time per step: one track on the CPU, median after 
   warmup: 3
   repeats: 20
 
-# Test sets that only Phase 5 may score, once per method (PLAN.md, test set discipline).
+# Test sets that may be scored only once per method (PLAN.md, test set discipline): the
+# synthetic ones in Phase 5, the real ones in Phase 6 (configs/realdata.yaml).
 # scripts/evaluate.py refuses them unless it is given --final.
-locked_sets: [test_a, test_b, test_c_sigma125, test_c_sigma500, test_d]
+locked_sets: [test_a, test_b, test_c_sigma125, test_c_sigma500, test_d, real_test, real_test_slow]

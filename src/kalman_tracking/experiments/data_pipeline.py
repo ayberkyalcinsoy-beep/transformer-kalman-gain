@@ -140,62 +140,82 @@ def generate_datasets(
     specs = build_dataset_specs(config)
     selected = select_sets(list(specs), names)
     git = git_state(layout.root)
-    recorded = read_manifest(layout.manifest).get("sets", {})
     outcomes = []
     for name in selected:
         spec = specs[name]
         started = time.perf_counter()
         track_set = simulate_track_set(spec)
-        content = npz_bytes(track_set_arrays(track_set))
-        digest = sha256_of_bytes(content)
-        target = layout.file_of(name)
-        if not target.exists():
-            status = "written"
-        elif sha256_of_file(target) == digest:
-            status = "unchanged"
-        elif force:
-            status = "overwritten"
-        else:
-            status = "refused"
-        if status in ("written", "overwritten"):
-            write_bytes_atomically(target, content)
-        key = layout.key_of(name)
-        if status != "refused" and recorded.get(key, {}).get("sha256") != digest:
-            spec_text = json.dumps(spec.metadata.get("spec", {}), sort_keys=True)
-            record_in_manifest(
-                layout.manifest,
-                key,
-                {
-                    "file": layout.show(target),
-                    "sha256": digest,
-                    "bytes": len(content),
-                    "seed": spec.seed,
-                    "n_tracks": track_set.n_tracks,
-                    "n_steps": track_set.n_steps,
-                    "sampling_interval_s": track_set.metadata["sampling_interval_s"],
-                    "config": config_label,
-                    "spec_sha256": hashlib.sha256(spec_text.encode()).hexdigest(),
-                    "git_commit": git["commit"],
-                    "git_dirty": git["dirty"],
-                    "package_version": kalman_tracking.__version__,
-                    "numpy_version": np.__version__,
-                    "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
-                },
-            )
-        outcome = GenerationOutcome(
-            name=name,
-            path=target,
-            n_tracks=track_set.n_tracks,
-            n_steps=track_set.n_steps,
-            size_bytes=len(content),
-            sha256=digest,
-            status=status,
-            seconds=time.perf_counter() - started,
-        )
+        spec_text = json.dumps(spec.metadata.get("spec", {}), sort_keys=True)
+        record = {
+            "seed": spec.seed,
+            "config": config_label,
+            "spec_sha256": hashlib.sha256(spec_text.encode()).hexdigest(),
+        }
+        outcome = store_set(layout, name, track_set, record, git, force, started)
         outcomes.append(outcome)
         if report is not None:
             report(outcome)
     return outcomes
+
+
+def store_set(
+    layout: DataLayout,
+    name: str,
+    track_set: TrackSet,
+    record: Mapping[str, Any],
+    git: Mapping[str, Any],
+    force: bool,
+    started: float,
+) -> GenerationOutcome:
+    """Write the file of a set and record it in the manifest.
+
+    A file that already exists is left alone when the new content is identical. Sets are
+    frozen: when the content differs, the set is refused unless `force` is set. `record`
+    holds what describes how the set was made (seed, config, ...); the manifest entry adds
+    the file, its size and SHA-256, the shape of the set and the software state.
+    """
+    content = npz_bytes(track_set_arrays(track_set))
+    digest = sha256_of_bytes(content)
+    target = layout.file_of(name)
+    if not target.exists():
+        status = "written"
+    elif sha256_of_file(target) == digest:
+        status = "unchanged"
+    elif force:
+        status = "overwritten"
+    else:
+        status = "refused"
+    if status in ("written", "overwritten"):
+        write_bytes_atomically(target, content)
+    key = layout.key_of(name)
+    recorded = read_manifest(layout.manifest).get("sets", {})
+    if status != "refused" and recorded.get(key, {}).get("sha256") != digest:
+        entry = {
+            "file": layout.show(target),
+            "sha256": digest,
+            "bytes": len(content),
+            "seed": record.get("seed"),
+            "n_tracks": track_set.n_tracks,
+            "n_steps": track_set.n_steps,
+            "sampling_interval_s": track_set.metadata["sampling_interval_s"],
+            **{k: v for k, v in record.items() if k != "seed"},
+            "git_commit": git["commit"],
+            "git_dirty": git["dirty"],
+            "package_version": kalman_tracking.__version__,
+            "numpy_version": np.__version__,
+            "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        }
+        record_in_manifest(layout.manifest, key, entry)
+    return GenerationOutcome(
+        name=name,
+        path=target,
+        n_tracks=track_set.n_tracks,
+        n_steps=track_set.n_steps,
+        size_bytes=len(content),
+        sha256=digest,
+        status=status,
+        seconds=time.perf_counter() - started,
+    )
 
 
 @dataclass

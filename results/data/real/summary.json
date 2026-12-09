@@ -1,0 +1,531 @@
+{
+  "raw_file": "data/real/raw/traffic_samples.npz",
+  "raw_sha256": "40b8c95e9d26d53930851347b4ed2884235f7a073c9ac994e7182dbdb5e9dfc8",
+  "totals": {
+    "flights": 1783,
+    "points": 792910,
+    "dropped_missing": 1818,
+    "dropped_ground": 66466,
+    "dropped_same_time": 0,
+    "dropped_repeated_position": 53885,
+    "stretches": 186842,
+    "segments": 2053,
+    "segments_turning": 1614,
+    "segments_turning_with_glitch": 36,
+    "segments_usable": 1578,
+    "usable_in_range": 499,
+    "usable_slower": 1051,
+    "usable_faster": 28
+  },
+  "per_day": {
+    "2017-03-08": {
+      "in_range": 0,
+      "slower": 13,
+      "faster": 2,
+      "flights": 1,
+      "sources": [
+        "calibration/kota_kinabalu"
+      ]
+    },
+    "2017-06-16": {
+      "in_range": 0,
+      "slower": 40,
+      "faster": 0,
+      "flights": 1,
+      "sources": [
+        "calibration/toulouse"
+      ]
+    },
+    "2017-11-05": {
+      "in_range": 0,
+      "slower": 17,
+      "faster": 0,
+      "flights": 1,
+      "sources": [
+        "calibration/noumea"
+      ]
+    },
+    "2017-12-01": {
+      "in_range": 7,
+      "slower": 26,
+      "faster": 7,
+      "flights": 2,
+      "sources": [
+        "featured/dreamliner_airfrance"
+      ]
+    },
+    "2017-12-13": {
+      "in_range": 0,
+      "slower": 3,
+      "faster": 1,
+      "flights": 2,
+      "sources": [
+        "featured/airbus_tree"
+      ]
+    },
+    "2018-01-12": {
+      "in_range": 2,
+      "slower": 70,
+      "faster": 0,
+      "flights": 2,
+      "sources": [
+        "calibration/ajaccio",
+        "calibration/london_heathrow"
+      ]
+    },
+    "2018-03-26": {
+      "in_range": 0,
+      "slower": 29,
+      "faster": 0,
+      "flights": 1,
+      "sources": [
+        "calibration/guatemala"
+      ]
+    },
+    "2018-05-30": {
+      "in_range": 5,
+      "slower": 15,
+      "faster": 0,
+      "flights": 1,
+      "sources": [
+        "featured/belevingsvlucht"
+      ]
+    },
+    "2018-06-26": {
+      "in_range": 0,
+      "slower": 23,
+      "faster": 0,
+      "flights": 1,
+      "sources": [
+        "calibration/kingston"
+      ]
+    },
+    "2018-10-06": {
+      "in_range": 5,
+      "slower": 22,
+      "faster": 0,
+      "flights": 1,
+      "sources": [
+        "calibration/vancouver"
+      ]
+    },
+    "2018-11-10": {
+      "in_range": 0,
+      "slower": 47,
+      "faster": 0,
+      "flights": 1,
+      "sources": [
+        "calibration/sydney"
+      ]
+    },
+    "2018-11-13": {
+      "in_range": 0,
+      "slower": 43,
+      "faster": 0,
+      "flights": 1,
+      "sources": [
+        "calibration/lisbon"
+      ]
+    },
+    "2018-11-20": {
+      "in_range": 0,
+      "slower": 44,
+      "faster": 0,
+      "flights": 1,
+      "sources": [
+        "calibration/vienna"
+      ]
+    },
+    "2018-11-21": {
+      "in_range": 0,
+      "slower": 33,
+      "faster": 0,
+      "flights": 1,
+      "sources": [
+        "calibration/monastir"
+      ]
+    },
+    "2018-11-23": {
+      "in_range": 0,
+      "slower": 44,
+      "faster": 0,
+      "flights": 1,
+      "sources": [
+        "calibration/funchal"
+      ]
+    },
+    "2018-11-26": {
+      "in_range": 0,
+      "slower": 41,
+      "faster": 0,
+      "flights": 1,
+      "sources": [
+        "calibration/bornholm"
+      ]
+    },
+    "2018-12-08": {
+      "in_range": 0,
+      "slower": 52,
+      "faster": 1,
+      "flights": 2,
+      "sources": [
+        "calibration/brussels_ils",
+        "calibration/brussels_vor"
+      ]
+    },
+    "2018-12-11": {
+      "in_range": 0,
+      "slower": 30,
+      "faster": 0,
+      "flights": 1,
+      "sources": [
+        "calibration/montreal"
+      ]
+    },
+    "2019-01-22": {
+      "in_range": 0,
+      "slower": 41,
+      "faster": 0,
+      "flights": 1,
+      "sources": [
+        "calibration/perth"
+      ]
+    },
+    "2019-01-30": {
+      "in_range": 0,
+      "slower": 24,
+      "faster": 2,
+      "flights": 1,
+      "sources": [
+        "calibration/kiruna"
+      ]
+    },
+    "2019-02-15": {
+      "in_range": 0,
+      "slower": 32,
+      "faster": 0,
+      "flights": 1,
+      "sources": [
+        "calibration/cardiff"
+      ]
+    },
+    "2019-02-28": {
+      "in_range": 0,
+      "slower": 35,
+      "faster": 0,
+      "flights": 1,
+      "sources": [
+        "calibration/london_gatwick"
+      ]
+    },
+    "2019-03-04": {
+      "in_range": 0,
+      "slower": 48,
+      "faster": 0,
+      "flights": 1,
+      "sources": [
+        "calibration/munich"
+      ]
+    },
+    "2019-04-27": {
+      "in_range": 0,
+      "slower": 36,
+      "faster": 0,
+      "flights": 1,
+      "sources": [
+        "calibration/liege_sprimont"
+      ]
+    },
+    "2019-05-23": {
+      "in_range": 0,
+      "slower": 1,
+      "faster": 0,
+      "flights": 1,
+      "sources": [
+        "ambulances/rega_sg"
+      ]
+    },
+    "2020-06-25": {
+      "in_range": 16,
+      "slower": 5,
+      "faster": 7,
+      "flights": 1,
+      "sources": [
+        "featured/zero_gravity"
+      ]
+    },
+    "2020-06-30": {
+      "in_range": 19,
+      "slower": 2,
+      "faster": 6,
+      "flights": 1,
+      "sources": [
+        "military/inflight_refuelling"
+      ]
+    },
+    "2020-09-14": {
+      "in_range": 0,
+      "slower": 6,
+      "faster": 0,
+      "flights": 2,
+      "sources": [
+        "military/aircraft_carrier"
+      ]
+    },
+    "2021-10-07": {
+      "in_range": 284,
+      "slower": 195,
+      "faster": 2,
+      "flights": 237,
+      "sources": [
+        "collections/quickstart"
+      ]
+    },
+    "2022-03-16": {
+      "in_range": 2,
+      "slower": 0,
+      "faster": 0,
+      "flights": 1,
+      "sources": [
+        "collections/savan"
+      ]
+    },
+    "2022-03-21": {
+      "in_range": 21,
+      "slower": 3,
+      "faster": 0,
+      "flights": 2,
+      "sources": [
+        "collections/savan"
+      ]
+    },
+    "2022-03-22": {
+      "in_range": 18,
+      "slower": 3,
+      "faster": 0,
+      "flights": 2,
+      "sources": [
+        "collections/savan"
+      ]
+    },
+    "2022-03-23": {
+      "in_range": 25,
+      "slower": 3,
+      "faster": 0,
+      "flights": 2,
+      "sources": [
+        "collections/savan"
+      ]
+    },
+    "2022-03-24": {
+      "in_range": 19,
+      "slower": 3,
+      "faster": 0,
+      "flights": 2,
+      "sources": [
+        "collections/savan"
+      ]
+    },
+    "2022-03-25": {
+      "in_range": 24,
+      "slower": 9,
+      "faster": 0,
+      "flights": 2,
+      "sources": [
+        "collections/savan"
+      ]
+    },
+    "2022-03-28": {
+      "in_range": 14,
+      "slower": 5,
+      "faster": 0,
+      "flights": 2,
+      "sources": [
+        "collections/savan"
+      ]
+    },
+    "2022-03-29": {
+      "in_range": 18,
+      "slower": 6,
+      "faster": 0,
+      "flights": 2,
+      "sources": [
+        "collections/savan"
+      ]
+    },
+    "2022-04-15": {
+      "in_range": 20,
+      "slower": 2,
+      "faster": 0,
+      "flights": 2,
+      "sources": [
+        "collections/savan"
+      ]
+    }
+  },
+  "sets": {
+    "real_train": {
+      "segments": 54,
+      "flights": 6,
+      "days": [
+        "2017-12-01",
+        "2018-01-12",
+        "2018-05-30",
+        "2018-10-06",
+        "2020-06-25",
+        "2020-06-30"
+      ],
+      "smoothing_check": {
+        "points": 14205,
+        "along_rms_m": 35.36115172855039,
+        "across_rms_m": 5.164337958174852,
+        "total_rms_m": 35.73627622061101,
+        "across_max_m": 82.9548774075372,
+        "turn_points": 3498,
+        "turn_across_rms_m": 7.2984459410353235,
+        "turn_outward_mean_m": 0.6613120210830042
+      }
+    },
+    "real_validation": {
+      "segments": 161,
+      "flights": 17,
+      "days": [
+        "2022-03-16",
+        "2022-03-21",
+        "2022-03-22",
+        "2022-03-23",
+        "2022-03-24",
+        "2022-03-25",
+        "2022-03-28",
+        "2022-03-29",
+        "2022-04-15"
+      ],
+      "smoothing_check": {
+        "points": 46624,
+        "along_rms_m": 23.775769945729934,
+        "across_rms_m": 1.4320130458707214,
+        "total_rms_m": 23.818855931295666,
+        "across_max_m": 13.431180702790195,
+        "turn_points": 7445,
+        "turn_across_rms_m": 1.6757644395187126,
+        "turn_outward_mean_m": 0.1810471001655128
+      }
+    },
+    "real_test": {
+      "segments": 284,
+      "flights": 180,
+      "days": [
+        "2021-10-07"
+      ],
+      "smoothing_check": {
+        "points": 83568,
+        "along_rms_m": 27.649788260727583,
+        "across_rms_m": 1.8101357589479319,
+        "total_rms_m": 27.708976565887287,
+        "across_max_m": 34.672421927202834,
+        "turn_points": 9542,
+        "turn_across_rms_m": 2.1781072114398174,
+        "turn_outward_mean_m": 0.3431701953814267
+      }
+    },
+    "real_test_slow": {
+      "segments": 195,
+      "flights": 185,
+      "days": [
+        "2021-10-07"
+      ],
+      "smoothing_check": {
+        "points": 57992,
+        "along_rms_m": 18.61420264756331,
+        "across_rms_m": 1.8109628514343954,
+        "total_rms_m": 18.70208883129979,
+        "across_max_m": 29.250169483478285,
+        "turn_points": 11745,
+        "turn_across_rms_m": 2.238504698256621,
+        "turn_outward_mean_m": 0.2658367520110961
+      }
+    }
+  },
+  "distributions": {
+    "synthetic validation (v2)": {
+      "tracks": 1000,
+      "speed_median_mps": 172.00505776204926,
+      "speed_p10_mps": 114.43867209414019,
+      "speed_p90_mps": 234.34975488936306,
+      "turn_step_share": 0.35474,
+      "turns": 3392,
+      "turns_seen_whole": 2698,
+      "turn_rate_median_dps": 2.8901733949246267,
+      "turn_rate_p90_dps": 4.578755284019865,
+      "turn_rate_max_dps": 4.998422229062353,
+      "turn_duration_median_s": 21.664821201412593,
+      "turn_duration_p90_s": 69.58669232202577,
+      "lateral_p99_g": 1.9204740101868953,
+      "lateral_max_g": 1.9992203133231465
+    },
+    "real_train": {
+      "tracks": 54,
+      "speed_median_mps": 201.39147224697712,
+      "speed_p10_mps": 130.00970526855792,
+      "speed_p90_mps": 225.47854134991294,
+      "turn_step_share": 0.23,
+      "turns": 234,
+      "turns_seen_whole": 209,
+      "turn_rate_median_dps": 0.9739698929773373,
+      "turn_rate_p90_dps": 1.7387882611139975,
+      "turn_rate_max_dps": 6.954778905961186,
+      "turn_duration_median_s": 4.0,
+      "turn_duration_p90_s": 24.0,
+      "lateral_p99_g": 0.9782355279783225,
+      "lateral_max_g": 1.8922465475551484
+    },
+    "real_validation": {
+      "tracks": 161,
+      "speed_median_mps": 139.04341347070968,
+      "speed_p10_mps": 123.67380895578725,
+      "speed_p90_mps": 150.92498540934255,
+      "turn_step_share": 0.16165631469979297,
+      "turns": 281,
+      "turns_seen_whole": 241,
+      "turn_rate_median_dps": 0.763157119815286,
+      "turn_rate_p90_dps": 1.9860729044280345,
+      "turn_rate_max_dps": 4.8700901403342165,
+      "turn_duration_median_s": 10.0,
+      "turn_duration_p90_s": 86.0,
+      "lateral_p99_g": 0.7689752358486504,
+      "lateral_max_g": 1.239707174740115
+    },
+    "real_test": {
+      "tracks": 284,
+      "speed_median_mps": 158.8280105287336,
+      "speed_p10_mps": 125.65818928312066,
+      "speed_p90_mps": 207.77578599956445,
+      "turn_step_share": 0.11462441314553991,
+      "turns": 557,
+      "turns_seen_whole": 496,
+      "turn_rate_median_dps": 1.043979050704798,
+      "turn_rate_p90_dps": 1.938886678681657,
+      "turn_rate_max_dps": 3.0413562471304036,
+      "turn_duration_median_s": 16.0,
+      "turn_duration_p90_s": 34.0,
+      "lateral_p99_g": 0.588644958812925,
+      "lateral_max_g": 0.7051558986725524
+    },
+    "real_test_slow": {
+      "tracks": 195,
+      "speed_median_mps": 117.11063737128383,
+      "speed_p10_mps": 81.470519282741,
+      "speed_p90_mps": 159.1447758336901,
+      "turn_step_share": 0.20314529914529914,
+      "turns": 530,
+      "turns_seen_whole": 484,
+      "turn_rate_median_dps": 1.5663223523100829,
+      "turn_rate_p90_dps": 2.2802357542509166,
+      "turn_rate_max_dps": 3.8196934932406985,
+      "turn_duration_median_s": 12.0,
+      "turn_duration_p90_s": 62.0,
+      "lateral_p99_g": 0.6238896947534307,
+      "lateral_max_g": 0.7182715444663408
+    }
+  }
+}

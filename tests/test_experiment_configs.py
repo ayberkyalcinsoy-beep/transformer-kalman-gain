@@ -617,3 +617,19 @@ def test_the_60k_turn_sweep_repeats_the_sweep_of_phase_4_with_the_main_models(re
         source = final if spec["type"] == "learned_gain" else old["methods"]
         assert spec == source[name], name
     assert sweep["groups"] == old["groups"]
+
+
+@pytest.mark.parametrize("name", ["real_validation_v2"])
+def test_the_real_runs_use_the_methods_of_the_main_run_without_the_bound(repo_root, name):
+    """Phase 6 scores the Phase 5 methods, trained and tuned on synthetic data only, on the
+    real sets; the upper bound is left out (real turns have no constant rate)."""
+    final = load_yaml(repo_root / "configs" / "final_v2.yaml")
+    real = load_yaml(repo_root / "configs" / f"{name}.yaml")
+    expected = {key: spec for key, spec in final["methods"].items()
+                if spec["type"] != "known_maneuvers"}
+    assert real["methods"] == expected
+    assert list(real["methods"]) == list(expected)  # the same colours as in Phase 5
+    assert real["groups"] == final["groups"] and real["verdicts"] == final["verdicts"]
+    assert real["datasets"] == "configs/realdata.yaml" and "gap_closed" not in real
+    datasets = load_yaml(repo_root / "configs" / "realdata.yaml")
+    assert set(real["sets"]) <= set(datasets["sets"])

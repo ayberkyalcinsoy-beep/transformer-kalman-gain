@@ -205,7 +205,7 @@ def test_configuration_mistakes(workspace):
     assert not (workspace / "x").exists()  # nothing is written when the config is wrong
     settings = EvaluationSettings.from_config(load_yaml(workspace / "evaluation.yaml"))
     assert settings.locked_sets == ("test_a", "test_b", "test_c_sigma125", "test_c_sigma500",
-                                    "test_d")
+                                    "test_d", "real_test", "real_test_slow")
 
 
 def test_data_files_are_checked(workspace):
