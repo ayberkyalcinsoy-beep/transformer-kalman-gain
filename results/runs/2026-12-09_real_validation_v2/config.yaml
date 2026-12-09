@@ -1,0 +1,244 @@
+experiment:
+  name: real_validation_v2
+  description: 'Phase 6: the Phase 5 methods on the real validation days (SAVAN, 9 days)'
+  datasets: configs/realdata.yaml
+  evaluation: configs/evaluation.yaml
+  sets:
+  - real_validation
+  methods:
+    KF, low q:
+      type: kalman
+      motion:
+        type: constant_velocity
+        accel_std_mps2: 0.5
+    KF, high q:
+      type: kalman
+      motion:
+        type: constant_velocity
+        accel_std_mps2: 6.0
+    KF, best q:
+      type: kalman
+      motion:
+        type: constant_velocity
+        accel_std_mps2: 11.6
+    IMM, 2 CV modes (proposal):
+      type: imm
+      modes:
+      - type: constant_velocity
+        accel_std_mps2: 0.05
+      - type: constant_velocity
+        accel_std_mps2: 8.0
+      transition_matrix:
+      - - 0.98
+        - 0.02
+      - - 0.05
+        - 0.95
+      initial_mode_probabilities:
+      - 0.95
+      - 0.05
+    IMM, CV + CT (7 modes):
+      type: imm
+      modes:
+      - type: constant_velocity
+        accel_std_mps2: 0.002
+      - type: coordinated_turn
+        turn_rate_dps: 1.5
+        accel_std_mps2: 0.5
+      - type: coordinated_turn
+        turn_rate_dps: -1.5
+        accel_std_mps2: 0.5
+      - type: coordinated_turn
+        turn_rate_dps: 2.5
+        accel_std_mps2: 0.5
+      - type: coordinated_turn
+        turn_rate_dps: -2.5
+        accel_std_mps2: 0.5
+      - type: coordinated_turn
+        turn_rate_dps: 4.5
+        accel_std_mps2: 0.5
+      - type: coordinated_turn
+        turn_rate_dps: -4.5
+        accel_std_mps2: 0.5
+      sojourn_s:
+      - 160.0
+      - 20.0
+      - 20.0
+      - 20.0
+      - 20.0
+      - 20.0
+      - 20.0
+      exit_probabilities:
+      - - 0.0
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+      - - 0.16666666666666666
+        - 0.0
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+      - - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.0
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+      - - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.0
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+      - - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.0
+        - 0.16666666666666666
+        - 0.16666666666666666
+      - - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.0
+        - 0.16666666666666666
+      - - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.0
+    GRU, seed 1:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-06_gru_v2_60k_seed1/model.pt
+    GRU, seed 2:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-06_gru_v2_60k_seed2/model.pt
+    GRU, seed 3:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-06_gru_v2_60k_seed3/model.pt
+    Transformer, seed 1:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-07_transformer_v2_60k_seed1/model.pt
+    Transformer, seed 2:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-07_transformer_v2_60k_seed2/model.pt
+    Transformer, seed 3:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-07_transformer_v2_60k_seed3/model.pt
+  groups:
+    GRU (3 seeds):
+    - GRU, seed 1
+    - GRU, seed 2
+    - GRU, seed 3
+    Transformer (3 seeds):
+    - Transformer, seed 1
+    - Transformer, seed 2
+    - Transformer, seed 3
+  verdicts:
+    Transformer vs IMM (7 modes):
+    - - Transformer, seed 1
+      - IMM, CV + CT (7 modes)
+    - - Transformer, seed 2
+      - IMM, CV + CT (7 modes)
+    - - Transformer, seed 3
+      - IMM, CV + CT (7 modes)
+    Transformer vs GRU:
+    - - Transformer, seed 1
+      - GRU, seed 1
+    - - Transformer, seed 2
+      - GRU, seed 2
+    - - Transformer, seed 3
+      - GRU, seed 3
+    GRU vs IMM (7 modes):
+    - - GRU, seed 1
+      - IMM, CV + CT (7 modes)
+    - - GRU, seed 2
+      - IMM, CV + CT (7 modes)
+    - - GRU, seed 3
+      - IMM, CV + CT (7 modes)
+    Transformer vs KF, best q:
+    - - Transformer, seed 1
+      - KF, best q
+    - - Transformer, seed 2
+      - KF, best q
+    - - Transformer, seed 3
+      - KF, best q
+    GRU vs KF, best q:
+    - - GRU, seed 1
+      - KF, best q
+    - - GRU, seed 2
+      - KF, best q
+    - - GRU, seed 3
+      - KF, best q
+  figures:
+    hidden:
+    - KF, low q
+evaluation:
+  filter_measurement_model:
+    type: position
+    noise_std_m: 250.0
+  initialization:
+    type: two_point
+  burn_in_s: 20.0
+  fixed_scenario:
+    set: test_e
+    burn_in_s: 60.0
+    recovery:
+      threshold_factor: 1.5
+      consecutive_steps: 3
+      reference:
+        type: kalman
+        motion:
+          type: constant_velocity
+          accel_std_mps2: 11.6
+  aligned_curves:
+    steps_before: 10
+    steps_after: 30
+  turn_rate_bins_dps:
+  - 1.0
+  - 2.0
+  - 3.0
+  - 4.0
+  - 5.0
+  - 6.0
+  - 7.0
+  - 8.0
+  bootstrap:
+    resamples: 2000
+    confidence: 0.95
+    seed: 642
+  runtime:
+    track: 0
+    warmup: 3
+    repeats: 20
+  locked_sets:
+  - test_a
+  - test_b
+  - test_c_sigma125
+  - test_c_sigma500
+  - test_d
+  - real_test
+  - real_test_slow
+data:
+  version: real_v1
+  sets:
+    real_validation:
+      file: data/real/real_v1/real_validation.npz
+      sha256: ffe425cbbcb628f355a3c4a0e5e87333686a812f9d8c91f3da3861d6eab9b00f
+  checkpoints:
+    checkpoints/2026-12-06_gru_v2_60k_seed1/model.pt: 7ed1d979e27b9ee2b1fe1d9a92f421317e59882c76df1be742bfb3630e8c500e
+    checkpoints/2026-12-06_gru_v2_60k_seed2/model.pt: 5468d8804f4522f20bdb8b5a1c662a410527fc7daf84c278925356884d52e013
+    checkpoints/2026-12-06_gru_v2_60k_seed3/model.pt: 61828968ddd4ab7ce54b1c13b69bd91de9dcfb21079d4c1a1269b946fa83216b
+    checkpoints/2026-12-07_transformer_v2_60k_seed1/model.pt: 2a86c98880a6ec626ffac6769a5c7445f6b5a708faae237bd5c7b974fc63bfdd
+    checkpoints/2026-12-07_transformer_v2_60k_seed2/model.pt: b9a8ec184e6cf95d68200bfb238d38c0bab117249d4554498655a8f29e6ac295
+    checkpoints/2026-12-07_transformer_v2_60k_seed3/model.pt: ed415ba48a3ca8e60229290df060ab003ab9c39a232c8a37cb5dfdd3f1e3d0d7

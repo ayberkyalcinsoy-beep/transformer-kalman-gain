@@ -1,0 +1,4650 @@
+{
+  "provenance": {
+    "git_commit": "ab8fe2e4e204d1a3376b2834eb5b12df1df92117",
+    "git_dirty": false,
+    "package_version": "0.1.0",
+    "numpy_version": "2.5.5",
+    "created_at": "2026-12-09T06:35:13+00:00"
+  },
+  "sets": {
+    "real_validation": {
+      "kind": "random",
+      "tracks": 161,
+      "steps": 150,
+      "dt_s": 2.0,
+      "phases": [
+        "overall",
+        "straight",
+        "turn",
+        "post_turn"
+      ],
+      "details": {
+        "burn_in_s": 20.0,
+        "turns": 281,
+        "complete_turns": 256,
+        "turns_started_in_the_track": 266,
+        "turn_rate_bins_steps": {
+          "1-2": 760,
+          "2-3": 331,
+          "3-4": 30,
+          "4-5": 7,
+          "5-6": 0,
+          "6-7": 0,
+          "7-8": 0
+        }
+      },
+      "methods": {
+        "KF, low q": {
+          "rmse_m": {
+            "overall": {
+              "value": 408.2817882433062,
+              "low": 360.1248902951615,
+              "high": 457.94479766171196
+            },
+            "straight": {
+              "value": 157.22742998937372,
+              "low": 148.30199090255206,
+              "high": 166.2661624686846
+            },
+            "turn": {
+              "value": 789.0342678051653,
+              "low": 690.2737533662474,
+              "high": 875.4143632001671
+            },
+            "post_turn": {
+              "value": 672.3323013584743,
+              "low": 602.8913833961285,
+              "high": 739.7058425257907
+            }
+          },
+          "runtime_us_per_step": 41.10966666000119,
+          "nees": {
+            "overall": 71.09813259961234,
+            "straight": 7.359650728776174,
+            "turn": 325.9655594798111,
+            "post_turn": 117.94449910543476
+          },
+          "peak_m": null,
+          "peak_time_after_turn_start_s": null,
+          "recovery_s": null,
+          "rmse_by_turn_rate_m": {
+            "1-2": {
+              "value": 999.2552950916936,
+              "low": 838.6791944157249,
+              "high": 1122.7047904124095
+            },
+            "2-3": {
+              "value": 1304.6816153687532,
+              "low": 1130.0599262341811,
+              "high": 1411.010851040992
+            },
+            "3-4": {
+              "value": 1266.494179402502,
+              "low": null,
+              "high": null
+            },
+            "4-5": {
+              "value": 1205.7380890426996,
+              "low": null,
+              "high": null
+            }
+          }
+        },
+        "KF, high q": {
+          "rmse_m": {
+            "overall": {
+              "value": 192.59782271157763,
+              "low": 190.23133582574448,
+              "high": 194.84043445151468
+            },
+            "straight": {
+              "value": 189.2695156397787,
+              "low": 186.5946319856413,
+              "high": 191.741003910547
+            },
+            "turn": {
+              "value": 207.58716909310166,
+              "low": 200.72125756202718,
+              "high": 214.39622179824573
+            },
+            "post_turn": {
+              "value": 191.1671564127229,
+              "low": 185.41389234085364,
+              "high": 197.09251758811658
+            }
+          },
+          "runtime_us_per_step": 28.141333338377688,
+          "nees": {
+            "overall": 2.351383991277095,
+            "straight": 2.196454216079134,
+            "turn": 3.0808624336237735,
+            "post_turn": 2.2872604153898535
+          },
+          "peak_m": null,
+          "peak_time_after_turn_start_s": null,
+          "recovery_s": null,
+          "rmse_by_turn_rate_m": {
+            "1-2": {
+              "value": 218.86735915516337,
+              "low": 210.0676963883862,
+              "high": 228.91165536971192
+            },
+            "2-3": {
+              "value": 241.47945497324898,
+              "low": 220.51029721198287,
+              "high": 262.7593312097962
+            },
+            "3-4": {
+              "value": 341.8979742441237,
+              "low": null,
+              "high": null
+            },
+            "4-5": {
+              "value": 373.0655668739467,
+              "low": null,
+              "high": null
+            }
+          }
+        },
+        "KF, best q": {
+          "rmse_m": {
+            "overall": {
+              "value": 216.83422963283613,
+              "low": 214.73977761560874,
+              "high": 218.81083726921398
+            },
+            "straight": {
+              "value": 216.60748929450563,
+              "low": 213.93517094044196,
+              "high": 218.99687807620836
+            },
+            "turn": {
+              "value": 219.2090538884952,
+              "low": 213.88983070529105,
+              "high": 224.72190995904236
+            },
+            "post_turn": {
+              "value": 214.5910347543653,
+              "low": 209.00126670619022,
+              "high": 220.1771490317044
+            }
+          },
+          "runtime_us_per_step": 27.30166666879086,
+          "nees": {
+            "overall": 2.209802254493969,
+            "straight": 2.1906821834690384,
+            "turn": 2.325226783303962,
+            "post_turn": 2.160779089186069
+          },
+          "peak_m": null,
+          "peak_time_after_turn_start_s": null,
+          "recovery_s": null,
+          "rmse_by_turn_rate_m": {
+            "1-2": {
+              "value": 222.44953070226396,
+              "low": 211.04981626648194,
+              "high": 234.10510107792072
+            },
+            "2-3": {
+              "value": 225.51143857250892,
+              "low": 208.6669124649216,
+              "high": 241.4191655871761
+            },
+            "3-4": {
+              "value": 288.7757420461911,
+              "low": null,
+              "high": null
+            },
+            "4-5": {
+              "value": 298.4872777456514,
+              "low": null,
+              "high": null
+            }
+          }
+        },
+        "IMM, 2 CV modes (proposal)": {
+          "rmse_m": {
+            "overall": {
+              "value": 162.4190755964609,
+              "low": 159.20497156566287,
+              "high": 165.73046984732176
+            },
+            "straight": {
+              "value": 145.43126082917726,
+              "low": 142.44880108820894,
+              "high": 148.38390936407907
+            },
+            "turn": {
+              "value": 209.8273784976074,
+              "low": 202.7062164182435,
+              "high": 216.70006645052476
+            },
+            "post_turn": {
+              "value": 188.43281352637777,
+              "low": 181.97882467171658,
+              "high": 195.1796029913365
+            }
+          },
+          "runtime_us_per_step": 177.14900001010392,
+          "nees": {
+            "overall": 2.599525447330332,
+            "straight": 2.130703180508061,
+            "turn": 4.523296535815993,
+            "post_turn": 2.8645980217964793
+          },
+          "peak_m": null,
+          "peak_time_after_turn_start_s": null,
+          "recovery_s": null,
+          "rmse_by_turn_rate_m": {
+            "1-2": {
+              "value": 223.77899125939652,
+              "low": 213.44986354974748,
+              "high": 234.31100404065762
+            },
+            "2-3": {
+              "value": 242.65055386806753,
+              "low": 222.49732276506896,
+              "high": 263.6252147742701
+            },
+            "3-4": {
+              "value": 318.5210667664968,
+              "low": null,
+              "high": null
+            },
+            "4-5": {
+              "value": 346.4867250641942,
+              "low": null,
+              "high": null
+            }
+          }
+        },
+        "IMM, CV + CT (7 modes)": {
+          "rmse_m": {
+            "overall": {
+              "value": 151.54995591036453,
+              "low": 148.01284310763674,
+              "high": 155.03057588771412
+            },
+            "straight": {
+              "value": 134.08118950258176,
+              "low": 130.68704574251237,
+              "high": 137.5297864872733
+            },
+            "turn": {
+              "value": 194.68107724380812,
+              "low": 188.19294650226277,
+              "high": 200.8134379556393
+            },
+            "post_turn": {
+              "value": 186.43301579442178,
+              "low": 179.72268255172023,
+              "high": 193.55437005419435
+            }
+          },
+          "runtime_us_per_step": 777.2679999955775,
+          "nees": {
+            "overall": 4.747805448097676,
+            "straight": 4.622353032233269,
+            "turn": 5.428303765834578,
+            "post_turn": 4.550514488084213
+          },
+          "peak_m": null,
+          "peak_time_after_turn_start_s": null,
+          "recovery_s": null,
+          "rmse_by_turn_rate_m": {
+            "1-2": {
+              "value": 195.64577461488395,
+              "low": 181.39267587269313,
+              "high": 210.03958294723898
+            },
+            "2-3": {
+              "value": 202.06904284844902,
+              "low": 185.1617817620898,
+              "high": 219.41753537926704
+            },
+            "3-4": {
+              "value": 232.36586275239102,
+              "low": null,
+              "high": null
+            },
+            "4-5": {
+              "value": 233.80876727315447,
+              "low": null,
+              "high": null
+            }
+          }
+        },
+        "GRU, seed 1": {
+          "rmse_m": {
+            "overall": {
+              "value": 172.98897750037068,
+              "low": 164.5421695194235,
+              "high": 182.2922261342584
+            },
+            "straight": {
+              "value": 156.988942265623,
+              "low": 147.47495412519544,
+              "high": 168.0003247403718
+            },
+            "turn": {
+              "value": 210.23100192835147,
+              "low": 196.56076176846838,
+              "high": 223.66789318268343
+            },
+            "post_turn": {
+              "value": 211.8394645053966,
+              "low": 198.36328157397855,
+              "high": 226.16003421428996
+            }
+          },
+          "runtime_us_per_step": 279.81399999892653,
+          "nees": null,
+          "peak_m": null,
+          "peak_time_after_turn_start_s": null,
+          "recovery_s": null,
+          "rmse_by_turn_rate_m": {
+            "1-2": {
+              "value": 224.35318198561225,
+              "low": 204.53700533944948,
+              "high": 244.03370433542227
+            },
+            "2-3": {
+              "value": 245.92087863354655,
+              "low": 198.75632022731747,
+              "high": 280.285037559797
+            },
+            "3-4": {
+              "value": 265.7618829389465,
+              "low": null,
+              "high": null
+            },
+            "4-5": {
+              "value": 237.4699433053059,
+              "low": null,
+              "high": null
+            }
+          }
+        },
+        "GRU, seed 2": {
+          "rmse_m": {
+            "overall": {
+              "value": 175.771535145014,
+              "low": 166.74041982510948,
+              "high": 185.52508196667245
+            },
+            "straight": {
+              "value": 160.20203311023715,
+              "low": 150.16444360901343,
+              "high": 171.86858638260045
+            },
+            "turn": {
+              "value": 211.5861665496876,
+              "low": 198.58112329441,
+              "high": 224.74853255539952
+            },
+            "post_turn": {
+              "value": 214.80411183848997,
+              "low": 201.115040433915,
+              "high": 229.53936159544372
+            }
+          },
+          "runtime_us_per_step": 291.2456666672369,
+          "nees": null,
+          "peak_m": null,
+          "peak_time_after_turn_start_s": null,
+          "recovery_s": null,
+          "rmse_by_turn_rate_m": {
+            "1-2": {
+              "value": 224.4584416436809,
+              "low": 206.11264447487773,
+              "high": 243.56605266039952
+            },
+            "2-3": {
+              "value": 247.59698017110196,
+              "low": 202.20583797519296,
+              "high": 279.6367082181995
+            },
+            "3-4": {
+              "value": 273.38103758929964,
+              "low": null,
+              "high": null
+            },
+            "4-5": {
+              "value": 225.43764879393112,
+              "low": null,
+              "high": null
+            }
+          }
+        },
+        "GRU, seed 3": {
+          "rmse_m": {
+            "overall": {
+              "value": 176.57014772290765,
+              "low": 167.48541034387202,
+              "high": 186.66434284382115
+            },
+            "straight": {
+              "value": 159.39699925356933,
+              "low": 149.23858543430848,
+              "high": 170.90539977642328
+            },
+            "turn": {
+              "value": 215.35405213670947,
+              "low": 200.39984064145298,
+              "high": 230.26889927731438
+            },
+            "post_turn": {
+              "value": 219.44508582377864,
+              "low": 204.46825272657605,
+              "high": 235.50056271335262
+            }
+          },
+          "runtime_us_per_step": 276.2933333360706,
+          "nees": null,
+          "peak_m": null,
+          "peak_time_after_turn_start_s": null,
+          "recovery_s": null,
+          "rmse_by_turn_rate_m": {
+            "1-2": {
+              "value": 230.96384308327603,
+              "low": 209.1236123858561,
+              "high": 253.4916082158176
+            },
+            "2-3": {
+              "value": 250.78117665247507,
+              "low": 201.65458428944186,
+              "high": 285.26301841948026
+            },
+            "3-4": {
+              "value": 274.3366256392676,
+              "low": null,
+              "high": null
+            },
+            "4-5": {
+              "value": 247.23056744590866,
+              "low": null,
+              "high": null
+            }
+          }
+        },
+        "Transformer, seed 1": {
+          "rmse_m": {
+            "overall": {
+              "value": 157.5752483456984,
+              "low": 152.11277555800925,
+              "high": 163.4852816693388
+            },
+            "straight": {
+              "value": 141.13046558422766,
+              "low": 135.24569992831962,
+              "high": 147.71931351592187
+            },
+            "turn": {
+              "value": 197.03746416030086,
+              "low": 188.17407354012957,
+              "high": 205.69397458474725
+            },
+            "post_turn": {
+              "value": 193.8612370594724,
+              "low": 183.93236714568454,
+              "high": 204.4569520137094
+            }
+          },
+          "runtime_us_per_step": 663.206999997783,
+          "nees": null,
+          "peak_m": null,
+          "peak_time_after_turn_start_s": null,
+          "recovery_s": null,
+          "rmse_by_turn_rate_m": {
+            "1-2": {
+              "value": 206.9172871302855,
+              "low": 193.69657165479597,
+              "high": 220.71427895401146
+            },
+            "2-3": {
+              "value": 226.39244561603581,
+              "low": 189.5295539248706,
+              "high": 256.1524683597482
+            },
+            "3-4": {
+              "value": 218.8503721615621,
+              "low": null,
+              "high": null
+            },
+            "4-5": {
+              "value": 241.73910214598416,
+              "low": null,
+              "high": null
+            }
+          }
+        },
+        "Transformer, seed 2": {
+          "rmse_m": {
+            "overall": {
+              "value": 159.12269194959842,
+              "low": 153.6722759023982,
+              "high": 164.9678222239551
+            },
+            "straight": {
+              "value": 142.57491118815267,
+              "low": 136.806997584212,
+              "high": 149.04404092400387
+            },
+            "turn": {
+              "value": 198.47002838464968,
+              "low": 189.41250437223312,
+              "high": 207.8291505210605
+            },
+            "post_turn": {
+              "value": 196.28283333268755,
+              "low": 185.8402716053226,
+              "high": 207.77862675377986
+            }
+          },
+          "runtime_us_per_step": 771.811999984493,
+          "nees": null,
+          "peak_m": null,
+          "peak_time_after_turn_start_s": null,
+          "recovery_s": null,
+          "rmse_by_turn_rate_m": {
+            "1-2": {
+              "value": 206.1942784648408,
+              "low": 192.10126604662543,
+              "high": 220.38899431893344
+            },
+            "2-3": {
+              "value": 225.39148949136666,
+              "low": 188.25167829634125,
+              "high": 254.7309315122604
+            },
+            "3-4": {
+              "value": 222.06589839222352,
+              "low": null,
+              "high": null
+            },
+            "4-5": {
+              "value": 238.08351324994698,
+              "low": null,
+              "high": null
+            }
+          }
+        },
+        "Transformer, seed 3": {
+          "rmse_m": {
+            "overall": {
+              "value": 156.8836382104605,
+              "low": 151.44188410353658,
+              "high": 162.56829528421162
+            },
+            "straight": {
+              "value": 140.05955844390516,
+              "low": 134.29728943221787,
+              "high": 146.49162785327786
+            },
+            "turn": {
+              "value": 197.04535014567853,
+              "low": 188.23365252446698,
+              "high": 205.75786711212584
+            },
+            "post_turn": {
+              "value": 193.93424845336315,
+              "low": 184.1703292046284,
+              "high": 204.60556204309793
+            }
+          },
+          "runtime_us_per_step": 837.7660000163208,
+          "nees": null,
+          "peak_m": null,
+          "peak_time_after_turn_start_s": null,
+          "recovery_s": null,
+          "rmse_by_turn_rate_m": {
+            "1-2": {
+              "value": 206.189638665085,
+              "low": 192.2585703326532,
+              "high": 220.84529950722234
+            },
+            "2-3": {
+              "value": 221.84763691919267,
+              "low": 190.56567772483103,
+              "high": 244.5281823263781
+            },
+            "3-4": {
+              "value": 211.26315084530034,
+              "low": null,
+              "high": null
+            },
+            "4-5": {
+              "value": 229.94183552702776,
+              "low": null,
+              "high": null
+            }
+          }
+        }
+      },
+      "comparisons": [
+        {
+          "first": "Transformer, seed 1",
+          "second": "IMM, CV + CT (7 modes)",
+          "phase": "overall",
+          "rmse_difference_m": {
+            "value": 6.025292435333881,
+            "low": 2.679288498929168,
+            "high": 9.677820357175136
+          },
+          "significant": true
+        },
+        {
+          "first": "Transformer, seed 1",
+          "second": "IMM, CV + CT (7 modes)",
+          "phase": "straight",
+          "rmse_difference_m": {
+            "value": 7.0492760816459,
+            "low": 3.1768489872461885,
+            "high": 11.58706210554547
+          },
+          "significant": true
+        },
+        {
+          "first": "Transformer, seed 1",
+          "second": "IMM, CV + CT (7 modes)",
+          "phase": "turn",
+          "rmse_difference_m": {
+            "value": 2.3563869164927382,
+            "low": -3.8765297328749853,
+            "high": 8.64093662246853
+          },
+          "significant": false
+        },
+        {
+          "first": "Transformer, seed 1",
+          "second": "IMM, CV + CT (7 modes)",
+          "phase": "post_turn",
+          "rmse_difference_m": {
+            "value": 7.42822126505061,
+            "low": 0.014144539646252952,
+            "high": 15.190551391170885
+          },
+          "significant": true
+        },
+        {
+          "first": "Transformer, seed 2",
+          "second": "IMM, CV + CT (7 modes)",
+          "phase": "overall",
+          "rmse_difference_m": {
+            "value": 7.572736039233888,
+            "low": 4.2175844683964385,
+            "high": 11.154360994248236
+          },
+          "significant": true
+        },
+        {
+          "first": "Transformer, seed 2",
+          "second": "IMM, CV + CT (7 modes)",
+          "phase": "straight",
+          "rmse_difference_m": {
+            "value": 8.493721685570904,
+            "low": 4.607134830279904,
+            "high": 12.694555053575414
+          },
+          "significant": true
+        },
+        {
+          "first": "Transformer, seed 2",
+          "second": "IMM, CV + CT (7 modes)",
+          "phase": "turn",
+          "rmse_difference_m": {
+            "value": 3.7889511408415615,
+            "low": -2.519443275113673,
+            "high": 9.97880588374474
+          },
+          "significant": false
+        },
+        {
+          "first": "Transformer, seed 2",
+          "second": "IMM, CV + CT (7 modes)",
+          "phase": "post_turn",
+          "rmse_difference_m": {
+            "value": 9.849817538265768,
+            "low": 1.8931786357929639,
+            "high": 18.530206693587644
+          },
+          "significant": true
+        },
+        {
+          "first": "Transformer, seed 3",
+          "second": "IMM, CV + CT (7 modes)",
+          "phase": "overall",
+          "rmse_difference_m": {
+            "value": 5.3336823000959726,
+            "low": 2.09255846335995,
+            "high": 8.87850596760262
+          },
+          "significant": true
+        },
+        {
+          "first": "Transformer, seed 3",
+          "second": "IMM, CV + CT (7 modes)",
+          "phase": "straight",
+          "rmse_difference_m": {
+            "value": 5.978368941323396,
+            "low": 2.133975926584583,
+            "high": 10.147371532227993
+          },
+          "significant": true
+        },
+        {
+          "first": "Transformer, seed 3",
+          "second": "IMM, CV + CT (7 modes)",
+          "phase": "turn",
+          "rmse_difference_m": {
+            "value": 2.3642729018704074,
+            "low": -3.646411507665931,
+            "high": 8.410513167604762
+          },
+          "significant": false
+        },
+        {
+          "first": "Transformer, seed 3",
+          "second": "IMM, CV + CT (7 modes)",
+          "phase": "post_turn",
+          "rmse_difference_m": {
+            "value": 7.501232658941376,
+            "low": 0.08022278256473214,
+            "high": 15.380789332406067
+          },
+          "significant": true
+        },
+        {
+          "first": "Transformer, seed 1",
+          "second": "GRU, seed 1",
+          "phase": "overall",
+          "rmse_difference_m": {
+            "value": -15.413729154672268,
+            "low": -20.48615517712122,
+            "high": -10.89230590655913
+          },
+          "significant": true
+        },
+        {
+          "first": "Transformer, seed 1",
+          "second": "GRU, seed 1",
+          "phase": "straight",
+          "rmse_difference_m": {
+            "value": -15.85847668139533,
+            "low": -22.62731761974038,
+            "high": -10.268533994701755
+          },
+          "significant": true
+        },
+        {
+          "first": "Transformer, seed 1",
+          "second": "GRU, seed 1",
+          "phase": "turn",
+          "rmse_difference_m": {
+            "value": -13.193537768050618,
+            "low": -21.183491812259263,
+            "high": -5.838086893076991
+          },
+          "significant": true
+        },
+        {
+          "first": "Transformer, seed 1",
+          "second": "GRU, seed 1",
+          "phase": "post_turn",
+          "rmse_difference_m": {
+            "value": -17.978227445924205,
+            "low": -26.162496380975682,
+            "high": -10.586914869958548
+          },
+          "significant": true
+        },
+        {
+          "first": "Transformer, seed 2",
+          "second": "GRU, seed 2",
+          "phase": "overall",
+          "rmse_difference_m": {
+            "value": -16.648843195415594,
+            "low": -22.056281308712357,
+            "high": -11.98624928249427
+          },
+          "significant": true
+        },
+        {
+          "first": "Transformer, seed 2",
+          "second": "GRU, seed 2",
+          "phase": "straight",
+          "rmse_difference_m": {
+            "value": -17.627121922084484,
+            "low": -24.837257453598312,
+            "high": -11.385551647067473
+          },
+          "significant": true
+        },
+        {
+          "first": "Transformer, seed 2",
+          "second": "GRU, seed 2",
+          "phase": "turn",
+          "rmse_difference_m": {
+            "value": -13.11613816503791,
+            "low": -20.15596520188666,
+            "high": -6.660316772091875
+          },
+          "significant": true
+        },
+        {
+          "first": "Transformer, seed 2",
+          "second": "GRU, seed 2",
+          "phase": "post_turn",
+          "rmse_difference_m": {
+            "value": -18.521278505802428,
+            "low": -26.483228030332498,
+            "high": -10.93138706765015
+          },
+          "significant": true
+        },
+        {
+          "first": "Transformer, seed 3",
+          "second": "GRU, seed 3",
+          "phase": "overall",
+          "rmse_difference_m": {
+            "value": -19.686509512447145,
+            "low": -25.181412304727445,
+            "high": -14.770679440310431
+          },
+          "significant": true
+        },
+        {
+          "first": "Transformer, seed 3",
+          "second": "GRU, seed 3",
+          "phase": "straight",
+          "rmse_difference_m": {
+            "value": -19.337440809664173,
+            "low": -26.510096019994535,
+            "high": -13.389920387008686
+          },
+          "significant": true
+        },
+        {
+          "first": "Transformer, seed 3",
+          "second": "GRU, seed 3",
+          "phase": "turn",
+          "rmse_difference_m": {
+            "value": -18.308701991030944,
+            "low": -27.73145724202581,
+            "high": -9.48289538584558
+          },
+          "significant": true
+        },
+        {
+          "first": "Transformer, seed 3",
+          "second": "GRU, seed 3",
+          "phase": "post_turn",
+          "rmse_difference_m": {
+            "value": -25.510837370415487,
+            "low": -34.93971826841059,
+            "high": -16.913223812681423
+          },
+          "significant": true
+        },
+        {
+          "first": "GRU, seed 1",
+          "second": "IMM, CV + CT (7 modes)",
+          "phase": "overall",
+          "rmse_difference_m": {
+            "value": 21.43902159000615,
+            "low": 14.68813478393244,
+            "high": 29.010159366976694
+          },
+          "significant": true
+        },
+        {
+          "first": "GRU, seed 1",
+          "second": "IMM, CV + CT (7 modes)",
+          "phase": "straight",
+          "rmse_difference_m": {
+            "value": 22.90775276304123,
+            "low": 14.774608494926014,
+            "high": 32.7180343937637
+          },
+          "significant": true
+        },
+        {
+          "first": "GRU, seed 1",
+          "second": "IMM, CV + CT (7 modes)",
+          "phase": "turn",
+          "rmse_difference_m": {
+            "value": 15.549924684543356,
+            "low": 3.650200666521471,
+            "high": 27.724549150969125
+          },
+          "significant": true
+        },
+        {
+          "first": "GRU, seed 1",
+          "second": "IMM, CV + CT (7 modes)",
+          "phase": "post_turn",
+          "rmse_difference_m": {
+            "value": 25.406448710974814,
+            "low": 14.05012470477331,
+            "high": 38.46931373805174
+          },
+          "significant": true
+        },
+        {
+          "first": "GRU, seed 2",
+          "second": "IMM, CV + CT (7 modes)",
+          "phase": "overall",
+          "rmse_difference_m": {
+            "value": 24.221579234649482,
+            "low": 17.11412939240671,
+            "high": 32.1886736750337
+          },
+          "significant": true
+        },
+        {
+          "first": "GRU, seed 2",
+          "second": "IMM, CV + CT (7 modes)",
+          "phase": "straight",
+          "rmse_difference_m": {
+            "value": 26.120843607655388,
+            "low": 17.53179098758514,
+            "high": 36.42714087121652
+          },
+          "significant": true
+        },
+        {
+          "first": "GRU, seed 2",
+          "second": "IMM, CV + CT (7 modes)",
+          "phase": "turn",
+          "rmse_difference_m": {
+            "value": 16.90508930587947,
+            "low": 5.476779049855395,
+            "high": 28.867916197762725
+          },
+          "significant": true
+        },
+        {
+          "first": "GRU, seed 2",
+          "second": "IMM, CV + CT (7 modes)",
+          "phase": "post_turn",
+          "rmse_difference_m": {
+            "value": 28.371096044068196,
+            "low": 16.394562423180787,
+            "high": 41.39771519120649
+          },
+          "significant": true
+        },
+        {
+          "first": "GRU, seed 3",
+          "second": "IMM, CV + CT (7 modes)",
+          "phase": "overall",
+          "rmse_difference_m": {
+            "value": 25.020191812543118,
+            "low": 17.881063763272465,
+            "high": 32.917929108392144
+          },
+          "significant": true
+        },
+        {
+          "first": "GRU, seed 3",
+          "second": "IMM, CV + CT (7 modes)",
+          "phase": "straight",
+          "rmse_difference_m": {
+            "value": 25.31580975098757,
+            "low": 16.713003675783995,
+            "high": 35.31658322789943
+          },
+          "significant": true
+        },
+        {
+          "first": "GRU, seed 3",
+          "second": "IMM, CV + CT (7 modes)",
+          "phase": "turn",
+          "rmse_difference_m": {
+            "value": 20.67297489290135,
+            "low": 7.030166014323953,
+            "high": 34.624242429796794
+          },
+          "significant": true
+        },
+        {
+          "first": "GRU, seed 3",
+          "second": "IMM, CV + CT (7 modes)",
+          "phase": "post_turn",
+          "rmse_difference_m": {
+            "value": 33.01207002935686,
+            "low": 20.134595054691488,
+            "high": 47.5614206079901
+          },
+          "significant": true
+        },
+        {
+          "first": "Transformer, seed 1",
+          "second": "KF, best q",
+          "phase": "overall",
+          "rmse_difference_m": {
+            "value": -59.258981287137715,
+            "low": -64.35408592703217,
+            "high": -53.76862784212179
+          },
+          "significant": true
+        },
+        {
+          "first": "Transformer, seed 1",
+          "second": "KF, best q",
+          "phase": "straight",
+          "rmse_difference_m": {
+            "value": -75.47702371027796,
+            "low": -81.0654765556902,
+            "high": -68.82026675111803
+          },
+          "significant": true
+        },
+        {
+          "first": "Transformer, seed 1",
+          "second": "KF, best q",
+          "phase": "turn",
+          "rmse_difference_m": {
+            "value": -22.171589728194334,
+            "low": -30.37948148699826,
+            "high": -14.71121973980189
+          },
+          "significant": true
+        },
+        {
+          "first": "Transformer, seed 1",
+          "second": "KF, best q",
+          "phase": "post_turn",
+          "rmse_difference_m": {
+            "value": -20.72979769489291,
+            "low": -30.17389897699232,
+            "high": -11.111209790106017
+          },
+          "significant": true
+        },
+        {
+          "first": "Transformer, seed 2",
+          "second": "KF, best q",
+          "phase": "overall",
+          "rmse_difference_m": {
+            "value": -57.71153768323771,
+            "low": -62.78517735647574,
+            "high": -52.183991826449414
+          },
+          "significant": true
+        },
+        {
+          "first": "Transformer, seed 2",
+          "second": "KF, best q",
+          "phase": "straight",
+          "rmse_difference_m": {
+            "value": -74.03257810635296,
+            "low": -79.5721172884601,
+            "high": -67.85141746120775
+          },
+          "significant": true
+        },
+        {
+          "first": "Transformer, seed 2",
+          "second": "KF, best q",
+          "phase": "turn",
+          "rmse_difference_m": {
+            "value": -20.73902550384551,
+            "low": -29.26057477646205,
+            "high": -13.01499562791551
+          },
+          "significant": true
+        },
+        {
+          "first": "Transformer, seed 2",
+          "second": "KF, best q",
+          "phase": "post_turn",
+          "rmse_difference_m": {
+            "value": -18.30820142167775,
+            "low": -28.59646474190268,
+            "high": -7.760075370204419
+          },
+          "significant": true
+        },
+        {
+          "first": "Transformer, seed 3",
+          "second": "KF, best q",
+          "phase": "overall",
+          "rmse_difference_m": {
+            "value": -59.95059142237562,
+            "low": -65.04906592226772,
+            "high": -54.57896041815178
+          },
+          "significant": true
+        },
+        {
+          "first": "Transformer, seed 3",
+          "second": "KF, best q",
+          "phase": "straight",
+          "rmse_difference_m": {
+            "value": -76.54793085060047,
+            "low": -82.1018011834592,
+            "high": -70.3274517358397
+          },
+          "significant": true
+        },
+        {
+          "first": "Transformer, seed 3",
+          "second": "KF, best q",
+          "phase": "turn",
+          "rmse_difference_m": {
+            "value": -22.163703742816665,
+            "low": -30.170536107300904,
+            "high": -14.593358573071527
+          },
+          "significant": true
+        },
+        {
+          "first": "Transformer, seed 3",
+          "second": "KF, best q",
+          "phase": "post_turn",
+          "rmse_difference_m": {
+            "value": -20.656786301002143,
+            "low": -30.105979600154967,
+            "high": -10.711081657320108
+          },
+          "significant": true
+        },
+        {
+          "first": "GRU, seed 1",
+          "second": "KF, best q",
+          "phase": "overall",
+          "rmse_difference_m": {
+            "value": -43.84525213246545,
+            "low": -52.16974834614845,
+            "high": -34.64146507652802
+          },
+          "significant": true
+        },
+        {
+          "first": "GRU, seed 1",
+          "second": "KF, best q",
+          "phase": "straight",
+          "rmse_difference_m": {
+            "value": -59.61854702888263,
+            "low": -69.05341152467719,
+            "high": -48.50483491590242
+          },
+          "significant": true
+        },
+        {
+          "first": "GRU, seed 1",
+          "second": "KF, best q",
+          "phase": "turn",
+          "rmse_difference_m": {
+            "value": -8.978051960143716,
+            "low": -21.868365204373987,
+            "high": 3.8761441973288697
+          },
+          "significant": false
+        },
+        {
+          "first": "GRU, seed 1",
+          "second": "KF, best q",
+          "phase": "post_turn",
+          "rmse_difference_m": {
+            "value": -2.7515702489687044,
+            "low": -16.2701858883415,
+            "high": 10.951311249662723
+          },
+          "significant": false
+        },
+        {
+          "first": "GRU, seed 2",
+          "second": "KF, best q",
+          "phase": "overall",
+          "rmse_difference_m": {
+            "value": -41.062694487822114,
+            "low": -49.797939653969536,
+            "high": -31.206116568329833
+          },
+          "significant": true
+        },
+        {
+          "first": "GRU, seed 2",
+          "second": "KF, best q",
+          "phase": "straight",
+          "rmse_difference_m": {
+            "value": -56.40545618426847,
+            "low": -66.43801939883241,
+            "high": -44.630801178458455
+          },
+          "significant": true
+        },
+        {
+          "first": "GRU, seed 2",
+          "second": "KF, best q",
+          "phase": "turn",
+          "rmse_difference_m": {
+            "value": -7.622887338807601,
+            "low": -19.900686906917997,
+            "high": 4.8669624888365774
+          },
+          "significant": false
+        },
+        {
+          "first": "GRU, seed 2",
+          "second": "KF, best q",
+          "phase": "post_turn",
+          "rmse_difference_m": {
+            "value": 0.21307708412467719,
+            "low": -13.106304956098711,
+            "high": 14.235439120131758
+          },
+          "significant": false
+        },
+        {
+          "first": "GRU, seed 3",
+          "second": "KF, best q",
+          "phase": "overall",
+          "rmse_difference_m": {
+            "value": -40.26408190992848,
+            "low": -49.02744233176253,
+            "high": -30.606348847243737
+          },
+          "significant": true
+        },
+        {
+          "first": "GRU, seed 3",
+          "second": "KF, best q",
+          "phase": "straight",
+          "rmse_difference_m": {
+            "value": -57.21049004093629,
+            "low": -67.11422809601956,
+            "high": -45.892768123394035
+          },
+          "significant": true
+        },
+        {
+          "first": "GRU, seed 3",
+          "second": "KF, best q",
+          "phase": "turn",
+          "rmse_difference_m": {
+            "value": -3.8550017517857214,
+            "low": -17.97666821786015,
+            "high": 10.835244805065514
+          },
+          "significant": false
+        },
+        {
+          "first": "GRU, seed 3",
+          "second": "KF, best q",
+          "phase": "post_turn",
+          "rmse_difference_m": {
+            "value": 4.8540510694133445,
+            "low": -10.277718881092,
+            "high": 20.320734922798295
+          },
+          "significant": false
+        }
+      ],
+      "aligned_curves": {
+        "KF, low q": {
+          "turn_start": {
+            "offsets": [
+              -10,
+              -9,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -3,
+              -2,
+              -1,
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "rmse_m": [
+              469.4997017994609,
+              468.4082956763958,
+              469.1625046632318,
+              467.4303445215749,
+              467.02757029254104,
+              467.42750607484595,
+              465.9172561697665,
+              460.9346798584743,
+              460.58356522179236,
+              460.5614512167076,
+              454.70143874713256,
+              448.6799854596457,
+              440.8978957298452,
+              436.6929323623108,
+              437.4486289815429,
+              437.5647650896681,
+              438.91460337276783,
+              444.5433216651603,
+              448.41286469380873,
+              454.53333144725224,
+              464.7517610239805,
+              477.9397869360456,
+              492.7392579284021,
+              508.4667699205092,
+              521.8977758492192,
+              537.9218517932283,
+              559.2081065181867,
+              578.6678909927821,
+              594.56895715125,
+              608.0762680635324,
+              624.7164625053854,
+              642.3621127574985,
+              650.7198358914144,
+              653.5343178836192,
+              659.9307379319818,
+              667.462818107396,
+              673.4822476367162,
+              676.746090406304,
+              682.5103352362173,
+              679.8963418962513,
+              677.4950331228799
+            ],
+            "turns": [
+              247,
+              248,
+              248,
+              249,
+              250,
+              250,
+              251,
+              253,
+              254,
+              254,
+              255,
+              255,
+              252,
+              249,
+              247,
+              248,
+              249,
+              248,
+              248,
+              248,
+              247,
+              243,
+              241,
+              240,
+              239,
+              236,
+              235,
+              232,
+              232,
+              231,
+              229,
+              225,
+              222,
+              220,
+              219,
+              218,
+              215,
+              214,
+              211,
+              210,
+              208
+            ]
+          },
+          "turn_end": {
+            "offsets": [
+              -10,
+              -9,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -3,
+              -2,
+              -1,
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "rmse_m": [
+              674.2249365178714,
+              679.2484474787395,
+              688.0455697365381,
+              691.2188572848653,
+              690.5845018727507,
+              696.1050168669356,
+              702.4588263391903,
+              707.523435430809,
+              713.624455199913,
+              716.195976028928,
+              716.3591045471421,
+              715.9822826991718,
+              719.871062572384,
+              717.3195091232329,
+              715.365875746934,
+              706.4245027812626,
+              699.27162740673,
+              685.4418151083379,
+              668.3092447024264,
+              654.8550458285544,
+              631.959244249362,
+              613.8205037321873,
+              595.4520782814752,
+              575.5518047256676,
+              552.8588608293468,
+              526.5043033472821,
+              507.0445646950885,
+              489.4303305348935,
+              475.10155649439173,
+              460.60575678059035,
+              443.3127372520269,
+              431.06493259436894,
+              421.2819072190337,
+              410.2950833848581,
+              399.56687482707366,
+              388.83128604697765,
+              381.03573850272574,
+              374.3678426645512,
+              367.6270537895268,
+              360.91485300613533,
+              353.94079144925524
+            ],
+            "turns": [
+              234,
+              236,
+              236,
+              239,
+              241,
+              241,
+              241,
+              244,
+              246,
+              249,
+              252,
+              252,
+              251,
+              248,
+              246,
+              243,
+              242,
+              243,
+              242,
+              240,
+              236,
+              233,
+              231,
+              230,
+              228,
+              224,
+              223,
+              219,
+              219,
+              218,
+              215,
+              213,
+              213,
+              211,
+              207,
+              207,
+              204,
+              200,
+              198,
+              198,
+              196
+            ]
+          }
+        },
+        "KF, high q": {
+          "turn_start": {
+            "offsets": [
+              -10,
+              -9,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -3,
+              -2,
+              -1,
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "rmse_m": [
+              195.6256191650707,
+              195.82230692046588,
+              190.199294805086,
+              191.64846044074787,
+              190.38590108691966,
+              194.67634771750045,
+              193.47358984644075,
+              189.2847203304442,
+              193.6044586802233,
+              191.06046886295695,
+              192.0784691454648,
+              192.43795339809597,
+              187.99331447917987,
+              192.19562482116177,
+              202.3365886716663,
+              203.23363039462077,
+              205.57706473491208,
+              208.90047553233163,
+              210.89191708664575,
+              205.7004117082246,
+              202.42509604430276,
+              190.37261443411967,
+              199.7186421997404,
+              201.3316057105047,
+              201.76726487593328,
+              195.98270489268722,
+              198.494899311765,
+              200.8928421385215,
+              195.28428506914048,
+              193.36968055106732,
+              187.96030642949003,
+              199.65781314650172,
+              178.819755114908,
+              184.70022491795982,
+              192.169882220864,
+              194.7261342973317,
+              185.44738063925567,
+              177.67164582011864,
+              183.32867571388374,
+              185.25268524362383,
+              191.26908124501068
+            ],
+            "turns": [
+              247,
+              248,
+              248,
+              249,
+              250,
+              250,
+              251,
+              253,
+              254,
+              254,
+              255,
+              255,
+              252,
+              249,
+              247,
+              248,
+              249,
+              248,
+              248,
+              248,
+              247,
+              243,
+              241,
+              240,
+              239,
+              236,
+              235,
+              232,
+              232,
+              231,
+              229,
+              225,
+              222,
+              220,
+              219,
+              218,
+              215,
+              214,
+              211,
+              210,
+              208
+            ]
+          },
+          "turn_end": {
+            "offsets": [
+              -10,
+              -9,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -3,
+              -2,
+              -1,
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "rmse_m": [
+              200.45653953243982,
+              205.41968516609046,
+              201.6686016288707,
+              204.33397629782232,
+              199.030432187649,
+              200.23637689023204,
+              199.05511243829267,
+              204.96610272170903,
+              211.5383996330015,
+              205.45779339313322,
+              202.82934258393402,
+              195.33169147236876,
+              203.4586493753891,
+              200.059767733698,
+              200.2692555897197,
+              197.63102785493476,
+              197.06506834980104,
+              201.0237406223198,
+              196.905947768352,
+              194.96871146649286,
+              190.70012667386123,
+              182.9252810206018,
+              179.3106241873198,
+              174.22148407655638,
+              181.07324870004697,
+              177.106140678117,
+              173.20282128783901,
+              181.95692798114868,
+              179.577845879975,
+              183.31978294806333,
+              186.05530858174464,
+              190.62384980943565,
+              196.04284096015263,
+              196.5557325896423,
+              184.7188375237,
+              194.92776819142156,
+              187.95876093832177,
+              188.6216108403539,
+              189.93822754259418,
+              181.43923711633673,
+              192.96606026458613
+            ],
+            "turns": [
+              234,
+              236,
+              236,
+              239,
+              241,
+              241,
+              241,
+              244,
+              246,
+              249,
+              252,
+              252,
+              251,
+              248,
+              246,
+              243,
+              242,
+              243,
+              242,
+              240,
+              236,
+              233,
+              231,
+              230,
+              228,
+              224,
+              223,
+              219,
+              219,
+              218,
+              215,
+              213,
+              213,
+              211,
+              207,
+              207,
+              204,
+              200,
+              198,
+              198,
+              196
+            ]
+          }
+        },
+        "KF, best q": {
+          "turn_start": {
+            "offsets": [
+              -10,
+              -9,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -3,
+              -2,
+              -1,
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "rmse_m": [
+              219.2392083552753,
+              221.5861835438737,
+              213.679861955321,
+              215.6925934764004,
+              214.7532110709756,
+              218.93022327281835,
+              219.95809186858747,
+              213.4136577894683,
+              217.3798134721854,
+              213.03337799247282,
+              216.6738292651648,
+              219.94936299726578,
+              211.3200758759143,
+              215.88514362992,
+              227.07005779538318,
+              225.7397896217886,
+              225.86811019447285,
+              229.76658206630074,
+              227.81858894088776,
+              220.47743343833787,
+              214.90931439684078,
+              201.75580520257733,
+              215.548387181111,
+              217.99820664075335,
+              220.89330415177767,
+              213.04958010661142,
+              214.97344008610105,
+              218.47056621332655,
+              211.37593991099885,
+              214.6620003284104,
+              211.10448432256146,
+              224.27223450282702,
+              199.2899499432546,
+              204.90704689775612,
+              215.48815483408194,
+              217.1480512779629,
+              207.05216971236229,
+              199.49805418883355,
+              209.31721553436032,
+              207.68182665520322,
+              215.38549632907035
+            ],
+            "turns": [
+              247,
+              248,
+              248,
+              249,
+              250,
+              250,
+              251,
+              253,
+              254,
+              254,
+              255,
+              255,
+              252,
+              249,
+              247,
+              248,
+              249,
+              248,
+              248,
+              248,
+              247,
+              243,
+              241,
+              240,
+              239,
+              236,
+              235,
+              232,
+              232,
+              231,
+              229,
+              225,
+              222,
+              220,
+              219,
+              218,
+              215,
+              214,
+              211,
+              210,
+              208
+            ]
+          },
+          "turn_end": {
+            "offsets": [
+              -10,
+              -9,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -3,
+              -2,
+              -1,
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "rmse_m": [
+              219.77785179434116,
+              225.22519907325434,
+              215.63118940246625,
+              220.5568208069794,
+              215.42586598280022,
+              216.2658999822287,
+              215.66737309853534,
+              224.04298618371854,
+              226.04952078124035,
+              218.12051759545548,
+              215.86646493853158,
+              209.293715751495,
+              222.6384611447578,
+              221.6014378081215,
+              223.3785347559042,
+              221.14024626235968,
+              222.2968541687808,
+              226.26191945451515,
+              220.30293317067472,
+              216.13225787156088,
+              211.89241773942555,
+              201.74920939600494,
+              202.55457968219974,
+              199.36337587440877,
+              209.06623642330248,
+              203.80970412599993,
+              200.66568928367545,
+              208.63300166931117,
+              206.85587418565714,
+              212.185174073421,
+              214.8543829347423,
+              218.7929114155501,
+              225.59704759462963,
+              221.95001548990066,
+              207.59237939373966,
+              223.17327036795962,
+              213.6390182650462,
+              215.98939513336614,
+              217.53639476166197,
+              204.60886067934413,
+              222.2072398207726
+            ],
+            "turns": [
+              234,
+              236,
+              236,
+              239,
+              241,
+              241,
+              241,
+              244,
+              246,
+              249,
+              252,
+              252,
+              251,
+              248,
+              246,
+              243,
+              242,
+              243,
+              242,
+              240,
+              236,
+              233,
+              231,
+              230,
+              228,
+              224,
+              223,
+              219,
+              219,
+              218,
+              215,
+              213,
+              213,
+              211,
+              207,
+              207,
+              204,
+              200,
+              198,
+              198,
+              196
+            ]
+          }
+        },
+        "IMM, 2 CV modes (proposal)": {
+          "turn_start": {
+            "offsets": [
+              -10,
+              -9,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -3,
+              -2,
+              -1,
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "rmse_m": [
+              165.35501127324156,
+              162.32162550413165,
+              160.0265657019357,
+              162.30143992842912,
+              164.03529438416493,
+              166.34941753768902,
+              162.6606560545439,
+              162.679887946312,
+              167.70960406090794,
+              171.24163346183195,
+              171.4502165235279,
+              168.30706663738977,
+              167.185222240298,
+              171.397810247449,
+              185.60569374145808,
+              194.7190722474102,
+              203.77863015057565,
+              214.0811126799306,
+              221.39413760700785,
+              219.38306362945093,
+              220.7046489550513,
+              209.67246842956595,
+              214.85378211117035,
+              213.96459746814034,
+              209.3388598970717,
+              202.96273093751142,
+              203.99507157570213,
+              201.56955273242474,
+              196.134212708771,
+              191.10250086575996,
+              181.04041284383203,
+              191.88137930965905,
+              169.62314401955388,
+              171.6098604327452,
+              180.08884068830355,
+              176.8625595423217,
+              169.94504083827397,
+              160.00048979978524,
+              167.2664613480524,
+              171.57499283423581,
+              175.87282461519317
+            ],
+            "turns": [
+              247,
+              248,
+              248,
+              249,
+              250,
+              250,
+              251,
+              253,
+              254,
+              254,
+              255,
+              255,
+              252,
+              249,
+              247,
+              248,
+              249,
+              248,
+              248,
+              248,
+              247,
+              243,
+              241,
+              240,
+              239,
+              236,
+              235,
+              232,
+              232,
+              231,
+              229,
+              225,
+              222,
+              220,
+              219,
+              218,
+              215,
+              214,
+              211,
+              210,
+              208
+            ]
+          },
+          "turn_end": {
+            "offsets": [
+              -10,
+              -9,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -3,
+              -2,
+              -1,
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "rmse_m": [
+              186.66433363787627,
+              195.23349268736573,
+              191.75078359064156,
+              194.39699842742607,
+              189.5589496382591,
+              189.73099746212458,
+              190.64988331541662,
+              200.00921304924623,
+              207.0384266001286,
+              207.4826993994882,
+              205.26412179835654,
+              201.96615996676192,
+              208.6136205347006,
+              205.46272663337152,
+              203.31874396123237,
+              200.5832582786301,
+              201.26475483157088,
+              202.83132781647333,
+              198.7971553187155,
+              194.9360060853394,
+              192.8687171012274,
+              185.4620320513821,
+              180.35205799753555,
+              169.79309656480436,
+              171.76275497528283,
+              167.99050739824216,
+              161.3805390922639,
+              163.6454929753178,
+              161.13911206283666,
+              164.28204874731085,
+              163.0289161395114,
+              166.81966825731942,
+              169.13969953671668,
+              172.3820520164062,
+              161.0863448268769,
+              164.78127041722868,
+              159.53265273704824,
+              157.58110353459622,
+              159.54139395845567,
+              151.74789793221694,
+              159.7269984938715
+            ],
+            "turns": [
+              234,
+              236,
+              236,
+              239,
+              241,
+              241,
+              241,
+              244,
+              246,
+              249,
+              252,
+              252,
+              251,
+              248,
+              246,
+              243,
+              242,
+              243,
+              242,
+              240,
+              236,
+              233,
+              231,
+              230,
+              228,
+              224,
+              223,
+              219,
+              219,
+              218,
+              215,
+              213,
+              213,
+              211,
+              207,
+              207,
+              204,
+              200,
+              198,
+              198,
+              196
+            ]
+          }
+        },
+        "IMM, CV + CT (7 modes)": {
+          "turn_start": {
+            "offsets": [
+              -10,
+              -9,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -3,
+              -2,
+              -1,
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "rmse_m": [
+              152.93143997265503,
+              148.62969190924704,
+              150.69924319632975,
+              155.83310808069814,
+              156.44138656016798,
+              154.75840895189532,
+              150.73224959019828,
+              152.8747984234275,
+              157.66651803537886,
+              162.57029544444475,
+              158.1117446239841,
+              153.70717955307563,
+              155.7706478481151,
+              165.91043077265007,
+              181.67270133399822,
+              195.35778280940184,
+              203.37918761243844,
+              212.93211873273816,
+              220.32587144424429,
+              213.856034470897,
+              214.24838204782037,
+              201.0942682305723,
+              204.87178037683896,
+              204.1704395838161,
+              194.5818828031675,
+              188.34338975393237,
+              183.5333485462258,
+              181.07430612374418,
+              186.12317709493837,
+              185.61515463253352,
+              175.50480139954473,
+              179.58175208934136,
+              160.83831814666863,
+              159.20846140547613,
+              172.35924557036478,
+              167.2379567726551,
+              161.53690253895286,
+              154.65765609564755,
+              161.69541611703323,
+              166.58295617779723,
+              169.0482829042905
+            ],
+            "turns": [
+              247,
+              248,
+              248,
+              249,
+              250,
+              250,
+              251,
+              253,
+              254,
+              254,
+              255,
+              255,
+              252,
+              249,
+              247,
+              248,
+              249,
+              248,
+              248,
+              248,
+              247,
+              243,
+              241,
+              240,
+              239,
+              236,
+              235,
+              232,
+              232,
+              231,
+              229,
+              225,
+              222,
+              220,
+              219,
+              218,
+              215,
+              214,
+              211,
+              210,
+              208
+            ]
+          },
+          "turn_end": {
+            "offsets": [
+              -10,
+              -9,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -3,
+              -2,
+              -1,
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "rmse_m": [
+              174.72027707340544,
+              181.42415462849266,
+              176.33722486768727,
+              181.0615204574126,
+              174.63715485811875,
+              173.7544754323324,
+              175.77732566373393,
+              187.63285755797125,
+              191.9966216953184,
+              194.39474037161227,
+              191.7258799539264,
+              194.73860654624463,
+              196.75783819369994,
+              195.24318631858966,
+              197.31032539403253,
+              200.15726947804876,
+              202.88809455248983,
+              207.6912426066382,
+              200.04783468131575,
+              190.23091629393323,
+              193.18360811449543,
+              180.39861023721073,
+              174.1594858854969,
+              168.8314173697492,
+              170.24221576431947,
+              171.3644074165334,
+              159.114556998251,
+              161.71402525899447,
+              160.2364722920263,
+              161.72497472308905,
+              152.1910444831758,
+              153.23893394969022,
+              156.6949883359927,
+              162.43136306413973,
+              152.27167925634362,
+              152.89092878058233,
+              150.226272546529,
+              148.88746129774864,
+              152.79859596789635,
+              145.58777137883698,
+              147.37681728400307
+            ],
+            "turns": [
+              234,
+              236,
+              236,
+              239,
+              241,
+              241,
+              241,
+              244,
+              246,
+              249,
+              252,
+              252,
+              251,
+              248,
+              246,
+              243,
+              242,
+              243,
+              242,
+              240,
+              236,
+              233,
+              231,
+              230,
+              228,
+              224,
+              223,
+              219,
+              219,
+              218,
+              215,
+              213,
+              213,
+              211,
+              207,
+              207,
+              204,
+              200,
+              198,
+              198,
+              196
+            ]
+          }
+        },
+        "GRU, seed 1": {
+          "turn_start": {
+            "offsets": [
+              -10,
+              -9,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -3,
+              -2,
+              -1,
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "rmse_m": [
+              162.32802591291244,
+              161.51408676852566,
+              165.05116145263443,
+              169.56977170671666,
+              173.36425883168258,
+              168.870219283439,
+              168.00226892884646,
+              169.9797069827295,
+              171.24034194969224,
+              173.08511087577142,
+              170.40465134009133,
+              166.8982380156643,
+              168.61182572334098,
+              174.52535266184907,
+              189.9702075259537,
+              206.33138452270126,
+              214.56827428655586,
+              221.71366555018122,
+              229.18767192969963,
+              216.1431794584033,
+              215.30110508440274,
+              202.65393254537884,
+              204.59448829517606,
+              202.318457847113,
+              193.3178082483714,
+              191.3109478879944,
+              186.8049737435447,
+              184.24414470548382,
+              191.29311084336777,
+              192.99194409380834,
+              184.9178555321221,
+              191.2267498248609,
+              178.17338784314796,
+              177.36913545140257,
+              185.9834441425624,
+              181.81302646017264,
+              177.69220799625222,
+              173.69876283302625,
+              181.17450396648945,
+              190.43456516745877,
+              194.73817323277322
+            ],
+            "turns": [
+              247,
+              248,
+              248,
+              249,
+              250,
+              250,
+              251,
+              253,
+              254,
+              254,
+              255,
+              255,
+              252,
+              249,
+              247,
+              248,
+              249,
+              248,
+              248,
+              248,
+              247,
+              243,
+              241,
+              240,
+              239,
+              236,
+              235,
+              232,
+              232,
+              231,
+              229,
+              225,
+              222,
+              220,
+              219,
+              218,
+              215,
+              214,
+              211,
+              210,
+              208
+            ]
+          },
+          "turn_end": {
+            "offsets": [
+              -10,
+              -9,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -3,
+              -2,
+              -1,
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "rmse_m": [
+              187.38382983382752,
+              192.20106310865117,
+              189.3916805384724,
+              194.38343714021715,
+              190.7439800389606,
+              188.0750347238781,
+              193.1934474229295,
+              202.81051636021198,
+              205.81491232300579,
+              208.35986945499715,
+              208.0177549254409,
+              206.21792216747187,
+              206.7159102333737,
+              206.32548587658786,
+              208.05155632804104,
+              209.8951022772558,
+              213.7953727372276,
+              219.40285487659338,
+              214.56450338423335,
+              209.1456594329587,
+              207.57748888262006,
+              195.80712186918882,
+              192.30030678241468,
+              196.2589199518981,
+              198.71089454499773,
+              198.60661895031757,
+              190.84209990226242,
+              195.72181499459606,
+              196.75715530846685,
+              198.14639107062976,
+              188.15012551151545,
+              189.72519502484332,
+              188.73827436626075,
+              194.09058631978047,
+              189.46637517184047,
+              188.7564277511507,
+              190.57554493277863,
+              186.45744301906225,
+              190.9739965752501,
+              189.50070373218026,
+              186.24231006924865
+            ],
+            "turns": [
+              234,
+              236,
+              236,
+              239,
+              241,
+              241,
+              241,
+              244,
+              246,
+              249,
+              252,
+              252,
+              251,
+              248,
+              246,
+              243,
+              242,
+              243,
+              242,
+              240,
+              236,
+              233,
+              231,
+              230,
+              228,
+              224,
+              223,
+              219,
+              219,
+              218,
+              215,
+              213,
+              213,
+              211,
+              207,
+              207,
+              204,
+              200,
+              198,
+              198,
+              196
+            ]
+          }
+        },
+        "GRU, seed 2": {
+          "turn_start": {
+            "offsets": [
+              -10,
+              -9,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -3,
+              -2,
+              -1,
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "rmse_m": [
+              162.43521083709163,
+              159.81061898367744,
+              165.5612985680322,
+              168.94491504151765,
+              172.49002641945214,
+              169.58282738762145,
+              166.97324249447243,
+              171.13206874239253,
+              171.88758647889793,
+              175.95180083144396,
+              170.54461637036033,
+              165.34181990672494,
+              168.7139803422373,
+              176.7183295266056,
+              191.75892575019486,
+              209.97032127202783,
+              218.50219691600978,
+              226.240808165907,
+              233.04634245098998,
+              221.75970442839082,
+              218.59284198298445,
+              206.62535309298224,
+              209.4003272277638,
+              206.33149721659245,
+              196.77746932751586,
+              193.69363967694366,
+              187.5404942718507,
+              184.9527483137991,
+              192.12492857393437,
+              194.0796157196931,
+              186.4070746796598,
+              193.15784455585714,
+              181.03598800792167,
+              177.3836912720252,
+              184.20089749723343,
+              179.3678853502944,
+              176.4536221271455,
+              173.37496236818237,
+              181.15908277401618,
+              189.19836833116068,
+              192.75612179816704
+            ],
+            "turns": [
+              247,
+              248,
+              248,
+              249,
+              250,
+              250,
+              251,
+              253,
+              254,
+              254,
+              255,
+              255,
+              252,
+              249,
+              247,
+              248,
+              249,
+              248,
+              248,
+              248,
+              247,
+              243,
+              241,
+              240,
+              239,
+              236,
+              235,
+              232,
+              232,
+              231,
+              229,
+              225,
+              222,
+              220,
+              219,
+              218,
+              215,
+              214,
+              211,
+              210,
+              208
+            ]
+          },
+          "turn_end": {
+            "offsets": [
+              -10,
+              -9,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -3,
+              -2,
+              -1,
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "rmse_m": [
+              191.42412934453856,
+              194.47967156689685,
+              190.23594944227222,
+              195.13031444852433,
+              189.78303205377728,
+              189.69940601969876,
+              195.08159107993657,
+              206.03502741765908,
+              207.93503932476068,
+              210.3901784418045,
+              208.26868306099144,
+              207.0094322308511,
+              208.5870365857131,
+              204.96344851507115,
+              209.16095567196206,
+              215.72385247439482,
+              217.9536089528618,
+              224.44592066183722,
+              218.26745671026848,
+              209.7830819890871,
+              210.2785600631515,
+              197.0497283274294,
+              195.34529738679242,
+              198.42848508591675,
+              201.52433968565754,
+              200.85543457663863,
+              194.01403287698784,
+              197.69129422580232,
+              196.26469284020905,
+              197.86339221717856,
+              185.38350211934915,
+              188.0710559837237,
+              188.7208560988889,
+              193.1754193081906,
+              189.07458838008884,
+              188.85939487744182,
+              191.82003063758972,
+              189.56515758902052,
+              195.35949430051275,
+              190.71571129130524,
+              189.2175171607432
+            ],
+            "turns": [
+              234,
+              236,
+              236,
+              239,
+              241,
+              241,
+              241,
+              244,
+              246,
+              249,
+              252,
+              252,
+              251,
+              248,
+              246,
+              243,
+              242,
+              243,
+              242,
+              240,
+              236,
+              233,
+              231,
+              230,
+              228,
+              224,
+              223,
+              219,
+              219,
+              218,
+              215,
+              213,
+              213,
+              211,
+              207,
+              207,
+              204,
+              200,
+              198,
+              198,
+              196
+            ]
+          }
+        },
+        "GRU, seed 3": {
+          "turn_start": {
+            "offsets": [
+              -10,
+              -9,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -3,
+              -2,
+              -1,
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "rmse_m": [
+              164.6048425554571,
+              161.01399776654497,
+              166.40966950492685,
+              171.85840886077997,
+              175.55172251923193,
+              172.88016702344612,
+              171.31821531469586,
+              173.52449346304522,
+              175.85250082780425,
+              181.44602426120574,
+              173.82435118884135,
+              168.79186873143237,
+              171.17837284824483,
+              176.32123233862598,
+              193.44515507777604,
+              210.6877502253736,
+              219.50064664553202,
+              227.86034724497983,
+              233.647161505206,
+              222.96189203699416,
+              221.34368757351578,
+              212.348806994825,
+              214.64031198268427,
+              210.72266312869505,
+              202.1114338689531,
+              198.84528670774,
+              191.387440748035,
+              188.25119544255404,
+              194.79793931182013,
+              194.9547688598984,
+              188.33002476493212,
+              193.81766602841316,
+              183.64717170200865,
+              180.54220191002503,
+              188.22332600969304,
+              185.1453397867781,
+              183.10607034777493,
+              178.73385015960676,
+              184.6552759744883,
+              193.95239988586582,
+              196.32159888058493
+            ],
+            "turns": [
+              247,
+              248,
+              248,
+              249,
+              250,
+              250,
+              251,
+              253,
+              254,
+              254,
+              255,
+              255,
+              252,
+              249,
+              247,
+              248,
+              249,
+              248,
+              248,
+              248,
+              247,
+              243,
+              241,
+              240,
+              239,
+              236,
+              235,
+              232,
+              232,
+              231,
+              229,
+              225,
+              222,
+              220,
+              219,
+              218,
+              215,
+              214,
+              211,
+              210,
+              208
+            ]
+          },
+          "turn_end": {
+            "offsets": [
+              -10,
+              -9,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -3,
+              -2,
+              -1,
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "rmse_m": [
+              192.33353060470307,
+              195.81057905153708,
+              194.0236355060947,
+              198.30403252751645,
+              192.72964170508945,
+              193.3690869037475,
+              198.7964382097483,
+              209.51319609919364,
+              213.32857240343463,
+              213.36330443753337,
+              211.93260119317904,
+              211.55647193601524,
+              212.2040724122537,
+              209.68654799507476,
+              214.27063263152039,
+              218.1411748988282,
+              222.00338896886274,
+              226.40349391128706,
+              221.32878744920185,
+              215.61714522682414,
+              215.86257488354605,
+              203.9868753046351,
+              199.2469273242557,
+              201.57091071235092,
+              207.11347932790468,
+              206.05681425912886,
+              200.45848108591517,
+              202.6021287687293,
+              201.36450032167767,
+              201.5940559717987,
+              191.10926892017363,
+              191.64877439401957,
+              190.98724204190577,
+              197.1588889745715,
+              193.83270760733157,
+              195.73464186404792,
+              197.9219525559034,
+              191.30150540726152,
+              197.39510460589,
+              196.8848570763916,
+              192.27562215325753
+            ],
+            "turns": [
+              234,
+              236,
+              236,
+              239,
+              241,
+              241,
+              241,
+              244,
+              246,
+              249,
+              252,
+              252,
+              251,
+              248,
+              246,
+              243,
+              242,
+              243,
+              242,
+              240,
+              236,
+              233,
+              231,
+              230,
+              228,
+              224,
+              223,
+              219,
+              219,
+              218,
+              215,
+              213,
+              213,
+              211,
+              207,
+              207,
+              204,
+              200,
+              198,
+              198,
+              196
+            ]
+          }
+        },
+        "Transformer, seed 1": {
+          "turn_start": {
+            "offsets": [
+              -10,
+              -9,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -3,
+              -2,
+              -1,
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "rmse_m": [
+              155.62595178769385,
+              154.62906591350594,
+              157.7423048437909,
+              162.1311324824392,
+              163.98423281239147,
+              161.85409450641163,
+              157.00969475814364,
+              159.38937748896686,
+              161.317238686915,
+              164.89550544194307,
+              158.9760795807628,
+              154.36396082396348,
+              156.41159965378495,
+              163.08063055981148,
+              180.60661689945763,
+              196.08104859971345,
+              203.8313277321971,
+              211.92805989924867,
+              220.0386643446156,
+              210.01860190104043,
+              208.1144444310381,
+              195.32065497743298,
+              197.12141603800228,
+              194.6845429229135,
+              185.71615164925893,
+              184.3927472740554,
+              177.60398039618954,
+              173.23178951676388,
+              179.9261690443263,
+              180.9337228499108,
+              172.18396495490347,
+              175.68651742826643,
+              163.47124508487704,
+              159.08864871663724,
+              171.428226916001,
+              167.68838057495512,
+              162.39412219293308,
+              160.9622409196463,
+              166.3778708930321,
+              176.19439295318062,
+              178.62872311793842
+            ],
+            "turns": [
+              247,
+              248,
+              248,
+              249,
+              250,
+              250,
+              251,
+              253,
+              254,
+              254,
+              255,
+              255,
+              252,
+              249,
+              247,
+              248,
+              249,
+              248,
+              248,
+              248,
+              247,
+              243,
+              241,
+              240,
+              239,
+              236,
+              235,
+              232,
+              232,
+              231,
+              229,
+              225,
+              222,
+              220,
+              219,
+              218,
+              215,
+              214,
+              211,
+              210,
+              208
+            ]
+          },
+          "turn_end": {
+            "offsets": [
+              -10,
+              -9,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -3,
+              -2,
+              -1,
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "rmse_m": [
+              178.755439205729,
+              185.05971843147515,
+              178.57620115575583,
+              183.59393239726566,
+              177.99631158161884,
+              177.73301617991729,
+              182.04873367652536,
+              192.02031021375382,
+              194.47771231986738,
+              194.58894808212585,
+              193.0144419318415,
+              191.95283225193597,
+              192.3297979443724,
+              190.475676866811,
+              194.14260381123304,
+              198.28410575794078,
+              197.90042308683402,
+              206.73101451677226,
+              199.48331005277598,
+              192.84119770755035,
+              193.61131320346297,
+              179.3140268596037,
+              173.55803751944026,
+              178.0133149384222,
+              182.08037297151614,
+              180.9947790734842,
+              169.50834370938418,
+              172.20837626525656,
+              173.83980885499543,
+              172.62176396193414,
+              160.62542712477176,
+              161.22329232472296,
+              161.99017729398057,
+              166.23365597420425,
+              160.3218412335975,
+              162.4448420575242,
+              165.4574406674893,
+              161.64628176411716,
+              163.3061040263442,
+              164.6853006471185,
+              163.35719728494436
+            ],
+            "turns": [
+              234,
+              236,
+              236,
+              239,
+              241,
+              241,
+              241,
+              244,
+              246,
+              249,
+              252,
+              252,
+              251,
+              248,
+              246,
+              243,
+              242,
+              243,
+              242,
+              240,
+              236,
+              233,
+              231,
+              230,
+              228,
+              224,
+              223,
+              219,
+              219,
+              218,
+              215,
+              213,
+              213,
+              211,
+              207,
+              207,
+              204,
+              200,
+              198,
+              198,
+              196
+            ]
+          }
+        },
+        "Transformer, seed 2": {
+          "turn_start": {
+            "offsets": [
+              -10,
+              -9,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -3,
+              -2,
+              -1,
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "rmse_m": [
+              155.17640012517995,
+              153.703925659355,
+              157.7053990038827,
+              163.03295975311076,
+              164.065059126151,
+              162.41444793239523,
+              156.70420748363858,
+              160.7739968661797,
+              162.48616703042933,
+              165.0990922178148,
+              160.96054916645596,
+              156.7016020278344,
+              158.30653002954466,
+              164.30667597438034,
+              181.11343444765788,
+              195.6193509105778,
+              205.37102289896023,
+              213.69181450302978,
+              224.0932238059767,
+              211.5494906250282,
+              211.95356842498543,
+              197.7995647631616,
+              198.82074846130183,
+              197.3029351450921,
+              187.9741670851056,
+              185.42648974937038,
+              178.49542732139957,
+              177.89016449878358,
+              183.10323726761985,
+              186.34048079281675,
+              176.37361947573632,
+              179.76479802749847,
+              167.61871320270805,
+              164.35316904277795,
+              174.9667444262516,
+              171.44332999156296,
+              168.29495187997938,
+              165.56575086125898,
+              172.58882632243805,
+              180.1321508178159,
+              180.50324710848037
+            ],
+            "turns": [
+              247,
+              248,
+              248,
+              249,
+              250,
+              250,
+              251,
+              253,
+              254,
+              254,
+              255,
+              255,
+              252,
+              249,
+              247,
+              248,
+              249,
+              248,
+              248,
+              248,
+              247,
+              243,
+              241,
+              240,
+              239,
+              236,
+              235,
+              232,
+              232,
+              231,
+              229,
+              225,
+              222,
+              220,
+              219,
+              218,
+              215,
+              214,
+              211,
+              210,
+              208
+            ]
+          },
+          "turn_end": {
+            "offsets": [
+              -10,
+              -9,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -3,
+              -2,
+              -1,
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "rmse_m": [
+              178.7714019273408,
+              184.52266999802558,
+              180.38988765072347,
+              183.98215503695712,
+              177.50043492220368,
+              178.20973986855026,
+              183.42723450089557,
+              193.5211694337572,
+              196.35317910505404,
+              196.86429788017892,
+              196.57783838302998,
+              194.7628571259153,
+              194.96058483858306,
+              191.84609327002175,
+              193.78301300595658,
+              199.38561299993847,
+              199.34123074224036,
+              208.25075583894352,
+              202.34421739288638,
+              195.39568305295717,
+              196.51290184144221,
+              181.87211712055398,
+              176.20956519743362,
+              180.00969386016234,
+              183.3506674015091,
+              182.05136018876337,
+              172.58345164430042,
+              176.47596071361212,
+              175.4732064491847,
+              176.48352560044646,
+              165.6036751684198,
+              166.32387861321308,
+              167.9012533885286,
+              172.3103762059051,
+              166.106147369272,
+              165.73511371133148,
+              167.80348245679912,
+              164.69544349134313,
+              168.6216658830276,
+              166.54319972366508,
+              166.78794987401636
+            ],
+            "turns": [
+              234,
+              236,
+              236,
+              239,
+              241,
+              241,
+              241,
+              244,
+              246,
+              249,
+              252,
+              252,
+              251,
+              248,
+              246,
+              243,
+              242,
+              243,
+              242,
+              240,
+              236,
+              233,
+              231,
+              230,
+              228,
+              224,
+              223,
+              219,
+              219,
+              218,
+              215,
+              213,
+              213,
+              211,
+              207,
+              207,
+              204,
+              200,
+              198,
+              198,
+              196
+            ]
+          }
+        },
+        "Transformer, seed 3": {
+          "turn_start": {
+            "offsets": [
+              -10,
+              -9,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -3,
+              -2,
+              -1,
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "rmse_m": [
+              154.5400957227766,
+              152.7528505597291,
+              155.46505365664206,
+              162.0878742844403,
+              161.84300517792687,
+              160.62267588777522,
+              156.36115674638162,
+              159.65174653013545,
+              161.06553232940192,
+              163.661806529959,
+              158.27324661655788,
+              154.3055541791866,
+              158.59452402812832,
+              163.443725234162,
+              181.23959854655604,
+              197.92227034835122,
+              206.39643391031032,
+              214.1992141448101,
+              223.92885236564754,
+              213.0857286102992,
+              211.3945198476771,
+              200.11684139877397,
+              200.39452097535803,
+              197.61715970429796,
+              186.87592641246027,
+              184.70428365112255,
+              178.56706086329956,
+              175.13395262373425,
+              181.4024821079231,
+              182.09503210051196,
+              174.4811444702307,
+              178.27098416076836,
+              164.61687680159253,
+              161.20401952397452,
+              169.90810930140748,
+              167.8991701056274,
+              163.63678022767434,
+              161.87345585810542,
+              168.16532865707538,
+              175.214503999899,
+              177.27359771563977
+            ],
+            "turns": [
+              247,
+              248,
+              248,
+              249,
+              250,
+              250,
+              251,
+              253,
+              254,
+              254,
+              255,
+              255,
+              252,
+              249,
+              247,
+              248,
+              249,
+              248,
+              248,
+              248,
+              247,
+              243,
+              241,
+              240,
+              239,
+              236,
+              235,
+              232,
+              232,
+              231,
+              229,
+              225,
+              222,
+              220,
+              219,
+              218,
+              215,
+              214,
+              211,
+              210,
+              208
+            ]
+          },
+          "turn_end": {
+            "offsets": [
+              -10,
+              -9,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -3,
+              -2,
+              -1,
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "rmse_m": [
+              180.78864602465862,
+              184.86751713771568,
+              177.714338563625,
+              183.24659734977945,
+              175.97170615548688,
+              175.31348079246732,
+              180.29612113357857,
+              190.09670592632565,
+              194.6138673592577,
+              194.45841916245274,
+              193.38876787551388,
+              193.48569823417665,
+              193.17100710198102,
+              189.54929461671517,
+              195.47378732330338,
+              199.2533645854057,
+              200.35254303826085,
+              208.313014310718,
+              201.1569311625587,
+              193.6503729403285,
+              195.064056714731,
+              181.24515380654904,
+              174.21533780353803,
+              176.95425595544495,
+              178.2127704651482,
+              179.6070471601845,
+              170.4155823421352,
+              174.4579468552787,
+              173.54911874501315,
+              173.81070319942765,
+              162.38046807295396,
+              161.94861701322506,
+              162.7648295746573,
+              166.6381593337667,
+              160.9492698653535,
+              163.52903066487931,
+              164.5089620842785,
+              159.6995775387025,
+              163.17541266583706,
+              162.9714540896266,
+              162.1206570930785
+            ],
+            "turns": [
+              234,
+              236,
+              236,
+              239,
+              241,
+              241,
+              241,
+              244,
+              246,
+              249,
+              252,
+              252,
+              251,
+              248,
+              246,
+              243,
+              242,
+              243,
+              242,
+              240,
+              236,
+              233,
+              231,
+              230,
+              228,
+              224,
+              223,
+              219,
+              219,
+              218,
+              215,
+              213,
+              213,
+              211,
+              207,
+              207,
+              204,
+              200,
+              198,
+              198,
+              196
+            ]
+          }
+        }
+      },
+      "groups": {
+        "GRU (3 seeds)": {
+          "members": [
+            "GRU, seed 1",
+            "GRU, seed 2",
+            "GRU, seed 3"
+          ],
+          "rmse_m": {
+            "overall": {
+              "mean": 175.1102201227641,
+              "min": 172.98897750037068,
+              "max": 176.57014772290765
+            },
+            "straight": {
+              "mean": 158.86265820980984,
+              "min": 156.988942265623,
+              "max": 160.20203311023715
+            },
+            "turn": {
+              "mean": 212.39040687158285,
+              "min": 210.23100192835147,
+              "max": 215.35405213670947
+            },
+            "post_turn": {
+              "mean": 215.36288738922175,
+              "min": 211.8394645053966,
+              "max": 219.44508582377864
+            }
+          },
+          "peak_m": null,
+          "recovery_s": null
+        },
+        "Transformer (3 seeds)": {
+          "members": [
+            "Transformer, seed 1",
+            "Transformer, seed 2",
+            "Transformer, seed 3"
+          ],
+          "rmse_m": {
+            "overall": {
+              "mean": 157.86052616858578,
+              "min": 156.8836382104605,
+              "max": 159.12269194959842
+            },
+            "straight": {
+              "mean": 141.2549784054285,
+              "min": 140.05955844390516,
+              "max": 142.57491118815267
+            },
+            "turn": {
+              "mean": 197.5176142302097,
+              "min": 197.03746416030086,
+              "max": 198.47002838464968
+            },
+            "post_turn": {
+              "mean": 194.6927729485077,
+              "min": 193.8612370594724,
+              "max": 196.28283333268755
+            }
+          },
+          "peak_m": null,
+          "recovery_s": null
+        }
+      },
+      "verdicts": {
+        "Transformer vs IMM (7 modes)": {
+          "overall": {
+            "outcome": "worse",
+            "pairs": [
+              [
+                "Transformer, seed 1",
+                "IMM, CV + CT (7 modes)"
+              ],
+              [
+                "Transformer, seed 2",
+                "IMM, CV + CT (7 modes)"
+              ],
+              [
+                "Transformer, seed 3",
+                "IMM, CV + CT (7 modes)"
+              ]
+            ],
+            "mean_difference_m": 6.310570258221247,
+            "mean_difference_percent": 4.164019857553562
+          },
+          "straight": {
+            "outcome": "worse",
+            "pairs": [
+              [
+                "Transformer, seed 1",
+                "IMM, CV + CT (7 modes)"
+              ],
+              [
+                "Transformer, seed 2",
+                "IMM, CV + CT (7 modes)"
+              ],
+              [
+                "Transformer, seed 3",
+                "IMM, CV + CT (7 modes)"
+              ]
+            ],
+            "mean_difference_m": 7.173788902846733,
+            "mean_difference_percent": 5.350332085701403
+          },
+          "turn": {
+            "outcome": "indistinguishable",
+            "pairs": [
+              [
+                "Transformer, seed 1",
+                "IMM, CV + CT (7 modes)"
+              ],
+              [
+                "Transformer, seed 2",
+                "IMM, CV + CT (7 modes)"
+              ],
+              [
+                "Transformer, seed 3",
+                "IMM, CV + CT (7 modes)"
+              ]
+            ],
+            "mean_difference_m": 2.836536986401569,
+            "mean_difference_percent": 1.4570173057185432
+          },
+          "post_turn": {
+            "outcome": "worse",
+            "pairs": [
+              [
+                "Transformer, seed 1",
+                "IMM, CV + CT (7 modes)"
+              ],
+              [
+                "Transformer, seed 2",
+                "IMM, CV + CT (7 modes)"
+              ],
+              [
+                "Transformer, seed 3",
+                "IMM, CV + CT (7 modes)"
+              ]
+            ],
+            "mean_difference_m": 8.259757154085918,
+            "mean_difference_percent": 4.4304154598850065
+          }
+        },
+        "Transformer vs GRU": {
+          "overall": {
+            "outcome": "better",
+            "pairs": [
+              [
+                "Transformer, seed 1",
+                "GRU, seed 1"
+              ],
+              [
+                "Transformer, seed 2",
+                "GRU, seed 2"
+              ],
+              [
+                "Transformer, seed 3",
+                "GRU, seed 3"
+              ]
+            ],
+            "mean_difference_m": -17.249693954178337,
+            "mean_difference_percent": -9.850763674493205
+          },
+          "straight": {
+            "outcome": "better",
+            "pairs": [
+              [
+                "Transformer, seed 1",
+                "GRU, seed 1"
+              ],
+              [
+                "Transformer, seed 2",
+                "GRU, seed 2"
+              ],
+              [
+                "Transformer, seed 3",
+                "GRU, seed 3"
+              ]
+            ],
+            "mean_difference_m": -17.60767980438133,
+            "mean_difference_percent": -11.08358628943932
+          },
+          "turn": {
+            "outcome": "better",
+            "pairs": [
+              [
+                "Transformer, seed 1",
+                "GRU, seed 1"
+              ],
+              [
+                "Transformer, seed 2",
+                "GRU, seed 2"
+              ],
+              [
+                "Transformer, seed 3",
+                "GRU, seed 3"
+              ]
+            ],
+            "mean_difference_m": -14.872792641373158,
+            "mean_difference_percent": -7.002572696405098
+          },
+          "post_turn": {
+            "outcome": "better",
+            "pairs": [
+              [
+                "Transformer, seed 1",
+                "GRU, seed 1"
+              ],
+              [
+                "Transformer, seed 2",
+                "GRU, seed 2"
+              ],
+              [
+                "Transformer, seed 3",
+                "GRU, seed 3"
+              ]
+            ],
+            "mean_difference_m": -20.67011444071404,
+            "mean_difference_percent": -9.597807074046742
+          }
+        },
+        "GRU vs IMM (7 modes)": {
+          "overall": {
+            "outcome": "worse",
+            "pairs": [
+              [
+                "GRU, seed 1",
+                "IMM, CV + CT (7 modes)"
+              ],
+              [
+                "GRU, seed 2",
+                "IMM, CV + CT (7 modes)"
+              ],
+              [
+                "GRU, seed 3",
+                "IMM, CV + CT (7 modes)"
+              ]
+            ],
+            "mean_difference_m": 23.560264212399584,
+            "mean_difference_percent": 15.546203277244432
+          },
+          "straight": {
+            "outcome": "worse",
+            "pairs": [
+              [
+                "GRU, seed 1",
+                "IMM, CV + CT (7 modes)"
+              ],
+              [
+                "GRU, seed 2",
+                "IMM, CV + CT (7 modes)"
+              ],
+              [
+                "GRU, seed 3",
+                "IMM, CV + CT (7 modes)"
+              ]
+            ],
+            "mean_difference_m": 24.78146870722806,
+            "mean_difference_percent": 18.48243500759731
+          },
+          "turn": {
+            "outcome": "worse",
+            "pairs": [
+              [
+                "GRU, seed 1",
+                "IMM, CV + CT (7 modes)"
+              ],
+              [
+                "GRU, seed 2",
+                "IMM, CV + CT (7 modes)"
+              ],
+              [
+                "GRU, seed 3",
+                "IMM, CV + CT (7 modes)"
+              ]
+            ],
+            "mean_difference_m": 17.709329627774725,
+            "mean_difference_percent": 9.096584978105762
+          },
+          "post_turn": {
+            "outcome": "worse",
+            "pairs": [
+              [
+                "GRU, seed 1",
+                "IMM, CV + CT (7 modes)"
+              ],
+              [
+                "GRU, seed 2",
+                "IMM, CV + CT (7 modes)"
+              ],
+              [
+                "GRU, seed 3",
+                "IMM, CV + CT (7 modes)"
+              ]
+            ],
+            "mean_difference_m": 28.92987159479996,
+            "mean_difference_percent": 15.517568855240052
+          }
+        },
+        "Transformer vs KF, best q": {
+          "overall": {
+            "outcome": "better",
+            "pairs": [
+              [
+                "Transformer, seed 1",
+                "KF, best q"
+              ],
+              [
+                "Transformer, seed 2",
+                "KF, best q"
+              ],
+              [
+                "Transformer, seed 3",
+                "KF, best q"
+              ]
+            ],
+            "mean_difference_m": -58.97370346425035,
+            "mean_difference_percent": -27.197598628274744
+          },
+          "straight": {
+            "outcome": "better",
+            "pairs": [
+              [
+                "Transformer, seed 1",
+                "KF, best q"
+              ],
+              [
+                "Transformer, seed 2",
+                "KF, best q"
+              ],
+              [
+                "Transformer, seed 3",
+                "KF, best q"
+              ]
+            ],
+            "mean_difference_m": -75.35251088907712,
+            "mean_difference_percent": -34.78758335388198
+          },
+          "turn": {
+            "outcome": "better",
+            "pairs": [
+              [
+                "Transformer, seed 1",
+                "KF, best q"
+              ],
+              [
+                "Transformer, seed 2",
+                "KF, best q"
+              ],
+              [
+                "Transformer, seed 3",
+                "KF, best q"
+              ]
+            ],
+            "mean_difference_m": -21.691439658285503,
+            "mean_difference_percent": -9.89532105244123
+          },
+          "post_turn": {
+            "outcome": "better",
+            "pairs": [
+              [
+                "Transformer, seed 1",
+                "KF, best q"
+              ],
+              [
+                "Transformer, seed 2",
+                "KF, best q"
+              ],
+              [
+                "Transformer, seed 3",
+                "KF, best q"
+              ]
+            ],
+            "mean_difference_m": -19.8982618058576,
+            "mean_difference_percent": -9.272643579278338
+          }
+        },
+        "GRU vs KF, best q": {
+          "overall": {
+            "outcome": "better",
+            "pairs": [
+              [
+                "GRU, seed 1",
+                "KF, best q"
+              ],
+              [
+                "GRU, seed 2",
+                "KF, best q"
+              ],
+              [
+                "GRU, seed 3",
+                "KF, best q"
+              ]
+            ],
+            "mean_difference_m": -41.724009510072015,
+            "mean_difference_percent": -19.242353746787575
+          },
+          "straight": {
+            "outcome": "better",
+            "pairs": [
+              [
+                "GRU, seed 1",
+                "KF, best q"
+              ],
+              [
+                "GRU, seed 2",
+                "KF, best q"
+              ],
+              [
+                "GRU, seed 3",
+                "KF, best q"
+              ]
+            ],
+            "mean_difference_m": -57.7448310846958,
+            "mean_difference_percent": -26.65874170499447
+          },
+          "turn": {
+            "outcome": "indistinguishable",
+            "pairs": [
+              [
+                "GRU, seed 1",
+                "KF, best q"
+              ],
+              [
+                "GRU, seed 2",
+                "KF, best q"
+              ],
+              [
+                "GRU, seed 3",
+                "KF, best q"
+              ]
+            ],
+            "mean_difference_m": -6.8186470169123465,
+            "mean_difference_percent": -3.110568152162538
+          },
+          "post_turn": {
+            "outcome": "indistinguishable",
+            "pairs": [
+              [
+                "GRU, seed 1",
+                "KF, best q"
+              ],
+              [
+                "GRU, seed 2",
+                "KF, best q"
+              ],
+              [
+                "GRU, seed 3",
+                "KF, best q"
+              ]
+            ],
+            "mean_difference_m": 0.7718526348564391,
+            "mean_difference_percent": 0.3596854061214399
+          }
+        }
+      }
+    }
+  }
+}
