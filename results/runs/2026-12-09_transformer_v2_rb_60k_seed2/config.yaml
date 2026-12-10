@@ -1,0 +1,105 @@
+training:
+  name: transformer_v2_rb_60k
+  description: 'Phase 7: transformer gain with range and bearing, K = K0(r) + dK, 60,000 training tracks'
+  selected_in: results/runs/2026-12-04_search_transformer_v2_30k/selected.yaml
+  datasets: configs/datasets_v2_rb.yaml
+  evaluation: configs/evaluation_rb.yaml
+  train_set: train_60k
+  train_tracks: 60000
+  validation_set: validation
+  device: cuda
+  threads: 1
+  model:
+    base:
+      type: constant_velocity
+      accel_std_mps2: 11.6
+    features:
+      position_scale_m: 250.0
+      velocity_scale_mps: 125.0
+      distance_scale_m: 100000.0
+    network:
+      type: transformer
+      window: 32
+      d_model: 64
+      layers: 2
+      heads: 4
+    fade_distance_m: 5000.0
+  training:
+    batch_size: 64
+    learning_rate: 0.001
+    lr_decay:
+      factor: 0.5
+      patience: 5
+      minimum: 1.0e-05
+    grad_clip_norm: 1.0
+    min_improvement_m: 0.1
+    validation_batch_size: 1000
+    stages:
+    - piece_steps: 50
+      epochs: 10
+    - piece_steps: null
+      epochs: 300
+      patience: 20
+  base: configs/train_transformer_v2.yaml
+evaluation:
+  filter_measurement_model:
+    type: range_bearing
+    range_std_m: 100.0
+    bearing_std_deg: 0.2
+  initialization:
+    type: two_point
+  burn_in_s: 20.0
+  fixed_scenario:
+    set: test_e
+    burn_in_s: 60.0
+    recovery:
+      threshold_factor: 1.5
+      consecutive_steps: 3
+      reference:
+        type: kalman
+        motion:
+          type: constant_velocity
+          accel_std_mps2: 11.6
+  aligned_curves:
+    steps_before: 10
+    steps_after: 30
+  turn_rate_bins_dps:
+  - 1.0
+  - 2.0
+  - 3.0
+  - 4.0
+  - 5.0
+  - 6.0
+  - 7.0
+  - 8.0
+  bootstrap:
+    resamples: 2000
+    confidence: 0.95
+    seed: 642
+  runtime:
+    track: 0
+    warmup: 3
+    repeats: 20
+  locked_sets:
+  - test_a
+  - test_b
+  - test_c_half
+  - test_c_double
+  - test_d
+data:
+  version: v2_rb
+  sets:
+    train_60k:
+      file: data/synthetic/v2_rb/train_60k.npz
+      sha256: 7489b41176e2061f3da982c11711b28570e9ba047939bd68b16fce11df365102
+      tracks: 60000
+    validation:
+      file: data/synthetic/v2_rb/validation.npz
+      sha256: 100f22c622cc8bd58db1d7788c6a7adb690a583928edce9a1f7ba12e23e129f7
+      tracks: 1000
+seed: 2
+seeds:
+  weights: 2834126987
+  order: 2358157858
+device: cuda
+threads: 1

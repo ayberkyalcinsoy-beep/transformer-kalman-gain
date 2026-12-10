@@ -811,3 +811,81 @@ def test_the_range_bearing_trainings_are_those_of_phase_5_with_the_new_radar(rep
         {"type": "position", "noise_std_m": 250.0}))
     extra = 128 if network == "gru" else 64  # one more input feature: the predicted distance
     assert parameter_count(model) == parameter_count(first) + extra
+
+
+RB_TEST_SETS = ["test_a", "test_b", "test_c_half", "test_c_double", "test_d", "test_e"]
+K0_LINE = "K0 (before training)"
+
+
+def test_the_range_bearing_main_run_is_the_phase_5_run_with_the_new_radar(repo_root):
+    """docs/analiz_plani_faz7.md, "Yöntemler": the rows of the Phase 5 main run in its order;
+    the EKF's q and the 7-mode IMM tuned on validation of v2_rb, the proposal's three as they
+    were, the bound q of the lowest overall validation RMSE, and the learned seeds of
+    configs/train_{gru,transformer}_v2_rb.yaml (decisions 24 and 26)."""
+    ours = load_yaml(repo_root / "configs" / "final_v2_rb.yaml")
+    theirs = load_yaml(repo_root / "configs" / "final_v2.yaml")
+    assert ours["datasets"] == "configs/datasets_v2_rb.yaml"
+    assert ours["evaluation"] == "configs/evaluation_rb.yaml"
+    assert ours["sets"] == RB_TEST_SETS
+    scoring = load_yaml(repo_root / "configs" / "evaluation_rb.yaml")
+    assert set(scoring["locked_sets"]) <= set(ours["sets"])
+    methods = ours["methods"]
+    assert list(methods) == list(theirs["methods"])  # the same colours as in Phase 5
+    selected = load_yaml(repo_root / "results/runs/2026-12-09_tuning_v2_rb/selected.yaml")
+    for name in ("KF, best q", "IMM, CV + CT (7 modes)"):
+        assert methods[name] == selected[name], name
+    for name in ("KF, low q", "KF, high q", "IMM, 2 CV modes (proposal)"):
+        assert methods[name] == theirs["methods"][name], name
+    search = load_yaml(repo_root / "configs" / "upper_bound_v2_rb.yaml")["methods"]
+    rmse = _overall_validation_rmse(repo_root / "results" / "runs" / "2026-12-09_upper_bound_v2_rb")
+    assert methods[BOUND] == search[min(search, key=rmse.__getitem__)]
+    for label, network in (("GRU", "gru"), ("Transformer", "transformer")):
+        training = load_yaml(repo_root / "configs" / f"train_{network}_v2_rb.yaml")
+        for seed in (1, 2, 3):
+            spec = methods[f"{label}, seed {seed}"]
+            assert spec["type"] == "learned_gain"
+            pattern = rf"checkpoints/\d{{4}}-\d{{2}}-\d{{2}}_{training['name']}_seed{seed}/model\.pt"
+            assert re.fullmatch(pattern, spec["checkpoint"]), (label, seed)
+    for key in ("groups", "verdicts", "gap_closed"):
+        assert ours[key] == theirs[key], key
+    assert ours["figures"]["hidden"] == theirs["figures"]["hidden"]
+    assert ours["figures"]["turn_rate_sets"] == theirs["figures"]["turn_rate_sets"]
+    noise, interval = ours["figures"]["conditions"].values()
+    assert noise == {"test_c_half": 0.5, "test_a": 1, "test_c_double": 2}
+    assert interval == {"test_a": 2, "test_d": 4}
+
+
+def test_the_range_bearing_validation_run_adds_k0_to_the_main_run(repo_root):
+    """docs/analiz_plani_faz7.md, "Koşu sırası", step 1: every method of the main run on
+    validation, and the learned filters before training (K0, with the q of their configs)."""
+    ours = load_yaml(repo_root / "configs" / "validation_v2_rb.yaml")
+    final = load_yaml(repo_root / "configs" / "final_v2_rb.yaml")
+    assert ours["sets"] == ["validation"]
+    for key in ("datasets", "evaluation", "groups", "gap_closed"):
+        assert ours[key] == final[key], key
+    methods = dict(ours["methods"])
+    k0 = methods.pop(K0_LINE)
+    assert methods == final["methods"]
+    assert list(methods) == list(final["methods"])
+    training = load_training_config(repo_root / "configs" / "train_gru_v2_rb.yaml", repo_root)
+    assert k0 == {"type": "range_scaled_gain", "motion": training["model"]["base"]}
+    assert ours["figures"] == {"hidden": ["KF, low q"]}  # nine lines; eight colours
+
+
+def test_the_closest_approach_analysis_reads_test_a_of_the_main_run(repo_root):
+    """docs/analiz_plani_faz7.md, "Radara yakınlık": Test-A of the main run, 4 equal-count
+    bins of the closest approach, every method (the learned ones as the mean of their seeds),
+    the excess over the 7-mode IMM."""
+    analysis = load_yaml(repo_root / "configs" / "closest_approach_v2_rb.yaml")
+    final = load_yaml(repo_root / "configs" / "final_v2_rb.yaml")
+    assert analysis["property"] == "closest_approach" and analysis["bins"] == 4
+    assert list(analysis["runs"]) == ["test_a"]
+    assert re.fullmatch(rf"results/runs/\d{{4}}-\d{{2}}-\d{{2}}_{final['name']}",
+                        analysis["runs"]["test_a"])
+    assert analysis["reference"] == "IMM, CV + CT (7 modes)"
+    for key in ("datasets", "evaluation"):
+        assert analysis[key] == final[key], key
+    expected = {name: [name] for name in final["methods"]
+                if not any(name.startswith(f"{label}, ") for label in LEARNED)}
+    expected.update(final["groups"])
+    assert analysis["entities"] == expected

@@ -1,0 +1,26 @@
+# Phase 7, the closeness to the radar (docs/analiz_plani_faz7.md, "Radara yakınlık"; "Koşu
+# sırası", step 3): the RMSE of every method in 4 equal-count bins of the closest approach of a
+# track to the radar (km, from the true positions), and the correlation over tracks between
+# the closest approach and the excess RMSE over the 7-mode IMM. It reads the per-track table of
+# Test-A in the main run and chooses nothing. Run with:
+#   python scripts/analyze_speed_change.py --config configs/closest_approach_v2_rb.yaml --final
+# tests/test_experiment_configs.py checks the run, the bins and the methods.
+
+name: closest_approach_v2_rb
+description: "Phase 7: the error by the closest approach of a track to the radar, Test-A of data v2_rb"
+datasets: configs/datasets_v2_rb.yaml
+evaluation: configs/evaluation_rb.yaml
+property: closest_approach
+runs:                         # set: the evaluation run whose per-track table is read
+  test_a: results/runs/2026-12-11_final_v2_rb
+bins: 4                       # equal-count bins, 250 tracks each
+reference: "IMM, CV + CT (7 modes)"
+entities:                     # a method, or the seeds of one (the mean of their RMSEs)
+  "KF, low q": ["KF, low q"]
+  "KF, high q": ["KF, high q"]
+  "KF, best q": ["KF, best q"]
+  "IMM, 2 CV modes (proposal)": ["IMM, 2 CV modes (proposal)"]
+  "IMM, CV + CT (7 modes)": ["IMM, CV + CT (7 modes)"]
+  "Upper bound (known maneuvers)": ["Upper bound (known maneuvers)"]
+  "GRU (3 seeds)": ["GRU, seed 1", "GRU, seed 2", "GRU, seed 3"]
+  "Transformer (3 seeds)": ["Transformer, seed 1", "Transformer, seed 2", "Transformer, seed 3"]
