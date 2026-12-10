@@ -1,0 +1,218 @@
+experiment:
+  name: validation_v2_rb
+  description: 'Phase 7: classical, upper bound, K0 and the learned filters on validation of data v2_rb'
+  datasets: configs/datasets_v2_rb.yaml
+  evaluation: configs/evaluation_rb.yaml
+  sets:
+  - validation
+  methods:
+    KF, low q:
+      type: kalman
+      motion:
+        type: constant_velocity
+        accel_std_mps2: 0.5
+    KF, high q:
+      type: kalman
+      motion:
+        type: constant_velocity
+        accel_std_mps2: 6.0
+    KF, best q:
+      type: kalman
+      motion:
+        type: constant_velocity
+        accel_std_mps2: 11.6
+    IMM, 2 CV modes (proposal):
+      type: imm
+      modes:
+      - type: constant_velocity
+        accel_std_mps2: 0.05
+      - type: constant_velocity
+        accel_std_mps2: 8.0
+      transition_matrix:
+      - - 0.98
+        - 0.02
+      - - 0.05
+        - 0.95
+      initial_mode_probabilities:
+      - 0.95
+      - 0.05
+    IMM, CV + CT (7 modes):
+      type: imm
+      modes:
+      - type: constant_velocity
+        accel_std_mps2: 0.002
+      - type: coordinated_turn
+        turn_rate_dps: 1.5
+        accel_std_mps2: 0.5
+      - type: coordinated_turn
+        turn_rate_dps: -1.5
+        accel_std_mps2: 0.5
+      - type: coordinated_turn
+        turn_rate_dps: 3.0
+        accel_std_mps2: 0.5
+      - type: coordinated_turn
+        turn_rate_dps: -3.0
+        accel_std_mps2: 0.5
+      - type: coordinated_turn
+        turn_rate_dps: 4.5
+        accel_std_mps2: 0.5
+      - type: coordinated_turn
+        turn_rate_dps: -4.5
+        accel_std_mps2: 0.5
+      sojourn_s:
+      - 160.0
+      - 40.0
+      - 40.0
+      - 40.0
+      - 40.0
+      - 40.0
+      - 40.0
+      exit_probabilities:
+      - - 0.0
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+      - - 0.16666666666666666
+        - 0.0
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+      - - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.0
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+      - - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.0
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+      - - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.0
+        - 0.16666666666666666
+        - 0.16666666666666666
+      - - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.0
+        - 0.16666666666666666
+      - - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.16666666666666666
+        - 0.0
+    Upper bound (known maneuvers):
+      type: known_maneuvers
+      accel_std_mps2: 0.0
+    K0 (before training):
+      type: range_scaled_gain
+      motion:
+        type: constant_velocity
+        accel_std_mps2: 11.6
+    GRU, seed 1:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-09_gru_v2_rb_60k_seed1/model.pt
+    GRU, seed 2:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-09_gru_v2_rb_60k_seed2/model.pt
+    GRU, seed 3:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-10_gru_v2_rb_60k_seed3/model.pt
+    Transformer, seed 1:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-09_transformer_v2_rb_60k_seed1/model.pt
+    Transformer, seed 2:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-09_transformer_v2_rb_60k_seed2/model.pt
+    Transformer, seed 3:
+      type: learned_gain
+      checkpoint: checkpoints/2026-12-09_transformer_v2_rb_60k_seed3/model.pt
+  groups:
+    GRU (3 seeds):
+    - GRU, seed 1
+    - GRU, seed 2
+    - GRU, seed 3
+    Transformer (3 seeds):
+    - Transformer, seed 1
+    - Transformer, seed 2
+    - Transformer, seed 3
+  gap_closed:
+    baseline: KF, best q
+    bound: Upper bound (known maneuvers)
+  figures:
+    hidden:
+    - KF, low q
+evaluation:
+  filter_measurement_model:
+    type: range_bearing
+    range_std_m: 100.0
+    bearing_std_deg: 0.2
+  initialization:
+    type: two_point
+  burn_in_s: 20.0
+  fixed_scenario:
+    set: test_e
+    burn_in_s: 60.0
+    recovery:
+      threshold_factor: 1.5
+      consecutive_steps: 3
+      reference:
+        type: kalman
+        motion:
+          type: constant_velocity
+          accel_std_mps2: 11.6
+  aligned_curves:
+    steps_before: 10
+    steps_after: 30
+  turn_rate_bins_dps:
+  - 1.0
+  - 2.0
+  - 3.0
+  - 4.0
+  - 5.0
+  - 6.0
+  - 7.0
+  - 8.0
+  bootstrap:
+    resamples: 2000
+    confidence: 0.95
+    seed: 642
+  runtime:
+    track: 0
+    warmup: 3
+    repeats: 20
+  locked_sets:
+  - test_a
+  - test_b
+  - test_c_half
+  - test_c_double
+  - test_d
+data:
+  version: v2_rb
+  sets:
+    validation:
+      file: data/synthetic/v2_rb/validation.npz
+      sha256: 100f22c622cc8bd58db1d7788c6a7adb690a583928edce9a1f7ba12e23e129f7
+  checkpoints:
+    checkpoints/2026-12-09_gru_v2_rb_60k_seed1/model.pt: 3d7a91d52bb2f0bce46450f02686d7c1ad62d3c166a78d94bf927c642a1ec16d
+    checkpoints/2026-12-09_gru_v2_rb_60k_seed2/model.pt: aa738abd932b329053bcbead48c43e0ae83e551b008db28b02c1b8089c36af13
+    checkpoints/2026-12-10_gru_v2_rb_60k_seed3/model.pt: cb8c48b4269587cd90e7657b0d958db4c2c28b06f8965691af9f5c093096a848
+    checkpoints/2026-12-09_transformer_v2_rb_60k_seed1/model.pt: 61ecdfbfd5b7b78b4b0f64372133304d318719ce5aae25866abfc43edd513a4c
+    checkpoints/2026-12-09_transformer_v2_rb_60k_seed2/model.pt: 1d81c8cb2ae1463d940f20b5caac40ba456a14a500de9ee4fa56f373a2145e77
+    checkpoints/2026-12-09_transformer_v2_rb_60k_seed3/model.pt: e8e6850839a3324b48de0655d0d0e41bf6e4de49175820640903fe247b19e570
