@@ -10,7 +10,7 @@ ELEC 642 Machine Learning for Signal Processing dersi projesi: Manevra yapan uç
 - Yöntemlerin nasıl ölçüldüğü: [docs/olcutler.md](docs/olcutler.md)
 - Bütün deney koşularının listesi: [results/LOG.md](results/LOG.md)
 
-**Durum:** Faz 0 (hazırlık), Faz 1 (sentetik veri seti), Faz 2 (klasik yöntemler ve değerlendirme altyapısı), Faz 3 (öğrenilen kazanç çerçevesi ve GRU'lu KalmanNet) Faz 4 (veri v2 ve transformer tabanlı kazanç), Faz 5 (ana deneyler) ve Faz 6 (gerçek uçuş verisiyle test) yapıldı. Sıradaki: Faz 7 (menzil + açı ölçümü). Faz notları: [docs/notlar/](docs/notlar/).
+**Durum:** Faz 0 (hazırlık), Faz 1 (sentetik veri seti), Faz 2 (klasik yöntemler ve değerlendirme altyapısı), Faz 3 (öğrenilen kazanç çerçevesi ve GRU'lu KalmanNet) Faz 4 (veri v2 ve transformer tabanlı kazanç), Faz 5 (ana deneyler), Faz 6 (gerçek uçuş verisiyle test) ve Faz 7 (menzil + açı ölçümü) yapıldı. Sıradaki: Faz 6'ya gerçek veri eki (karar 25), ardından Faz 8 (rapor ve final sunumu). Faz notları: [docs/notlar/](docs/notlar/).
 
 ## Kurulum
 
@@ -185,6 +185,31 @@ Koşular (sırası `docs/analiz_plani_faz6.md` dosyasında):
 4. `speed_change_real.yaml`: Hatanın kesit içindeki yer hızı değişimine göre dağılımı (test sonrası analiz).
 
 Sonuçlar ve bitti ölçütlerinin kontrolü: [docs/notlar/faz-6.md](docs/notlar/faz-6.md).
+
+## Menzil + açı ölçümü (Faz 7)
+
+Önerinin 2. aşaması: Radar orijinde, menzil (σ = 100 m) ve açı (σ = 0,2°) ölçüyor. İzler v2'ninkiler; yalnızca ölçüm farklı (veri sürümü `v2_rb`). Klasik yöntemler EKF'dir. Öğrenilen filtrelerde ölçüm fonksiyonu h(x) yapıda kalır; ağ, radar yönünde ve ona dik yönde menzile göre ayarlanan sabit bir kazanca (K₀) düzeltme verir.
+
+```powershell
+.venv\Scripts\python scripts/generate_data.py --config configs/datasets_v2_rb.yaml
+.venv\Scripts\python scripts/check_data.py --config configs/datasets_v2_rb.yaml
+.venv\Scripts\python scripts/tune_baselines.py --config configs/tuning_v2_rb.yaml
+.venv\Scripts\python scripts/evaluate.py --config configs/upper_bound_v2_rb.yaml
+.venv\Scripts\python scripts/train.py --config configs/train_gru_v2_rb.yaml --seed 1
+.venv\Scripts\python scripts/train.py --config configs/train_transformer_v2_rb.yaml --seed 1
+.venv\Scripts\python scripts/evaluate.py --config configs/validation_v2_rb.yaml
+.venv\Scripts\python scripts/evaluate.py --config configs/final_v2_rb.yaml --final
+.venv\Scripts\python scripts/analyze_speed_change.py --config configs/closest_approach_v2_rb.yaml --final
+```
+
+1. Veri ve kontrolleri (`results/data/v2_rb/`).
+2. En iyi q'lu EKF ve 7 modlu IMM doğrulamada aranır; üst sınırın süreç gürültüsü doğrulamada seçilir.
+3. GRU ve transformer 60.000 izle, tohum 1, 2 ve 3 (GRU işlemcide, bir eğitim 5–5,5 saat; transformer GPU'da, üçü aynı anda yaklaşık 34 saat).
+4. `validation_v2_rb.yaml`: Bütün yöntemler ve eğitimden önceki filtre (K₀) doğrulamada.
+5. `final_v2_rb.yaml`: Ana koşu, Test-A'dan E'ye, bir kez (sırası ve kuralları `docs/analiz_plani_faz7.md`).
+6. `closest_approach_v2_rb.yaml`: Test-A'da hatanın, izin radara en yakın geçişine göre dağılımı.
+
+Sonuçlar ve bitti ölçütlerinin kontrolü: [docs/notlar/faz-7.md](docs/notlar/faz-7.md).
 
 ## Ön simülasyon (önerideki Tablo 1)
 

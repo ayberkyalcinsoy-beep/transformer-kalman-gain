@@ -12,7 +12,7 @@ Bu klasör, claude.ai'deki bir sohbette hazırlanan proje önerisinin devamıdı
 - Her faz bitince o fazın bitti ölçütlerini tek tek denetle ve sonucu `docs/notlar/faz-N.md` dosyasına yaz. Sonra değişiklikleri `main` dalına commit'le, `faz-N` etiketini at ve GitHub'a gönder (push). Bütün fazlar bitince genel bir son kontrol yap.
 - İşe başlamadan önce sohbette konuşulanların tamamı için `docs/sohbet_gecmisi.md` dosyasını oku. Bu dosya yalnızca yerelde durur, depoya girmez.
 
-## Durum (9 Aralık 2026)
+## Durum (11 Aralık 2026)
 
 - Öneri hazırlandı ve sisteme yüklendi (İngilizce, 3 sayfa).
 - 10 Kasım 2026'da derste 5 dakikalık sözlü sunum yapıldı; slayt açılmadı.
@@ -55,7 +55,13 @@ Bu klasör, claude.ai'deki bir sohbette hazırlanan proje önerisinin devamıdı
     - Gerçeğe uyarlanmış: ince ayarlı transformer 165,6 m, ince ayarlı GRU 167,3 m, IMM 163,5 m. İnce ayarlı transformer bu IMM'den genelde ve dönüşte ayırt edilemez, dönüş sonrasında daha kötü.
   - Ağların fazladan hatası kesit içindeki hız değişimiyle güçlü ilişkili (korelasyon GRU +0,79, transformer +0,73; ince ayardan sonra yaklaşık 0). Ağlar "hız sabit" kısayolunu da öğrenmiş.
   - Yavaş testte en iyisi 2 CV modlu IMM (177 m); öğrenilen filtreler ince ayardan sonra da geride (230–239 m).
-- Faz 7 (menzil + açı ölçümü) sırada.
+- Faz 7 (menzil + açı ölçümü) yapıldı. Kontrol sonuçları ve tablolar `docs/notlar/faz-7.md` dosyasında.
+  - Veri v2_rb: v2'nin aynı izleri, yalnızca radar farklı (menzil σ 100 m, açı σ 0,2°); 72 kontrolün hepsi geçti. Klasik yöntemler EKF; en iyi q yine σa 11,6. 7 modlu IMM'in dönüş hızları 1,5, 3,0 ve 4,5 °/s.
+  - İlk eğitimler radarın dibinden geçen izlerde ıraksadı. Karar 26 ile öznitelikler metreye çevrildi ve ΔK radara yakında azaltıldı; altı eğitim baştan yapıldı.
+  - Test-A, genel RMSE: GRU 138,5 m, transformer 140,2 m, 7 modlu IMM 153,8 m, en iyi q'lu EKF 220,2 m, üst sınır 82,4 m. Transformer IMM'den daha iyi (−13,7 m; dönüşte −12,0 m), GRU'dan biraz kötü (+1,7 m). Öğrenilen ikisi açığın %58–59'unu kapatıyor, IMM %48'ini.
+  - Hızlı dönüşte (Test-B) iki ağ IMM'den çok daha iyi (182–185 m; IMM 421,6 m). Gürültü değişince (Test-C) de IMM'den iyiler. T = 4 s'de (Test-D) ikisi de IMM'in ve en iyi q'lu EKF'nin gerisinde (transformer 394 m, IMM 190 m); GRU bazı izlerde ıraksıyor.
+  - Öğrenilen filtreler radara yakın izlerde de IMM'den iyi; üstünlükleri uzaklıkla büyüyor.
+- Sırada: Faz 6'ya gerçek veri eki (karar 25; indirme önce onaya), ardından Faz 8.
 - OpenSky: Kullanılmadı (karar 23).
 
 ## Problem ve amaç
@@ -140,6 +146,14 @@ Araştırma soruları:
   - Yumuşatma Savitzky–Golay, 15 s, 3. derece (2. derece dönüşte hızı %1,5 düşük buluyordu). Ham noktalardan biri rotadan 100 m'den fazla sapan kesit atılıyor.
   - İnce ayarın ezberleme değeri anlamsız, çünkü eğitim ve doğrulama kesitleri farklı uçuş türlerinden. Tablolara girmiyor.
   - Simülatör değiştirilmedi (yeni veri sürümü ve bütün eğitimlerin yeniden yapılması demek). Farklar raporda sınırlama ve kısayol bulgusu olarak yazılır.
+- **9 Aralık:** Faz 7'nin tasarımı onaylandı. Ayrıntılar `PLAN.md`, Faz 7 ve kararlar 24–26:
+  - Karar 24: Faz 7'de GRU ve transformer 60.000 izle, üçer tohumla eğitilir; 2. aşamanın tablosu 1. aşamanın ana tablosuyla birebir karşılaştırılsın.
+  - Karar 25: Faz 7'den sonra Faz 6'ya ek: adsb.lol'dan ek eğitim günleri ve yeni bir gerçek test günü. İndirilecek dosyalar ve boyutları önce proje sahibinin onayına sunulur.
+  - Karar 26: İlk eğitimlerde GRU'nun üç tohumu ıraksadı; patlayan parçalar radarın 0,4–2,4 km yakınından geçiyordu. Ölçüm öznitelikleri metreye çevrildi, ΔK radara yakında azaltıldı (r₀ = 5 km). Altı eğitim baştan başladı.
+- **11 Aralık:** Faz 7 bitti. Uygulamada verilen kararlar ve bulunanlar:
+  - Koşular analiz planının sırasıyla, her biri temiz commit'ten: doğrulama, ana koşu (`--final`, bir kez), radara yakınlık.
+  - IMM'in üç ayarı yine ızgara ucunda; kural gereği genişletilmedi.
+  - 1. aşamayla yan yana tablo betimleyici; aşamalar arasında bootstrap kuralı uygulanmadı. GRU'nun 1. aşama Test-D değeri ıraksadığı için oranı yok.
 
 ## Ön simülasyon
 
@@ -230,7 +244,7 @@ Bu bölüm ile sonraki iki bölüm önerinin özetidir. Ayrıntılar ve onaylanm
 4. Transformer tabanlı kazanç, önce veri v2 (yapıldı)
 5. Ana deneyler (yapıldı)
 6. Gerçek uçuş verisiyle test (ADS-B) (yapıldı)
-7. Menzil + açı ölçümü
+7. Menzil + açı ölçümü (yapıldı)
 8. Rapor ve final sunumu
 
 **Risk:** Öğrenilen filtreler IMM'i geçemeyebilir. Gerçek otomotiv radar verisinde IMM, KalmanNet'ten daha iyi çıktı [10]. Proje adil bir karşılaştırma olarak kurgulandı; her sonuç, farkın nereden geldiği analiziyle raporlanacak.
@@ -249,7 +263,8 @@ src/kalman_tracking/     projenin Python paketi
                          dönüş zamanlaması (timing.py, v2)
   filters/               tahminciler (StateEstimator; kovaryans da verenler GaussianEstimator):
                          Kalman filtresi, IMM, mod geçiş zinciri, iki nokta başlatma, Tracker,
-                         üst sınır (bilinen manevralar, scheduled.py)
+                         üst sınır (bilinen manevralar, scheduled.py), menzile göre sabit kazanç
+                         (range_scaled.py, Faz 7)
   evaluation/            ölçütler, evre maskeleri, bootstrap, hizalanmış eğriler, çalışma süresi, NEES
   experiments/           ayar dosyasından nesne kurma (kayıt listeleri); veri akışı, değerlendirme
                          (evaluate, pipeline, reporting), koşu kaydı (runs), ayar araması (tuning),
@@ -259,7 +274,7 @@ src/kalman_tracking/     projenin Python paketi
                          ortak stil (style.py)
   learned/               öğrenilen kazançlı filtre (K = K₀ + ΔK), öznitelikler, yerel çerçeve, ağlar
                          (GainNetwork; GRU, transformer), dikkat kaydedici (attention.py), eğitim
-                         döngüsü, kayıtlı modeller (checkpoints)
+                         döngüsü, kayıtlı modeller (checkpoints); menzil + açı filtresi (range_bearing.py)
   realdata/              gerçek ADS-B işlem hattı (Faz 6): ham noktalar (raw, ayrı ortamda da açılır),
                          temizleme, WGS 84'ten yerel metreye, yumuşatma, kesitler ve dönüşler, setler
 scripts/                 ince komut satırı betikleri
@@ -289,6 +304,7 @@ Komutlar (kurulum README'de):
 - Faz 5 eğitimleri: RQ3 için `configs/train_{gru,transformer}_v2_{1k,3k,10k,60k}.yaml`, ablasyon (K₀'sız, K = ΔK) için `configs/train_transformer_v2_direct.yaml`. Bunlar `base:` ile ana ayar dosyasını alır ve yalnızca birkaç satırı değiştirir; koşu kaydı birleşmiş ayarı yazar.
 - Faz 5 koşuları: `.venv\Scripts\python scripts/run_phase5.py --final` (altı koşu: boyut seçimi, ana koşu, RQ3, ablasyon, 60.000 izlik modellerle dönüş zamanı taraması, hata analizi; 10–12 dakika). Tek tek: `scripts/evaluate.py --config configs/{select_size,final,rq3,ablation}_v2.yaml --final`, `scripts/sweep_turn_start.py --config configs/sweep_v2_60k.yaml`, `scripts/analyze_errors.py --config configs/error_analysis_v2.yaml --final`.
 - Gerçek veri (Faz 6): `traffic` ayrı ortamda (`.venv-real`, `requirements-real.txt`). Ham noktalar: `.venv-real\Scripts\python scripts/export_traffic_samples.py`; setler: `.venv\Scripts\python scripts/build_real_data.py` (ayarlar `configs/realdata.yaml`; `--survey` gün başına sayım). Gerçek doğrulama: `scripts/evaluate.py --config configs/real_validation_v2.yaml`; ince ayar: `scripts/train.py --config configs/finetune_{gru,transformer}_v2_real.yaml --seed N`; yeniden ayar: `scripts/tune_baselines.py --config configs/tuning_real.yaml`; gerçek test: `scripts/evaluate.py --config configs/real_test_v2.yaml --final`; hız değişimi analizi: `scripts/analyze_speed_change.py --config configs/speed_change_real.yaml --final`.
+- Menzil + açı (Faz 7): veri `scripts/generate_data.py --config configs/datasets_v2_rb.yaml`; ayar `scripts/tune_baselines.py --config configs/tuning_v2_rb.yaml`; üst sınır `scripts/evaluate.py --config configs/upper_bound_v2_rb.yaml`; eğitim `configs/train_{gru,transformer}_v2_rb.yaml`; doğrulama `configs/validation_v2_rb.yaml`; ana koşu `scripts/evaluate.py --config configs/final_v2_rb.yaml --final`; radara yakınlık `scripts/analyze_speed_change.py --config configs/closest_approach_v2_rb.yaml --final`.
 - Eğitimler ya da koşular sürerken `main` dalına commit atma ve izlenen dosyaları değiştirme: her kayıt, başladığı andaki commit'i ve değişiklik olup olmadığını yazar.
 
 ## Kullanıcıya sorulacaklar

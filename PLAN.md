@@ -363,6 +363,8 @@ Veri indirme ve işlem hattı Faz 2 bittikten sonra, model fazlarıyla paralel h
 
 Önerideki iki isteğe bağlı ek, 1D CNN ile kazanç ve ROS 2 + RViz demosu, 4 Aralık'ta plandan çıkarıldı (karar 21).
 
+**Durum (11 Aralık):** Bu fazın işleri yapıldı. Veri v2_rb: v2'nin aynı izleri, yalnızca radar farklı; 72 kontrolün hepsi geçti. İlk eğitimler radarın dibinden geçen izlerde ıraksadı; karar 26 ile öznitelikler metreye çevrildi ve ΔK radara yakında azaltıldı, altı eğitim baştan yapıldı. Ana koşu bir kez: Test-A'da genel RMSE GRU 138,5 m, transformer 140,2 m, 7 modlu IMM (EKF'li) 153,8 m, en iyi q'lu EKF 220,2 m, üst sınır 82,4 m. Transformer IMM'den daha iyi (−13,7 m; dönüşte −12,0 m), GRU'dan biraz kötü (+1,7 m). Hızlı dönüşte (Test-B) iki ağ IMM'den çok daha iyi (182–185 m; IMM 421,6 m); T = 4 s'de (Test-D) ikisi de IMM'in ve en iyi q'lu EKF'nin gerisinde, GRU bazı izlerde ıraksıyor. Öğrenilen filtreler radara yakın izlerde de IMM'den iyi. Kontrol sonuçları ve tablolar: `docs/notlar/faz-7.md`.
+
 ## Faz 8 — Rapor ve final sunumu (1 hafta)
 
 **Rapor iskeleti (İngilizce):**

@@ -1,13 +1,14 @@
-# Veri kartı: sentetik iz setleri (sürüm v1 ve v2)
+# Veri kartı: sentetik iz setleri (sürüm v1, v2 ve v2_rb)
 
 Veri kartı, bir veri setinin nasıl üretildiğini, içinde ne olduğunu, nasıl denetlendiğini ve sınırlarını anlatan belgedir. Bu kart, projenin eğitimde, doğrulamada ve testte kullandığı sentetik (simülasyonla üretilmiş) veriyi anlatır.
 
-Verinin iki sürümü var. İkisi yalnızca dönüşlerin zamanlamasında ve rastgele tohumlarda ayrılıyor:
+Verinin üç sürümü var. v1 ile v2 yalnızca dönüşlerin zamanlamasında ve rastgele tohumlarda ayrılıyor; v2_rb, v2'nin aynı izlerini menzil + açı ölçen bir radarla verir:
 
 | Sürüm | Kullanıldığı fazlar | Ayar dosyası | Dönüşlerin zamanlaması |
 |---|---|---|---|
 | `v1` | Faz 1–3 | `configs/datasets.yaml` | İlk dönüş izin 30.–60. saniyesinde başlar. Dönüşler 10–60 s, aradaki düz bölümler 20–80 s sürer. İzlerin %10'u hiç dönmez. |
 | `v2` | Faz 4'ten itibaren | `configs/datasets_v2.yaml` | Hafızasız: Geçen süre, dönüşün ne zaman başlayacağını ya da biteceğini ele vermez. İz, uçuşun rastgele bir anında başlar. |
+| `v2_rb` | Faz 7 | `configs/datasets_v2_rb.yaml` | v2 ile aynı izler; yalnızca radar farklı (menzil + açı, bkz. "Sürüm v2_rb"). |
 
 v2, Faz 3'te ortaya çıkan bir kısayol yüzünden üretildi: GRU, v1'in zamanlama kuralını öğrenmişti (bkz. "Sürüm v2"). Kartın "Sürüm v2" bölümüne kadarki kısmı v1'i anlatır; v2'nin yalnızca farklı olan yanları "Sürüm v2" bölümündedir. Radar, dosya biçimi, evre etiketleri, Test-E ve bilinen sadeleştirmeler iki sürümde aynıdır.
 
@@ -307,7 +308,7 @@ Simülasyon gerçek uçuşu şu noktalarda sadeleştiriyor:
 - Hareket iki boyutludur; irtifa yoktur.
 - Rüzgâr yoktur.
 - Radar her adımda ölçer: Kaçırılan ölçüm ve yanlış alarm yoktur.
-- Ölçüm gürültüsü Gauss dağılımlıdır, eksenler arasında bağımsızdır ve σ sabittir. Gerçek radarda konum hatası uzaklıkla büyür; menzil + açı ölçümü Faz 7'de gelecek.
+- Ölçüm gürültüsü Gauss dağılımlıdır, eksenler arasında bağımsızdır ve σ sabittir. Gerçek radarda konum hatası uzaklıkla büyür; bunu Faz 7'nin menzil + açı ölçümü (sürüm v2_rb) karşılar.
 - Hedef bir noktadır ve her izde tek hedef vardır.
 - Yer düz kabul edilir (yerel düzlem koordinatları).
 
@@ -315,7 +316,7 @@ Bu sadeleştirmelerin etkisini Faz 6'daki gerçek uçuş testi ölçecek.
 
 ## Dikkat edilecekler
 
-- **Radara çok yakın geçen izler:** Başlangıç noktası radardan en az 20 km uzakta, ama bazı izler sonradan radarın yakınından geçiyor. Eğitim setinde en yakın geçiş 48 m. Konum ölçümünde (1. aşama) bunun etkisi yok. Menzil + açı ölçümünde (Faz 7) ise açı, radarın yakınında çok hızlı değişir. Bu izlerle ne yapılacağı (ör. en küçük menzil sınırı) Faz 7'de kararlaştırılacak.
+- **Radara çok yakın geçen izler:** Başlangıç noktası radardan en az 20 km uzakta, ama bazı izler sonradan radarın yakınından geçiyor. Eğitim setinde en yakın geçiş 48 m. Konum ölçümünde (1. aşama) bunun etkisi yok. Menzil + açı ölçümünde (Faz 7) ise açı, radarın yakınında çok hızlı değişir. İzler v2_rb'de aynı kaldı; öğrenilen filtrenin düzeltmesi radara yakında azaltıldı (karar 26) ve hata radara en yakın geçişe göre ayrıca raporlandı (`docs/notlar/faz-7.md`).
 - **Test-A'da dönüşsüz izler az:** Payları %7,1. Beklenen %10, izin verilen sapma ±3,8 puan; değer bu sınırın içinde ama yaklaşık 3 standart hata aşağıda. Şanstan; üreteç bütün setlerde aynı. Test seti dondurulduğu için değiştirilmedi. Sonuçlar evre evre raporlanacağı için etkisi sınırlı. Raporda belirtilecek.
 - **Bayt bayt yeniden üretim:** Aynı bilgisayarda ve aynı yazılımla doğrulandı; projenin temiz bir kopyası da Faz 1'de 8 dosyanın 8'ini, Faz 3'te `train_30k` ile birlikte 9 dosyanın 9'unu aynı SHA-256 özetleriyle üretti. Faz 4'te üreteç kodu v2 için yeniden düzenlendi; denetimin yeniden üretim kontrolü 9 dosyanın 9'unu yine aynı özetlerle üretti. Başka bir işletim sisteminde ya da numpy sürümünde sinüs-kosinüs hesapları son hanede farklı çıkabilir. O zaman sayılar en son hanelerde değişir ve özetler bu karttaki listeden farklı çıkar. Linux'ta denenmedi.
 - **Dosya boyutu:** Toplam 395,2 MB; bunun 266,2 MB'ı `train_30k`. Dosyalar sıkıştırılmadan, 64 bitlik sayılarla yazılıyor. Plandaki ilk tahmin (100 MB'ın altında) bu yüzden aşıldı; plan ölçülen değerle güncellendi. Disk için sorun değil.
@@ -589,6 +590,39 @@ Sonuçlar ve şekiller `results/data/v2/` klasörüne yazılır.
 | `test_c_sigma500` | 4.448.527 | `ce820e64bc6cc57d225f04aca8388bb0f6b9420a0b303896816bcaf273ce6626` |
 | `test_d` | 2.306.381 | `d19fefe3b0132e390f91da943fe7c146ff655062c842d3108496a3e1c0b07f78` |
 | `test_e` | 2.367.880 | `61bca933ff53cf0678edf5816baaed5ac419245a82959cb7577baedfa744a19f` |
+
+## Sürüm v2_rb
+
+| | |
+|---|---|
+| Sürüm | `v2_rb` (PLAN.md, Faz 7; önerinin 2. aşaması) |
+| Üretim | 9 Aralık 2026; commit `51056f2`; Python 3.12.10, numpy 2.5.5, Windows 11 |
+| Ayar dosyası | `configs/datasets_v2_rb.yaml` |
+| Dosyalar | `data/synthetic/v2_rb/<set>.npz`; 8 dosya, toplam 573,2 MB (`train_60k` 532,9 MB) |
+| Manifest | `data/manifest.json`, v1 ve v2 ile ortak; kayıtlar `v2_rb/<set>` adını taşır |
+| Üretim komutu | `.venv\Scripts\python scripts/generate_data.py --config configs/datasets_v2_rb.yaml` |
+| Denetim komutu | `.venv\Scripts\python scripts/check_data.py --config configs/datasets_v2_rb.yaml` (8 set, 72 kontrolün hepsi geçti) |
+| Sonuçlar | `results/data/v2_rb/`: `checks.json`, `summary.json` |
+
+**Ne değişti?** Yalnızca radar. İzler, tohumlar ve üreteç v2'ninkiler; gerçek yörüngeler ve evre etiketleri v2 ile bayt bayt aynı (kontrol: `same_tracks_as_other_version`).
+
+- Radar orijinde. Menzil σ = 100 m, açı σ = 0,2°; açı doğudan saat yönünün tersine, −180° ile +180° arası. Açı hatası radara dik yönde 20 km'de yaklaşık 70 m, 150 km'de 520 m.
+- Ölçüm gürültüsü v2'deki aynı standart normal sayılardan, yeni radara ölçeklenerek çekilir.
+- Setler: `train_60k` (60.000 iz, tohum 201; v2'nin `train` ve `train_30k` setleri onun ilk izleri olduğu için ayrıca üretilmedi), `validation` (202), `test_a` (203), `test_b` (204; 5–8 °/s, 3 g), `test_c_half` (205; iki σ yarıya: 50 m, 0,1°), `test_c_double` (206; iki σ iki katına: 200 m, 0,4°), `test_d` (207; T = 4 s), `test_e` (ön simülasyonun senaryosu; iz radarın 50 km güneyinden başlar, dönüşü radara 37–41 km uzakta).
+- Ölçüm hataları beklenen dağılımda: `train_60k`'nın 9 milyon ölçümünde standart sapma beklenenin 0,9999 katı; menzil ile açı hataları arasında ve art arda adımlar arasında korelasyon yok.
+
+**Tam SHA-256 özetleri** (`data/manifest.json` ile aynı):
+
+| Set | Bayt | SHA-256 |
+|---|---|---|
+| `train_60k` | 532.917.223 | `7489b41176e2061f3da982c11711b28570e9ba047939bd68b16fce11df365102` |
+| `validation` | 8.894.320 | `100f22c622cc8bd58db1d7788c6a7adb690a583928edce9a1f7ba12e23e129f7` |
+| `test_a` | 8.891.713 | `b88397b0a5e7b304a61437bab6771f48e5982fdb05fe800e3680e7618f763a97` |
+| `test_b` | 8.892.988 | `b7baf606941801e1ab3230129d464b3c0998eca5f9dcea34ef1fb6d26fe29d61` |
+| `test_c_half` | 4.451.035 | `63e3e0ee29ff0586fb13bc3598f6fc7bedd65b055615cc3a760f5c436652b22c` |
+| `test_c_double` | 4.448.647 | `3ec7f016552643351d36ef89a676606334e60f83517558de9a66771968422923` |
+| `test_d` | 2.306.509 | `103bf13a9556270935126c7f95e7863631a5915fd3d27c95e249a600e44f405e` |
+| `test_e` | 2.368.008 | `68cd4ebd9a48d07d4ef4a56bef8d83e88d8d7339f25060cdb66408d4266daa60` |
 
 ## Gerçek uçuş verisi (Faz 6)
 
