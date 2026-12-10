@@ -1,0 +1,92 @@
+{
+  "provenance": {
+    "git_commit": "6c8e5f9b18118492b5567235e5f778145b976e66",
+    "git_dirty": false,
+    "package_version": "0.1.0",
+    "numpy_version": "2.5.5",
+    "created_at": "2026-12-10T21:56:33+00:00"
+  },
+  "sets": {
+    "test_a": {
+      "run": "results/runs/2026-12-11_final_v2_rb",
+      "tracks": 1000,
+      "closest_approach_km": {
+        "median": 74.55906436213017,
+        "p90": 128.78971709904195
+      },
+      "reference": "IMM, CV + CT (7 modes)",
+      "bins": [
+        {
+          "from_km": 0.6343328426669765,
+          "to_km": 45.483222521331285,
+          "tracks": 250,
+          "rmse_m": {
+            "KF, low q": 885.9010952958575,
+            "KF, high q": 144.08438587161345,
+            "KF, best q": 131.362057030179,
+            "IMM, 2 CV modes (proposal)": 125.7367700730379,
+            "IMM, CV + CT (7 modes)": 96.78246449228291,
+            "Upper bound (known maneuvers)": 45.58145371091186,
+            "GRU (3 seeds)": 90.46041277165232,
+            "Transformer (3 seeds)": 91.26464180554501
+          }
+        },
+        {
+          "from_km": 45.517344916798145,
+          "to_km": 74.55818389824248,
+          "tracks": 250,
+          "rmse_m": {
+            "KF, low q": 1106.223847489648,
+            "KF, high q": 203.52624041336782,
+            "KF, best q": 184.14707642968432,
+            "IMM, 2 CV modes (proposal)": 179.18190785009517,
+            "IMM, CV + CT (7 modes)": 131.16154139990883,
+            "Upper bound (known maneuvers)": 68.11024823035078,
+            "GRU (3 seeds)": 119.30076382063184,
+            "Transformer (3 seeds)": 120.1011710235271
+          }
+        },
+        {
+          "from_km": 74.55994482601787,
+          "to_km": 105.24326694390672,
+          "tracks": 250,
+          "rmse_m": {
+            "KF, low q": 1302.001431123023,
+            "KF, high q": 258.87902365776955,
+            "KF, best q": 234.17472354547576,
+            "IMM, 2 CV modes (proposal)": 229.47738773569827,
+            "IMM, CV + CT (7 modes)": 161.52640962022278,
+            "Upper bound (known maneuvers)": 88.9421172291283,
+            "GRU (3 seeds)": 145.1508806749724,
+            "Transformer (3 seeds)": 147.52838261408544
+          }
+        },
+        {
+          "from_km": 105.24921106549964,
+          "to_km": 150.05317502651903,
+          "tracks": 250,
+          "rmse_m": {
+            "KF, low q": 1518.421797309035,
+            "KF, high q": 338.09935485889355,
+            "KF, best q": 296.4215605147507,
+            "IMM, 2 CV modes (proposal)": 302.28125432186494,
+            "IMM, CV + CT (7 modes)": 204.88459690957737,
+            "Upper bound (known maneuvers)": 112.03612957970299,
+            "GRU (3 seeds)": 182.3265177948455,
+            "Transformer (3 seeds)": 184.5611295430789
+          }
+        }
+      ],
+      "correlation_with_excess_over_reference": {
+        "KF, low q": 0.326760875532326,
+        "KF, high q": 0.48736412295991965,
+        "KF, best q": 0.63294551703265,
+        "IMM, 2 CV modes (proposal)": 0.5058276727886369,
+        "IMM, CV + CT (7 modes)": null,
+        "Upper bound (known maneuvers)": -0.46634528356735055,
+        "GRU (3 seeds)": -0.37769268964596003,
+        "Transformer (3 seeds)": -0.37155222411078576
+      }
+    }
+  }
+}

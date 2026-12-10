@@ -1,0 +1,31 @@
+experiment:
+  name: closest_approach_v2_rb
+  description: 'Phase 7: the error by the closest approach of a track to the radar, Test-A of data v2_rb'
+  datasets: configs/datasets_v2_rb.yaml
+  evaluation: configs/evaluation_rb.yaml
+  property: closest_approach
+  runs:
+    test_a: results/runs/2026-12-11_final_v2_rb
+  bins: 4
+  reference: IMM, CV + CT (7 modes)
+  entities:
+    KF, low q:
+    - KF, low q
+    KF, high q:
+    - KF, high q
+    KF, best q:
+    - KF, best q
+    IMM, 2 CV modes (proposal):
+    - IMM, 2 CV modes (proposal)
+    IMM, CV + CT (7 modes):
+    - IMM, CV + CT (7 modes)
+    Upper bound (known maneuvers):
+    - Upper bound (known maneuvers)
+    GRU (3 seeds):
+    - GRU, seed 1
+    - GRU, seed 2
+    - GRU, seed 3
+    Transformer (3 seeds):
+    - Transformer, seed 1
+    - Transformer, seed 2
+    - Transformer, seed 3
