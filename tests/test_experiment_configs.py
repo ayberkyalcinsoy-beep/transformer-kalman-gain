@@ -907,3 +907,14 @@ def test_the_addendum_fine_tunings_are_those_of_phase_6_on_the_adsb_lol_days(rep
         "configs/realdata_adsblol.yaml", "adsb_train", "adsb_validation")
     assert addendum["selected_in"] == "docs/analiz_plani_faz6_ek.md"
     assert addendum["name"] == f"{method}_v2_60k_adsb"
+
+
+def test_the_addendum_retuning_is_that_of_phase_6_on_the_adsb_lol_validation_day(repo_root):
+    """docs/analiz_plani_faz6_ek.md: the grids and starts of Phase 6; only the set changes."""
+    phase6 = load_yaml(repo_root / "configs" / "tuning_real.yaml")
+    addendum = load_yaml(repo_root / "configs" / "tuning_adsb.yaml")
+    changed = {"name", "description", "datasets", "set"}
+    assert {k: v for k, v in addendum.items() if k not in changed} == {
+        k: v for k, v in phase6.items() if k not in changed}
+    assert (addendum["datasets"], addendum["set"]) == (
+        "configs/realdata_adsblol.yaml", "adsb_validation")

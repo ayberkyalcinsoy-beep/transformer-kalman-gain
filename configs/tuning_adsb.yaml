@@ -1,0 +1,35 @@
+# Phase 6 addendum (docs/analiz_plani_faz6_ek.md; decisions 25 and 27): the Kalman filter's q
+# and the 7-mode IMM searched again, on the adsb.lol validation day (2026-12-02).
+# Run with: python scripts/tune_baselines.py --config configs/tuning_adsb.yaml
+# The grids and the starts are those of Phase 6 (configs/tuning_real.yaml, with the turn rate
+# of 0.5 deg/s); only the set changes. tests/test_experiment_configs.py checks this.
+# Objective: the overall position RMSE on adsb_validation; no test set is read.
+
+name: tuning_adsb
+description: "Phase 6 addendum: q of the Kalman filter and the 7-mode IMM, searched on the adsb.lol validation day"
+datasets: configs/realdata_adsblol.yaml
+evaluation: configs/evaluation.yaml
+set: adsb_validation
+
+kalman:                       # CV model; one process noise for straight flight and turns
+  accel_std_mps2: {geomspace: [0.1, 30.0, 31]}
+
+imm:
+  max_sweeps: 20
+  grid:
+    cv_accel_std_mps2: [0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0]   # CV mode
+    ct_accel_std_mps2: [0.5, 1.0, 2.0, 3.0, 4.0, 6.0]     # process noise of every CT mode
+    turn_rate_dps: [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0]   # 0.5 added
+    straight_sojourn_s: [10.0, 20.0, 40.0, 80.0, 160.0]   # mean time in the CV mode
+    turn_sojourn_s: [5.0, 10.0, 20.0, 40.0, 80.0]         # mean time in a CT mode
+    turn_exit: [to_straight, uniform]   # a CT mode switches to CV only, or to any other mode
+  banks:
+    "IMM, CV + CT (7 modes)":   # CV and CT(±w1), CT(±w2), CT(±w3), with w1 < w2 < w3
+      turn_rates: 3
+      starts:
+        - {cv_accel_std_mps2: 0.1, ct_accel_std_mps2: 1.0, turn_rate_dps: [2.0, 3.5, 5.0],
+           straight_sojourn_s: 40.0, turn_sojourn_s: 20.0, turn_exit: to_straight}
+        - {cv_accel_std_mps2: 0.5, ct_accel_std_mps2: 2.0, turn_rate_dps: [1.5, 3.0, 4.5],
+           straight_sojourn_s: 80.0, turn_sojourn_s: 40.0, turn_exit: uniform}
+        - {cv_accel_std_mps2: 0.05, ct_accel_std_mps2: 0.5, turn_rate_dps: [2.5, 4.0, 5.0],
+           straight_sojourn_s: 20.0, turn_sojourn_s: 10.0, turn_exit: uniform}
