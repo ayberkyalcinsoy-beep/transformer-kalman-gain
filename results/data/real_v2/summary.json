@@ -1,0 +1,183 @@
+{
+  "raw_files": [
+    "data/real/raw/adsblol/paris_2026-11-18.npz",
+    "data/real/raw/adsblol/paris_2026-11-25.npz",
+    "data/real/raw/adsblol/paris_2026-12-02.npz",
+    "data/real/raw/adsblol/paris_2026-12-09.npz"
+  ],
+  "raw_sha256": "41f06b397226e4e928d450c3ee104cd18199008dd63ae361afd267965e09e2ad",
+  "totals": {
+    "flights": 22048,
+    "points": 2805094,
+    "dropped_missing": 0,
+    "dropped_ground": 31718,
+    "dropped_same_time": 361,
+    "dropped_repeated_position": 93,
+    "stretches": 17853,
+    "segments": 59331,
+    "segments_turning": 22799,
+    "segments_turning_with_glitch": 2,
+    "segments_usable": 22797,
+    "usable_in_range": 13660,
+    "usable_slower": 7763,
+    "usable_faster": 1374
+  },
+  "per_day": {
+    "2026-11-18": {
+      "in_range": 3457,
+      "slower": 2083,
+      "faster": 504,
+      "flights": 3403,
+      "sources": [
+        "adsb.lol"
+      ]
+    },
+    "2026-11-25": {
+      "in_range": 3602,
+      "slower": 1672,
+      "faster": 149,
+      "flights": 3229,
+      "sources": [
+        "adsb.lol"
+      ]
+    },
+    "2026-12-02": {
+      "in_range": 3311,
+      "slower": 2101,
+      "faster": 257,
+      "flights": 3397,
+      "sources": [
+        "adsb.lol"
+      ]
+    },
+    "2026-12-09": {
+      "in_range": 3290,
+      "slower": 1907,
+      "faster": 464,
+      "flights": 3360,
+      "sources": [
+        "adsb.lol"
+      ]
+    }
+  },
+  "sets": {
+    "adsb_train": {
+      "segments": 7059,
+      "flights": 4164,
+      "days": [
+        "2026-11-18",
+        "2026-11-25"
+      ],
+      "smoothing_check": {
+        "points": 278708,
+        "along_rms_m": 6.891734798463475,
+        "across_rms_m": 2.7154946561528144,
+        "total_rms_m": 7.407423287483097,
+        "across_max_m": 95.53537766782456,
+        "turn_points": 49440,
+        "turn_across_rms_m": 5.352833793471271,
+        "turn_outward_mean_m": 4.2520332217024865
+      }
+    },
+    "adsb_validation": {
+      "segments": 3311,
+      "flights": 2035,
+      "days": [
+        "2026-12-02"
+      ],
+      "smoothing_check": {
+        "points": 126189,
+        "along_rms_m": 6.607229336470653,
+        "across_rms_m": 2.574587855917984,
+        "total_rms_m": 7.091119949102454,
+        "across_max_m": 89.48659095377602,
+        "turn_points": 22144,
+        "turn_across_rms_m": 5.016970090066994,
+        "turn_outward_mean_m": 4.3271685125500765
+      }
+    },
+    "adsb_test": {
+      "segments": 3290,
+      "flights": 2011,
+      "days": [
+        "2026-12-09"
+      ],
+      "smoothing_check": {
+        "points": 127989,
+        "along_rms_m": 7.073814422838141,
+        "across_rms_m": 2.5813890395786636,
+        "total_rms_m": 7.530100919802454,
+        "across_max_m": 93.92807424234114,
+        "turn_points": 23539,
+        "turn_across_rms_m": 5.04902306512882,
+        "turn_outward_mean_m": 4.226710058618199
+      }
+    }
+  },
+  "distributions": {
+    "synthetic validation (v2)": {
+      "tracks": 1000,
+      "speed_median_mps": 172.00505776204926,
+      "speed_p10_mps": 114.43867209414019,
+      "speed_p90_mps": 234.34975488936306,
+      "turn_step_share": 0.35474,
+      "turns": 3392,
+      "turns_seen_whole": 2698,
+      "turn_rate_median_dps": 2.8901733949246267,
+      "turn_rate_p90_dps": 4.578755284019865,
+      "turn_rate_max_dps": 4.998422229062353,
+      "turn_duration_median_s": 21.664821201412593,
+      "turn_duration_p90_s": 69.58669232202577,
+      "lateral_p99_g": 1.9204740101868953,
+      "lateral_max_g": 1.9992203133231465
+    },
+    "adsb_train": {
+      "tracks": 7059,
+      "speed_median_mps": 182.1976898365843,
+      "speed_p10_mps": 131.0036960445512,
+      "speed_p90_mps": 224.73084578642144,
+      "turn_step_share": 0.08622562213722434,
+      "turns": 12618,
+      "turns_seen_whole": 11414,
+      "turn_rate_median_dps": 0.9362562743631382,
+      "turn_rate_p90_dps": 1.8252370084309921,
+      "turn_rate_max_dps": 4.628485869419641,
+      "turn_duration_median_s": 8.0,
+      "turn_duration_p90_s": 34.0,
+      "lateral_p99_g": 0.5712877524899659,
+      "lateral_max_g": 0.9365362589447231
+    },
+    "adsb_validation": {
+      "tracks": 3311,
+      "speed_median_mps": 183.38572031229208,
+      "speed_p10_mps": 135.28930051349798,
+      "speed_p90_mps": 227.92562073471134,
+      "turn_step_share": 0.08310882915534078,
+      "turns": 5689,
+      "turns_seen_whole": 5085,
+      "turn_rate_median_dps": 0.9473425709835674,
+      "turn_rate_p90_dps": 1.8253705290814013,
+      "turn_rate_max_dps": 4.134894364501188,
+      "turn_duration_median_s": 10.0,
+      "turn_duration_p90_s": 34.0,
+      "lateral_p99_g": 0.5643666775692397,
+      "lateral_max_g": 0.9389472731575227
+    },
+    "adsb_test": {
+      "tracks": 3290,
+      "speed_median_mps": 175.7063902989001,
+      "speed_p10_mps": 125.93010292954769,
+      "speed_p90_mps": 222.1560427585317,
+      "turn_step_share": 0.08801823708206687,
+      "turns": 5618,
+      "turns_seen_whole": 5003,
+      "turn_rate_median_dps": 0.9872532176349361,
+      "turn_rate_p90_dps": 1.8309605421548174,
+      "turn_rate_max_dps": 3.64794401599879,
+      "turn_duration_median_s": 10.0,
+      "turn_duration_p90_s": 36.0,
+      "lateral_p99_g": 0.568086742051982,
+      "lateral_max_g": 0.813354967789739
+    }
+  }
+}
