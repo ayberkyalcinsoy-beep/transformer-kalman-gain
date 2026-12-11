@@ -1,0 +1,29 @@
+# Phase 6 addendum (docs/analiz_plani_faz6_ek.md; decisions 25 and 27): the transformer gain of the
+# main tables (60,000 synthetic tracks) fine-tuned on the two adsb.lol training days around
+# Paris, with the rules of Phase 6 (configs/finetune_transformer_v2_real.yaml); only the data change.
+# Every seed starts from its own 60,000-track model, not from the Phase 6 fine-tuning. The kept
+# weights are those of the lowest RMSE on the adsb.lol validation day, the start model
+# (epoch 0) included. tests/test_experiment_configs.py checks this.
+# Train with: python scripts/train.py --config configs/finetune_transformer_v2_adsb.yaml --seed 1
+# (on the GPU, as the main trainings)
+
+base: configs/train_transformer_v2.yaml
+name: transformer_v2_60k_adsb
+description: "Phase 6 addendum: the 60,000-track transformer gain fine-tuned on the adsb.lol training days"
+selected_in: docs/analiz_plani_faz6_ek.md   # the rules, written before any adsb.lol file was opened
+datasets: configs/realdata_adsblol.yaml
+train_set: adsb_train                   # 2026-11-18 and 2026-11-25
+train_tracks: null                      # all of them
+validation_set: adsb_validation         # 2026-12-02
+start_from: checkpoints/2026-12-07_transformer_v2_60k_seed{seed}/model.pt
+
+training:
+  batch_size: 8
+  learning_rate: 1.0e-4     # a tenth of the main training's
+  lr_decay:                 # halve the rate after every 5 epochs without a better
+    factor: 0.5             # validation RMSE, down to 1e-6
+    patience: 5
+    minimum: 1.0e-6
+  stages:
+    - {piece_steps: null, epochs: 30, patience: 10}   # whole segments; stop after 10 epochs
+                                                      # without 0.1 m below the best so far

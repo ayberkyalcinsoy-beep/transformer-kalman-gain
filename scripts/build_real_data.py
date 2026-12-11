@@ -1,12 +1,14 @@
-"""Build the real sets of Phase 6 from the exported ADS-B points.
+"""Build the real sets of Phase 6 and its addendum from the exported ADS-B points.
 
     python scripts/build_real_data.py --survey   # segments per UTC day, no files written
     python scripts/build_real_data.py            # write the sets of configs/realdata.yaml
+    python scripts/build_real_data.py --config configs/realdata_adsblol.yaml   # the addendum
 
-The raw points come from scripts/export_traffic_samples.py (in .venv-real). The sets go to
-data/real/<version>/ and the data manifest; the counts and the smoothing check go to
-results/data/real/summary.json. Sets are frozen like the synthetic ones: a set whose content
-changed is refused unless --force is given.
+The raw points come from scripts/export_traffic_samples.py (in .venv-real) or, for the
+addendum, from scripts/extract_adsblol.py. The sets go to data/real/<version>/ and the data
+manifest; the counts and the smoothing check go to <results_dir>/summary.json. Sets are
+frozen like the synthetic ones: a set whose content changed is refused unless --force is
+given.
 """
 
 import argparse
@@ -21,6 +23,7 @@ from kalman_tracking.experiments.pipeline import Experiment
 from kalman_tracking.experiments.real_data import (
     RealData,
     build_real_sets,
+    gap_summary,
     pooled_residuals,
 )
 from kalman_tracking.files import write_bytes_atomically
@@ -38,6 +41,12 @@ def show(outcome: GenerationOutcome) -> None:
     )
 
 
+def raw_files_entry(data: RealData) -> dict[str, str | list[str]]:
+    """The raw file (Phase 6) or files (the addendum) for the summary."""
+    names = [path.relative_to(REPO_ROOT).as_posix() for path in data.raw_files]
+    return {"raw_file": names[0]} if len(names) == 1 else {"raw_files": names}
+
+
 def print_survey(data: RealData) -> None:
     print(f"{'day':10s} {'flights':>7s} {'in_range':>8s} {'slower':>6s} {'faster':>6s}  sources")
     for day, row in data.per_day().items():
@@ -48,6 +57,9 @@ def print_survey(data: RealData) -> None:
         )
     print(json.dumps(data.totals(), indent=1))
     print("smoothing check, all segments:", json.dumps(pooled_residuals(data.segments), indent=1))
+    print("gaps between kept points, by day:")
+    for day, gaps in data.gaps.items():
+        print(f"  {day}: {json.dumps(gap_summary(gaps))}")
 
 
 def draw_figures(
@@ -95,7 +107,7 @@ def main() -> int:
     except ConfigError as error:
         parser.error(str(error))
     summary = {
-        "raw_file": data.raw_file.relative_to(REPO_ROOT).as_posix(),
+        **raw_files_entry(data),
         "raw_sha256": data.raw_sha256,
         "totals": data.totals(),
         "per_day": data.per_day(),

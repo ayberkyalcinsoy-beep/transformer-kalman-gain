@@ -8,9 +8,11 @@ import json
 import time
 from collections import Counter, defaultdict
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+
+import numpy as np
 
 from kalman_tracking.datasets.manifest import sha256_of_file
 from kalman_tracking.experiments.config import ConfigError, load_yaml, require
@@ -29,6 +31,7 @@ from kalman_tracking.realdata.pipeline import (
     RealSegment,
     Residuals,
     check_day_split,
+    gaps_by_day,
     real_track_set,
     segments_of_flights,
     select_segments,
@@ -39,14 +42,19 @@ from kalman_tracking.simulation import Radar
 
 @dataclass(frozen=True)
 class RealData:
-    """The segments of the exported flights, with the settings that made them."""
+    """The segments of the exported flights, with the settings that made them.
+
+    `raw_sha256` is the digest of the raw file, or of the digests of the raw files when there
+    are several.
+    """
 
     config: Mapping[str, Any]
     settings: PipelineSettings
     segments: list[RealSegment]
     counts: Counter
-    raw_file: Path
+    raw_files: tuple[Path, ...]
     raw_sha256: str
+    gaps: Mapping[str, Any] = field(default_factory=dict)
 
     @classmethod
     def load(cls, config: Mapping[str, Any], root: str | Path) -> "RealData":
@@ -55,13 +63,31 @@ class RealData:
         settings = PipelineSettings.from_config(
             require(config, "pipeline"), burn_in_s=float(require(evaluation, "burn_in_s"))
         )
-        raw_file = resolve(root, require(require(config, "raw"), "traffic_samples"))
-        if not raw_file.exists():
+        raw = require(config, "raw")
+        if "files" in raw:  # several files (Phase 6 addendum: one per adsb.lol day)
+            files = [resolve(root, name) for name in raw["files"]]
+        else:  # one file (Phase 6: the traffic samples)
+            files = [resolve(root, require(raw, "traffic_samples"))]
+        missing = [str(path) for path in files if not path.exists()]
+        if missing:
             raise FileNotFoundError(
-                f"{raw_file} is missing; run scripts/export_traffic_samples.py in .venv-real"
+                f"missing: {', '.join(missing)}; run scripts/export_traffic_samples.py in "
+                ".venv-real (Phase 6) or scripts/extract_adsblol.py (the addendum)"
             )
-        segments, counts = segments_of_flights(load_raw_flights(raw_file), settings)
-        return cls(config, settings, segments, counts, raw_file, sha256_of_file(raw_file))
+        segments: list[RealSegment] = []
+        counts: Counter = Counter()
+        gaps: dict[str, Any] = {}
+        for path in files:
+            raw = load_raw_flights(path)
+            more, more_counts = segments_of_flights(raw, settings)
+            segments.extend(more)
+            counts.update(more_counts)
+            for day, values in gaps_by_day(raw, settings).items():
+                gaps[day] = np.concatenate([gaps[day], values]) if day in gaps else values
+        digests = [sha256_of_file(path) for path in files]
+        # One file: its own digest, as in Phase 6. Several: the digest of their digests.
+        digest = digests[0] if len(digests) == 1 else _sha_of({"files": digests})
+        return cls(config, settings, segments, counts, tuple(files), digest, gaps)
 
     def usable(self, segment: RealSegment) -> bool:
         return segment.usable(self.settings)
@@ -98,6 +124,22 @@ class RealData:
             "segments_usable": len(usable),
             **{f"usable_{name}": classes.get(name, 0) for name in SPEED_CLASSES},
         }
+
+
+GAP_LIMITS_S = (5.0, 30.0, 32.0, 35.0, 60.0)
+
+
+def gap_summary(gaps: Any) -> dict[str, float | int]:
+    """Quantiles of the gaps between kept points and the share longer than each limit."""
+    gaps = np.asarray(gaps, dtype=float)
+    if len(gaps) == 0:
+        return {"gaps": 0}
+    return {
+        "gaps": len(gaps),
+        **{f"p{q}_s": float(np.percentile(gaps, q)) for q in (50, 90, 99)},
+        "max_s": float(gaps.max()),
+        **{f"share_over_{limit:g}_s": float(np.mean(gaps > limit)) for limit in GAP_LIMITS_S},
+    }
 
 
 def pooled_residuals(segments: Sequence[RealSegment]) -> dict[str, float | int]:

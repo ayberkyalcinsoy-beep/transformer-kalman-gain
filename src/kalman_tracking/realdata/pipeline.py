@@ -330,6 +330,18 @@ def segments_of_flights(
     return segments, counts.counts
 
 
+def gaps_by_day(raw: RawFlights, settings: PipelineSettings) -> dict[str, FloatArray]:
+    """Time between consecutive kept points of every flight (after cleaning), by UTC day of
+    the flight. The gap rule of the Phase 6 addendum is checked against it
+    (docs/analiz_plani_faz6_ek.md)."""
+    gaps: dict[str, list[FloatArray]] = {}
+    for index in range(raw.n_flights):
+        time = clean_points(raw.flight(index), settings.ground_speed_mps).time_s
+        if len(time) >= 2:
+            gaps.setdefault(_utc_day(float(time[0])), []).append(np.diff(time))
+    return {day: np.concatenate(parts) for day, parts in sorted(gaps.items())}
+
+
 def select_segments(
     segments: Sequence[RealSegment],
     settings: PipelineSettings,

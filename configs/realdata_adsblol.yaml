@@ -1,0 +1,89 @@
+# Real flights, Phase 6 addendum (PLAN.md, decisions 25 and 27; rules in
+# docs/analiz_plani_faz6_ek.md, written before any adsb.lol file was opened). Three steps:
+#   1. download the four days of the adsb.lol archive below (gh release download <tag>
+#      -R adsblol/globe_history_2026 -D <raw_dir>/<day>); about 14.3 GB, ODbL 1.0;
+#   2. keep the ADS-B points around Paris, one small file per day; the archive parts are
+#      checked against their SHA-256 first and read as a stream, nothing is extracted:
+#        .venv\Scripts\python -I scripts/extract_adsblol.py
+#   3. clean, project, resample, smooth, cut, label and split them, as in Phase 6:
+#        .venv\Scripts\python scripts/build_real_data.py --config configs/realdata_adsblol.yaml
+#
+# This file is also the datasets config of the sets: scripts/evaluate.py reads `version`,
+# `output_dir`, `manifest` and `sets` from it, as from configs/realdata.yaml.
+version: real_v2
+output_dir: data/real               # sets go to <output_dir>/<version>/<set>.npz
+manifest: data/manifest.json        # shared with the other sets; keys <version>/<set>
+results_dir: results/data/real_v2   # counts, smoothing check and figures of these data
+evaluation: configs/evaluation.yaml # its burn-in: a segment must turn after it
+
+raw:                                # written by step 2, read by step 3
+  files:
+    - data/real/raw/adsblol/paris_2026-11-18.npz
+    - data/real/raw/adsblol/paris_2026-11-25.npz
+    - data/real/raw/adsblol/paris_2026-12-02.npz
+    - data/real/raw/adsblol/paris_2026-12-09.npz
+
+adsblol:
+  repository: adsblol/globe_history_2026   # one GitHub release per day, "prod" archive
+  raw_dir: data/real/raw/adsblol           # <raw_dir>/<day>/<part>
+  output: data/real/raw/adsblol/paris_{day}.npz
+  source_types: [adsb_icao]                # the aircraft's own ADS-B position only
+  region:                                  # the test region of Phase 6: Paris
+    latitude_deg: 48.8566
+    longitude_deg: 2.3522
+    radius_m: 200000.0
+  # The parts of every day with their size and SHA-256, as GitHub lists them (release assets).
+  days:
+    "2026-11-18":
+      - {name: v2026.11.18-planes-readsb-prod-0.tar.aa, bytes: 2000000000, sha256: be261d0d82e3b387c249d790ad0e5c0a0c19d490438561444475fd6ffb188870}
+      - {name: v2026.11.18-planes-readsb-prod-0.tar.ab, bytes: 1570406912, sha256: 795793359ba38ad1af19a72c4d1b465464c8e74220c8d09ea23a51b9095ea65b}
+    "2026-11-25":
+      - {name: v2026.11.25-planes-readsb-prod-0.tar.aa, bytes: 2000000000, sha256: b11ddb6bb7fdbacbb48e2e0d1b028d5f89f696ccee7251b58ae54154a7833213}
+      - {name: v2026.11.25-planes-readsb-prod-0.tar.ab, bytes: 1520488448, sha256: ec1f81f1a3f6280dadede8eab27156e30bc0cf7363d58b8d42a1756cce9a40b3}
+    "2026-12-02":
+      - {name: v2026.12.02-planes-readsb-prod-0.tar.aa, bytes: 2000000000, sha256: 4ed897cb79908195f254fcb72b31e3f120c1dcda37130268025db6fb8af2f43b}
+      - {name: v2026.12.02-planes-readsb-prod-0.tar.ab, bytes: 1571304448, sha256: b2c03584f270a2dd4a20c6ddff17aea882c2eb7e13c91e83f3419a29261b9178}
+    "2026-12-09":
+      - {name: v2026.12.09-planes-readsb-prod-0.tar.aa, bytes: 2000000000, sha256: 554b8d5a425f7dd2e3175cfc0433bb02e04dd363eb27cade42cb2aa2d349b778}
+      - {name: v2026.12.09-planes-readsb-prod-0.tar.ab, bytes: 1593374208, sha256: a4b3c4a9a04f4af5f0790863c45ab85587834ce901ea3281bfffecaac1aafccf}
+
+# The synthetic set the real sets are compared with in the figures of results_dir.
+compare_with:
+  datasets: configs/datasets_v2.yaml
+  set: validation
+  max_lateral_accel_g: 2.0          # the simulator's limit (configs/datasets_v2.yaml)
+  real_sets: [adsb_validation, adsb_test]
+
+# As configs/realdata.yaml, except max_gap_s: readsb thins the traces (a point at most every
+# 30 s in level flight by default), so a stretch ends at a gap over 35 s; the reader also cuts
+# a trace at a stale point and at a new leg (docs/analiz_plani_faz6_ek.md).
+pipeline:
+  ground_speed_mps: 25.0
+  max_gap_s: 35.0
+  grid_step_s: 1.0
+  smoothing:
+    window_s: 15.0
+    polyorder: 3
+  segment_s: 300.0
+  sampling_interval_s: 2.0
+  turn_threshold_dps: 0.5
+  post_turn_window_s: 30.0
+  speed_mps: [100.0, 250.0]
+  max_across_m: 100.0
+
+radar: {type: position, noise_std_m: 250.0}   # the radar of the synthetic sets
+
+# The three parts, by UTC day (decision 27): a day is in one part only.
+parts:
+  train:
+    - "2026-11-18"
+    - "2026-11-25"
+  validation:
+    - "2026-12-02"
+  test:                 # run once, after every choice is made
+    - "2026-12-09"
+
+sets:
+  adsb_train:      {part: train, speeds: in_range, seed: 311}
+  adsb_validation: {part: validation, speeds: in_range, seed: 312}
+  adsb_test:       {part: test, speeds: in_range, seed: 313}

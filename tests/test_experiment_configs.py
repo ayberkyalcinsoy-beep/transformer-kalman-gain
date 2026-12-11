@@ -889,3 +889,21 @@ def test_the_closest_approach_analysis_reads_test_a_of_the_main_run(repo_root):
                 if not any(name.startswith(f"{label}, ") for label in LEARNED)}
     expected.update(final["groups"])
     assert analysis["entities"] == expected
+
+
+@pytest.mark.parametrize("method", ["gru", "transformer"])
+def test_the_addendum_fine_tunings_are_those_of_phase_6_on_the_adsb_lol_days(repo_root, method):
+    """docs/analiz_plani_faz6_ek.md: the rules of Phase 6, the same start models; only the
+    data (and the names) change."""
+    phase6 = load_training_config(
+        repo_root / "configs" / f"finetune_{method}_v2_real.yaml", repo_root)
+    addendum = load_training_config(
+        repo_root / "configs" / f"finetune_{method}_v2_adsb.yaml", repo_root)
+    changed = {"name", "description", "selected_in", "datasets", "train_set", "validation_set"}
+    assert {k: v for k, v in addendum.items() if k not in changed} == {
+        k: v for k, v in phase6.items() if k not in changed}
+    assert set(addendum) == set(phase6)
+    assert (addendum["datasets"], addendum["train_set"], addendum["validation_set"]) == (
+        "configs/realdata_adsblol.yaml", "adsb_train", "adsb_validation")
+    assert addendum["selected_in"] == "docs/analiz_plani_faz6_ek.md"
+    assert addendum["name"] == f"{method}_v2_60k_adsb"
