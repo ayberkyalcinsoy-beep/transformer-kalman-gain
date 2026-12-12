@@ -1,0 +1,35 @@
+experiment:
+  name: speed_change_adsb
+  description: 'Phase 6 addendum: the error by the change of ground speed within an adsb.lol test segment
+    (descriptive)'
+  datasets: configs/realdata_adsblol.yaml
+  evaluation: configs/evaluation.yaml
+  runs:
+    adsb_test: results/runs/2026-12-12_adsb_test_v2
+  bins: 3
+  reference: IMM, CV + CT (7 modes)
+  entities:
+    KF, best q:
+    - KF, best q
+    IMM, CV + CT (7 modes):
+    - IMM, CV + CT (7 modes)
+    GRU (3 seeds):
+    - GRU, seed 1
+    - GRU, seed 2
+    - GRU, seed 3
+    Transformer (3 seeds):
+    - Transformer, seed 1
+    - Transformer, seed 2
+    - Transformer, seed 3
+    KF, best q (adsb.lol):
+    - KF, best q (adsb.lol)
+    IMM, CV + CT (7 modes, adsb.lol):
+    - IMM, CV + CT (7 modes, adsb.lol)
+    GRU, adsb.lol (3 seeds):
+    - GRU, adsb.lol, seed 1
+    - GRU, adsb.lol, seed 2
+    - GRU, adsb.lol, seed 3
+    Transformer, adsb.lol (3 seeds):
+    - Transformer, adsb.lol, seed 1
+    - Transformer, adsb.lol, seed 2
+    - Transformer, adsb.lol, seed 3

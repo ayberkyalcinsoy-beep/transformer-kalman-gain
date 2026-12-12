@@ -1,0 +1,77 @@
+{
+  "provenance": {
+    "git_commit": "790b8fc141a460f700ae592aef0e1d2591249647",
+    "git_dirty": false,
+    "package_version": "0.1.0",
+    "numpy_version": "2.5.5",
+    "created_at": "2026-12-12T07:50:32+00:00"
+  },
+  "sets": {
+    "adsb_test": {
+      "run": "results/runs/2026-12-12_adsb_test_v2",
+      "tracks": 3290,
+      "speed_change_mps": {
+        "median": 26.798033813314824,
+        "p90": 55.730552119197526
+      },
+      "reference": "IMM, CV + CT (7 modes)",
+      "bins": [
+        {
+          "from_mps": 1.585164346985863,
+          "to_mps": 19.257057874955194,
+          "tracks": 1097,
+          "rmse_m": {
+            "KF, best q": 216.50722637155326,
+            "IMM, CV + CT (7 modes)": 146.77444570383562,
+            "GRU (3 seeds)": 162.3369047721215,
+            "Transformer (3 seeds)": 149.8808493953155,
+            "KF, best q (adsb.lol)": 165.93263992760885,
+            "IMM, CV + CT (7 modes, adsb.lol)": 144.60290017245933,
+            "GRU, adsb.lol (3 seeds)": 138.5094082605555,
+            "Transformer, adsb.lol (3 seeds)": 138.88982115252
+          }
+        },
+        {
+          "from_mps": 19.30003348480568,
+          "to_mps": 36.70092415186315,
+          "tracks": 1097,
+          "rmse_m": {
+            "KF, best q": 216.10629022738607,
+            "IMM, CV + CT (7 modes)": 157.17797586230515,
+            "GRU (3 seeds)": 235.83628294050254,
+            "Transformer (3 seeds)": 187.30788320260535,
+            "KF, best q (adsb.lol)": 173.118512424377,
+            "IMM, CV + CT (7 modes, adsb.lol)": 151.4582520006369,
+            "GRU, adsb.lol (3 seeds)": 146.10576263035676,
+            "Transformer, adsb.lol (3 seeds)": 145.6871023859559
+          }
+        },
+        {
+          "from_mps": 36.70443349981748,
+          "to_mps": 134.37290186359638,
+          "tracks": 1096,
+          "rmse_m": {
+            "KF, best q": 216.7682821678822,
+            "IMM, CV + CT (7 modes)": 173.53894845597162,
+            "GRU (3 seeds)": 338.20972074064315,
+            "Transformer (3 seeds)": 237.2785773627585,
+            "KF, best q (adsb.lol)": 180.97921667133716,
+            "IMM, CV + CT (7 modes, adsb.lol)": 163.13970860583376,
+            "GRU, adsb.lol (3 seeds)": 155.7609805300315,
+            "Transformer, adsb.lol (3 seeds)": 155.62597355431663
+          }
+        }
+      ],
+      "correlation_with_excess_over_reference": {
+        "KF, best q": -0.5711894265096616,
+        "IMM, CV + CT (7 modes)": null,
+        "GRU (3 seeds)": 0.814732463969108,
+        "Transformer (3 seeds)": 0.8020968216419189,
+        "KF, best q (adsb.lol)": -0.29788816905431736,
+        "IMM, CV + CT (7 modes, adsb.lol)": -0.3730550434779848,
+        "GRU, adsb.lol (3 seeds)": -0.31771613745144023,
+        "Transformer, adsb.lol (3 seeds)": -0.34870388238676386
+      }
+    }
+  }
+}
