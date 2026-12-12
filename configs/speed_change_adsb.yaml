@@ -1,0 +1,23 @@
+# Phase 6 addendum (docs/analiz_plani_faz6_ek.md): the speed change analysis of Phase 6 on the
+# adsb.lol test day, descriptive only. It reads the per-track table of the test run and chooses
+# nothing. Run with:
+#   python scripts/analyze_speed_change.py --config configs/speed_change_adsb.yaml --final
+
+name: speed_change_adsb
+description: "Phase 6 addendum: the error by the change of ground speed within an adsb.lol test segment (descriptive)"
+datasets: configs/realdata_adsblol.yaml
+evaluation: configs/evaluation.yaml
+runs:                         # set: the evaluation run whose per-track table is read
+  adsb_test: results/runs/2026-12-12_adsb_test_v2
+bins: 3                       # equal-count bins of the speed change
+reference: "IMM, CV + CT (7 modes)"
+entities:                     # a method, or the seeds of one (the mean of their RMSEs)
+  "KF, best q": ["KF, best q"]
+  "IMM, CV + CT (7 modes)": ["IMM, CV + CT (7 modes)"]
+  "GRU (3 seeds)": ["GRU, seed 1", "GRU, seed 2", "GRU, seed 3"]
+  "Transformer (3 seeds)": ["Transformer, seed 1", "Transformer, seed 2", "Transformer, seed 3"]
+  "KF, best q (adsb.lol)": ["KF, best q (adsb.lol)"]
+  "IMM, CV + CT (7 modes, adsb.lol)": ["IMM, CV + CT (7 modes, adsb.lol)"]
+  "GRU, adsb.lol (3 seeds)": ["GRU, adsb.lol, seed 1", "GRU, adsb.lol, seed 2", "GRU, adsb.lol, seed 3"]
+  "Transformer, adsb.lol (3 seeds)":
+    ["Transformer, adsb.lol, seed 1", "Transformer, adsb.lol, seed 2", "Transformer, adsb.lol, seed 3"]

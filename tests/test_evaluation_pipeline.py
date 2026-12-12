@@ -205,7 +205,7 @@ def test_configuration_mistakes(workspace):
     assert not (workspace / "x").exists()  # nothing is written when the config is wrong
     settings = EvaluationSettings.from_config(load_yaml(workspace / "evaluation.yaml"))
     assert settings.locked_sets == ("test_a", "test_b", "test_c_sigma125", "test_c_sigma500",
-                                    "test_d", "real_test", "real_test_slow")
+                                    "test_d", "real_test", "real_test_slow", "adsb_test")
 
 
 def test_data_files_are_checked(workspace):
@@ -567,3 +567,11 @@ def test_hidden_methods_lose_their_colour_only_when_the_lines_outnumber_the_colo
     grouped = figure_series(many, {"g": many[2:5]}, plan, ["real_test"], settings)
     assert grouped == [*many[:2], *many[5:], "g"]  # a group is one line: 8 lines, all kept
     assert figure_series(many, {}, FigurePlan(methods=False), ["real_test"], settings) == []
+    # The Phase 6 addendum hides whole groups of seeds: a group name may be hidden.
+    more = [f"m{i}" for i in range(14)]
+    groups = {"g": more[2:5], "h": more[5:8]}  # 8 methods and 2 groups: 10 lines
+    plan = FigurePlan.from_config({"hidden": ["m0", "h"]}, more, ["real_test"], groups)
+    assert figure_series(more, groups, plan, ["real_test"], settings) == [
+        "m1", *more[8:], "g"]
+    with pytest.raises(ConfigError, match="hidden names unknown"):
+        FigurePlan.from_config({"hidden": ["h"]}, more, ["real_test"])

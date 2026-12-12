@@ -918,3 +918,77 @@ def test_the_addendum_retuning_is_that_of_phase_6_on_the_adsb_lol_validation_day
         k: v for k, v in phase6.items() if k not in changed}
     assert (addendum["datasets"], addendum["set"]) == (
         "configs/realdata_adsblol.yaml", "adsb_validation")
+
+
+def test_the_addendum_runs_score_the_three_groups_on_the_adsb_lol_days(repo_root):
+    """docs/analiz_plani_faz6_ek.md, "Test (bir kez) ve karşılaştırmalar": the methods of the
+    Phase 6 real test, then the classical filters retuned on the adsb.lol validation day and
+    the networks fine-tuned on the training days from their own seeds; the planned pairs, the
+    primary first; the same methods on the validation day and on the test day; the figures
+    show only the methods adapted in the addendum."""
+    phase6 = load_yaml(repo_root / "configs" / "real_test_v2.yaml")
+    test = load_yaml(repo_root / "configs" / "adsb_test_v2.yaml")
+    validation = load_yaml(repo_root / "configs" / "adsb_validation_v2.yaml")
+    assert (test["sets"], validation["sets"]) == (["adsb_test"], ["adsb_validation"])
+    for key in ("datasets", "evaluation", "methods", "groups", "verdicts", "figures"):
+        assert validation[key] == test[key], key
+    assert test["datasets"] == "configs/realdata_adsblol.yaml"
+    assert set(test["sets"]) | set(validation["sets"]) <= set(
+        load_yaml(repo_root / "configs" / "realdata_adsblol.yaml")["sets"])
+    methods = list(test["methods"])
+    assert methods[: len(phase6["methods"])] == list(phase6["methods"])
+    assert {k: test["methods"][k] for k in phase6["methods"]} == phase6["methods"]
+    selected = load_yaml(repo_root / "results" / "runs" / "2026-12-11_tuning_adsb" / "selected.yaml")
+    assert test["methods"]["KF, best q (adsb.lol)"] == selected["KF, best q"]
+    assert test["methods"]["IMM, CV + CT (7 modes, adsb.lol)"] == selected["IMM, CV + CT (7 modes)"]
+    for net, label in (("gru", "GRU"), ("transformer", "Transformer")):
+        finetune = load_training_config(
+            repo_root / "configs" / f"finetune_{net}_v2_adsb.yaml", repo_root)
+        for seed in (1, 2, 3):
+            run = f"2026-12-11_{net}_v2_60k_adsb_seed{seed}"
+            assert test["methods"][f"{label}, adsb.lol, seed {seed}"] == {
+                "type": "learned_gain", "checkpoint": f"checkpoints/{run}/model.pt"}
+            record = load_yaml(repo_root / "results" / "runs" / run / "config.yaml")
+            assert record["seed"] == seed
+            for key in ("start_from", "datasets", "train_set", "validation_set"):
+                assert record["training"][key] == finetune[key], (run, key)
+        assert test["groups"][f"{label}, adsb.lol (3 seeds)"] == [
+            f"{label}, adsb.lol, seed {seed}" for seed in (1, 2, 3)]
+    assert len(methods) == len(phase6["methods"]) + 8
+    assert {k: v for k, v in test["groups"].items() if k in phase6["groups"]} == phase6["groups"]
+    assert len(test["groups"]) == len(phase6["groups"]) + 2
+    assert list(test["verdicts"]) == [
+        "adsb.lol transformer vs IMM (7 modes, adsb.lol)", "adsb.lol transformer vs adsb.lol GRU",
+        "adsb.lol GRU vs IMM (7 modes, adsb.lol)", "adsb.lol transformer vs fine-tuned transformer",
+        "adsb.lol GRU vs fine-tuned GRU"]
+    for pairs in test["verdicts"].values():
+        assert len(pairs) == 3 and all(member in methods for pair in pairs for member in pair)
+        seeds = [[re.search(r"seed (\d)", m) for m in pair] for pair in pairs]
+        assert all(len({s.group(1) for s in pair if s}) == 1 for pair in seeds)
+    grouped = {member for members in test["groups"].values() for member in members}
+    lines = [name for name in methods if name not in grouped] + list(test["groups"])
+    shown = [name for name in lines if name not in test["figures"]["hidden"]]
+    assert shown == ["KF, best q (adsb.lol)", "IMM, CV + CT (7 modes, adsb.lol)",
+                     "GRU, adsb.lol (3 seeds)", "Transformer, adsb.lol (3 seeds)"]
+    assert set(test["figures"]["hidden"]) == set(lines) - set(shown)
+
+
+def test_the_addendum_speed_change_analysis_is_that_of_phase_6_on_the_test_day(repo_root):
+    """docs/analiz_plani_faz6_ek.md: the analysis of Phase 6 on adsb_test, with the
+    synthetic-only methods and those adapted to the adsb.lol days."""
+    phase6 = load_yaml(repo_root / "configs" / "speed_change_real.yaml")
+    ours = load_yaml(repo_root / "configs" / "speed_change_adsb.yaml")
+    test = load_yaml(repo_root / "configs" / "adsb_test_v2.yaml")
+    for key in ("evaluation", "bins", "reference"):
+        assert ours[key] == phase6[key], key
+    assert ours["datasets"] == test["datasets"]
+    assert list(ours["runs"]) == ["adsb_test"]
+    assert re.fullmatch(rf"results/runs/\d{{4}}-\d{{2}}-\d{{2}}_{test['name']}",
+                        ours["runs"]["adsb_test"])
+    synthetic = list(phase6["entities"])[:4]
+    assert {k: ours["entities"][k] for k in synthetic} == {k: phase6["entities"][k] for k in synthetic}
+    adapted = {name: ([name] if name in test["methods"] else test["groups"][name])
+               for name in ("KF, best q (adsb.lol)", "IMM, CV + CT (7 modes, adsb.lol)",
+                            "GRU, adsb.lol (3 seeds)", "Transformer, adsb.lol (3 seeds)")}
+    assert ours["entities"] == {**{k: phase6["entities"][k] for k in synthetic}, **adapted}
+    assert list(ours["entities"]) == [*synthetic, *adapted]

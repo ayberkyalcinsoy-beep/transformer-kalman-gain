@@ -284,7 +284,7 @@ def run_evaluation(
         if unknown:
             raise ConfigError(f"gap_closed names unknown method(s): {', '.join(unknown)}")
     names = experiment.check_sets(require(config, "sets"), final)
-    plan = FigurePlan.from_config(config.get("figures"), list(methods), names)
+    plan = FigurePlan.from_config(config.get("figures"), list(methods), names, groups)
     colors = method_colors(figure_series(list(methods), groups, plan, names, settings))
     data_need = None
     if config.get("rq3") is not None:

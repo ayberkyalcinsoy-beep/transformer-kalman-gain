@@ -28,8 +28,8 @@ class FigurePlan:
     """The `figures` section of an experiment config.
 
     Attributes:
-        hidden: methods left out of the figures of random sets (they stay in the tables),
-            e.g. a filter whose error is far above the others.
+        hidden: methods, or groups of seeds, left out of the figures of random sets (they
+            stay in the tables), e.g. a filter whose error is far above the others.
         turn_rate_sets: sets whose turn RMSE by turn rate share one figure (RQ2).
         conditions: by axis label, the sets of a figure of the RMSE against a condition and
             the value of the condition in each, e.g. the measurement noise (RQ2).
@@ -44,7 +44,8 @@ class FigurePlan:
 
     @classmethod
     def from_config(cls, config: Mapping[str, Any] | None, methods: Sequence[str],
-                    sets: Sequence[str]) -> "FigurePlan":
+                    sets: Sequence[str],
+                    groups: Mapping[str, Sequence[str]] | None = None) -> "FigurePlan":
         config = config or {}
         plan = cls(
             hidden=tuple(config.get("hidden") or ()),
@@ -58,7 +59,8 @@ class FigurePlan:
         if not plan.methods and (plan.turn_rate_sets or plan.conditions):
             raise ConfigError("figures: turn_rate_sets and conditions draw every method; "
                               "they need methods: true")
-        unknown = [name for name in plan.hidden if name not in methods]
+        unknown = [name for name in plan.hidden if name not in methods
+                   and name not in (groups or {})]
         if unknown:
             raise ConfigError(f"figures: hidden names unknown method(s): {', '.join(unknown)}")
         named = [*plan.turn_rate_sets, *(n for values in plan.conditions.values() for n in values)]
@@ -80,8 +82,8 @@ def figure_view(
     """The result as the figures show it, and the bands of the groups.
 
     Every group replaces its members by one curve, the mean of their RMSE curves, with a
-    band from the smallest to the largest member. The `hidden` methods are left out of the
-    figures of random sets. Returns the result with its curves replaced, and by group the
+    band from the smallest to the largest member. The `hidden` methods and groups are left
+    out of the figures of random sets. Returns the result with its curves replaced, and by group the
     bands: by anchor for the turn-aligned curves, under STEP for the step RMSE.
     """
     names = series_names(list(result.scores), groups)
