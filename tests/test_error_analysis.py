@@ -9,6 +9,7 @@ from kalman_tracking.experiments.error_analysis import (
     TagThresholds,
     middle_member,
     overlaps,
+    same_scoring,
     tag_rates,
     track_tags,
     worst_tracks,
@@ -69,3 +70,10 @@ def test_worst_tracks_rates_and_overlaps():
 )
 def test_the_middle_seed(rmse, expected):
     assert middle_member(list(rmse), rmse) == expected
+
+
+def test_locking_more_sets_keeps_the_scoring_but_other_changes_do_not():
+    recorded = {"burn_in_s": 20.0, "locked_sets": ["test_a", "test_b"]}
+    assert same_scoring({"burn_in_s": 20.0, "locked_sets": ["test_a", "test_b", "real_test"]}, recorded)
+    assert not same_scoring({"burn_in_s": 30.0, "locked_sets": ["test_a", "test_b"]}, recorded)
+    assert not same_scoring({"burn_in_s": 20.0, "locked_sets": ["test_a"]}, recorded)

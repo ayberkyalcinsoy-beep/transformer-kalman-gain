@@ -138,6 +138,18 @@ def middle_member(members: Sequence[str], validation_rmse: Mapping[str, float]) 
     return ordered[len(ordered) // 2]
 
 
+def same_scoring(current: Mapping[str, Any], recorded: Mapping[str, Any]) -> bool:
+    """Whether the evaluation settings score tracks as they did in a recorded run.
+
+    `locked_sets` only says which sets need --final; it does not change a score. Sets locked
+    later (Phase 6 added the real test sets) are allowed; a set unlocked since is not.
+    """
+    scoring = {key: value for key, value in current.items() if key != "locked_sets"}
+    recorded_scoring = {key: value for key, value in recorded.items() if key != "locked_sets"}
+    still_locked = set(recorded.get("locked_sets") or ()) <= set(current.get("locked_sets") or ())
+    return scoring == recorded_scoring and still_locked
+
+
 def _read_run(run_dir: Path) -> tuple[dict[str, Any], dict[str, Any]]:
     for name in ("config.yaml", "metrics.json"):
         if not (run_dir / name).exists():
@@ -315,7 +327,7 @@ def run_error_analysis(
     run_config, _ = _read_run(main_dir)
     plan = plan_analysis(config, run_config, root)
     experiment = Experiment.load(run_config["experiment"], root)
-    if dict(experiment.evaluation_config) != run_config["evaluation"]:
+    if not same_scoring(dict(experiment.evaluation_config), run_config["evaluation"]):
         raise ConfigError(f"the scoring settings changed since {main_dir.name}")
     experiment.check_sets([plan.set_name], final)
     if plan.set_name not in run_config["experiment"]["sets"]:
