@@ -58,14 +58,18 @@
 
 Depo, commit `95a4221`'den boş bir klasöre (`.clean_check`) klonlandı; hata analizi düzeltmeden sonra `8a7dd98`'den koşuldu. Ana sanal ortam kullanıldı; paket klonun kendi `src` klasöründen yüklendi (denetlendi). Eğitilmiş modeller depoya girmediği için klonun `checkpoints` klasörü, ana klasördeki modellere bağlantı (junction) olarak verildi.
 
+Bu ilk tur ana sanal ortamla yapıldı. Proje sahibinin onayıyla ikinci bir tur yapıldı: depo `eb8d791`'den yeniden klonlandı ve ortam README'deki dört komutla sıfırdan kuruldu (PyTorch dahil 4,7 dakika). Sürümler: Python 3.12.10, PyTorch 2.15.0 (CUDA 13.2, ekran kartı görülüyor), numpy 2.5.5, scipy 1.18.1, matplotlib 3.11.2, python-pptx 1.0.2. Paket klonun `src` klasöründen yüklendi. İki turun sonuçları aşağıdaki tabloda.
+
 | Adım | Sonuç |
 |---|---|
-| Bütün testler | 590 test geçti (101,6 s); düzeltmeden sonra ana kopyada 591 test geçti |
-| Veri v2 yeniden üretimi | 10 dosyanın 10'u ana kopyayla aynı SHA-256 |
+| Bütün testler | 1. tur: 590 test geçti (101,6 s); düzeltmeden sonra ana kopyada 591. 2. tur (yeni ortam): 591 test geçti (132,0 s) |
+| Veri v2 yeniden üretimi | İki turda da 10 dosyanın 10'u ana kopyayla aynı SHA-256 |
 | Veri v2 kontrolleri (`check_data.py`) | Hepsi geçti; `checks.json` yalnızca kayıt bilgisinde (commit, tarih) farklı |
 | Veri v1 ve v2_rb yeniden üretimi | v1'in 9, v2_rb'nin 8 dosyası ana kopyayla aynı SHA-256 |
-| Faz 5'in altı koşusu (`run_phase5.py --final`, 8 dakika) | Beşi ilk denemede yeniden üretildi; altıncısı (hata analizi) durdu, düzeltmeden sonra o da. Kayıtlardaki 57.659 sayının hepsi aynı; farklı olan yalnızca 219 çalışma süresi. 18 puan tablosunun 2.044 satırında da yalnızca çalışma süresi satırları farklı. Şekiller ve iz tabloları bayt bayt aynı |
-| Rapor, sunum ve soru-cevap | Dört sayı listesi (`numbers*.csv`) birebir aynı; doldurulmuş HTML'lerde yalnızca yerel klasör yolu (`<base href>`) farklı |
+| Faz 5'in altı koşusu (`run_phase5.py --final`, 8 dakika) | 1. turda beşi ilk denemede yeniden üretildi; altıncısı (hata analizi) durdu, düzeltmeden sonra o da. 2. turda (yeni ortam) altısı tek komutla, durmadan koştu ve aynı sonucu verdi. Kayıtlardaki 57.659 sayının hepsi aynı; farklı olan yalnızca 219 çalışma süresi. 18 puan tablosunun 2.044 satırında da yalnızca çalışma süresi satırları farklı. Şekiller ve iz tabloları bayt bayt aynı |
+| Ön simülasyon (Tablo 1, 2. tur) | `table1.json` birebir aynı |
+| Taban tablosu (`configs/baselines_v2.yaml`, 2. tur) | 3.302 sayının hepsi 4 Aralık kaydıyla aynı. Yeni kayıtta fazladan yalnızca dönüş hızına göre RMSE var; bu ölçüt kayıttan sonra, 6 Aralık'ta eklendi (`bb0f7f2`) |
+| Rapor, sunum ve soru-cevap | İki turda da dört sayı listesi (`numbers*.csv`) birebir aynı; doldurulmuş HTML'lerde yalnızca yerel klasör yolu (`<base href>`) farklı |
 
 ### Sayıların kontrolü
 
@@ -96,7 +100,7 @@ Her fazın ölçütleri kapanış notunda tek tek denetlenmişti. O günden beri
 | README'de "sonuçları yeniden üret" adımları | Sağlandı | "Yeniden üretme" ve "Rapor ve sunum (Faz 8)" bölümleri |
 | Depo temiz | Sağlandı | Yukarıda, "Depo" |
 | Sonuçlar tek komutla yeniden üretilebiliyor | Sağlandı | Temiz kopyada veri, Faz 5 koşuları ve belgeler aynı sayılarla üretildi |
-| Yeniden üretim provası: ortam README'deki adımlarla kurulur | Kısmen | Ortam yeniden kurulmadı (PyTorch için yaklaşık 2 GB indirme gerekir; Faz 2, 3 ve 4'te yapılmıştı). Ana ortamdaki paketlerin sürümleri `pyproject.toml`'daki sabit sürümlerin aynısı; Faz 8'in tek yeni paketi python-pptx 1.0.2 |
+| Yeniden üretim provası: ortam README'deki adımlarla kurulur, veri ve en az bir tablo sıfırdan üretilir | Sağlandı | 2. tur: ortam README'deki komutlarla 4,7 dakikada kuruldu; testler, veri, Tablo 1, taban tablosu, Faz 5'in altı koşusu ve belgeler aynı sonuçları verdi |
 | Genel son kontrol | Sağlandı | Yukarıda, "Genel son kontrol" |
 
 ## Kontrolde bulunanlar ve yapılan düzeltmeler

@@ -177,7 +177,7 @@ Araştırma soruları:
 - **12 Aralık:** Faz 8 bitti. Uygulamada verilen kararlar ve bulunanlar:
   - Rapordaki, sunumlardaki ve soru-cevaptaki sonuç sayıları elle yazılmıyor; betik koşu kayıtlarından dolduruyor ve her sayıyı kaynağıyla bir CSV'ye yazıyor. Bağımsız bir ajan rapordaki iddiaları faz notlarıyla karşılaştırdı; 28 bulgunun hepsi düzeltildi.
   - Genel son kontrolde `run_phase5.py --final`'ın son adımı (hata analizi) durdu: Faz 6, gerçek test setlerini kilitli setler listesine eklemişti ve hata analizi bunu puanlama ayarı değişikliği sayıyordu. Düzeltildi (`8a7dd98`); Faz 5'in kayıtları etkilenmedi.
-  - Ortam temiz kopyada yeniden kurulmadı (PyTorch indirmesi gerekir); ana ortamın paket sürümleri sabit sürümlerle aynı.
+  - Proje sahibinin onayıyla ortam temiz kopyada README'deki komutlarla sıfırdan kuruldu (4,7 dakika); testler, veri, taban tablosu, Faz 5'in koşuları ve belgeler aynı sonuçları verdi.
 
 ## Ön simülasyon
 
