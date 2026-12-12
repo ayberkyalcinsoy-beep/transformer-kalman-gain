@@ -647,3 +647,27 @@ Bu kart sentetik veriyi anlatır. Faz 6'nın gerçek setleri sentetik setlerle a
 
 - `real_test` ve `real_test_slow` kilitli; yalnızca `--final` ile okunur.
 - **Sentetik veriden farkları:** Gerçek dönüşler daha yumuşak (dönüş adımlarının ortanca dönüş hızı 0,76–1,04 °/s, sentetikte 2,89 °/s). Yer hızı kesit içinde değişiyor (ortanca 28–48 m/s; sentetik izlerde hız sabit). Hareket yine iki boyutlu; irtifa kullanılmıyor.
+
+### adsb.lol günleri (Faz 6 eki)
+
+Karar 25 ve 27 ile eklenen setler. Kurallar `docs/analiz_plani_faz6_ek.md` dosyasında; işlem hattının ayrıntıları ve sonuçlar `docs/notlar/faz-6-ek.md` dosyasında.
+
+| | |
+|---|---|
+| Kaynak | adsb.lol açık arşivi, `github.com/adsblol/globe_history_2026`, günlük "prod" sürümleri (gün başına iki parça, dört gün 14,3 GB). Lisans ODbL 1.0. Parçaların boyutları ve SHA-256 özetleri `configs/realdata_adsblol.yaml` içinde. |
+| Seçim | Paris merkezine (48,8566° K, 2,3522° D) 200 km'den yakın noktalar; yalnızca uçağın kendi ADS-B yayını (`adsb_icao`). Parçalar, readsb'nin "stale" ve yeni uçuş ayağı işaretlerinde ve 35 s'den uzun boşlukta bölünür. |
+| Ham noktalar | `data/real/raw/adsblol/paris_<gün>.npz`, dört dosya (32–35 MB); ortak SHA-256 `41f06b397226e4e928d450c3ee104cd18199008dd63ae361afd267965e09e2ad` |
+| Sürüm | `real_v2`; ayar dosyası `configs/realdata_adsblol.yaml` |
+| Üretim | 11 Aralık 2026; commit `6509911`. Komutlar: `.venv\Scripts\python -I scripts/extract_adsblol.py` (parçalar `data/real/raw/adsblol/<gün>/` altına indirilmiş olmalı), ardından `.venv\Scripts\python scripts/build_real_data.py --config configs/realdata_adsblol.yaml` |
+| İşlem hattı | Faz 6'nınkiyle aynı; tek fark boşluk sınırı (5 s yerine 35 s; adsb.lol düz uçuşta en çok ~20 s'de bir nokta saklıyor). Zaman damgaları saniyenin yüzde biri hassasiyetinde. |
+| Radar | Eksen başına σ = 250 m; tohumlar 311–313 |
+
+| Set | Gün | Kesit | Tohum | Bayt | SHA-256 |
+|---|---|---|---|---|---|
+| `adsb_train` | 2026-11-18, 2026-11-25 | 7.059 | 311 | 67.318.312 | `c87bb2aad9be18047798cc2d407603def0accd081665e839c840809a2bab7508` |
+| `adsb_validation` | 2026-12-02 | 3.311 | 312 | 31.561.239 | `14249679b59e378d22893c814d2b3ff1fcf2dcafe6d9e04e059fdf73aca2f819` |
+| `adsb_test` | 2026-12-09 | 3.290 | 313 | 31.358.918 | `bbe4dcbc00981df518ba3198517059ff1861d16e6bc6ea4a6214fb89418088bf` |
+
+- `adsb_test` kilitli; yalnızca `--final` ile okunur. Yavaş kesitler için ayrı set yok.
+- Yumuşatma kontrolü: Ham noktalarla fark 7,1–7,5 m (karekök ortalama); dönüşte yana 5,0–5,4 m.
+- Üç gün birbirine çok benziyor: ortanca hız 176–183 m/s, dönüş adımlarının payı %8–9, dönüş adımlarının ortanca dönüş hızı 0,94–0,99 °/s, yanal ivmenin %99'luk değeri 0,56–0,57 g. Test gününde kesit içindeki yer hızı değişiminin ortancası 26,8 m/s.

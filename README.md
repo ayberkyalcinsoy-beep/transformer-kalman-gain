@@ -10,7 +10,7 @@ ELEC 642 Machine Learning for Signal Processing dersi projesi: Manevra yapan uç
 - Yöntemlerin nasıl ölçüldüğü: [docs/olcutler.md](docs/olcutler.md)
 - Bütün deney koşularının listesi: [results/LOG.md](results/LOG.md)
 
-**Durum:** Faz 0 (hazırlık), Faz 1 (sentetik veri seti), Faz 2 (klasik yöntemler ve değerlendirme altyapısı), Faz 3 (öğrenilen kazanç çerçevesi ve GRU'lu KalmanNet) Faz 4 (veri v2 ve transformer tabanlı kazanç), Faz 5 (ana deneyler), Faz 6 (gerçek uçuş verisiyle test) ve Faz 7 (menzil + açı ölçümü) yapıldı. Sıradaki: Faz 6'ya gerçek veri eki (karar 25), ardından Faz 8 (rapor ve final sunumu). Faz notları: [docs/notlar/](docs/notlar/).
+**Durum:** Faz 0 (hazırlık), Faz 1 (sentetik veri seti), Faz 2 (klasik yöntemler ve değerlendirme altyapısı), Faz 3 (öğrenilen kazanç çerçevesi ve GRU'lu KalmanNet) Faz 4 (veri v2 ve transformer tabanlı kazanç), Faz 5 (ana deneyler), Faz 6 (gerçek uçuş verisiyle test), Faz 7 (menzil + açı ölçümü) ve Faz 6'nın adsb.lol eki yapıldı. Sıradaki: Faz 8 (rapor ve final sunumu). Faz notları: [docs/notlar/](docs/notlar/).
 
 ## Kurulum
 
@@ -185,6 +185,29 @@ Koşular (sırası `docs/analiz_plani_faz6.md` dosyasında):
 4. `speed_change_real.yaml`: Hatanın kesit içindeki yer hızı değişimine göre dağılımı (test sonrası analiz).
 
 Sonuçlar ve bitti ölçütlerinin kontrolü: [docs/notlar/faz-6.md](docs/notlar/faz-6.md).
+
+### Ek: adsb.lol günleri
+
+Faz 6'nın ince ayarı 54 kesitle yapılmıştı. Ekte ağlar olağan trafikten çok daha fazla kesitle ince ayar alır ve hiç bakılmamış yeni bir günde test edilir. Veri, adsb.lol açık arşivinden dört gündür (`github.com/adsblol/globe_history_2026`, ODbL 1.0): eğitim 2026-11-18 ve 2026-11-25, doğrulama 2026-12-02, test 2026-12-09. Paris çevresinden (200 km) 7.059, 3.311 ve 3.290 kesit çıkıyor. Kurallar veriden önce yazıldı: [docs/analiz_plani_faz6_ek.md](docs/analiz_plani_faz6_ek.md).
+
+Her günün iki parçası `gh release download v<YYYY.MM.DD>-planes-readsb-prod-0 -R adsblol/globe_history_2026 -D data/real/raw/adsblol/<gün>` ile indirilir (dört gün 14,3 GB). Parçaların boyutları ve SHA-256 özetleri `configs/realdata_adsblol.yaml` içinde; ayıklama betiği önce bunları denetler.
+
+```powershell
+.venv\Scripts\python -I scripts/extract_adsblol.py
+.venv\Scripts\python scripts/build_real_data.py --config configs/realdata_adsblol.yaml
+.venv\Scripts\python scripts/tune_baselines.py --config configs/tuning_adsb.yaml
+.venv\Scripts\python scripts/train.py --config configs/finetune_gru_v2_adsb.yaml --seed 1
+.venv\Scripts\python scripts/train.py --config configs/finetune_transformer_v2_adsb.yaml --seed 1
+.venv\Scripts\python scripts/evaluate.py --config configs/adsb_validation_v2.yaml
+.venv\Scripts\python scripts/evaluate.py --config configs/adsb_test_v2.yaml --final
+.venv\Scripts\python scripts/analyze_speed_change.py --config configs/speed_change_adsb.yaml --final
+```
+
+- `extract_adsblol.py`, arşivi diske açmadan okur ve bölgedeki ADS-B noktalarını gün başına bir dosyaya yazar (`data/real/raw/adsblol/paris_<gün>.npz`). Büyük parçalar bundan sonra silinebilir. `-I` bayrağı, indirilen veriyle aynı klasörden hiçbir Python dosyasının yüklenmemesi için.
+- Eğitimler tohum 1, 2 ve 3 ile koşulur; her tohum kendi 60.000 izlik modelinden başlar.
+- `adsb_test_v2.yaml` üç grubu yan yana skorlar: yalnızca sentetik veriyle eğitilenler, Faz 6'da uyarlananlar ve bu ekte uyarlananlar.
+
+Sonuçlar ve bitti ölçütlerinin kontrolü: [docs/notlar/faz-6-ek.md](docs/notlar/faz-6-ek.md).
 
 ## Menzil + açı ölçümü (Faz 7)
 

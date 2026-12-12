@@ -12,7 +12,7 @@ Bu klasör, claude.ai'deki bir sohbette hazırlanan proje önerisinin devamıdı
 - Her faz bitince o fazın bitti ölçütlerini tek tek denetle ve sonucu `docs/notlar/faz-N.md` dosyasına yaz. Sonra değişiklikleri `main` dalına commit'le, `faz-N` etiketini at ve GitHub'a gönder (push). Bütün fazlar bitince genel bir son kontrol yap.
 - İşe başlamadan önce sohbette konuşulanların tamamı için `docs/sohbet_gecmisi.md` dosyasını oku. Bu dosya yalnızca yerelde durur, depoya girmez.
 
-## Durum (11 Aralık 2026)
+## Durum (12 Aralık 2026)
 
 - Öneri hazırlandı ve sisteme yüklendi (İngilizce, 3 sayfa).
 - 10 Kasım 2026'da derste 5 dakikalık sözlü sunum yapıldı; slayt açılmadı.
@@ -61,7 +61,14 @@ Bu klasör, claude.ai'deki bir sohbette hazırlanan proje önerisinin devamıdı
   - Test-A, genel RMSE: GRU 138,5 m, transformer 140,2 m, 7 modlu IMM 153,8 m, en iyi q'lu EKF 220,2 m, üst sınır 82,4 m. Transformer IMM'den daha iyi (−13,7 m; dönüşte −12,0 m), GRU'dan biraz kötü (+1,7 m). Öğrenilen ikisi açığın %58–59'unu kapatıyor, IMM %48'ini.
   - Hızlı dönüşte (Test-B) iki ağ IMM'den çok daha iyi (182–185 m; IMM 421,6 m). Gürültü değişince (Test-C) de IMM'den iyiler. T = 4 s'de (Test-D) ikisi de IMM'in ve en iyi q'lu EKF'nin gerisinde (transformer 394 m, IMM 190 m); GRU bazı izlerde ıraksıyor.
   - Öğrenilen filtreler radara yakın izlerde de IMM'den iyi; üstünlükleri uzaklıkla büyüyor.
-- Sırada: Faz 6'ya gerçek veri eki (karar 25; indirme önce onaya), ardından Faz 8.
+- Faz 6'nın adsb.lol eki yapıldı (karar 25 ve 27). Kontrol sonuçları ve tablolar `docs/notlar/faz-6-ek.md` dosyasında.
+  - Veri: adsb.lol arşivinden dört gün, Paris çevresi (200 km). Eğitim iki gün, 7.059 kesit; doğrulama 3.311; test 3.290. Kurallar veriden önce yazıldı: `docs/analiz_plani_faz6_ek.md`. İndirilen 14,3 GB ayıklamadan sonra silindi; yalnızca gün başına küçük ham dosyalar duruyor.
+  - İki ağ eğitim günleriyle ince ayar aldı (her tohum kendi 60.000 izlik modelinden). Kalman filtresi ve 7 modlu IMM doğrulama gününde yeniden ayarlandı.
+  - Yeni test günü (bir kez), genel RMSE: transformer (adsb.lol) 146,9 m, GRU (adsb.lol) 147,0 m, 7 modlu IMM (adsb.lol) 153,3 m.
+  - Birincil karşılaştırma: Transformer bu IMM'den genelde (−6,4 m) ve dönüşte (−3,4 m) daha iyi, dönüş sonrasında biraz daha kötü (+3,1 m). GRU'dan ayırt edilemez. Kazancın çoğu düz uçuştan geliyor; dönüşün başında IMM hâlâ daha hızlı.
+  - İki ağ da Faz 6'nın 54 kesitlik ince ayarından genelde 15–16 m daha iyi. Hız değişimi kısayolu ince ayardan sonra kalmıyor (korelasyon +0,80'den −0,35'e).
+  - GRU tohum 3 iki test kesitinde tek başına bozuluyor (796 ve 363 m).
+- Sırada: Faz 8 (rapor ve final sunumu), ardından genel son kontrol.
 - OpenSky: Kullanılmadı (karar 23).
 
 ## Problem ve amaç
@@ -154,6 +161,13 @@ Araştırma soruları:
   - Koşular analiz planının sırasıyla, her biri temiz commit'ten: doğrulama, ana koşu (`--final`, bir kez), radara yakınlık.
   - IMM'in üç ayarı yine ızgara ucunda; kural gereği genişletilmedi.
   - 1. aşamayla yan yana tablo betimleyici; aşamalar arasında bootstrap kuralı uygulanmadı. GRU'nun 1. aşama Test-D değeri ıraksadığı için oranı yok.
+- **11 Aralık:** Faz 6 ekinin tasarımı onaylandı (karar 27). adsb.lol'dan dört gün (A seçeneği, 14,3 GB); yeni doğrulama günü SAVAN yerine olağan trafikten. Proje sahibi indirmeyi ve ayıklamadan sonra büyük parçaların silinmesini onayladı.
+- **12 Aralık:** Faz 6 eki bitti. Uygulamada verilen kararlar ve bulunanlar:
+  - adsb.lol düz uçuşta en çok ~20 s'de bir nokta saklıyor; 35 s'lik boşluk sınırı değişmedi.
+  - Ham noktalar tek dosya yerine gün başına bir dosyada (`data/real/raw/adsblol/paris_<gün>.npz`).
+  - IMM'in iki ayarı ızgara ucunda (en düşük dönüş hızı 0,5 °/s, düz uçuşta kalış 160 s); kural gereği genişletilmedi.
+  - Şekillerde tohum grupları da gizlenebiliyor; şekiller yalnızca ekte uyarlanan dört yöntemi gösteriyor.
+  - Test koşusunun commit mesajında (`790b8fc`) IMM'in genel RMSE'si 153,1 m yazıyor; doğrusu 153,3 m. Koşu kayıtları o commit'e işaret ettiği için geçmiş yeniden yazılmadı.
 
 ## Ön simülasyon
 
@@ -304,12 +318,13 @@ Komutlar (kurulum README'de):
 - Faz 5 eğitimleri: RQ3 için `configs/train_{gru,transformer}_v2_{1k,3k,10k,60k}.yaml`, ablasyon (K₀'sız, K = ΔK) için `configs/train_transformer_v2_direct.yaml`. Bunlar `base:` ile ana ayar dosyasını alır ve yalnızca birkaç satırı değiştirir; koşu kaydı birleşmiş ayarı yazar.
 - Faz 5 koşuları: `.venv\Scripts\python scripts/run_phase5.py --final` (altı koşu: boyut seçimi, ana koşu, RQ3, ablasyon, 60.000 izlik modellerle dönüş zamanı taraması, hata analizi; 10–12 dakika). Tek tek: `scripts/evaluate.py --config configs/{select_size,final,rq3,ablation}_v2.yaml --final`, `scripts/sweep_turn_start.py --config configs/sweep_v2_60k.yaml`, `scripts/analyze_errors.py --config configs/error_analysis_v2.yaml --final`.
 - Gerçek veri (Faz 6): `traffic` ayrı ortamda (`.venv-real`, `requirements-real.txt`). Ham noktalar: `.venv-real\Scripts\python scripts/export_traffic_samples.py`; setler: `.venv\Scripts\python scripts/build_real_data.py` (ayarlar `configs/realdata.yaml`; `--survey` gün başına sayım). Gerçek doğrulama: `scripts/evaluate.py --config configs/real_validation_v2.yaml`; ince ayar: `scripts/train.py --config configs/finetune_{gru,transformer}_v2_real.yaml --seed N`; yeniden ayar: `scripts/tune_baselines.py --config configs/tuning_real.yaml`; gerçek test: `scripts/evaluate.py --config configs/real_test_v2.yaml --final`; hız değişimi analizi: `scripts/analyze_speed_change.py --config configs/speed_change_real.yaml --final`.
+- Faz 6 eki (adsb.lol): ayıklama `.venv\Scripts\python -I scripts/extract_adsblol.py` (parçalar `data/real/raw/adsblol/<gün>/` altında); setler `scripts/build_real_data.py --config configs/realdata_adsblol.yaml`; yeniden ayar `scripts/tune_baselines.py --config configs/tuning_adsb.yaml`; ince ayar `configs/finetune_{gru,transformer}_v2_adsb.yaml`; doğrulama `scripts/evaluate.py --config configs/adsb_validation_v2.yaml`; test `scripts/evaluate.py --config configs/adsb_test_v2.yaml --final`; hız değişimi `scripts/analyze_speed_change.py --config configs/speed_change_adsb.yaml --final`.
 - Menzil + açı (Faz 7): veri `scripts/generate_data.py --config configs/datasets_v2_rb.yaml`; ayar `scripts/tune_baselines.py --config configs/tuning_v2_rb.yaml`; üst sınır `scripts/evaluate.py --config configs/upper_bound_v2_rb.yaml`; eğitim `configs/train_{gru,transformer}_v2_rb.yaml`; doğrulama `configs/validation_v2_rb.yaml`; ana koşu `scripts/evaluate.py --config configs/final_v2_rb.yaml --final`; radara yakınlık `scripts/analyze_speed_change.py --config configs/closest_approach_v2_rb.yaml --final`.
 - Eğitimler ya da koşular sürerken `main` dalına commit atma ve izlenen dosyaları değiştirme: her kayıt, başladığı andaki commit'i ve değişiklik olup olmadığını yazar.
 
 ## Kullanıcıya sorulacaklar
 
-- OpenSky: Kullanıcının hesabı var (3 Aralık). Faz 6'da kullanılmadı (karar 23). Kullanılırsa hesaba girişi kullanıcı kendisi yapar. Giriş bilgileri hiçbir dosyaya, nota ya da komuta yazılmaz.
+- OpenSky: Kullanıcının hesabı var (3 Aralık). Faz 6'da ve ekinde kullanılmadı (karar 23 ve 27). Kullanılırsa hesaba girişi kullanıcı kendisi yapar. Giriş bilgileri hiçbir dosyaya, nota ya da komuta yazılmaz.
 
 Hocaya sorulacak sorular (sunum geri bildirimi, teslim tarihi, rapor biçimi, sunum süresi, kod teslimi, yapay zekâ kuralı) 3 Aralık'ta listeden çıkarıldı; bunları sorma.
 

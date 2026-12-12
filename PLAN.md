@@ -340,6 +340,15 @@ Veri indirme ve işlem hattı Faz 2 bittikten sonra, model fazlarıyla paralel h
 
 **Durum (9 Aralık):** Bu fazın işleri yapıldı. Gerçek veri yalnızca `traffic` örnek uçuşlarından (karar 23): test 284, yavaş test 195, doğrulama 161, ince ayar eğitimi 54 kesit. Gerçek doğrulamada eşik aşıldı; iki ağ 54 kesitle ince ayar aldı, en iyi q'lu Kalman filtresi ve 7 modlu IMM gerçek doğrulamada yeniden ayarlandı (kurallar önceden yazıldı: `docs/analiz_plani_faz6.md`). Gerçek test bir kez koşuldu: Yalnızca sentetik veriyle eğitilen transformer 201,3 m, GRU 268,4 m, 7 modlu IMM 165,1 m. İnce ayarlı transformer 165,6 m, ince ayarlı GRU 167,3 m, yeniden ayarlanan IMM 163,5 m; ince ayarlı transformer bu IMM'den genelde ve dönüşte ayırt edilemez. Ağların fazladan hatası kesit içindeki yer hızı değişimiyle güçlü ilişkili (sentetik izlerde hız sabit). Kontrol sonuçları ve tablolar: `docs/notlar/faz-6.md`.
 
+**Ek, adsb.lol günleri (12 Aralık, karar 25 ve 27):** Yapıldı.
+- **Veri:** adsb.lol'dan dört gün, Paris çevresi: eğitim 7.059, doğrulama 3.311 ve test 3.290 kesit. Kurallar veriden önce yazıldı: `docs/analiz_plani_faz6_ek.md`.
+- **Uyarlama:** İki ağ eğitim günleriyle ince ayar aldı. En iyi q'lu Kalman filtresi ve 7 modlu IMM doğrulama gününde yeniden ayarlandı.
+- **Yeni test günü (bir kez), genel RMSE:** transformer (adsb.lol) 146,9 m, GRU (adsb.lol) 147,0 m, 7 modlu IMM (adsb.lol) 153,3 m.
+- **Birincil karşılaştırma:** Transformer bu IMM'den genelde (−6,4 m) ve dönüşte (−3,4 m) daha iyi, dönüş sonrasında biraz daha kötü (+3,1 m). GRU'dan ayırt edilemez.
+- **Faz 6 ile karşılaştırma:** İki ağ da Faz 6'nın 54 kesitlik ince ayarından genelde 15–16 m daha iyi. İnce ayardan sonra hız değişimi kısayolu kalmıyor.
+
+Kontrol sonuçları ve tablolar: `docs/notlar/faz-6-ek.md`.
+
 ## Faz 7 — Menzil + açı ölçümü (1–2 hafta)
 
 **Menzil + açı (önerideki 2. aşama):** Radar orijinde; uçaklar 20–150 km uzakta. Ölçüm: menzil ve açı (ör. σ_menzil = 100 m, σ_açı = 0,2°). Klasik tarafta EKF ve EKF tabanlı IMM; öğrenilen filtrelerde ölçüm fonksiyonu h(x) yapıda kalır. Bu aşamada ağa menzil bilgisini de vermek gerekir, çünkü açı hatasının metre karşılığı uzaklıkla büyür.
@@ -488,11 +497,11 @@ Bağlayıcı tanım öneri PDF'idir. Bu plan şu noktalarda ondan ayrılıyor; h
 | GRU'lu karşılaştırma yöntemi | Orijinal KalmanNet | Aynı çerçevede KalmanNet tarzı GRU | Tek fark ağ olsun diye |
 | Başlatma | Belirtilmemiş (ön simülasyonda gerçek durum) | İlk iki ölçümden | Gerçekçilik ve adillik |
 | Deneme sayısı | En az 100 Monte Carlo denemesi | 1.000 izlik test setleri ve bootstrap güven aralığı; Test-E'de 300 koşu | Daha güçlü istatistik |
-| Gerçek veri | OpenSky, isteğe bağlı | Çekirdek; `traffic` örnek uçuşları (karar 23); adsb.lol ve OpenSky kullanılmadı | Başvuru ve indirme beklememek; örnekler bitti ölçütünü karşılıyor |
+| Gerçek veri | OpenSky, isteğe bağlı | Çekirdek; `traffic` örnek uçuşları (karar 23), ekte adsb.lol arşivinden dört gün (karar 25 ve 27); OpenSky kullanılmadı | Başvuru beklememek; örnekler bitti ölçütünü karşıladı, adsb.lol ince ayar için yeterli kesit verdi |
 | Toparlanma süresi | "Manevra başladıktan sonra" | Dönüş bitişinden, ortak eşikle | Yöntemler karşılaştırılabilsin diye |
 | Takvim | 10 Kasım'dan itibaren 8 hafta | 2 Aralık'tan itibaren 8–9 hafta | Geç başlangıç |
 | Eğitim verisi | 10.000 iz; RQ3'te 1.000, 3.000 ve 10.000 | 30.000 iz (ilk 10.000'i öneri boyutundaki set); RQ3'te 1.000, 3.000, 10.000, 30.000 ve 60.000; ana tablolarda doğrulamada seçilen 60.000 iz (karar 19 ve 22) | Faz 3'te ölçülen ezberleme; proje sahibinin 3, 4 ve 9 Aralık kararları (karar 19 ve 22) |
-| Gerçek verinin rolü | Yalnızca kontrol | Test; öğrenilen filtreler gerçek rotalarda belirgin kötüleşirse ince ayar da (koşullu) | Modelin gerçek uçuşta da iyi olması; proje sahibinin 4 Aralık kararı (karar 19) |
+| Gerçek verinin rolü | Yalnızca kontrol | Test; öğrenilen filtreler gerçek rotalarda belirgin kötüleşirse ince ayar da (koşullu; Faz 6'da gerçekleşti, ekte daha büyük veriyle tekrarlandı) | Modelin gerçek uçuşta da iyi olması; proje sahibinin 4 ve 9 Aralık kararları (karar 19 ve 25) |
 | İsteğe bağlı ekler | 1D CNN ile kazanç ve ROS 2 + RViz demosu, isteğe bağlı | Yapılmıyor (karar 21) | Proje sahibinin kararı: süre |
 
 ## Kaynaklar (veri erişimi)
