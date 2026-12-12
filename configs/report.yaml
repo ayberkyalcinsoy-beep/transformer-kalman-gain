@@ -1,0 +1,251 @@
+# Phase 8: the final report (PLAN.md, Faz 8; decision 28).
+# Build with: python scripts/build_report.py
+#
+# The report's source (docs/rapor/report.html) holds placeholders that are filled from the
+# result files below; kalman_tracking.report.template lists the placeholder functions. A run
+# alias stands for results/runs/<run>/metrics.json; other sources are given by their path.
+# The build writes every filled number with its placeholder to the `numbers` file.
+
+browsers:                             # the first one found prints the PDF (headless Chromium)
+  - C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe
+  - C:/Program Files/Microsoft/Edge/Application/msedge.exe
+  - C:/Program Files/Google/Chrome/Application/chrome.exe
+  - /usr/bin/chromium
+  - /usr/bin/google-chrome
+
+documents:
+  report:
+    source: docs/rapor/report.html
+    html: docs/rapor/build/report.html          # the filled page (not committed)
+    pdf: docs/rapor/ELEC642_Final_Report_Ayberk_Yalcinsoy.pdf
+    numbers: docs/rapor/numbers.csv
+  qa:                                 # Turkish questions and answers for the final talk
+    source: docs/sunum/final/soru_cevap.html
+    html: docs/sunum/final/build/soru_cevap.html
+    pdf: docs/sunum/final/ELEC642_Final_Soru_Cevap.pdf
+    numbers: docs/sunum/final/numbers_soru_cevap.csv
+    decimal_comma: true
+    verdict_words: {better: daha iyi, worse: daha kötü, indistinguishable: ayırt edilemez}
+
+slides:                               # the final presentation: python scripts/build_slides.py
+  source: docs/sunum/final/slides.yaml
+  decks:
+    en:
+      pptx: docs/sunum/final/ELEC642_Final_Presentation_EN.pptx
+      numbers: docs/sunum/final/numbers_en.csv
+    tr:
+      pptx: docs/sunum/final/ELEC642_Final_Sunum_TR.pptx
+      numbers: docs/sunum/final/numbers_tr.csv
+      decimal_comma: true             # 166,1 m
+
+runs:
+  # Phases 2-4: tuning, the upper bound, the network analyses (data v2 unless noted)
+  tuning: results/runs/2026-12-04_tuning_v2
+  upper_bound: results/runs/2026-12-06_upper_bound_v2
+  gain: results/runs/2026-12-06_gain_analysis_v2
+  # Phase 5: the main experiments (docs/analiz_plani.md)
+  select: results/runs/2026-12-09_select_size_v2
+  final: results/runs/2026-12-09_final_v2
+  rq3: results/runs/2026-12-09_rq3_v2
+  ablation: results/runs/2026-12-09_ablation_v2
+  sweep: results/runs/2026-12-09_v2_60k_turn_start_sweep
+  errors: results/runs/2026-12-09_error_analysis_v2
+  # Phase 6: real flights, traffic samples (docs/analiz_plani_faz6.md)
+  real_val: results/runs/2026-12-09_real_validation_v2
+  real_test: results/runs/2026-12-09_real_test_v2
+  real_speed: results/runs/2026-12-09_speed_change_real
+  # Phase 6 addendum: adsb.lol days (docs/analiz_plani_faz6_ek.md)
+  adsb_val: results/runs/2026-12-12_adsb_validation_v2
+  adsb_test: results/runs/2026-12-12_adsb_test_v2
+  adsb_speed: results/runs/2026-12-12_speed_change_adsb
+  # Phase 7: range and bearing (docs/analiz_plani_faz7.md)
+  rb_val: results/runs/2026-12-11_validation_v2_rb
+  rb: results/runs/2026-12-11_final_v2_rb
+  rb_close: results/runs/2026-12-11_closest_approach_v2_rb
+  # training records of the main models (60,000 tracks, seed 1)
+  train_gru: results/runs/2026-12-06_gru_v2_60k_seed1
+  train_tf: results/runs/2026-12-07_transformer_v2_60k_seed1
+  train_gru_rb: results/runs/2026-12-09_gru_v2_rb_60k_seed1
+  train_tf_rb: results/runs/2026-12-09_transformer_v2_rb_60k_seed1
+  search_tf: results/runs/2026-12-04_search_transformer_v2_30k
+
+# The tables of the report. A cell's run, set and phase come from the table, then the column,
+# then the row; its value (a placeholder function, default rmse) from the table, the row, the
+# column, and last the row's `values`. kalman_tracking.report.template.Filler.table has the rules.
+tables:
+  test_a:                             # Table 2: RQ1, the main comparison
+    run: final
+    set: test_a
+    label_header: Method
+    columns:
+      - {header: Overall, phase: overall}
+      - {header: Straight, phase: straight}
+      - {header: Turn, phase: turn}
+      - {header: Post-turn, phase: post_turn}
+      - {header: "Gap closed, overall (%)", phase: overall, value: gap}
+      - {header: "Gap closed, turn (%)", phase: turn, value: gap}
+    rows:
+      - {section: "Fixed-gain Kalman filters"}
+      - {name: "KF, low q", label: "KF, low q (σa = 0.5 m/s²)"}
+      - {name: "KF, high q", label: "KF, high q (σa = 6 m/s²)"}
+      - {name: "KF, best q", label: "KF, best q (σa = 11.6 m/s²)"}
+      - {section: "Multiple-model filters"}
+      - {name: "IMM, 2 CV modes (proposal)", label: "IMM, 2 CV modes (proposal)"}
+      - {name: "IMM, CV + CT (7 modes)", label: "IMM, CV + CT, 7 modes"}
+      - {section: "Learned gains, 60,000 training tracks: mean [min–max] of 3 seeds"}
+      - {name: "GRU (3 seeds)", label: "GRU (KalmanNet-style)", values: {Overall: rmse_range}}
+      - {name: "Transformer (3 seeds)", label: "Transformer (proposed)", values: {Overall: rmse_range}, highlight: true}
+      - {section: "Reference, not a competitor"}
+      - {name: "Upper bound (known maneuvers)", label: "Upper bound (known maneuvers)"}
+
+  test_a_verdicts:                    # Table 3: the paired comparisons on Test-A
+    run: final
+    set: test_a
+    value: vcell
+    label_header: "First − second"
+    columns:
+      - {header: Overall, phase: overall}
+      - {header: Straight, phase: straight}
+      - {header: Turn, phase: turn}
+      - {header: Post-turn, phase: post_turn}
+    rows:
+      - {name: "Transformer vs IMM (7 modes)", label: "Transformer − IMM (7 modes)", highlight: true}
+      - {name: "Transformer vs GRU", label: "Transformer − GRU"}
+      - {name: "GRU vs IMM (7 modes)", label: "GRU − IMM (7 modes)"}
+      - {name: "Transformer vs KF, best q", label: "Transformer − KF, best q"}
+
+  rq2:                                # Table 4: RQ2, overall RMSE on the shifted test sets
+    run: final
+    phase: overall
+    label_header: Method
+    columns:
+      - {header: "Test-A (reference)", set: test_a}
+      - {header: "Test-B, 5–8 °/s", set: test_b}
+      - {header: "Test-C, σ = 125 m", set: test_c_sigma125}
+      - {header: "Test-C, σ = 500 m", set: test_c_sigma500}
+      - {header: "Test-D, T = 4 s", set: test_d}
+    rows:
+      - {name: "KF, best q"}
+      - {name: "IMM, CV + CT (7 modes)", label: "IMM, 7 modes"}
+      - {name: "GRU (3 seeds)", label: "GRU", text: {"Test-D, T = 4 s": "diverges"}}
+      - {name: "Transformer (3 seeds)", label: "Transformer", highlight: true}
+      - {name: "Upper bound (known maneuvers)", label: "Upper bound"}
+      - {section: "Turn RMSE"}
+      - {name: "KF, best q", phase: turn}
+      - {name: "IMM, CV + CT (7 modes)", label: "IMM, 7 modes", phase: turn}
+      - {name: "GRU (3 seeds)", label: "GRU", phase: turn, text: {"Test-D, T = 4 s": "diverges"}}
+      - {name: "Transformer (3 seeds)", label: "Transformer", phase: turn, highlight: true}
+      - {name: "Upper bound (known maneuvers)", label: "Upper bound", phase: turn}
+
+  rq2_verdicts:                       # Table 5: RQ2, paired comparisons on the shifted test sets
+    run: final
+    value: vcell
+    label_header: "Test set"
+    columns:
+      - {header: "Transformer − IMM (7 modes)", name: "Transformer vs IMM (7 modes)"}
+      - {header: "Transformer − GRU", name: "Transformer vs GRU"}
+      - {header: "GRU − IMM (7 modes)", name: "GRU vs IMM (7 modes)"}
+    rows:
+      - {section: "Overall"}
+      - {label: "Test-B, 5–8 °/s", set: test_b, phase: overall}
+      - {label: "Test-C, σ = 125 m", set: test_c_sigma125, phase: overall}
+      - {label: "Test-C, σ = 500 m", set: test_c_sigma500, phase: overall}
+      - {label: "Test-D, T = 4 s", set: test_d, phase: overall, values: {"Transformer − GRU": verdict, "GRU − IMM (7 modes)": verdict}}
+      - {section: "Turn"}
+      - {label: "Test-B, 5–8 °/s", set: test_b, phase: turn}
+      - {label: "Test-C, σ = 125 m", set: test_c_sigma125, phase: turn}
+      - {label: "Test-C, σ = 500 m", set: test_c_sigma500, phase: turn}
+      - {label: "Test-D, T = 4 s", set: test_d, phase: turn, values: {"Transformer − GRU": verdict, "GRU − IMM (7 modes)": verdict}}
+
+  real:                               # Table 7: the two real test days
+    phase: overall
+    label_header: Method
+    columns:
+      - {header: "traffic day: overall", run: real_test, set: real_test}
+      - {header: "traffic day: turn", run: real_test, set: real_test, phase: turn}
+      - {header: "adsb.lol day: overall", run: adsb_test, set: adsb_test}
+      - {header: "adsb.lol day: turn", run: adsb_test, set: adsb_test, phase: turn}
+      - {header: "adsb.lol day: post-turn", run: adsb_test, set: adsb_test, phase: post_turn}
+    rows:
+      - {section: "Tuned and trained on synthetic data only"}
+      - {name: "KF, best q"}
+      - {name: "IMM, CV + CT (7 modes)", label: "IMM, 7 modes"}
+      - {name: "GRU (3 seeds)", label: "GRU"}
+      - {name: "Transformer (3 seeds)", label: "Transformer"}
+      - {section: "Adapted on the traffic samples"}
+      - {name: "KF, best q (real)", label: "KF, best q, retuned"}
+      - {name: "IMM, CV + CT (7 modes, real)", label: "IMM, 7 modes, retuned"}
+      - {name: "GRU, fine-tuned (3 seeds)", label: "GRU, fine-tuned"}
+      - {name: "Transformer, fine-tuned (3 seeds)", label: "Transformer, fine-tuned"}
+      - {section: "Adapted on adsb.lol"}
+      - {name: "KF, best q (adsb.lol)", label: "KF, best q, retuned", text: {"traffic day: overall": "—", "traffic day: turn": "—"}}
+      - {name: "IMM, CV + CT (7 modes, adsb.lol)", label: "IMM, 7 modes, retuned", text: {"traffic day: overall": "—", "traffic day: turn": "—"}}
+      - {name: "GRU, adsb.lol (3 seeds)", label: "GRU, fine-tuned", text: {"traffic day: overall": "—", "traffic day: turn": "—"}}
+      - {name: "Transformer, adsb.lol (3 seeds)", label: "Transformer, fine-tuned", highlight: true, text: {"traffic day: overall": "—", "traffic day: turn": "—"}}
+
+  real_verdicts:                      # Table 8: the main comparisons on the adsb.lol test day
+    run: adsb_test
+    set: adsb_test
+    value: vcell
+    label_header: "First − second"
+    columns:
+      - {header: Overall, phase: overall}
+      - {header: Straight, phase: straight}
+      - {header: Turn, phase: turn}
+      - {header: Post-turn, phase: post_turn}
+    rows:
+      - {name: "adsb.lol transformer vs IMM (7 modes, adsb.lol)", label: "Transformer − IMM", highlight: true}
+      - {name: "adsb.lol transformer vs adsb.lol GRU", label: "Transformer − GRU"}
+      - {name: "adsb.lol GRU vs IMM (7 modes, adsb.lol)", label: "GRU − IMM"}
+
+  rb:                                 # Table 9: range and bearing, RMSE
+    run: rb
+    phase: overall
+    label_header: Method
+    columns:
+      - {header: "Test-A", set: test_a}
+      - {header: "Test-A, turn", set: test_a, phase: turn}
+      - {header: "Test-B", set: test_b}
+      - {header: "Test-C, half σ", set: test_c_half}
+      - {header: "Test-C, double σ", set: test_c_double}
+      - {header: "Test-D", set: test_d}
+    rows:
+      - {name: "KF, best q", label: "EKF, best q"}
+      - {name: "IMM, CV + CT (7 modes)", label: "IMM (EKF), 7 modes"}
+      - {name: "GRU (3 seeds)", label: "GRU", text: {"Test-D": "diverges"}}
+      - {name: "Transformer (3 seeds)", label: "Transformer", highlight: true}
+      - {name: "Upper bound (known maneuvers)", label: "Upper bound"}
+
+  rb_verdicts:                        # Table 10: range and bearing, paired comparisons
+    run: rb
+    value: vcell
+    label_header: "Test set"
+    columns:
+      - {header: "Transformer − IMM (7 modes)", name: "Transformer vs IMM (7 modes)"}
+      - {header: "Transformer − GRU", name: "Transformer vs GRU"}
+      - {header: "GRU − IMM (7 modes)", name: "GRU vs IMM (7 modes)"}
+    rows:
+      - {label: "Test-A", set: test_a, phase: overall}
+      - {label: "Test-A, turn", set: test_a, phase: turn}
+      - {label: "Test-B", set: test_b, phase: overall}
+      - {label: "Test-C, half σ", set: test_c_half, phase: overall}
+      - {label: "Test-C, double σ", set: test_c_double, phase: overall}
+      - {label: "Test-D", set: test_d, phase: overall, values: {"Transformer − GRU": verdict, "GRU − IMM (7 modes)": verdict}}
+
+  test_e:                             # Appendix: the fixed scenario of the proposal (Test-E)
+    run: final
+    set: test_e
+    label_header: Method
+    columns:
+      - {header: Overall, phase: overall}
+      - {header: Before turn, phase: before_turn}
+      - {header: In turn, phase: in_turn}
+      - {header: After turn, phase: after_turn}
+    rows:
+      - {name: "KF, low q"}
+      - {name: "KF, best q"}
+      - {name: "IMM, 2 CV modes (proposal)"}
+      - {name: "IMM, CV + CT (7 modes)", label: "IMM, 7 modes"}
+      - {name: "GRU (3 seeds)", label: "GRU", values: {Overall: rmse_range}}
+      - {name: "Transformer (3 seeds)", label: "Transformer", values: {Overall: rmse_range}, highlight: true}
+      - {name: "Upper bound (known maneuvers)", label: "Upper bound"}

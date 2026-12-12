@@ -1,0 +1,25 @@
+{
+  "monte_carlo_runs": 300,
+  "phase_rmse_m": {
+    "KF, low q": {
+      "before_turn": 111.08435374942974,
+      "in_turn": 1226.196176911449,
+      "after_turn": 1009.105643210505
+    },
+    "KF, high q": {
+      "before_turn": 189.17541497124498,
+      "in_turn": 253.9004328796395,
+      "after_turn": 194.08912504286664
+    },
+    "IMM, 2 CV modes": {
+      "before_turn": 138.14595145102814,
+      "in_turn": 251.6699092654047,
+      "after_turn": 171.8127736501183
+    }
+  },
+  "reference_estimator": "KF, low q",
+  "peak_error_m": 1777.2962344361185,
+  "peak_time_after_turn_start_s": 60.0,
+  "recovery_threshold_m": 166.6265306241446,
+  "recovery_time_s": 78.0
+}

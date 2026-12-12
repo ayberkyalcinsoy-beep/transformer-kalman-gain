@@ -1,0 +1,791 @@
+# The final presentation (Phase 8, decision 28): a 10-minute talk, one deck in English and one
+# in Turkish. Build with: python scripts/build_slides.py
+#
+# Every text is either one string or {en: ..., tr: ...}; numbers are placeholders filled from
+# the run records of configs/report.yaml, like the report's. The slide kinds and blocks are
+# described in src/kalman_tracking/report/slides.py. `notes` are the speaker notes.
+
+title: {en: "Learning the Kalman Gain with a Transformer", tr: "Kalman Kazancını Transformer ile Öğrenmek"}
+author: Ayberk Yalçınsoy
+footer:
+  en: Ayberk Yalçınsoy · ELEC 642 · Learning the Kalman gain with a transformer
+  tr: Ayberk Yalçınsoy · ELEC 642 · Kalman kazancını transformer ile öğrenmek
+
+slides:
+
+  # 1 ------------------------------------------------------------------------------------
+  - kind: title
+    motif: K = K₀ + ΔK
+    title: {en: "Learning the Kalman Gain with a Transformer", tr: "Kalman Kazancını Transformer ile Öğrenmek"}
+    subtitle:
+      en: Tracking maneuvering aircraft with a learned correction to the gain
+      tr: Manevra yapan uçakların takibinde kazanca öğrenilen bir düzeltme
+    lines:
+      - Ayberk Yalçınsoy
+      - en: ELEC 642 Machine Learning for Signal Processing · Final project · Fall 2026–2027
+        tr: ELEC 642 Machine Learning for Signal Processing · Final projesi · 2026–2027 Güz
+    notes:
+      en: >-
+        Hello. My project is about tracking a maneuvering aircraft from noisy radar
+        measurements. I keep the classical Kalman filter and let a small transformer learn a
+        correction to its gain. I will show the problem, the method, the answers to my three
+        research questions, and what happened on real flights.
+      tr: >-
+        Merhaba. Projem, gürültülü radar ölçümlerinden manevra yapan bir uçağı takip etmek
+        üzerine. Klasik Kalman filtresini koruyorum ve kazancına küçük bir transformer'ın
+        öğrendiği bir düzeltme ekliyorum. Önce problemi ve yöntemi, sonra üç araştırma
+        sorusunun cevabını ve gerçek uçuşlarda olanları anlatacağım.
+
+  # 2 ------------------------------------------------------------------------------------
+  - kind: figure
+    title:
+      en: One noise setting cannot serve straight flight and turns
+      tr: Tek bir gürültü ayarı hem düz uçuşa hem dönüşe yetmiyor
+    image: docs/oneri/kaynak/fig_en.png
+    visual_width: 5.0
+    caption:
+      en: >-
+        Preliminary simulation: 180° turn at 3 °/s, radar σ = 250 m every 2 s,
+        {{get results/preliminary/table1.json monte_carlo_runs}} Monte Carlo runs.
+      tr: >-
+        Ön simülasyon: 3 °/s ile 180° dönüş, radar her 2 s'de σ = 250 m,
+        {{get results/preliminary/table1.json monte_carlo_runs}} Monte Carlo denemesi.
+    column:
+      - lead:
+          en: A constant-velocity Kalman filter fixes its gain through one process noise q.
+          tr: Sabit hız modelli Kalman filtresi kazancını tek bir süreç gürültüsü q ile sabitler.
+      - table:
+          size: 15
+          first_width: 2.3
+          columns:
+            - {en: "RMSE (m)", tr: "RMSE (m)"}
+            - {en: "Before", tr: "Önce"}
+            - {en: "In turn", tr: "Dönüşte"}
+            - {en: "After", tr: "Sonra"}
+          rows:
+            - cells:
+                - {en: "KF, low q", tr: "KF, düşük q"}
+                - '{{get results/preliminary/table1.json "phase_rmse_m/KF, low q/before_turn" ,.0f}}'
+                - '{{get results/preliminary/table1.json "phase_rmse_m/KF, low q/in_turn" ,.0f}}'
+                - '{{get results/preliminary/table1.json "phase_rmse_m/KF, low q/after_turn" ,.0f}}'
+            - cells:
+                - {en: "KF, high q", tr: "KF, yüksek q"}
+                - '{{get results/preliminary/table1.json "phase_rmse_m/KF, high q/before_turn" ,.0f}}'
+                - '{{get results/preliminary/table1.json "phase_rmse_m/KF, high q/in_turn" ,.0f}}'
+                - '{{get results/preliminary/table1.json "phase_rmse_m/KF, high q/after_turn" ,.0f}}'
+            - cells:
+                - {en: "IMM, 2 CV modes", tr: "IMM, 2 CV modu"}
+                - '{{get results/preliminary/table1.json "phase_rmse_m/IMM, 2 CV modes/before_turn" ,.0f}}'
+                - '{{get results/preliminary/table1.json "phase_rmse_m/IMM, 2 CV modes/in_turn" ,.0f}}'
+                - '{{get results/preliminary/table1.json "phase_rmse_m/IMM, 2 CV modes/after_turn" ,.0f}}'
+      - points:
+          - en: "**Low q**: smooth in straight flight, but falls behind in the turn."
+            tr: "**Düşük q**: Düz uçuşta pürüzsüz, ama dönüşte geride kalıyor."
+          - en: "**High q**: follows the turn, but is noisy in straight flight."
+            tr: "**Yüksek q**: Dönüşü izliyor, ama düz uçuşta gürültülü."
+          - en: "**IMM**: mixes several models, but its modes and switching are designed by hand."
+            tr: "**IMM**: Birkaç modeli karıştırıyor, ama modlarını ve geçişlerini elle tasarlamak gerekiyor."
+    notes:
+      en: >-
+        This is the preliminary simulation from my proposal: an aircraft flies straight, makes
+        a 180-degree turn and flies straight again. A Kalman filter with a constant-velocity
+        model sets its gain once, through the process noise q. With a low q it is smooth on the
+        straight legs but overshoots the turn by more than a kilometre. With a high q it follows
+        the turn but is noisy everywhere. The interacting multiple model filter, IMM, switches
+        between models, but someone has to design the modes, their turn rates and the switching.
+        My goal: lower the error in maneuvers without losing accuracy in straight flight, by
+        learning the gain from data.
+      tr: >-
+        Bu, öneri raporumdaki ön simülasyon: Uçak düz uçuyor, 180 derece dönüyor ve yine düz
+        uçuyor. Sabit hız modelli Kalman filtresi kazancını bir kez, süreç gürültüsü q ile
+        ayarlıyor. q düşükse düz uçuşta pürüzsüz, ama dönüşte bir kilometreden fazla açılıyor.
+        q yüksekse dönüşü izliyor, ama her yerde gürültülü. IMM yani etkileşimli çoklu model
+        filtresi modeller arasında geçiş yapıyor, ama modları, dönüş hızlarını ve geçişleri
+        birinin tasarlaması gerekiyor. Amacım: Düz uçuştaki doğruluğu kaybetmeden manevradaki
+        hatayı azaltmak; bunun için kazancı veriden öğrenmek.
+
+  # 3 ------------------------------------------------------------------------------------
+  - kind: diagram
+    title:
+      en: Keep the Kalman filter, learn a correction to its gain
+      tr: Kalman filtresi kalıyor, kazancına bir düzeltme öğreniliyor
+    boxes:
+      predict:
+        en: "Predict\nconstant-velocity model F"
+        tr: "Tahmin\nsabit hız modeli F"
+      innovation:
+        en: "Innovation\nmeasurement − predicted measurement"
+        tr: "İnovasyon\nölçüm − tahmin edilen ölçüm"
+      update:
+        en: "Update\nstate += K · innovation"
+        tr: "Güncelleme\ndurum += K · inovasyon"
+      features:
+        en: "Features\nlast 32 steps (64 s)"
+        tr: "Öznitelikler\nson 32 adım (64 s)"
+      network:
+        en: "Causal transformer\n2 layers, 4 heads, d = 64"
+        tr: "Nedensel transformer\n2 katman, 4 başlık, d = 64"
+      correction: "ΔK"
+      gain: "K"
+    k0: "+ K₀"
+    notes_row:
+      - en: "**K₀** is the settled gain of the best fixed-gain filter; the network starts there (ΔK = 0)."
+        tr: "**K₀**, en iyi sabit kazançlı filtrenin oturmuş kazancı; ağ buradan başlıyor (ΔK = 0)."
+      - en: "**Trained end to end**: position error through the whole filter chain, backpropagation through time."
+        tr: "**Uçtan uca eğitim**: Konum hatası bütün filtre zinciri boyunca, zamanda geri yayılımla."
+      - en: "**Same frame for the GRU** (KalmanNet style): only the network differs; transformer {{get train_tf parameters ,d}}, GRU {{get train_gru parameters ,d}} parameters."
+        tr: "**GRU için aynı çerçeve** (KalmanNet tarzı): Yalnızca ağ farklı; transformer {{get train_tf parameters ,d}}, GRU {{get train_gru parameters ,d}} parametre."
+    notes:
+      en: >-
+        The method keeps the structure of the Kalman filter: predict with a constant-velocity
+        model, compare the measurement with the prediction, and update with a gain K. Only the
+        gain changes. K is the fixed gain K-zero plus a correction Delta-K, which a small causal
+        transformer computes from the last 32 filter steps: innovations, measurement differences
+        and state differences, as in KalmanNet. The network starts from Delta-K equal to zero,
+        so training starts at a working filter. It is trained end to end on the position error.
+        The GRU baseline uses exactly the same filter, features and training; only the network
+        is different, and both have about a hundred thousand parameters.
+      tr: >-
+        Yöntem Kalman filtresinin yapısını koruyor: Sabit hız modeliyle tahmin, ölçümü tahminle
+        karşılaştırma ve bir K kazancıyla güncelleme. Değişen yalnızca kazanç. K, sabit kazanç
+        K-sıfır artı bir düzeltme Delta-K. Bu düzeltmeyi küçük, nedensel bir transformer son 32
+        filtre adımından hesaplıyor: KalmanNet'teki gibi inovasyonlar, ölçüm farkları ve durum
+        farkları. Ağ Delta-K sıfırdan başlıyor; yani eğitim çalışan bir filtreden başlıyor ve
+        konum hatasıyla uçtan uca eğitiliyor. GRU'lu karşılaştırma yöntemi aynı filtreyi, aynı
+        öznitelikleri ve aynı eğitimi kullanıyor; tek fark ağ. İkisinde de yaklaşık yüz bin
+        parametre var.
+
+  # 4 ------------------------------------------------------------------------------------
+  - kind: cards
+    title:
+      en: "Setup: data, competitors and a fixed protocol"
+      tr: "Kurulum: veri, rakipler ve önceden sabitlenen protokol"
+    cards:
+      - value: {en: "60,000", tr: "60.000"}
+        label: {en: synthetic training tracks, tr: sentetik eğitim izi}
+        points:
+          - en: 300 s each, 100–250 m/s, turns of 1–5 °/s up to 2 g
+            tr: Her biri 300 s; 100–250 m/s; 1–5 °/s dönüşler, en çok 2 g
+          - en: Turns start at random moments (memoryless timing)
+            tr: Dönüşler rastgele anlarda başlıyor (hafızasız zamanlama)
+          - en: Position radar, σ = 250 m, every 2 s
+            tr: Konum ölçen radar, σ = 250 m, 2 s'de bir
+      - value: "7"
+        label: {en: "IMM modes, tuned on validation data", tr: "IMM modu, doğrulama verisinde ayarlı"}
+        points:
+          - en: Kalman filters with low, high and best q
+            tr: Düşük, yüksek ve en iyi q'lu Kalman filtreleri
+          - en: IMM with one straight and six turn modes
+            tr: Bir düz ve altı dönüş modlu IMM
+          - en: GRU in the same frame; a reference that knows the maneuvers
+            tr: Aynı çerçevede GRU; manevraları bilen bir referans
+      - value: "3"
+        label: {en: training seeds per network, tr: ağ başına eğitim tohumu}
+        points:
+          - en: Tuning and selection on validation data only
+            tr: Ayar ve seçim yalnızca doğrulama verisinde
+          - en: Analysis plans committed before the test sets
+            tr: Analiz planları test setlerinden önce yazıldı
+          - en: Paired bootstrap; "better" only if all seeds agree
+            tr: Eşli bootstrap; "daha iyi" için üç tohum da aynı sonucu vermeli
+    note:
+      en: >-
+        **Tests:** Test-A like training (1,000 tracks) · Test-B turns of 5–8 °/s · Test-C
+        σ = 125 / 500 m · Test-D radar every 4 s · real ADS-B flights around Paris
+      tr: >-
+        **Testler:** Test-A eğitime benzer (1.000 iz) · Test-B 5–8 °/s dönüşler · Test-C
+        σ = 125 / 500 m · Test-D radar 4 s'de bir · Paris çevresinde gerçek ADS-B uçuşları
+    notes:
+      en: >-
+        The data are simulated tracks of five minutes, with straight legs and coordinated turns
+        limited to two g. An important detail: turns start at random moments. In my first data
+        version they did not, and a network learned the timing; I come back to this later. The
+        competitors are Kalman filters, an IMM with seven modes that I tuned carefully on the
+        validation set, and the GRU. A reference filter that knows the maneuvers shows how low
+        the error can go. All choices were made on validation data, the analysis plans were
+        committed before any test set was run, and every network is trained with three seeds.
+      tr: >-
+        Veri beş dakikalık simüle izler: düz bölümler ve 2 g ile sınırlı koordineli dönüşler.
+        Önemli bir ayrıntı: Dönüşler rastgele anlarda başlıyor. İlk veri sürümümde böyle
+        değildi ve bir ağ dönüş zamanlamasını öğrendi; buna sonra döneceğim. Rakipler Kalman
+        filtreleri, doğrulama setinde dikkatle ayarladığım yedi modlu bir IMM ve GRU.
+        Manevraları bilen bir referans filtre, hatanın ne kadar düşebileceğini gösteriyor. Bütün
+        seçimler doğrulama verisinde yapıldı; analiz planları test setleri koşulmadan önce
+        yazıldı ve her ağ üç tohumla eğitildi.
+
+  # 5 ------------------------------------------------------------------------------------
+  - kind: chart
+    title:
+      en: "RQ1: the transformer beats the tuned IMM and matches the GRU"
+      tr: "RQ1: Transformer ayarlı IMM'i geçiyor, GRU'ya denk"
+    visual_width: 7.2
+    caption:
+      en: Test-A, 1,000 tracks; networks are the mean of three seeds. The reference knows when turns start and their rate.
+      tr: Test-A, 1.000 iz; ağlar üç tohumun ortalaması. Referans dönüşlerin başlangıcını ve hızını biliyor.
+    chart:
+      type: bar
+      axis_title: {en: "Position RMSE (m)", tr: "Konum RMSE'si (m)"}
+      categories:
+        - {en: "KF, best q", tr: "KF, en iyi q"}
+        - {en: "IMM, 7 modes", tr: "IMM, 7 mod"}
+        - GRU
+        - Transformer
+        - {en: "Reference", tr: "Referans"}
+      series:
+        - name: {en: "Overall RMSE", tr: "Genel RMSE"}
+          values:
+            - '{{rmse final test_a "KF, best q" overall}}'
+            - '{{rmse final test_a "IMM, CV + CT (7 modes)" overall}}'
+            - '{{rmse final test_a "GRU (3 seeds)" overall}}'
+            - '{{rmse final test_a "Transformer (3 seeds)" overall}}'
+            - '{{rmse final test_a "Upper bound (known maneuvers)" overall}}'
+          colors: [kf, imm, gru, transformer, bound]
+    column:
+      - callouts:
+          - value: '{{vdiff final test_a "Transformer vs IMM (7 modes)" overall}} m'
+            label:
+              en: 'against the IMM overall, all three seeds; {{vdiff final test_a "Transformer vs IMM (7 modes)" turn}} m in the turns'
+              tr: 'IMM''e karşı genel, üç tohumda da; dönüşte {{vdiff final test_a "Transformer vs IMM (7 modes)" turn}} m'
+          - value:
+              en: '{{gap final test_a "Transformer (3 seeds)" overall}} %'
+              tr: '%{{gap final test_a "Transformer (3 seeds)" overall}}'
+            label:
+              en: 'of the gap from the fixed-gain filter to the reference closed; IMM {{gap final test_a "IMM, CV + CT (7 modes)" overall}} %'
+              tr: 'sabit kazançlı filtreyle referans arasındaki açığın kapanan payı; IMM %{{gap final test_a "IMM, CV + CT (7 modes)" overall}}'
+          - value: '{{vdiff final test_a "Transformer vs GRU" overall}} m'
+            label:
+              en: against the GRU, indistinguishable
+              tr: GRU'ya karşı, ayırt edilemez
+    notes:
+      en: >-
+        Research question one: can the transformer reach or beat the IMM and the GRU? On a
+        thousand test tracks like the training data, yes for the IMM: fifteen metres lower
+        overall and sixteen metres lower in the turns, and this holds for all three seeds. It
+        closes almost half of the gap between the best fixed-gain filter and the reference that
+        knows the maneuvers; the IMM closes about a third. Against the GRU there is no
+        difference: the two networks are equally good here.
+      tr: >-
+        Birinci araştırma sorusu: Transformer IMM'e ve GRU'ya yetişebilir ya da onları geçebilir
+        mi? Eğitim verisine benzeyen bin test izinde IMM için cevap evet: Genelde on beş metre,
+        dönüşte on altı metre daha düşük hata; üç tohumda da aynı. Sabit kazançlı en iyi
+        filtreyle manevraları bilen referans arasındaki açığın neredeyse yarısını kapatıyor; IMM
+        yaklaşık üçte birini. GRU'ya karşı fark yok: Burada iki ağ eşit derecede iyi.
+
+  # 6 ------------------------------------------------------------------------------------
+  - kind: table
+    title:
+      en: "RQ2: robust to faster turns and new noise, not to a longer interval"
+      tr: "RQ2: Hızlı dönüşe ve yeni gürültüye dayanıklı, uzun aralığa değil"
+    table:
+      best: row
+      best_columns: [1, 2, 3, 4]
+      size: 17
+      first_width: 4.4
+      columns:
+        - {en: "Overall RMSE (m)", tr: "Genel RMSE (m)"}
+        - {en: "KF, best q", tr: "KF, en iyi q"}
+        - {en: "IMM, 7 modes", tr: "IMM, 7 mod"}
+        - GRU
+        - Transformer
+      rows:
+        - cells:
+            - {en: "Test-B: turns of 5–8 °/s (unseen)", tr: "Test-B: 5–8 °/s dönüşler (görülmemiş)"}
+            - '{{rmse final test_b "KF, best q" overall}}'
+            - '{{rmse final test_b "IMM, CV + CT (7 modes)" overall}}'
+            - '{{rmse final test_b "GRU (3 seeds)" overall}}'
+            - '{{rmse final test_b "Transformer (3 seeds)" overall}}'
+        - cells:
+            - {en: "Test-C: noise σ = 125 m", tr: "Test-C: gürültü σ = 125 m"}
+            - '{{rmse final test_c_sigma125 "KF, best q" overall}}'
+            - '{{rmse final test_c_sigma125 "IMM, CV + CT (7 modes)" overall}}'
+            - '{{rmse final test_c_sigma125 "GRU (3 seeds)" overall}}'
+            - '{{rmse final test_c_sigma125 "Transformer (3 seeds)" overall}}'
+        - cells:
+            - {en: "Test-C: noise σ = 500 m", tr: "Test-C: gürültü σ = 500 m"}
+            - '{{rmse final test_c_sigma500 "KF, best q" overall}}'
+            - '{{rmse final test_c_sigma500 "IMM, CV + CT (7 modes)" overall}}'
+            - '{{rmse final test_c_sigma500 "GRU (3 seeds)" overall}}'
+            - '{{rmse final test_c_sigma500 "Transformer (3 seeds)" overall}}'
+        - cells:
+            - {en: "Test-D: radar every 4 s", tr: "Test-D: radar 4 s'de bir"}
+            - '{{rmse final test_d "KF, best q" overall}}'
+            - '{{rmse final test_d "IMM, CV + CT (7 modes)" overall}}'
+            - {en: diverges, tr: ıraksıyor}
+            - '{{rmse final test_d "Transformer (3 seeds)" overall}}'
+    points:
+      - en: '**Faster turns**: the IMM''s fastest mode turns at 4.5 °/s; the transformer is the best competitor, {{get final "sets/test_b/verdicts/Transformer vs IMM (7 modes)/overall/mean_difference_percent" abs:.0f}} % below the IMM; the GRU falls behind.'
+        tr: '**Hızlı dönüş**: IMM''in en hızlı modu 4,5 °/s; en iyi yarışan transformer, IMM''den %{{get final "sets/test_b/verdicts/Transformer vs IMM (7 modes)/overall/mean_difference_percent" abs:.0f}} düşük; GRU geride kalıyor.'
+      - en: '**New noise levels**: without retraining, both networks stay {{get final "sets/test_c_sigma125/verdicts/Transformer vs IMM (7 modes)/overall/mean_difference_percent" abs:.0f}} % and {{get final "sets/test_c_sigma500/verdicts/Transformer vs IMM (7 modes)/overall/mean_difference_percent" abs:.0f}} % below the IMM and cannot be told apart.'
+        tr: '**Yeni gürültü**: Yeniden eğitim olmadan iki ağ da IMM''den %{{get final "sets/test_c_sigma125/verdicts/Transformer vs IMM (7 modes)/overall/mean_difference_percent" abs:.0f}} ve %{{get final "sets/test_c_sigma500/verdicts/Transformer vs IMM (7 modes)/overall/mean_difference_percent" abs:.0f}} düşük; birbirlerinden ayırt edilemiyorlar.'
+      - en: '**Radar every 4 s**: the transformer stays stable but is worse than the IMM; the GRU exceeds 1 km on {{get results/runs/2026-12-09_final_v2/tables/test_d_tracks.csv "GRU, seed 1" count>1000:d}}, {{get results/runs/2026-12-09_final_v2/tables/test_d_tracks.csv "GRU, seed 2" count>1000:d}} and {{get results/runs/2026-12-09_final_v2/tables/test_d_tracks.csv "GRU, seed 3" count>1000:d}} of 500 tracks.'
+        tr: '**Radar 4 s''de bir**: Transformer kararlı ama IMM''in gerisinde; GRU 500 izin {{get results/runs/2026-12-09_final_v2/tables/test_d_tracks.csv "GRU, seed 1" count>1000:d}}, {{get results/runs/2026-12-09_final_v2/tables/test_d_tracks.csv "GRU, seed 2" count>1000:d}} ve {{get results/runs/2026-12-09_final_v2/tables/test_d_tracks.csv "GRU, seed 3" count>1000:d}} tanesinde 1 km''yi aşıyor.'
+    notes:
+      en: >-
+        Research question two is generalization: nothing is retrained here. On turns faster
+        than any in training, the IMM suffers because its fastest mode turns at four and a half
+        degrees per second, and the GRU falls behind too; the transformer is the best
+        competitor. With new noise levels both networks stay clearly better than the IMM. The
+        weak point is a radar that measures only every four seconds: the transformer stays
+        stable but is worse than the IMM, while the GRU diverges on some tracks. So the answer
+        is: partly, and the transformer is the more robust network.
+      tr: >-
+        İkinci araştırma sorusu genelleme; burada hiçbir şey yeniden eğitilmiyor. Eğitimdekinden
+        hızlı dönüşlerde IMM zorlanıyor, çünkü en hızlı modu saniyede dört buçuk derece dönüyor;
+        GRU da geride kalıyor. En iyi yarışan transformer. Gürültü seviyesi değişince iki ağ da
+        IMM'den açıkça iyi. Zayıf nokta, radarın yalnızca dört saniyede bir ölçmesi: Transformer
+        kararlı kalıyor ama IMM'in gerisinde; GRU ise bazı izlerde ıraksıyor. Cevap: kısmen; ve
+        daha sağlam olan ağ transformer.
+
+  # 7 ------------------------------------------------------------------------------------
+  - kind: chart
+    title:
+      en: "RQ3: about 3,000 tracks beat the IMM; the error still falls at 60,000"
+      tr: "RQ3: Yaklaşık 3.000 iz IMM'i geçiyor; hata 60.000'de hâlâ düşüyor"
+    visual_width: 7.6
+    caption:
+      en: Test-A, overall RMSE; each point is the mean of three seeds.
+      tr: Test-A, genel RMSE; her nokta üç tohumun ortalaması.
+    chart:
+      type: line
+      axis_title: {en: "Position RMSE (m)", tr: "Konum RMSE'si (m)"}
+      category_title: {en: "Training tracks", tr: "Eğitim izi"}
+      y_min: 160
+      y_max: 190
+      format: "0"
+      categories: [{en: "1,000", tr: "1.000"}, {en: "3,000", tr: "3.000"}, {en: "10,000", tr: "10.000"}, {en: "30,000", tr: "30.000"}, {en: "60,000", tr: "60.000"}]
+      series:
+        - name: Transformer
+          color: transformer
+          values:
+            - '{{get rq3 "rq3/rows/[method=Transformer,tracks=1000,set=test_a]/rmse_m/overall" mean:.1f}}'
+            - '{{get rq3 "rq3/rows/[method=Transformer,tracks=3000,set=test_a]/rmse_m/overall" mean:.1f}}'
+            - '{{get rq3 "rq3/rows/[method=Transformer,tracks=10000,set=test_a]/rmse_m/overall" mean:.1f}}'
+            - '{{get rq3 "rq3/rows/[method=Transformer,tracks=30000,set=test_a]/rmse_m/overall" mean:.1f}}'
+            - '{{get rq3 "rq3/rows/[method=Transformer,tracks=60000,set=test_a]/rmse_m/overall" mean:.1f}}'
+        - name: GRU
+          color: gru
+          values:
+            - '{{get rq3 "rq3/rows/[method=GRU,tracks=1000,set=test_a]/rmse_m/overall" mean:.1f}}'
+            - '{{get rq3 "rq3/rows/[method=GRU,tracks=3000,set=test_a]/rmse_m/overall" mean:.1f}}'
+            - '{{get rq3 "rq3/rows/[method=GRU,tracks=10000,set=test_a]/rmse_m/overall" mean:.1f}}'
+            - '{{get rq3 "rq3/rows/[method=GRU,tracks=30000,set=test_a]/rmse_m/overall" mean:.1f}}'
+            - '{{get rq3 "rq3/rows/[method=GRU,tracks=60000,set=test_a]/rmse_m/overall" mean:.1f}}'
+        - name: {en: "IMM, 7 modes", tr: "IMM, 7 mod"}
+          color: imm
+          dashed: true
+          values:
+            - '{{rmse rq3 test_a "IMM, CV + CT (7 modes)" overall}}'
+            - '{{rmse rq3 test_a "IMM, CV + CT (7 modes)" overall}}'
+            - '{{rmse rq3 test_a "IMM, CV + CT (7 modes)" overall}}'
+            - '{{rmse rq3 test_a "IMM, CV + CT (7 modes)" overall}}'
+            - '{{rmse rq3 test_a "IMM, CV + CT (7 modes)" overall}}'
+    column:
+      - callouts:
+          - value: {en: '{{get rq3 rq3/fewest_tracks/Transformer ,d}}', tr: '{{get rq3 rq3/fewest_tracks/Transformer ,d}}'}
+            label:
+              en: tracks are enough for both networks to beat the IMM overall, for every seed
+              tr: iz, iki ağın da her tohumda IMM'i genelde geçmesine yetiyor
+          - value: {en: "10,000", tr: "10.000"}
+            label:
+              en: tracks to beat it in the turns as well
+              tr: iz, dönüşte de geçmek için gerekiyor
+      - points:
+          - en: The two networks need the same amount of data.
+            tr: İki ağın veri ihtiyacı aynı.
+          - en: The proposal planned 10,000 tracks; validation chose 60,000.
+            tr: Öneride 10.000 iz vardı; doğrulama 60.000'i seçti.
+        size: 16
+    notes:
+      en: >-
+        Research question three: how much data is needed? Both networks beat the IMM overall
+        from three thousand training tracks and in the turns from ten thousand, for every seed.
+        The two networks need the same amount of data. The error still falls between thirty and
+        sixty thousand tracks, so more data would probably help; I stopped at sixty thousand for
+        lack of time.
+      tr: >-
+        Üçüncü araştırma sorusu: Ne kadar veri gerekiyor? İki ağ da üç bin eğitim iziyle IMM'i
+        genelde, on bin izle dönüşte de geçiyor; her tohumda. İki ağın veri ihtiyacı aynı. Hata
+        otuz binden altmış bin ize giderken hâlâ düşüyor; yani daha fazla veri muhtemelen işe
+        yarardı. Süre yüzünden altmış binde durdum.
+
+  # 8 ------------------------------------------------------------------------------------
+  - kind: figure
+    title:
+      en: "Inside the network: the gain rises when a turn starts"
+      tr: "Ağın içi: Dönüş başlayınca kazanç yükseliyor"
+    image: results/runs/2026-12-06_gain_analysis_v2/figures/gain_over_time.png
+    visual_width: 7.9
+    caption:
+      en: Fixed scenario of the proposal (Test-E), 300 runs; the turn is shaded, the dashed line is K₀.
+      tr: Önerideki sabit senaryo (Test-E), 300 koşu; dönüş gölgeli, kesikli çizgi K₀.
+    column:
+      - points:
+          - en: In straight flight both networks hold the gain far below K₀, so the estimate is smoother.
+            tr: Düz uçuşta iki ağ da kazancı K₀'ın çok altında tutuyor; tahmin daha pürüzsüz.
+          - en: When the turn starts, the gain rises within a few steps; it falls again after the turn.
+            tr: Dönüş başlayınca kazanç birkaç adımda yükseliyor; dönüşten sonra yine düşüyor.
+        size: 16
+      - callouts:
+          - value: '{{get gain "attention/Transformer, seed 1/before_turn/weights_by_age/1/0" .2f}} → {{get gain "attention/Transformer, seed 1/in_turn/weights_by_age/1/0" .2f}}'
+            label:
+              en: attention on the newest step, before and in the turn (seed 1; the same shift in all three seeds)
+              tr: en yeni adıma dikkat, dönüşten önce ve dönüşte (tohum 1; üç tohumda da aynı kayma)
+    notes:
+      en: >-
+        What did the networks learn? This is the gain over time in the fixed scenario of the
+        proposal. In straight flight both networks keep the gain far below the fixed gain K-zero,
+        which is why their error is lower there. When the turn starts, the gain jumps within a
+        few steps and comes down after the turn: a continuous version of the IMM's mode
+        switching, without a fixed bank of turn rates. The transformer's attention also shifts:
+        during the turn it looks four to five times more at the newest measurement.
+      tr: >-
+        Ağlar ne öğrendi? Bu, önerideki sabit senaryoda kazancın zamanla değişimi. Düz uçuşta iki
+        ağ da kazancı sabit kazanç K-sıfırın çok altında tutuyor; orada hatalarının düşük olmasının
+        sebebi bu. Dönüş başlayınca kazanç birkaç adımda yükseliyor ve dönüşten sonra iniyor:
+        IMM'in mod geçişinin sürekli bir hali gibi, ama sabit dönüş hızlarına bağlı değil.
+        Transformer'ın dikkati de kayıyor: Dönüş sırasında en yeni ölçüme dört ila beş kat daha
+        fazla bakıyor.
+
+  # 9 ------------------------------------------------------------------------------------
+  - kind: chart
+    title:
+      en: "Shortcut 1: a network can learn when turns happen"
+      tr: "Kısayol 1: Ağ, dönüşlerin ne zaman geldiğini öğrenebiliyor"
+    visual_width: 7.4
+    caption:
+      en: Test-E with its turn moved to start 40–140 s into the track; RMSE in the turn, seed 1, 300 runs each.
+      tr: Dönüşü izin 40.–140. saniyelerine kaydırılan Test-E; dönüşteki RMSE, tohum 1, her biri 300 koşu.
+    chart:
+      type: line
+      axis_title: {en: "RMSE in the turn (m)", tr: "Dönüşteki RMSE (m)"}
+      category_title: {en: "Turn starts at (s)", tr: "Dönüşün başladığı an (s)"}
+      format: "0"
+      y_min: 150
+      y_max: 300
+      categories: ["40", "60", "80", "100", "120", "140"]
+      series:
+        - name: {en: "GRU, data v1 (first turn always at 30–60 s)", tr: "GRU, veri v1 (ilk dönüş hep 30–60 s'de)"}
+          color: gru_light
+          values:
+            - '{{get results/runs/2026-12-04_gru_turn_start_sweep/sweep.json "results/40/methods/GRU, seed 1/rmse_m/in_turn/value" .1f}}'
+            - '{{get results/runs/2026-12-04_gru_turn_start_sweep/sweep.json "results/60/methods/GRU, seed 1/rmse_m/in_turn/value" .1f}}'
+            - '{{get results/runs/2026-12-04_gru_turn_start_sweep/sweep.json "results/80/methods/GRU, seed 1/rmse_m/in_turn/value" .1f}}'
+            - '{{get results/runs/2026-12-04_gru_turn_start_sweep/sweep.json "results/100/methods/GRU, seed 1/rmse_m/in_turn/value" .1f}}'
+            - '{{get results/runs/2026-12-04_gru_turn_start_sweep/sweep.json "results/120/methods/GRU, seed 1/rmse_m/in_turn/value" .1f}}'
+            - '{{get results/runs/2026-12-04_gru_turn_start_sweep/sweep.json "results/140/methods/GRU, seed 1/rmse_m/in_turn/value" .1f}}'
+        - name: {en: "GRU, data v2", tr: "GRU, veri v2"}
+          color: gru
+          values:
+            - '{{get sweep "sets/turn_at_40s/methods/GRU, seed 1/rmse_m/in_turn/value" .1f}}'
+            - '{{get sweep "sets/turn_at_60s/methods/GRU, seed 1/rmse_m/in_turn/value" .1f}}'
+            - '{{get sweep "sets/turn_at_80s/methods/GRU, seed 1/rmse_m/in_turn/value" .1f}}'
+            - '{{get sweep "sets/turn_at_100s/methods/GRU, seed 1/rmse_m/in_turn/value" .1f}}'
+            - '{{get sweep "sets/turn_at_120s/methods/GRU, seed 1/rmse_m/in_turn/value" .1f}}'
+            - '{{get sweep "sets/turn_at_140s/methods/GRU, seed 1/rmse_m/in_turn/value" .1f}}'
+        - name: {en: "Transformer, data v2", tr: "Transformer, veri v2"}
+          color: transformer
+          values:
+            - '{{get sweep "sets/turn_at_40s/methods/Transformer, seed 1/rmse_m/in_turn/value" .1f}}'
+            - '{{get sweep "sets/turn_at_60s/methods/Transformer, seed 1/rmse_m/in_turn/value" .1f}}'
+            - '{{get sweep "sets/turn_at_80s/methods/Transformer, seed 1/rmse_m/in_turn/value" .1f}}'
+            - '{{get sweep "sets/turn_at_100s/methods/Transformer, seed 1/rmse_m/in_turn/value" .1f}}'
+            - '{{get sweep "sets/turn_at_120s/methods/Transformer, seed 1/rmse_m/in_turn/value" .1f}}'
+            - '{{get sweep "sets/turn_at_140s/methods/Transformer, seed 1/rmse_m/in_turn/value" .1f}}'
+    column:
+      - lead:
+          en: In the first data version the first turn always came 30–60 s into a track.
+          tr: İlk veri sürümünde ilk dönüş hep izin 30. ile 60. saniyeleri arasındaydı.
+      - points:
+          - en: 'A GRU trained on it learned that rule: on a late turn its error rose from {{get results/runs/2026-12-04_gru_turn_start_sweep/sweep.json "results/40/methods/GRU, seed 1/rmse_m/in_turn/value" .0f}} to {{get results/runs/2026-12-04_gru_turn_start_sweep/sweep.json "results/140/methods/GRU, seed 1/rmse_m/in_turn/value" .0f}} m.'
+            tr: 'Bu veriyle eğitilen GRU bu kuralı öğrendi: Geç gelen dönüşte hatası {{get results/runs/2026-12-04_gru_turn_start_sweep/sweep.json "results/40/methods/GRU, seed 1/rmse_m/in_turn/value" .0f}} m''den {{get results/runs/2026-12-04_gru_turn_start_sweep/sweep.json "results/140/methods/GRU, seed 1/rmse_m/in_turn/value" .0f}} m''ye çıktı.'
+          - en: The validation set came from the same generator, so it could not show this.
+            tr: Doğrulama seti aynı üreteçten geldiği için bunu gösteremedi.
+          - en: '**Fix**: data v2 with memoryless timing; the turn error no longer depends on when the turn comes.'
+            tr: '**Çözüm**: Hafızasız zamanlamalı veri v2; dönüşteki hata artık dönüşün ne zaman geldiğine bağlı değil.'
+        size: 16
+    notes:
+      en: >-
+        Now two shortcuts, which I think are the most useful lesson of the project. In my first
+        data set every track turned for the first time between thirty and sixty seconds. The
+        GRU learned this rule instead of the task: when I moved the turn later, its error grew
+        from about one hundred eighty to almost three hundred metres. The validation set could
+        not show it, because it came from the same generator. I redesigned the data so that a
+        turn can start at any moment with the same probability. After that, the error of both
+        networks is flat, whenever the turn comes.
+      tr: >-
+        Şimdi iki kısayol; bence projenin en faydalı dersi bunlar. İlk veri setimde her iz ilk
+        dönüşünü otuzuncu ile altmışıncı saniyeler arasında yapıyordu. GRU, görevin kendisi
+        yerine bu kuralı öğrendi: Dönüşü geciktirince hatası yaklaşık yüz seksen metreden üç yüz
+        metreye yaklaştı. Doğrulama seti aynı üreteçten geldiği için bunu gösteremedi. Veriyi,
+        dönüş her an aynı olasılıkla başlayabilecek şekilde yeniden tasarladım. Bundan sonra iki
+        ağın hatası da dönüş ne zaman gelirse gelsin düz kalıyor.
+
+  # 10 -----------------------------------------------------------------------------------
+  - kind: chart
+    title:
+      en: "Real flights: shortcut 2 (constant speed), removed by fine-tuning"
+      tr: "Gerçek uçuşlar: Kısayol 2 (sabit hız), ince ayarla gidiyor"
+    visual_width: 7.4
+    caption:
+      en: 'adsb.lol test day around Paris, {{get adsb_test sets/adsb_test/tracks ,d}} segments, grouped by the change of ground speed within a segment.'
+      tr: 'Paris çevresinde adsb.lol test günü, {{get adsb_test sets/adsb_test/tracks ,d}} kesit; kesit içindeki yer hızı değişimine göre gruplu.'
+    chart:
+      type: bar
+      axis_title: {en: "Position RMSE (m)", tr: "Konum RMSE'si (m)"}
+      category_title: {en: "Speed change within a segment (m/s)", tr: "Kesit içindeki hız değişimi (m/s)"}
+      format: "0"
+      y_min: 0
+      gap_width: 70
+      label_size: 13
+      categories:
+        - '{{get adsb_speed "sets/adsb_test/bins/0/from_mps" .0f}}–{{get adsb_speed "sets/adsb_test/bins/0/to_mps" .0f}}'
+        - '{{get adsb_speed "sets/adsb_test/bins/1/from_mps" .0f}}–{{get adsb_speed "sets/adsb_test/bins/1/to_mps" .0f}}'
+        - '{{get adsb_speed "sets/adsb_test/bins/2/from_mps" .0f}}–{{get adsb_speed "sets/adsb_test/bins/2/to_mps" .0f}}'
+      series:
+        - name: {en: "IMM, 7 modes (retuned on adsb.lol)", tr: "IMM, 7 mod (adsb.lol'da yeniden ayarlı)"}
+          color: imm
+          values:
+            - '{{get adsb_speed "sets/adsb_test/bins/0/rmse_m/IMM, CV + CT (7 modes, adsb.lol)" .1f}}'
+            - '{{get adsb_speed "sets/adsb_test/bins/1/rmse_m/IMM, CV + CT (7 modes, adsb.lol)" .1f}}'
+            - '{{get adsb_speed "sets/adsb_test/bins/2/rmse_m/IMM, CV + CT (7 modes, adsb.lol)" .1f}}'
+        - name: {en: "Transformer, synthetic only", tr: "Transformer, yalnızca sentetik"}
+          color: transformer_light
+          values:
+            - '{{get adsb_speed "sets/adsb_test/bins/0/rmse_m/Transformer (3 seeds)" .1f}}'
+            - '{{get adsb_speed "sets/adsb_test/bins/1/rmse_m/Transformer (3 seeds)" .1f}}'
+            - '{{get adsb_speed "sets/adsb_test/bins/2/rmse_m/Transformer (3 seeds)" .1f}}'
+        - name: {en: "Transformer, fine-tuned on adsb.lol", tr: "Transformer, adsb.lol ile ince ayarlı"}
+          color: transformer
+          values:
+            - '{{get adsb_speed "sets/adsb_test/bins/0/rmse_m/Transformer, adsb.lol (3 seeds)" .1f}}'
+            - '{{get adsb_speed "sets/adsb_test/bins/1/rmse_m/Transformer, adsb.lol (3 seeds)" .1f}}'
+            - '{{get adsb_speed "sets/adsb_test/bins/2/rmse_m/Transformer, adsb.lol (3 seeds)" .1f}}'
+    column:
+      - points:
+          - en: Synthetic aircraft never change speed; real ones do, and the networks learned "the speed is constant".
+            tr: Sentetik uçakların hızı hiç değişmiyor; gerçeklerinki değişiyor ve ağlar "hız sabit" kuralını öğrendi.
+          - en: 'Fine-tuned on {{get results/data/real_v2/summary.json sets/adsb_train/segments ,d}} real segments from two other days.'
+            tr: 'İnce ayar: başka iki günden {{get results/data/real_v2/summary.json sets/adsb_train/segments ,d}} gerçek kesit.'
+        size: 16
+      - callouts:
+          - value: '{{rmse adsb_test adsb_test "Transformer, adsb.lol (3 seeds)" overall}} m'
+            label:
+              en: 'fine-tuned transformer, against {{rmse adsb_test adsb_test "IMM, CV + CT (7 modes, adsb.lol)" overall}} m for the IMM; better overall and in turns, worse just after turns'
+              tr: 'ince ayarlı transformer; IMM {{rmse adsb_test adsb_test "IMM, CV + CT (7 modes, adsb.lol)" overall}} m; genelde ve dönüşte daha iyi, dönüşten hemen sonra daha kötü'
+    notes:
+      en: >-
+        The second shortcut appeared on real ADS-B flights around Paris. Trained only on
+        synthetic data, the networks were worse than the IMM, and the light orange bars show
+        why: their error grows with the change of speed within a segment. Synthetic aircraft
+        never change speed, so the networks learned that the speed is constant. Fine-tuning on
+        about seven thousand real segments from two other days removes this: the dark orange
+        bars are flat and below the IMM. On an unseen test day the fine-tuned transformer is
+        better than an IMM retuned on the same kind of data, overall and in the turns, though
+        the IMM is still better just after a turn.
+      tr: >-
+        İkinci kısayol Paris çevresindeki gerçek ADS-B uçuşlarında ortaya çıktı. Yalnızca
+        sentetik veriyle eğitilen ağlar IMM'den kötüydü; açık turuncu çubuklar sebebini
+        gösteriyor: Hataları kesit içindeki hız değişimiyle artıyor. Sentetik uçakların hızı hiç
+        değişmiyor, bu yüzden ağlar hızın sabit olduğunu öğrenmiş. Başka iki günden yaklaşık
+        yedi bin gerçek kesitle ince ayar bunu gideriyor: Koyu turuncu çubuklar düz ve IMM'in
+        altında. Görülmemiş test gününde ince ayarlı transformer, aynı tür veride yeniden
+        ayarlanan IMM'den genelde ve dönüşte daha iyi; dönüşten hemen sonra ise IMM hâlâ daha
+        iyi.
+
+  # 11 -----------------------------------------------------------------------------------
+  - kind: chart
+    title:
+      en: "Stage 2: range and bearing measurements"
+      tr: "2. aşama: menzil ve açı ölçümü"
+    visual_width: 7.2
+    caption:
+      en: Same tracks, radar measures range (σ = 100 m) and bearing (σ = 0.2°); networks are the mean of three seeds.
+      tr: Aynı izler; radar menzil (σ = 100 m) ve açı (σ = 0,2°) ölçüyor; ağlar üç tohumun ortalaması.
+    chart:
+      type: bar
+      axis_title: {en: "Position RMSE (m)", tr: "Konum RMSE'si (m)"}
+      gap_width: 70
+      categories:
+        - {en: "Test-A (like training)", tr: "Test-A (eğitime benzer)"}
+        - {en: "Test-B (faster turns)", tr: "Test-B (hızlı dönüş)"}
+      series:
+        - name: {en: "EKF, best q", tr: "EKF, en iyi q"}
+          color: kf
+          values: ['{{rmse rb test_a "KF, best q" overall}}', '{{rmse rb test_b "KF, best q" overall}}']
+        - name: {en: "IMM, 7 modes", tr: "IMM, 7 mod"}
+          color: imm
+          values: ['{{rmse rb test_a "IMM, CV + CT (7 modes)" overall}}', '{{rmse rb test_b "IMM, CV + CT (7 modes)" overall}}']
+        - name: GRU
+          color: gru
+          values: ['{{rmse rb test_a "GRU (3 seeds)" overall}}', '{{rmse rb test_b "GRU (3 seeds)" overall}}']
+        - name: Transformer
+          color: transformer
+          values: ['{{rmse rb test_a "Transformer (3 seeds)" overall}}', '{{rmse rb test_b "Transformer (3 seeds)" overall}}']
+    column:
+      - points:
+          - en: The classical filters become EKFs; the learned filters turn the innovation into metres along and across the line of sight.
+            tr: Klasik filtreler EKF oluyor; öğrenilen filtreler inovasyonu görüş hattı boyunca ve ona dik metreye çeviriyor.
+          - en: Near the radar a small bearing error is a large position change, so ΔK is tapered there.
+            tr: Radara yakında küçük bir açı hatası büyük bir konum farkı demek; bu yüzden ΔK orada azaltılıyor.
+        size: 16
+      - callouts:
+          - value: '{{vdiff rb test_a "Transformer vs IMM (7 modes)" overall}} m'
+            label:
+              en: 'transformer against the IMM on Test-A; the GRU is slightly better ({{vdiff rb test_a "Transformer vs GRU" overall}} m)'
+              tr: 'Test-A''da transformer, IMM''e karşı; GRU biraz daha iyi ({{vdiff rb test_a "Transformer vs GRU" overall}} m)'
+    notes:
+      en: >-
+        The proposal had a second stage: a radar that measures range and bearing, which makes the
+        measurement nonlinear. The classical filters become extended Kalman filters. The same
+        picture holds: both networks beat the IMM on data like the training data, and on faster
+        turns by a wide margin. This time the GRU is slightly better than the transformer. At a
+        four-second interval, not shown here, both networks again fall behind the IMM.
+      tr: >-
+        Önerinin ikinci aşaması, menzil ve açı ölçen bir radardı; bu ölçümü doğrusal olmaktan
+        çıkarıyor. Klasik filtreler genişletilmiş Kalman filtresi, yani EKF oluyor. Tablo aynı:
+        İki ağ da eğitime benzer veride IMM'i geçiyor, hızlı dönüşte ise büyük farkla. Bu kez GRU
+        transformer'dan biraz daha iyi. Burada göstermediğim dört saniyelik aralıkta iki ağ yine
+        IMM'in gerisinde kalıyor.
+
+  # 12 -----------------------------------------------------------------------------------
+  - kind: closing
+    title: {en: Conclusions, tr: Sonuçlar}
+    rows:
+      - label: RQ1
+        text:
+          en: '**Yes.** A transformer-corrected gain beats a tuned 7-mode IMM ({{vdiff final test_a "Transformer vs IMM (7 modes)" overall}} m on Test-A) and matches the GRU; it also beats the IMM with range–bearing and, after fine-tuning, on an unseen real day.'
+          tr: '**Evet.** Transformer''la düzeltilen kazanç ayarlı 7 modlu IMM''i geçiyor (Test-A''da {{vdiff final test_a "Transformer vs IMM (7 modes)" overall}} m) ve GRU''ya denk; menzil + açıda ve ince ayardan sonra görülmemiş gerçek bir günde de IMM''i geçiyor.'
+      - label: RQ2
+        text:
+          en: '**Partly.** Better than the IMM on faster turns and new noise levels; stable but worse when the radar interval doubles. More robust than the GRU.'
+          tr: '**Kısmen.** Hızlı dönüşte ve yeni gürültüde IMM''den iyi; radar aralığı iki katına çıkınca kararlı ama daha kötü. GRU''dan daha sağlam.'
+      - label: RQ3
+        text:
+          en: '**About {{get rq3 rq3/fewest_tracks/Transformer ,d}} tracks** beat the IMM overall, 10,000 in the turns; the error still falls at 60,000.'
+          tr: '**Yaklaşık {{get rq3 rq3/fewest_tracks/Transformer ,d}} iz** IMM''i genelde, 10.000 iz dönüşte de geçiyor; hata 60.000''de hâlâ düşüyor.'
+      - label: {en: Lesson, tr: Ders}
+        text:
+          en: Synthetic data teaches shortcuts (turn timing, constant speed). Targeted tests find them; better data and real-data fine-tuning remove them.
+          tr: Sentetik veri kısayol öğretiyor (dönüş zamanlaması, sabit hız). Hedefli testler bunları buluyor; daha iyi veri ve gerçek veriyle ince ayar gideriyor.
+    footer:
+      en: Code, data generation and every run record are public at github.com/ayberkyalcinsoy-beep/transformer-kalman-gain
+      tr: Kod, veri üretimi ve bütün koşu kayıtları açık; github.com/ayberkyalcinsoy-beep/transformer-kalman-gain
+    notes:
+      en: >-
+        To conclude. Research question one: yes, the transformer beats a carefully tuned IMM and
+        matches the GRU. Research question two: partly; it generalizes to faster turns and new
+        noise levels, but not to a longer update interval. Research question three: about three
+        thousand tracks are enough to beat the IMM overall. And the main lesson: learned filters
+        pick up shortcuts from synthetic data, so targeted tests and real data are essential.
+        Everything is reproducible from the public repository. Thank you; I am happy to take
+        questions.
+      tr: >-
+        Toparlarsam. Birinci soru: Evet, transformer dikkatle ayarlanmış IMM'i geçiyor ve GRU'ya
+        denk. İkinci soru: Kısmen; hızlı dönüşe ve yeni gürültüye genelleşiyor, ama daha uzun
+        güncelleme aralığına genelleşmiyor. Üçüncü soru: Yaklaşık üç bin iz IMM'i genelde
+        geçmeye yetiyor. Asıl ders: Öğrenilen filtreler sentetik veriden kısayollar kapıyor; bu
+        yüzden hedefli testler ve gerçek veri şart. Her şey açık depodan yeniden üretilebiliyor.
+        Teşekkürler; sorularınızı alabilirim.
+
+  # Backup ---------------------------------------------------------------------------------
+  - kind: divider
+    title: {en: Backup slides, tr: Yedek slaytlar}
+    subtitle:
+      en: Details for questions
+      tr: Sorular için ayrıntılar
+
+  - kind: figure
+    title:
+      en: "Through the turn: below the IMM at every offset (Test-A)"
+      tr: "Dönüş boyunca: Her anda IMM'in altında (Test-A)"
+    image: results/runs/2026-12-09_final_v2/figures/test_a_aligned_rmse.png
+    visual_width: 8.6
+    column:
+      - points:
+          - en: Aligned to the first and the last step of every turn.
+            tr: Her dönüşün ilk ve son adımına hizalı.
+          - en: The learned filters enter turns lower, rise at the same moment and stay below the IMM.
+            tr: Öğrenilen filtreler dönüşe daha düşük hatayla giriyor, aynı anda yükseliyor ve IMM'in altında kalıyor.
+          - en: The green line is the reference that knows the maneuvers.
+            tr: Yeşil çizgi manevraları bilen referans.
+        size: 16
+
+  - kind: figure
+    title:
+      en: "Faster turns: error by turn rate (Test-B)"
+      tr: "Hızlı dönüş: Dönüş hızına göre hata (Test-B)"
+    image: results/runs/2026-12-09_final_v2/figures/turn_rate_rmse.png
+    visual_width: 8.2
+    column:
+      - points:
+          - en: Training turns reach 5 °/s; the IMM's fastest mode is 4.5 °/s.
+            tr: Eğitimdeki dönüşler 5 °/s'ye kadar; IMM'in en hızlı modu 4,5 °/s.
+          - en: 'The fixed-gain filter degrades least; the transformer beats it only on the slowest turns, and over all turns it is worse ({{rmse final test_b "Transformer (3 seeds)" turn}} against {{rmse final test_b "KF, best q" turn}} m).'
+            tr: 'En az bozulan sabit kazançlı filtre; transformer onu yalnızca en yavaş dönüşlerde geçiyor, bütün dönüşlerde daha kötü (transformer {{rmse final test_b "Transformer (3 seeds)" turn}} m, sabit kazançlı filtre {{rmse final test_b "KF, best q" turn}} m).'
+        size: 16
+
+  - kind: table
+    title:
+      en: "The fixed scenario of the proposal (Test-E, 300 runs)"
+      tr: "Önerideki sabit senaryo (Test-E, 300 koşu)"
+    table:
+      size: 16
+      first_width: 4.2
+      columns:
+        - {en: "Position RMSE (m)", tr: "Konum RMSE'si (m)"}
+        - {en: "Overall", tr: "Genel"}
+        - {en: "Before turn", tr: "Dönüş öncesi"}
+        - {en: "In turn", tr: "Dönüşte"}
+        - {en: "After turn", tr: "Dönüş sonrası"}
+      rows:
+        - cells: [{en: "KF, low q", tr: "KF, düşük q"}, '{{rmse final test_e "KF, low q" overall ,.1f}}', '{{rmse final test_e "KF, low q" before_turn ,.1f}}', '{{rmse final test_e "KF, low q" in_turn ,.1f}}', '{{rmse final test_e "KF, low q" after_turn ,.1f}}']
+        - cells: [{en: "KF, best q", tr: "KF, en iyi q"}, '{{rmse final test_e "KF, best q" overall ,.1f}}', '{{rmse final test_e "KF, best q" before_turn ,.1f}}', '{{rmse final test_e "KF, best q" in_turn ,.1f}}', '{{rmse final test_e "KF, best q" after_turn ,.1f}}']
+        - cells: [{en: "IMM, 2 CV modes (proposal)", tr: "IMM, 2 CV modu (öneri)"}, '{{rmse final test_e "IMM, 2 CV modes (proposal)" overall ,.1f}}', '{{rmse final test_e "IMM, 2 CV modes (proposal)" before_turn ,.1f}}', '{{rmse final test_e "IMM, 2 CV modes (proposal)" in_turn ,.1f}}', '{{rmse final test_e "IMM, 2 CV modes (proposal)" after_turn ,.1f}}']
+        - cells: [{en: "IMM, 7 modes", tr: "IMM, 7 mod"}, '{{rmse final test_e "IMM, CV + CT (7 modes)" overall ,.1f}}', '{{rmse final test_e "IMM, CV + CT (7 modes)" before_turn ,.1f}}', '{{rmse final test_e "IMM, CV + CT (7 modes)" in_turn ,.1f}}', '{{rmse final test_e "IMM, CV + CT (7 modes)" after_turn ,.1f}}']
+        - cells: [GRU, '{{rmse final test_e "GRU (3 seeds)" overall ,.1f}}', '{{rmse final test_e "GRU (3 seeds)" before_turn ,.1f}}', '{{rmse final test_e "GRU (3 seeds)" in_turn ,.1f}}', '{{rmse final test_e "GRU (3 seeds)" after_turn ,.1f}}']
+        - cells: [Transformer, '{{rmse final test_e "Transformer (3 seeds)" overall ,.1f}}', '{{rmse final test_e "Transformer (3 seeds)" before_turn ,.1f}}', '{{rmse final test_e "Transformer (3 seeds)" in_turn ,.1f}}', '{{rmse final test_e "Transformer (3 seeds)" after_turn ,.1f}}']
+          highlight: true
+        - cells: [{en: "Reference (known maneuvers)", tr: "Referans (manevraları bilen)"}, '{{rmse final test_e "Upper bound (known maneuvers)" overall ,.1f}}', '{{rmse final test_e "Upper bound (known maneuvers)" before_turn ,.1f}}', '{{rmse final test_e "Upper bound (known maneuvers)" in_turn ,.1f}}', '{{rmse final test_e "Upper bound (known maneuvers)" after_turn ,.1f}}']
+    points:
+      - en: 110 m/s, a 180° turn at 3 °/s; the same noise as the preliminary simulation, but every filter now starts from two measurements.
+        tr: 110 m/s, 3 °/s ile 180° dönüş; gürültü ön simülasyonla aynı, ama artık her filtre iki ölçümden başlıyor.
+
+  - kind: table
+    title:
+      en: Deviations from the proposal
+      tr: Öneriden sapmalar
+    table:
+      size: 14
+      first_width: 2.6
+      columns:
+        - {en: "Topic", tr: "Konu"}
+        - {en: "Proposal", tr: "Öneride"}
+        - {en: "This project", tr: "Bu projede"}
+      rows:
+        - cells: [{en: "Learned gain", tr: "Öğrenilen kazanç"}, {en: "network outputs K", tr: "ağ K'yi üretir"}, {en: "K = K₀ + ΔK; same result as the direct form", tr: "K = K₀ + ΔK; doğrudan biçimle aynı sonuç"}]
+        - cells: [{en: "Training data", tr: "Eğitim verisi"}, {en: "10,000 tracks", tr: "10.000 iz"}, {en: "60,000, chosen on validation", tr: "60.000, doğrulamada seçildi"}]
+        - cells: [{en: "Turn sharpness", tr: "Dönüş sertliği"}, {en: "no limit", tr: "sınır yok"}, {en: "at most 2 g (3 g in Test-B)", tr: "en çok 2 g (Test-B'de 3 g)"}]
+        - cells: [{en: "Real data", tr: "Gerçek veri"}, {en: "OpenSky, optional check", tr: "OpenSky, isteğe bağlı kontrol"}, {en: "traffic samples + adsb.lol; test and fine-tuning", tr: "traffic örnekleri + adsb.lol; test ve ince ayar"}]
+        - cells: [{en: "Statistics", tr: "İstatistik"}, {en: "≥ 100 Monte Carlo runs", tr: "≥ 100 Monte Carlo denemesi"}, {en: "500–1,000-track test sets, bootstrap, 3 seeds", tr: "500–1.000 izlik test setleri, bootstrap, 3 tohum"}]
+        - cells: [{en: "Optional extras", tr: "İsteğe bağlı ekler"}, {en: "1D CNN, ROS 2 demo", tr: "1D CNN, ROS 2 demosu"}, {en: "not done (time)", tr: "yapılmadı (süre)"}]
+
+  - kind: figure
+    title:
+      en: "Limitations"
+      tr: "Sınırlamalar"
+    image: results/data/real/synthetic_vs_real.png
+    visual_width: 7.3
+    caption:
+      en: Real turns are gentler than synthetic ones, and real speeds change.
+      tr: Gerçek dönüşler sentetiklerden yumuşak ve gerçek hızlar değişiyor.
+    column:
+      - points:
+          - en: The error still falls with more data.
+            tr: Veri arttıkça hata hâlâ düşüyor.
+          - en: Some IMM settings lie at the edge of their search grid; by rule the grids were not widened.
+            tr: IMM'in bazı ayarları arama ızgarasının ucunda; kural gereği ızgaralar genişletilmedi.
+          - en: The simulator keeps the speed constant, changes the turn rate instantly, is 2D and has no wind.
+            tr: Simülatörde hız sabit, dönüş hızı anında değişiyor, hareket iki boyutlu ve rüzgâr yok.
+          - en: 'Slow real segments (under 100 m/s): a 2-mode IMM is best ({{rmse real_test real_test_slow "IMM, 2 CV modes (proposal)" overall}} m), the fine-tuned transformer worse ({{rmse real_test real_test_slow "Transformer, fine-tuned (3 seeds)" overall}} m).'
+            tr: 'Yavaş gerçek kesitler (100 m/s altı): En iyisi 2 modlu IMM ({{rmse real_test real_test_slow "IMM, 2 CV modes (proposal)" overall}} m), ince ayarlı transformer daha kötü ({{rmse real_test real_test_slow "Transformer, fine-tuned (3 seeds)" overall}} m).'
+        size: 16

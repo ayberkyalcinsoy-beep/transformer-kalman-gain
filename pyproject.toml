@@ -23,7 +23,8 @@ dependencies = [
 
 [project.optional-dependencies]
 # FilterPy is only used by the tests, as an independent reference for our Kalman filter and IMM.
-dev = ["pytest==9.2.0", "filterpy==1.4.5"]
+# python-pptx builds the final slides (scripts/build_slides.py) and is tested with them.
+dev = ["pytest==9.2.0", "filterpy==1.4.5", "python-pptx==1.0.2"]
 
 [project.urls]
 Repository = "https://github.com/ayberkyalcinsoy-beep/transformer-kalman-gain"

@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Learning the Kalman Gain with a Transformer for Maneuvering Aircraft Tracking – Ayberk Yalçınsoy</title>
+<link rel="stylesheet" href="docs/rapor/report.css">
+</head>
+<body>
+<!-- Source of the final report (PLAN.md, Faz 8). Every placeholder in double braces is filled from a result file by
+     scripts/build_report.py (configs/report.yaml); do not type result numbers by hand. -->
+
+<div class="head">
+<p class="course">ELEC 642 Machine Learning for Signal Processing · 2026–2027 Autumn · Final Project Report</p>
+<h1>Learning the Kalman Gain with a Transformer<br>for Maneuvering Aircraft Tracking</h1>
+<p class="meta">Ayberk Yalçınsoy · December 2026</p>
+<p class="meta">Code, data generation and run records: github.com/ayberkyalcinsoy-beep/transformer-kalman-gain</p>
+</div>
+
+<div class="abstract">
+<p><b>Abstract.</b> A constant-velocity Kalman filter sets its gain through one process-noise level, and that single setting must serve both straight flight and turns. This project keeps the structure of the Kalman filter and learns a correction to its gain, <i>K</i> = <i>K</i><sub>0</sub> + Δ<i>K</i>, with a small causal transformer that reads the last 32 filter steps. Under one protocol fixed before the test sets were run, it is compared with a KalmanNet-style GRU trained in the same framework, with Kalman filters, and with an interacting multiple model (IMM) filter whose seven constant-velocity and coordinated-turn modes were tuned on validation data. On 1,000 synthetic test tracks (position radar, σ = 250 m, <i>T</i> = 2 s), the transformer reaches an overall RMSE of {{rmse final test_a "Transformer (3 seeds)" overall}} m against {{rmse final test_a "IMM, CV + CT (7 modes)" overall}} m for the IMM, lower for all three training seeds, and is indistinguishable from the GRU ({{rmse final test_a "GRU (3 seeds)" overall}} m). Both learned filters close {{gap final test_a "Transformer (3 seeds)" overall}} % of the gap between the best fixed-gain Kalman filter and a reference that knows the maneuvers; the IMM closes {{gap final test_a "IMM, CV + CT (7 modes)" overall}} %. The transformer is the best competitor on turns faster than any seen in training and stays stable when the radar interval doubles, where the GRU diverges, although the IMM is better there. About {{get rq3 rq3/fewest_tracks/Transformer ,d}} training tracks suffice to beat the IMM overall, and the error still falls at 60,000. On real ADS-B flights, networks trained only on synthetic data degrade, mainly because they learned that the speed is constant. After fine-tuning on {{get results/data/real_v2/summary.json sets/adsb_train/segments ,d}} real segments, the transformer beats an IMM retuned on adsb.lol data on an unseen day ({{rmse adsb_test adsb_test "Transformer, adsb.lol (3 seeds)" overall}} m against {{rmse adsb_test adsb_test "IMM, CV + CT (7 modes, adsb.lol)" overall}} m). With range–bearing measurements the transformer again beats the IMM.</p>
+</div>
+
+<h2>1. Introduction</h2>
+<p>Radar trackers estimate the position and velocity of an aircraft from noisy measurements with Kalman-type filters [12], [3]. The filter relies on a motion model, most often constant velocity (CV), and on a process-noise level <i>q</i> that states how far the aircraft may depart from it. The choice of <i>q</i> is a compromise: a small <i>q</i> gives smooth estimates in straight flight but lags in turns, and a large <i>q</i> follows turns but lets more measurement noise into the estimate. The preliminary simulation of the proposal shows this on a 180° turn at 3 °/s (Figure 1): the low-<i>q</i> filter is the most accurate before the turn but leaves the path in it, with a peak error of {{get results/preliminary/table1.json peak_error_m ,.0f}} m; the high-<i>q</i> filter follows the turn but is noisier in straight flight. A two-mode IMM sits in between.</p>
+<div class="pair keep figtable">
+<div><img src="docs/oneri/kaynak/fig_en.png" alt="Low-q and high-q Kalman filters on a 180-degree turn"></div>
+<div class="tablebox">
+<table class="plain">
+<tr><th class="l">Position RMSE (m)</th><th>Before turn</th><th>In turn</th><th>After turn</th></tr>
+<tr><td>KF, low <i>q</i> (σ<sub><i>a</i></sub> = 0.5)</td><td class="num">{{get results/preliminary/table1.json "phase_rmse_m/KF, low q/before_turn" ,.0f}}</td><td class="num">{{get results/preliminary/table1.json "phase_rmse_m/KF, low q/in_turn" ,.0f}}</td><td class="num">{{get results/preliminary/table1.json "phase_rmse_m/KF, low q/after_turn" ,.0f}}</td></tr>
+<tr><td>KF, high <i>q</i> (σ<sub><i>a</i></sub> = 6)</td><td class="num">{{get results/preliminary/table1.json "phase_rmse_m/KF, high q/before_turn" ,.0f}}</td><td class="num">{{get results/preliminary/table1.json "phase_rmse_m/KF, high q/in_turn" ,.0f}}</td><td class="num">{{get results/preliminary/table1.json "phase_rmse_m/KF, high q/after_turn" ,.0f}}</td></tr>
+<tr><td>IMM, 2 CV modes</td><td class="num">{{get results/preliminary/table1.json "phase_rmse_m/IMM, 2 CV modes/before_turn" ,.0f}}</td><td class="num">{{get results/preliminary/table1.json "phase_rmse_m/IMM, 2 CV modes/in_turn" ,.0f}}</td><td class="num">{{get results/preliminary/table1.json "phase_rmse_m/IMM, 2 CV modes/after_turn" ,.0f}}</td></tr>
+</table>
+</div>
+</div>
+<p class="cap" style="margin-bottom:8pt"><b>Figure 1.</b> The preliminary simulation of the proposal: 110 m/s, 60 s of straight flight, a 180° turn at 3 °/s, 90 s of straight flight; radar σ = 250 m per axis every 2 s. Left: one run (part of the path). Right: RMSE over {{get results/preliminary/table1.json monte_carlo_runs}} Monte Carlo runs; filters start from the true state.</p>
+<p>Multiple-model filters such as the interacting multiple model (IMM) filter [1], [13] run several motion models in parallel and switch between them. They reduce the compromise, but their models, switching probabilities and noise levels are designed and tuned by hand [2]. KalmanNet [4] keeps the prediction and update of the Kalman filter and learns only the gain from data with a recurrent network, a gated recurrent unit (GRU) [14]. KalmanFormer [5] replaced the recurrent network with a transformer [15] and tested it on the Lorenz system and on robot data, but not on maneuvering targets. This project asks three questions:</p>
+<ol class="rq">
+<li><b>RQ1, performance:</b> Can a Kalman gain learned by a transformer match or outperform the IMM filter and the GRU-based KalmanNet on maneuvering aircraft trajectories?</li>
+<li><b>RQ2, generalization:</b> Does it remain accurate for turn rates, noise levels and update intervals that were not seen in training?</li>
+<li><b>RQ3, data efficiency:</b> How much training data does it need to reach this accuracy?</li>
+</ol>
+<p>The contributions are: (i) a KalmanNet-style filter whose gain correction comes from a causal transformer, compared with a GRU in the same framework (only the network differs), with Kalman filters and an IMM tuned on validation data, and with an upper bound that knows the maneuvers; every comparison is a paired bootstrap that must hold for three training seeds, and the test sets were evaluated only after the analysis plans had been committed; (ii) two shortcuts that learned gains pick up from synthetic data, the timing of the turns and a constant speed, and the data design and fine-tuning that remove them; (iii) tests on real ADS-B flights from two sources and with range–bearing measurements, the second stage of the proposal.</p>
+
+<h2>2. Background</h2>
+<h3>2.1 The Kalman filter and its gain</h3>
+<p>The state <b>x</b> = [<i>p<sub>x</sub></i>, <i>p<sub>y</sub></i>, <i>v<sub>x</sub></i>, <i>v<sub>y</sub></i>]<sup>T</sup> holds the position and the velocity in a local east–north frame. The CV model predicts <b>x</b><sup>−</sup><sub><i>k</i></sub> = <i>F</i> <b>x̂</b><sub><i>k</i>−1</sub> with the process-noise covariance <i>Q</i> = σ<sub><i>a</i></sub><sup>2</sup> <i>G G</i><sup>T</sup>, where σ<sub><i>a</i></sub> is the standard deviation of a white acceleration [3]. The radar measures <b>z</b><sub><i>k</i></sub> = <i>H</i> <b>x</b><sub><i>k</i></sub> + <b>v</b><sub><i>k</i></sub> with <b>v</b><sub><i>k</i></sub> ~ 𝒩(0, <i>R</i>), and the filter updates</p>
+<div class="eq"><math display="block"><msub><mover accent="true"><mi>𝐱</mi><mo>^</mo></mover><mi>k</mi></msub><mo>=</mo><msubsup><mi>𝐱</mi><mi>k</mi><mo>−</mo></msubsup><mo>+</mo><msub><mi>K</mi><mi>k</mi></msub><mo stretchy="false">(</mo><msub><mi>𝐳</mi><mi>k</mi></msub><mo>−</mo><mi>H</mi><msubsup><mi>𝐱</mi><mi>k</mi><mo>−</mo></msubsup><mo stretchy="false">)</mo><mo>,</mo><mspace width="1.5em"/><msub><mi>K</mi><mi>k</mi></msub><mo>=</mo><msubsup><mi>P</mi><mi>k</mi><mo>−</mo></msubsup><msup><mi>H</mi><mi mathvariant="normal">T</mi></msup><msup><mrow><mo stretchy="false">(</mo><mi>H</mi><msubsup><mi>P</mi><mi>k</mi><mo>−</mo></msubsup><msup><mi>H</mi><mi mathvariant="normal">T</mi></msup><mo>+</mo><mi>R</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>.</mo></math><span class="n">(1)</span></div>
+<p>For a fixed model the gain settles to a constant, and the ratio of σ<sub><i>a</i></sub> to the measurement noise decides how far a new measurement moves the estimate. That one number is the compromise described above. When the radar measures range and bearing, the measurement function <i>h</i>(<b>x</b>) is nonlinear and the extended Kalman filter (EKF) linearizes it at the prediction.</p>
+<h3>2.2 The IMM filter</h3>
+<p>An IMM filter runs a bank of filters with different motion models and treats the active model as a Markov chain [13], [1]. Here the bank holds one CV model and coordinated-turn (CT) models that turn left or right at fixed rates. At every step the IMM mixes the filters' estimates with the mode probabilities, runs each filter, and updates the probabilities from the likelihood of the new measurement. It adapts quickly to a turn whose rate is close to one of its modes; the modes, the switching probabilities and the noise levels are design choices that must be tuned.</p>
+<h3>2.3 Learned gains and related work</h3>
+<p>KalmanNet [4] feeds differences that the filter computes anyway (of measurements, of innovations and of state estimates) to a GRU that outputs the gain. The whole filter is trained end to end by backpropagation through time on the estimation error. KalmanFormer [5] uses a transformer encoder instead. Other learned trackers for maneuvering targets predict the state directly with a transformer [6], combine an IMM with networks [7], weigh an ensemble of KalmanNets with an innovation-based attention [8], or use a temporal convolutional network [9]. On real automotive radar data a tuned IMM was more accurate than KalmanNet [10]; for this reason the IMM here is tuned as carefully as the networks are trained.</p>
+
+<h2>3. Method</h2>
+<h3>3.1 A Kalman filter with a learned gain correction</h3>
+<p>All learned filters share the CV prediction and the update (1) of the Kalman filter; only the gain changes:</p>
+<div class="eq"><math display="block"><msub><mi>K</mi><mi>k</mi></msub><mo>=</mo><msub><mi>K</mi><mn>0</mn></msub><mo>+</mo><mi mathvariant="normal">Δ</mi><msub><mi>K</mi><mi>k</mi></msub><mo>,</mo><mspace width="1.5em"/><mi mathvariant="normal">Δ</mi><msub><mi>K</mi><mi>k</mi></msub><mo>=</mo><msub><mi>g</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><msub><mi>𝐟</mi><mrow><mi>k</mi><mo>−</mo><mi>L</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>𝐟</mi><mi>k</mi></msub><mo stretchy="false">)</mo><mo>.</mo></math><span class="n">(2)</span></div>
+<p><i>K</i><sub>0</sub> is the settled gain of the Kalman filter with the best <i>q</i> on the validation set (σ<sub><i>a</i></sub> = 11.6 m/s²), and <i>g</i><sub>θ</sub> is a network that reads the features <b>f</b> of the current and earlier steps (Figure 2). The last layer of <i>g</i><sub>θ</sub> starts at zero, so before training the filter is exactly the fixed-gain Kalman filter; the velocity rows of Δ<i>K</i> are divided by <i>T</i>, so all outputs have one scale. The filter is linear in the positions and no feature holds an absolute position, so every track is filtered relative to its starting point. The proposal let the network output the gain directly; the correction form was chosen so that training starts from the fixed-gain filter instead of a filter that ignores its measurements. Section 6.4 shows that the direct form also trains stably and reaches the same result.</p>
+
+
+<h3>3.2 Features and networks</h3>
+<p>At step <i>k</i> the network reads the four KalmanNet differences [4]: the measurement difference <b>z</b><sub><i>k</i></sub> − <b>z</b><sub><i>k</i>−1</sub>, the innovation <b>z</b><sub><i>k</i></sub> − <i>H</i> <b>x</b><sup>−</sup><sub><i>k</i></sub>, the difference of the last two estimates <b>x̂</b><sub><i>k</i>−1</sub> − <b>x̂</b><sub><i>k</i>−2</sub>, and the last update <b>x̂</b><sub><i>k</i>−1</sub> − <b>x</b><sup>−</sup><sub><i>k</i>−1</sub>. Positions are divided by 250 m and velocities by 125 m/s, which gives 12 numbers per step.</p>
+<p><b>Transformer (proposed).</b> The features of each step are embedded by a linear layer (<i>d</i> = 64) and appended to a window of the last <i>L</i> = 32 steps (64 s), to which a sinusoidal encoding of each entry's age is added. Two pre-norm encoder layers [16] with four attention heads and a 256-unit feed-forward layer run over the window, and the newest entry goes through a two-layer output to Δ<i>K<sub>k</sub></i>. The window holds only the current and earlier steps, so the network is causal; at the start of a track it holds the steps seen so far. The network has {{get train_tf parameters ,d}} parameters.</p>
+<p><b>GRU (baseline).</b> The KalmanNet-style GRU has a fully connected input layer, one GRU layer of 128 units and a two-layer output, {{get train_gru parameters ,d}} parameters. The two networks are therefore of similar size.</p>
+<p>The sizes were chosen on the validation set by a search over eight settings with one seed each (transformer: window 8, 16 or 32 steps, <i>d</i> = 32 or 64, one or two layers, three learning rates; GRU: 32, 64 or 128 units, one or two layers, three learning rates).</p>
+<figure class="diagram">
+<svg viewBox="0 0 792 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Block diagram of the filter with a learned gain">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1b1b1b"/></marker></defs>
+<g fill="none" stroke="#1b1b1b" stroke-width="1.3">
+<rect x="44" y="44" width="140" height="52" rx="4" fill="#f3f3f3"/>
+<rect x="224" y="44" width="160" height="52" rx="4" fill="#f3f3f3"/>
+<rect x="585" y="44" width="175" height="52" rx="4" fill="#f3f3f3"/>
+<rect x="224" y="138" width="160" height="56" rx="4" fill="#fff"/>
+<rect x="405" y="138" width="230" height="56" rx="4" fill="#e3ecf8" stroke="#2f5d9c" stroke-width="1.8"/>
+<circle cx="672" cy="166" r="12" fill="#fff"/>
+<rect x="8" y="128" width="30" height="22" rx="3" fill="#fff"/>
+<path d="M184,70 L222,70" marker-end="url(#ar)"/>
+<path d="M384,70 L583,70" marker-end="url(#ar)"/>
+<path d="M304,20 L304,42" marker-end="url(#ar)"/>
+<path d="M114,44 L114,10 L715,10 L715,42" marker-end="url(#ar)"/>
+<path d="M304,96 L304,136" marker-end="url(#ar)"/>
+<path d="M384,166 L403,166" marker-end="url(#ar)"/>
+<path d="M635,166 L658,166" marker-end="url(#ar)"/>
+<path d="M672,222 L672,180" marker-end="url(#ar)"/>
+<path d="M672,154 L672,98" marker-end="url(#ar)"/>
+<path d="M760,70 L788,70" marker-end="url(#ar)"/>
+<path d="M774,70 L774,234 L23,234 L23,152"/>
+<path d="M23,128 L23,70 L42,70" marker-end="url(#ar)"/>
+</g>
+<g font-size="13" fill="#1b1b1b" text-anchor="middle">
+<text x="114" y="64" font-weight="700">Prediction (CV)</text>
+<text x="114" y="84" font-family="Cambria Math, Cambria, serif">x⁻ = F x̂ (previous step)</text>
+<text x="304" y="64" font-weight="700">Innovation</text>
+<text x="304" y="84" font-family="Cambria Math, Cambria, serif">Δz = z − H x⁻</text>
+<text x="672" y="64" font-weight="700">Update</text>
+<text x="672" y="84" font-family="Cambria Math, Cambria, serif">x̂ = x⁻ + K Δz</text>
+<text x="304" y="160" font-weight="700">Features f (KalmanNet)</text>
+<text x="304" y="179">4 differences, 12 numbers</text>
+<text x="520" y="156" font-weight="700" fill="#1f4a85">Gain network g<tspan baseline-shift="sub" font-size="10">θ</tspan></text>
+<text x="520" y="173" fill="#1f4a85" font-size="12">causal transformer, last 32 steps</text>
+<text x="520" y="188" fill="#1f4a85" font-size="12">(a GRU in the baseline)</text>
+<text x="672" y="171" font-size="16">+</text>
+<text x="23" y="144" font-size="11" font-family="Cambria Math, Cambria, serif">z⁻¹</text>
+</g>
+<g font-size="12" fill="#1b1b1b">
+<text x="298" y="34" text-anchor="end">radar measurement z</text>
+<text x="420" y="26">prediction x⁻</text>
+<text x="420" y="62">innovation Δz</text>
+<text x="640" y="158">ΔK</text>
+<text x="664" y="222" text-anchor="end">K₀: gain of the best-q KF</text>
+<text x="680" y="128">K = K₀ + ΔK</text>
+<text x="786" y="62" text-anchor="end">x̂</text>
+<text x="44" y="228">estimate, fed back for the next step and into the features</text>
+</g>
+</svg>
+<figcaption><b>Figure 2.</b> The filter with a learned gain. The prediction, the innovation and the update are those of the Kalman filter; the gain is the fixed gain <i>K</i><sub>0</sub> plus a correction Δ<i>K</i> from the network, which reads the KalmanNet features of the current and the last 31 steps. The GRU baseline differs only in the network.</figcaption>
+</figure>
+
+<h3>3.3 Training</h3>
+<p>The loss is the mean squared position error over the filtered steps; its gradient flows back through the whole chain of filter steps. Training uses Adam with a learning rate of 10<sup>−3</sup>, batches of 64 tracks and gradients clipped to norm 1. It runs in two stages: 10 epochs on 50-step pieces of the tracks, then whole tracks until 20 epochs bring no validation improvement of at least 0.1 m. The learning rate halves after five epochs without such an improvement, and the weights with the lowest validation RMSE are kept. Every configuration was trained with three seeds; the GRUs ran on a CPU and the transformers on a 6 GB laptop GPU.</p>
+
+<h2>4. Data</h2>
+<h3>4.1 Synthetic tracks</h3>
+<p>Each synthetic track is a 300 s flight in two dimensions at one speed between 100 and 250 m/s. It alternates straight legs and coordinated turns to the left or right at 1–5 °/s, with the speed times the turn rate limited to 2 g of lateral acceleration. The true path is computed in closed form, and a position radar at the origin measures every <i>T</i> = 2 s with σ = 250 m per axis (150 measurements). Leg and turn durations are drawn from exponential distributions (means 65 s and 35 s), so the chance that a turn starts in the next 2 s does not depend on how long the aircraft has flown straight, and a track starts at a random moment of a flight. This memoryless timing is the second version of the data (examples in Figure A1). In the first version the first turn always came 30–60 s into a track, and a GRU trained on it learned that rule (Section 6.4).</p>
+<div class="tablebox">
+<p class="cap"><b>Table 1.</b> Synthetic data sets (version 2). Every set has its own seed; the training subsets of RQ3 are the first 1,000, 3,000, 10,000 and 30,000 tracks of the 60,000.</p>
+<table class="plain">
+<tr><th class="l">Set</th><th>Tracks</th><th class="l">Difference from training</th><th class="l">Use</th></tr>
+<tr><td>Training</td><td class="num">{{get results/data/v2/summary.json sets/train_60k/tracks ,d}}</td><td>—</td><td>training; RQ3 subsets</td></tr>
+<tr><td>Validation</td><td class="num">{{get results/data/v2/summary.json sets/validation/tracks ,d}}</td><td>—</td><td>all tuning and model selection</td></tr>
+<tr><td>Test-A</td><td class="num">{{get results/data/v2/summary.json sets/test_a/tracks ,d}}</td><td>none</td><td>RQ1, RQ3</td></tr>
+<tr><td>Test-B</td><td class="num">{{get results/data/v2/summary.json sets/test_b/tracks ,d}}</td><td>turns at 5–8 °/s, up to 3 g</td><td>RQ2</td></tr>
+<tr><td>Test-C</td><td class="num">{{get results/data/v2/summary.json sets/test_c_sigma125/tracks ,d}} + {{get results/data/v2/summary.json sets/test_c_sigma500/tracks ,d}}</td><td>σ = 125 m and σ = 500 m</td><td>RQ2</td></tr>
+<tr><td>Test-D</td><td class="num">{{get results/data/v2/summary.json sets/test_d/tracks ,d}}</td><td>one measurement every 4 s</td><td>RQ2</td></tr>
+<tr><td>Test-E</td><td class="num">{{get results/data/v2/summary.json sets/test_e/tracks ,d}}</td><td>the fixed 180° turn of the proposal</td><td>peak error, recovery; Appendix B</td></tr>
+</table>
+</div>
+<h3>4.2 Real flights</h3>
+<p>Real tracks come from ADS-B, the positions that aircraft broadcast themselves. Two sources were used. The first is the set of sample flights shipped with the <span class="mono">traffic</span> library [17]: one day of ordinary traffic around Paris (2021-10-07) is the test day ({{get real_test sets/real_test/tracks ,d}} segments), nine days of one flight-inspection aircraft are the validation days ({{get real_val sets/real_validation/tracks ,d}} segments), and the other days give {{get results/data/real/summary.json sets/real_train/segments}} segments for fine-tuning. The second is the adsb.lol archive [18] (ODbL 1.0): four Wednesdays within 200 km of Paris, two for training ({{get results/data/real_v2/summary.json sets/adsb_train/segments ,d}} segments), one for validation ({{get results/data/real_v2/summary.json sets/adsb_validation/segments ,d}}) and one for testing ({{get adsb_test sets/adsb_test/tracks ,d}}). Days were assigned to the parts before any filter ran on them.</p>
+<p>Each flight is cleaned (ground points, repeated time stamps and positions removed), converted to a local east–north frame, split where points are missing for longer than 5 s (35 s for adsb.lol, which stores fewer points in level flight), interpolated to 1 s, smoothed with a Savitzky–Golay filter (15 s, cubic) [19], and cut into 300 s segments sampled every 2 s. A segment is kept if its mean speed is 100–250 m/s and it contains at least one turn step; segments in which a raw point lies more than 100 m from the smoothed path are dropped. The smoothed path serves as the truth, and the same radar noise as in the synthetic data (σ = 250 m) is added to it. The truth is thus approximate: on the adsb.lol test day the smoothed path differs from the raw points by {{get results/data/real_v2/summary.json sets/adsb_test/smoothing_check/total_rms_m .1f}} m RMS. Real flights differ from the synthetic ones (Figure 3): their turns are gentler (median turn rate {{get results/data/real_v2/summary.json distributions/adsb_test/turn_rate_median_dps .1f}} °/s on the adsb.lol test day against {{get results/data/real_v2/summary.json "distributions/synthetic validation (v2)/turn_rate_median_dps" .1f}} °/s), fewer steps are in a turn, and the ground speed changes within a segment, whereas a synthetic track keeps one speed.</p>
+<figure class="w80">
+<img src="results/data/real/synthetic_vs_real.png" alt="Distributions of speed, turn rate, turn duration and lateral acceleration in synthetic and real tracks">
+<figcaption><b>Figure 3.</b> Synthetic validation tracks against the real validation and test segments from the <span class="mono">traffic</span> samples. Real turns are slower and gentler; the median real turn rate lies near the lowest training turn rate (1 °/s).</figcaption>
+</figure>
+
+<h2>5. Experimental setup</h2>
+<p><b>Baselines.</b> All filters start from the first two measurements (position from the second, velocity from their difference). The Kalman filters use σ<sub><i>a</i></sub> = 0.5 m/s² (low <i>q</i>) and 6 m/s² (high <i>q</i>), the settings of the proposal, and the best σ<sub><i>a</i></sub> on the validation set, 11.6 m/s². The IMM of the proposal mixes two CV models. The tuned IMM has one CV mode and CT modes at ±1.5, ±2.5 and ±4.5 °/s; its turn rates, noise levels and mean mode durations were found by a coordinate search on the validation set over banks of three, five and seven modes (Appendix A). The upper bound is a Kalman filter that knows when each turn starts and ends and its rate. It cannot be built in practice and is not a competitor; it shows how low the error can go when the maneuvers are known.</p>
+<p><b>Metrics.</b> The position RMSE is computed after a burn-in of 20 s, over all steps (overall) and by phase: straight, turn, and post-turn (the first 30 s after a turn ends). Errors are also aligned to the start and the end of every turn. The share of the gap closed is (RMSE<sub>KF</sub> − RMSE) / (RMSE<sub>KF</sub> − RMSE<sub>UB</sub>), where KF is the best-<i>q</i> Kalman filter and UB the upper bound.</p>
+<p><b>Comparison rule.</b> Two methods are compared on the same tracks with a paired bootstrap over tracks (2,000 resamples) [20]. "Better" means that the 95 % interval of the RMSE difference lies below zero for all three seeds (GRU and transformer seeds are matched by number); "worse" means above zero for all three; anything else is "indistinguishable". Tables report the mean difference over the seeds. No correction for the number of comparisons is made.</p>
+<p><b>Protocol.</b> All tuning and model selection used the validation set only. The analysis plans (the comparisons, the primary question and the decision thresholds) were committed before the test sets were first evaluated, and each test set was scored with one final configuration fixed in advance (repeated runs give identical numbers); the code refuses to read a test set without an explicit flag. For RQ2 nothing was retuned or retrained: every filter knows the true <i>T</i>, and <i>K</i><sub>0</sub> is recomputed for <i>T</i> = 4 s. Every run records its configuration, the git commit and the hashes of its data, and all seeds are fixed, so every number in this report is filled in from a run record by the script that builds it.</p>
+
+<h2>6. Results</h2>
+<h3>6.1 RQ1: performance on tracks like the training data</h3>
+<div class="tablebox">
+<p class="cap"><b>Table 2.</b> Position RMSE (m) on Test-A (1,000 tracks). For the learned gains, the mean of three seeds and, overall, the smallest and largest seed. The last two columns give the share of the gap between the best-<i>q</i> Kalman filter and the upper bound that each method closes.</p>
+{{table test_a}}
+</div>
+<div class="tablebox">
+<p class="cap"><b>Table 3.</b> Paired comparisons on Test-A: the verdict of the rule in Section 5 and the mean RMSE difference (first minus second, m).</p>
+{{table test_a_verdicts}}
+</div>
+<p>The transformer is better than the tuned IMM in every phase: {{vdiff final test_a "Transformer vs IMM (7 modes)" overall}} m overall ({{vpct final test_a "Transformer vs IMM (7 modes)" overall}} %) and {{vdiff final test_a "Transformer vs IMM (7 modes)" turn}} m in the turns ({{vpct final test_a "Transformer vs IMM (7 modes)" turn}} %), with the interval below zero for every seed (Tables 2 and 3). It cannot be told apart from the GRU overall or in the turns; in straight flight it is slightly worse ({{vdiff final test_a "Transformer vs GRU" straight}} m). Both learned gains close {{gap final test_a "Transformer (3 seeds)" overall}} % of the gap to the upper bound overall and {{gap final test_a "Transformer (3 seeds)" turn}} % in the turns; the IMM closes {{gap final test_a "IMM, CV + CT (7 modes)" overall}} % and {{gap final test_a "IMM, CV + CT (7 modes)" turn}} %. Of the two filters of the proposal, the high-<i>q</i> Kalman filter is worse than the best-<i>q</i> one, and the two-mode IMM is only {{get final "sets/test_a/methods/IMM, 2 CV modes (proposal)/rmse_m/overall/value" .1f}} m against {{rmse final test_a "KF, best q" overall}} m overall and worse in the turns.</p>
+<p>Aligned to the start of a turn (Figure 4), the learned filters enter turns with a lower error than the IMM, rise at the same moment, and stay below the IMM at every offset shown; the gap is smallest a few seconds after the turn starts. The fixed scenario of the proposal (Test-E, Appendix B) gives the same order: transformer {{rmse final test_e "Transformer (3 seeds)" overall}} m, IMM {{rmse final test_e "IMM, CV + CT (7 modes)" overall}} m, peak errors {{get final "sets/test_e/groups/Transformer (3 seeds)/peak_m/mean" .0f}} m and {{get final "sets/test_e/methods/IMM, CV + CT (7 modes)/peak_m/value" .0f}} m. Filtering one track on the laptop CPU (median of 20 repeats), a transformer step took {{get final "sets/test_a/methods/Transformer, seed 1/runtime_us_per_step" .0f}} µs, a GRU step {{get final "sets/test_a/methods/GRU, seed 1/runtime_us_per_step" .0f}} µs, an IMM step {{get final "sets/test_a/methods/IMM, CV + CT (7 modes)/runtime_us_per_step" .0f}} µs and a Kalman filter step {{get final "sets/test_a/methods/KF, best q/runtime_us_per_step" .0f}} µs (seed 1; rough timings on a laptop, which varied by more than a factor of two between runs).</p>
+<figure class="w90">
+<img src="results/runs/2026-12-09_final_v2/figures/test_a_aligned_rmse.png" alt="RMSE around the turns of Test-A">
+<figcaption><b>Figure 4.</b> RMSE across all turns of Test-A, aligned to the first step of each turn (left) and to the last step of each complete turn (right); the lower row zooms in. Learned gains: mean of three seeds, which lie on top of each other. The low-<i>q</i> Kalman filter is off the scale and not drawn.</figcaption>
+</figure>
+
+<h3>6.2 RQ2: turn rates, noise levels and update intervals not seen in training</h3>
+<div class="tablebox">
+<p class="cap"><b>Table 4.</b> RMSE (m) on the test sets that differ from training, overall and in the turns, and the paired comparisons. Nothing was retuned or retrained.</p>
+{{table rq2}}
+</div>
+<div class="tablebox">
+<p class="cap"><b>Table 5.</b> Paired comparisons on the test sets of Table 4: the verdict and the mean RMSE difference (first minus second, m). On Test-D the GRU diverges on part of the tracks, so only the verdict is given for it.</p>
+{{table rq2_verdicts}}
+<p class="note">GRU on Test-D: its track RMSE exceeds 1 km on {{get results/runs/2026-12-09_final_v2/tables/test_d_tracks.csv "GRU, seed 1" count>1000:d}}, {{get results/runs/2026-12-09_final_v2/tables/test_d_tracks.csv "GRU, seed 2" count>1000:d}} and {{get results/runs/2026-12-09_final_v2/tables/test_d_tracks.csv "GRU, seed 3" count>1000:d}} of the 500 tracks (seeds 1–3), so its mean is not meaningful; the transformer's exceeds 1 km on {{get results/runs/2026-12-09_final_v2/tables/test_d_tracks.csv "Transformer, seed 1" count>1000:d}}, {{get results/runs/2026-12-09_final_v2/tables/test_d_tracks.csv "Transformer, seed 2" count>1000:d}} and {{get results/runs/2026-12-09_final_v2/tables/test_d_tracks.csv "Transformer, seed 3" count>1000:d}}.</p>
+</div>
+<p><b>Faster turns (Test-B).</b> On turns at 5–8 °/s, beyond the fastest training turn, the IMM and the GRU fall behind even the best-<i>q</i> Kalman filter, while the transformer remains the best competitor (Table 5): {{vdiff final test_b "Transformer vs IMM (7 modes)" overall}} m against the IMM and {{vdiff final test_b "Transformer vs GRU" overall}} m against the GRU. Figure 5 shows how the error in the turns grows with the turn rate. The IMM's fastest modes turn at 4.5 °/s, and its error rises steeply beyond them; the GRU's rises fastest and differs most between seeds; the transformer degrades less than both, but more than the fixed-gain Kalman filter, which it beats only on the slowest turns of Test-B; over all its turns the transformer is worse than that filter ({{rmse final test_b "Transformer (3 seeds)" turn}} against {{rmse final test_b "KF, best q" turn}} m).</p>
+<p><b>Other noise levels (Test-C).</b> With the radar noise halved or doubled, the order of Test-A holds, and the advantage of the learned gains over the IMM grows with the noise ({{vpct final test_c_sigma500 "Transformer vs IMM (7 modes)" overall}} % at σ = 500 m).</p>
+<p><b>Sparser measurements (Test-D).</b> With one measurement every 4 s, the transformer stays stable but is worse than the IMM ({{vdiff final test_d "Transformer vs IMM (7 modes)" overall}} m) and slightly worse than the best-<i>q</i> Kalman filter ({{rmse final test_d "Transformer (3 seeds)" overall}} against {{rmse final test_d "KF, best q" overall}} m). The GRU diverges on part of the tracks. The generalization of the learned gains thus holds for new turn rates and noise levels but breaks when the update interval changes; the transformer breaks gracefully and the GRU does not.</p>
+<figure class="w80">
+<img src="results/runs/2026-12-09_final_v2/figures/turn_rate_rmse.png" alt="Turn RMSE by turn rate">
+<figcaption><b>Figure 5.</b> RMSE of the turn steps by turn rate, on Test-A (1–5 °/s, as in training) and Test-B (5–8 °/s, unseen). The band shows the smallest and largest seed of the GRU; the transformer's seeds overlap.</figcaption>
+</figure>
+
+<h3>6.3 RQ3: how much training data is needed</h3>
+<div class="tablebox">
+<p class="cap"><b>Table 6.</b> Test-A RMSE (m) by training set size, mean of three seeds, and the verdict against the tuned IMM ({{rmse final test_a "IMM, CV + CT (7 modes)" overall}} m overall, {{rmse final test_a "IMM, CV + CT (7 modes)" turn}} m in the turns). Memorization: how much better a model is on its training tracks than on unseen tracks (m).</p>
+<table class="plain">
+<tr><th class="l">Tracks</th><th>GRU, overall</th><th>GRU, turn</th><th class="l">GRU vs IMM (overall / turn)</th><th>Transformer, overall</th><th>Transformer, turn</th><th class="l">Transformer vs IMM</th><th>Memorization, GRU / transformer</th></tr>
+<tr><td>1,000</td><td class="num">{{get rq3 "rq3/rows/[method=GRU,tracks=1000,set=test_a]/rmse_m/overall" mean:.1f}}</td><td class="num">{{get rq3 "rq3/rows/[method=GRU,tracks=1000,set=test_a]/rmse_m/turn" mean:.1f}}</td><td>{{get rq3 "rq3/rows/[method=GRU,tracks=1000,set=test_a]/verdict/overall"}} / {{get rq3 "rq3/rows/[method=GRU,tracks=1000,set=test_a]/verdict/turn"}}</td><td class="num">{{get rq3 "rq3/rows/[method=Transformer,tracks=1000,set=test_a]/rmse_m/overall" mean:.1f}}</td><td class="num">{{get rq3 "rq3/rows/[method=Transformer,tracks=1000,set=test_a]/rmse_m/turn" mean:.1f}}</td><td>{{get rq3 "rq3/rows/[method=Transformer,tracks=1000,set=test_a]/verdict/overall"}} / {{get rq3 "rq3/rows/[method=Transformer,tracks=1000,set=test_a]/verdict/turn"}}</td><td class="num">{{get rq3 "rq3/rows/[method=GRU,tracks=1000,set=test_a]/memorization_m" mean:.1f}} / {{get rq3 "rq3/rows/[method=Transformer,tracks=1000,set=test_a]/memorization_m" mean:.1f}}</td></tr>
+<tr><td>3,000</td><td class="num">{{get rq3 "rq3/rows/[method=GRU,tracks=3000,set=test_a]/rmse_m/overall" mean:.1f}}</td><td class="num">{{get rq3 "rq3/rows/[method=GRU,tracks=3000,set=test_a]/rmse_m/turn" mean:.1f}}</td><td>{{get rq3 "rq3/rows/[method=GRU,tracks=3000,set=test_a]/verdict/overall"}} / {{get rq3 "rq3/rows/[method=GRU,tracks=3000,set=test_a]/verdict/turn"}}</td><td class="num">{{get rq3 "rq3/rows/[method=Transformer,tracks=3000,set=test_a]/rmse_m/overall" mean:.1f}}</td><td class="num">{{get rq3 "rq3/rows/[method=Transformer,tracks=3000,set=test_a]/rmse_m/turn" mean:.1f}}</td><td>{{get rq3 "rq3/rows/[method=Transformer,tracks=3000,set=test_a]/verdict/overall"}} / {{get rq3 "rq3/rows/[method=Transformer,tracks=3000,set=test_a]/verdict/turn"}}</td><td class="num">{{get rq3 "rq3/rows/[method=GRU,tracks=3000,set=test_a]/memorization_m" mean:.1f}} / {{get rq3 "rq3/rows/[method=Transformer,tracks=3000,set=test_a]/memorization_m" mean:.1f}}</td></tr>
+<tr><td>10,000</td><td class="num">{{get rq3 "rq3/rows/[method=GRU,tracks=10000,set=test_a]/rmse_m/overall" mean:.1f}}</td><td class="num">{{get rq3 "rq3/rows/[method=GRU,tracks=10000,set=test_a]/rmse_m/turn" mean:.1f}}</td><td>{{get rq3 "rq3/rows/[method=GRU,tracks=10000,set=test_a]/verdict/overall"}} / {{get rq3 "rq3/rows/[method=GRU,tracks=10000,set=test_a]/verdict/turn"}}</td><td class="num">{{get rq3 "rq3/rows/[method=Transformer,tracks=10000,set=test_a]/rmse_m/overall" mean:.1f}}</td><td class="num">{{get rq3 "rq3/rows/[method=Transformer,tracks=10000,set=test_a]/rmse_m/turn" mean:.1f}}</td><td>{{get rq3 "rq3/rows/[method=Transformer,tracks=10000,set=test_a]/verdict/overall"}} / {{get rq3 "rq3/rows/[method=Transformer,tracks=10000,set=test_a]/verdict/turn"}}</td><td class="num">{{get rq3 "rq3/rows/[method=GRU,tracks=10000,set=test_a]/memorization_m" mean:.1f}} / {{get rq3 "rq3/rows/[method=Transformer,tracks=10000,set=test_a]/memorization_m" mean:.1f}}</td></tr>
+<tr><td>30,000</td><td class="num">{{get rq3 "rq3/rows/[method=GRU,tracks=30000,set=test_a]/rmse_m/overall" mean:.1f}}</td><td class="num">{{get rq3 "rq3/rows/[method=GRU,tracks=30000,set=test_a]/rmse_m/turn" mean:.1f}}</td><td>{{get rq3 "rq3/rows/[method=GRU,tracks=30000,set=test_a]/verdict/overall"}} / {{get rq3 "rq3/rows/[method=GRU,tracks=30000,set=test_a]/verdict/turn"}}</td><td class="num">{{get rq3 "rq3/rows/[method=Transformer,tracks=30000,set=test_a]/rmse_m/overall" mean:.1f}}</td><td class="num">{{get rq3 "rq3/rows/[method=Transformer,tracks=30000,set=test_a]/rmse_m/turn" mean:.1f}}</td><td>{{get rq3 "rq3/rows/[method=Transformer,tracks=30000,set=test_a]/verdict/overall"}} / {{get rq3 "rq3/rows/[method=Transformer,tracks=30000,set=test_a]/verdict/turn"}}</td><td class="num">{{get rq3 "rq3/rows/[method=GRU,tracks=30000,set=test_a]/memorization_m" mean:.1f}} / {{get rq3 "rq3/rows/[method=Transformer,tracks=30000,set=test_a]/memorization_m" mean:.1f}}</td></tr>
+<tr><td>60,000</td><td class="num">{{get rq3 "rq3/rows/[method=GRU,tracks=60000,set=test_a]/rmse_m/overall" mean:.1f}}</td><td class="num">{{get rq3 "rq3/rows/[method=GRU,tracks=60000,set=test_a]/rmse_m/turn" mean:.1f}}</td><td>{{get rq3 "rq3/rows/[method=GRU,tracks=60000,set=test_a]/verdict/overall"}} / {{get rq3 "rq3/rows/[method=GRU,tracks=60000,set=test_a]/verdict/turn"}}</td><td class="num">{{get rq3 "rq3/rows/[method=Transformer,tracks=60000,set=test_a]/rmse_m/overall" mean:.1f}}</td><td class="num">{{get rq3 "rq3/rows/[method=Transformer,tracks=60000,set=test_a]/rmse_m/turn" mean:.1f}}</td><td>{{get rq3 "rq3/rows/[method=Transformer,tracks=60000,set=test_a]/verdict/overall"}} / {{get rq3 "rq3/rows/[method=Transformer,tracks=60000,set=test_a]/verdict/turn"}}</td><td class="num">{{get rq3 "rq3/rows/[method=GRU,tracks=60000,set=test_a]/memorization_m" mean:.1f}} / {{get rq3 "rq3/rows/[method=Transformer,tracks=60000,set=test_a]/memorization_m" mean:.1f}}</td></tr>
+</table>
+</div>
+<p>Both learned gains beat the IMM overall from {{get rq3 rq3/fewest_tracks/GRU ,d}} training tracks on, for all three seeds, and in the turns from 10,000 tracks on (Table 6). The two networks need the same amount of data; at each size their errors differ by less than 3 m. The error still falls between 30,000 and 60,000 tracks, and on the validation set the drop was large enough that the analysis plan called for asking whether to train on a larger set; the project owner decided against it for lack of time, so the learned gains have not reached their limit. Memorization shrinks as the data grows. The proposal planned 10,000 training tracks; the main tables use 60,000, the size chosen on the validation set.</p>
+
+<h3>6.4 What the networks learn</h3>
+<p><b>The gain.</b> Figure 6 follows the gain through the fixed scenario of Test-E. In straight flight both networks lower the gain far below <i>K</i><sub>0</sub>, which explains their lower error there. When the turn starts, the gain across the track rises within a few steps, close to <i>K</i><sub>0</sub> for the position and many times its straight-flight value for the velocity, and it falls again after the turn, for the transformer slightly more slowly than for the GRU. In all three seeds, the weight that the transformer's last layer gives to the newest step rises from {{get gain "attention/Transformer, seed 1/before_turn/weights_by_age/1/0" .3f}}, {{get gain "attention/Transformer, seed 2/before_turn/weights_by_age/1/0" .3f}} and {{get gain "attention/Transformer, seed 3/before_turn/weights_by_age/1/0" .3f}} before the turn to {{get gain "attention/Transformer, seed 1/in_turn/weights_by_age/1/0" .3f}}, {{get gain "attention/Transformer, seed 2/in_turn/weights_by_age/1/0" .3f}} and {{get gain "attention/Transformer, seed 3/in_turn/weights_by_age/1/0" .3f}} in it (Appendix C): during a turn the network looks more at the latest measurement.</p>
+<figure class="w80">
+<img src="results/runs/2026-12-06_gain_analysis_v2/figures/gain_over_time.png" alt="Gain of the learned filters over the Test-E scenario">
+<figcaption><b>Figure 6.</b> The learned gain at every step of Test-E (mean over 300 runs), split into the direction along the track and across it, with the fixed gain <i>K</i><sub>0</sub> dashed. Models trained on 30,000 tracks (the analysis was done before the 60,000-track models existed); bands: smallest to largest seed.</figcaption>
+</figure>
+<p><b>A shortcut in the turn timing.</b> With the first version of the data, a GRU beat every baseline on the validation set but fell behind the IMM on the late turn of Test-E. Moving that turn showed why (Figure 7, left): the GRU's turn error grew from {{get results/runs/2026-12-04_gru_turn_start_sweep/sweep.json "results/40/methods/GRU, seed 1/rmse_m/in_turn/value" .0f}} m when the turn started at 40 s to {{get results/runs/2026-12-04_gru_turn_start_sweep/sweep.json "results/140/methods/GRU, seed 1/rmse_m/in_turn/value" .0f}} m at 140 s. In those data every first turn came 30–60 s into a track and a track without a turn by then never turned, and the network had learned to trust straight flight once that window had passed. A validation set from the same generator cannot reveal such a rule. The memoryless timing of Section 4.1 removes it: for the networks trained on the new data, the worst turn start is at most {{get sweep "spreads/Transformer, seed 2/spread" pct:.1f}} % worse than the best (Figure 7, right), within the 5 % criterion written before training.</p>
+<div class="pair keep">
+<div><img src="results/runs/2026-12-04_gru_turn_start_sweep/figures/turn_start_sweep.png" alt="Turn error by turn start, first data version"><p class="sub">(a) first data version: GRUs trained on 10,000 and 30,000 tracks</p></div>
+<div><img src="results/runs/2026-12-09_v2_60k_turn_start_sweep/figures/turn_sweep.png" alt="Turn error by turn start, memoryless data"><p class="sub">(b) memoryless timing: GRU and transformer, 60,000 tracks</p></div>
+</div>
+<p class="cap" style="margin-bottom:8pt"><b>Figure 7.</b> The Test-E turn moved to start 40–140 s into the track (300 runs each): RMSE in the turn and peak error. With the first data version the GRUs' turn error grows with the turn's delay; with memoryless timing the turn RMSE does not depend on it.</p>
+<p><b>Is <i>K</i><sub>0</sub> needed?</b> A transformer trained to output the whole gain (<i>K</i> = Δ<i>K</i>, 30,000 tracks, three seeds) cannot be told apart from <i>K</i><sub>0</sub> + Δ<i>K</i> in any phase, on the validation set, Test-A or Test-E (overall on Test-A: {{rmse ablation test_a "Transformer ΔK alone (3 seeds)" overall}} m against {{rmse ablation test_a "Transformer K0 + ΔK (3 seeds)" overall}} m, {{verdict ablation test_a "ΔK alone vs K0 + ΔK" overall}}). <i>K</i><sub>0</sub> only changes where training starts: at the validation RMSE of the Kalman filter instead of the error of a filter that ignores its measurements.</p>
+<p><b>Window length.</b> In the search, a longer window helped: {{get search_tf "settings/[key=L8_d64_l2]/best_validation_rmse_m" .1f}}, {{get search_tf "settings/[key=L16_d64_l2]/best_validation_rmse_m" .1f}} and {{get search_tf "settings/[key=L32_d64_l2]/best_validation_rmse_m" .1f}} m on the validation set for 8, 16 and 32 steps (one seed each; the three seeds of the chosen setting spread over about 1.5 m).</p>
+<p><b>Worst tracks.</b> Every one of the ten worst Test-A tracks of either learned filter (seed 1) has a turn in its first 40 s, when the filter has only just started from two measurements ({{get errors "tag_rates/all tracks/track_start" pct:.0f}} % of all tracks have one). The worst tracks of the Kalman filter are instead those with the hardest turns, all above 1.5 g.</p>
+
+<h3>6.5 Real flights</h3>
+<div class="tablebox">
+<p class="cap"><b>Table 7.</b> RMSE (m) on the two real test days: the <span class="mono">traffic</span> test day ({{get real_test sets/real_test/tracks ,d}} segments) and the adsb.lol test day ({{get adsb_test sets/adsb_test/tracks ,d}} segments). Networks: mean of three seeds; "retuned" filters were tuned again on the real validation days of the same source.</p>
+{{table real}}
+</div>
+<p><b>Synthetic training does not carry over.</b> Trained and tuned on synthetic data only, both networks become worse than the IMM on real flights: on the <span class="mono">traffic</span> test day the transformer has {{rmse real_test real_test "Transformer (3 seeds)" overall}} m and the GRU {{rmse real_test real_test "GRU (3 seeds)" overall}} m, against {{rmse real_test real_test "IMM, CV + CT (7 modes)" overall}} m for the IMM; the GRU is even worse than the best-<i>q</i> Kalman filter ({{rmse real_test real_test "KF, best q" overall}} m). The threshold for a "clear degradation", written before any real track was read, was exceeded on the validation days. The extra error of the networks over the IMM follows the change of ground speed within a segment (correlation {{get real_speed "sets/real_test/correlation_with_excess_over_reference/GRU (3 seeds)" +.2f}} for the GRU and {{get real_speed "sets/real_test/correlation_with_excess_over_reference/Transformer (3 seeds)" +.2f}} for the transformer): having seen only constant speeds, the networks learned that the speed does not change. This is a second shortcut, like the turn timing. Even here the transformer is far more robust than the GRU ({{vdiff real_test real_test "Transformer vs GRU" overall}} m).</p>
+<p><b>Fine-tuning closes the gap.</b> Fine-tuned on only {{get results/data/real/summary.json sets/real_train/segments}} real segments, both networks come close to an IMM retuned on the real validation days (overall, fine-tuned transformer against that IMM: {{vcell real_test real_test "Fine-tuned transformer vs IMM (7 modes, real)" overall}}; fine-tuned GRU: {{vcell real_test real_test "Fine-tuned GRU vs IMM (7 modes, real)" overall}}), though in the turns the GRU stays {{vcell real_test real_test "Fine-tuned GRU vs IMM (7 modes, real)" turn}} and after turns the transformer is {{vcell real_test real_test "Fine-tuned transformer vs IMM (7 modes, real)" post_turn}}. With the {{get results/data/real_v2/summary.json sets/adsb_train/segments ,d}} adsb.lol training segments, every seed starting from its 60,000-track model, the transformer becomes better than the IMM retuned on adsb.lol on an unseen day (Table 8): overall ({{vpct adsb_test adsb_test "adsb.lol transformer vs IMM (7 modes, adsb.lol)" overall}} %), in straight flight and in the turns, though it is worse in the 30 s after a turn. Most of the gain comes from straight flight; at the start of a turn the IMM still reacts faster. The transformer and the GRU cannot be told apart, but one GRU seed alone breaks down on two test segments (track RMSE up to {{get results/runs/2026-12-12_adsb_test_v2/tables/adsb_test_tracks.csv "GRU, adsb.lol, seed 3" max:.0f}} m, against at most {{get results/runs/2026-12-12_adsb_test_v2/tables/adsb_test_tracks.csv "Transformer, adsb.lol, seed 3" max:.0f}} m for the transformer of the same seed). After this fine-tuning the networks' extra error over the synthetic-tuned IMM no longer grows with the speed change (correlation {{get adsb_speed "sets/adsb_test/correlation_with_excess_over_reference/Transformer, adsb.lol (3 seeds)" +.2f}}).</p>
+<div class="tablebox">
+<p class="cap"><b>Table 8.</b> Paired comparisons on the adsb.lol test day; all three methods were adapted on adsb.lol (verdict and mean difference, first minus second, m).</p>
+{{table real_verdicts}}
+</div>
+<p>On slow segments (mean speed below 100 m/s, outside the training range) the two-mode IMM of the proposal is best ({{rmse real_test real_test_slow "IMM, 2 CV modes (proposal)" overall}} m) and the learned gains are worse than every IMM even after fine-tuning (transformer {{rmse real_test real_test_slow "Transformer, fine-tuned (3 seeds)" overall}} m).</p>
+
+<h3>6.6 Range and bearing measurements</h3>
+<p>In the second stage of the proposal the radar measures range (σ = 100 m) and bearing (σ = 0.2°) on the same synthetic tracks. The Kalman filter and the IMM become EKFs and were retuned on the validation set. The learned filters keep <i>h</i>(<b>x</b>) in their structure: the innovation, with the bearing difference wrapped to ±180°, is turned into metres along and across the line of sight; <i>K</i><sub>0</sub> is the settled gain in that frame, recomputed at every step for the estimated range; and the measurement features are in metres. In the first trainings, with features scaled by the measurement σ, all three GRUs diverged on tracks that pass within 0.4–2.4 km of the radar, where a small bearing difference is a large one in σ units. The features were therefore changed to metres, the correction is tapered near the radar, Δ<i>K</i> · <i>r̂</i>²/(<i>r̂</i>² + <i>r</i><sub>0</sub>²) with <i>r</i><sub>0</sub> = 5 km chosen beforehand, and all six trainings were restarted; none of them diverged.</p>
+<div class="tablebox">
+<p class="cap"><b>Table 9.</b> Range–bearing radar: RMSE (m) on the test sets (overall unless noted). Test-C halves or doubles both noise levels; Test-D measures every 4 s.</p>
+{{table rb}}
+</div>
+<div class="tablebox">
+<p class="cap"><b>Table 10.</b> Range–bearing radar: paired comparisons (verdict and mean difference, first minus second, m). On Test-D only the verdict is given where the GRU, which diverges on part of the tracks, is involved.</p>
+{{table rb_verdicts}}
+</div>
+<p>The answers of the first stage hold (Tables 9 and 10). The transformer beats the IMM on Test-A ({{vdiff rb test_a "Transformer vs IMM (7 modes)" overall}} m overall, {{vdiff rb test_a "Transformer vs IMM (7 modes)" turn}} m in the turns) and closes {{gap rb test_a "Transformer (3 seeds)" overall}} % of the gap to the upper bound, against {{gap rb test_a "IMM, CV + CT (7 modes)" overall}} % for the IMM; this time the GRU is slightly better than the transformer ({{vdiff rb test_a "Transformer vs GRU" overall}} m). On the fast turns of Test-B both networks are far better than the IMM, whose fastest mode is again 4.5 °/s. With <i>T</i> = 4 s both are worse than the IMM and the EKF; the GRU diverges on many tracks (track RMSE above 1 km on {{get results/runs/2026-12-11_final_v2_rb/tables/test_d_tracks.csv "GRU, seed 1" count>1000:d}}, {{get results/runs/2026-12-11_final_v2_rb/tables/test_d_tracks.csv "GRU, seed 2" count>1000:d}} and {{get results/runs/2026-12-11_final_v2_rb/tables/test_d_tracks.csv "GRU, seed 3" count>1000:d}} of 500), and now the transformer also does on a few ({{get results/runs/2026-12-11_final_v2_rb/tables/test_d_tracks.csv "Transformer, seed 1" count>1000:d}}, {{get results/runs/2026-12-11_final_v2_rb/tables/test_d_tracks.csv "Transformer, seed 2" count>1000:d}} and {{get results/runs/2026-12-11_final_v2_rb/tables/test_d_tracks.csv "Transformer, seed 3" count>1000:d}}). The advantage of the learned filters over the IMM holds at every distance from the radar and grows with it (Appendix D).</p>
+
+<h2>7. Discussion</h2>
+<p><b>Where the gain comes from.</b> The learned filters act like a continuous version of the IMM's mode switching: they hold a low gain while the motion is predictable and raise it within a few steps when the innovations show a turn (Figure 6). Unlike the IMM they are not tied to a bank of fixed turn rates, which fits the transformer's advantage on turns faster than the IMM's fastest mode (Test-B). On synthetic tracks their advantage over the IMM is of similar size in every phase (Table 3). On real flights most of it comes from straight flight, while the IMM, which models turns explicitly, is about as good in the turns and better right after them (Table 8).</p>
+<p><b>Transformer against GRU.</b> On data like the training data the two networks are nearly equal; the transformer was never clearly better there, and the GRU was slightly better in straight flight and with range–bearing measurements. Away from it the transformer was the more robust of the two: on faster turns with position measurements, at a longer update interval, and on real flights after synthetic training only. A likely reason is that its window bounds how long an unusual input can affect the gain, while the recurrent state of the GRU can carry it on indefinitely. This explanation was not tested directly.</p>
+<p><b>Shortcuts.</b> The two shortcuts that were found came from regularities of the simulator that the networks used: when turns start, and that the speed never changes. Neither was visible on a validation set from the same generator, and both were found by targeted tests (moving the turn, real flights). This matches the wider observation that networks prefer such shortcuts [21]. For learned filters it means that the training data must vary everything that the deployment will vary, or that real data must be used for fine-tuning, as done here.</p>
+<p><b>Limitations.</b> (i) The error still falls with more training data (Section 6.3). (ii) Some tuned IMM parameters lie at the edge of their search grid (Appendix A); the grids were not widened, by rule, so a better IMM may exist. (iii) Test-E was also used during development and is secondary evidence. (iv) There is no correction for multiple comparisons. (v) The simulator keeps the speed constant, changes the turn rate instantly, works in two dimensions and has no wind. (vi) The real "truth" is smoothed ADS-B, from one region (Paris) and a few days, and the real classical filters were retuned on a few validation days. (vii) Run times are rough measurements on a laptop CPU.</p>
+
+<h2>8. Conclusion</h2>
+<p><b>RQ1:</b> Yes. A Kalman gain corrected by a small transformer beats a carefully tuned seven-mode IMM on synthetic maneuvering tracks, overall and in the turns, and matches the GRU-based KalmanNet; it also beats the IMM with range–bearing measurements (where the GRU is slightly better) and, after fine-tuning on real flights, on an unseen real day. <b>RQ2:</b> Partly. It stays better than the IMM on unseen faster turns and noise levels, and with position measurements it is the best competitor on faster turns; when the update interval doubles it is stable but worse than the IMM. It is markedly more robust than the GRU. Real flights expose a shortcut (constant speed) that fine-tuning removes. <b>RQ3:</b> About 3,000 tracks beat the IMM overall and 10,000 in the turns; the error still falls at 60,000. Future work: a simulator with speed changes and gradual turn entries, training across update intervals, and larger real data sets.</p>
+
+<h2>Deviations from the proposal</h2>
+<table class="plain dev">
+<tr><th class="l">Topic</th><th class="l">Proposal</th><th class="l">This project</th><th class="l">Reason</th></tr>
+<tr><td>Turn sharpness</td><td>100–250 m/s, 1–5 °/s (tests up to 8 °/s), no limit</td><td>Also at most 2 g of lateral acceleration (3 g in Test-B)</td><td>Physical realism</td></tr>
+<tr><td>Learned gain</td><td>The network outputs the gain</td><td><i>K</i> = <i>K</i><sub>0</sub> + Δ<i>K</i>; the direct form is an ablation (Section 6.4)</td><td>Training starts from the fixed-gain filter; the ablation gives the same result</td></tr>
+<tr><td>GRU baseline</td><td>Original KalmanNet</td><td>KalmanNet-style GRU in the same filter, features and training</td><td>Only the network differs between the two learned methods</td></tr>
+<tr><td>Start of the filters</td><td>Not specified (true state in the preliminary simulation)</td><td>First two measurements</td><td>Realism and fairness</td></tr>
+<tr><td>Statistics</td><td>At least 100 Monte Carlo runs</td><td>Test sets of 500–1,000 tracks, paired bootstrap, three seeds; Test-E 300 runs</td><td>Stronger evidence</td></tr>
+<tr><td>Real data</td><td>OpenSky ADS-B [11], optional, for checking only</td><td>Core part: <span class="mono">traffic</span> samples and four adsb.lol days; test and, after a clear degradation, fine-tuning; OpenSky not used</td><td>No waiting for data access; good accuracy on real flights matters</td></tr>
+<tr><td>Recovery time</td><td>After the start of a maneuver</td><td>After the end of a turn, one threshold for all methods</td><td>Comparable between methods</td></tr>
+<tr><td>Training data</td><td>10,000 tracks; RQ3 with 1,000, 3,000, 10,000</td><td>60,000 tracks, chosen on validation; RQ3 adds 30,000 and 60,000</td><td>Memorization measured at 10,000 tracks; the error kept falling</td></tr>
+<tr><td>Schedule</td><td>8 weeks from 10 November</td><td>8–9 weeks from 2 December</td><td>Late start</td></tr>
+<tr><td>Optional extras</td><td>1D CNN gain; ROS 2 + RViz demo</td><td>Not done</td><td>Time</td></tr>
+</table>
+
+<h2>References</h2>
+<ol class="refs">
+<li>E. Mazor, A. Averbuch, Y. Bar-Shalom and J. Dayan, "Interacting multiple model methods in target tracking: A survey," <i>IEEE Trans. Aerosp. Electron. Syst.</i>, 34(1), 103–123, 1998.</li>
+<li>X. R. Li and V. P. Jilkov, "Survey of maneuvering target tracking. Part I: Dynamic models," <i>IEEE Trans. Aerosp. Electron. Syst.</i>, 39(4), 1333–1364, 2003.</li>
+<li>Y. Bar-Shalom, X. R. Li and T. Kirubarajan, <i>Estimation with Applications to Tracking and Navigation</i>, Wiley, 2001.</li>
+<li>G. Revach, N. Shlezinger, X. Ni, A. L. Escoriza, R. J. G. van Sloun and Y. C. Eldar, "KalmanNet: Neural network aided Kalman filtering for partially known dynamics," <i>IEEE Trans. Signal Process.</i>, 70, 1532–1547, 2022.</li>
+<li>S. Shen et al., "KalmanFormer: Using transformer to model the Kalman gain in Kalman filters," <i>Front. Neurorobot.</i>, 18, 1460255, 2025.</li>
+<li>G. Zhao et al., "Transformer-based maneuvering target tracking," <i>Sensors</i>, 22(21), 8482, 2022.</li>
+<li>Y. Zhao et al., "IMMNet: Hybrid fusion of model-based and data-driven approaches for maneuvering target tracking," arXiv:2607.13573, 2026.</li>
+<li>M. Mari and L. Snidaro, "Ensemble of KalmanNets with innovation-based attention for robust target tracking," <i>Information Fusion</i>, 127, 2026.</li>
+<li>J. Huang, H. Hu and L. Kang, "Time convolutional network-based maneuvering target tracking with azimuth–Doppler measurement," <i>Sensors</i>, 24(1), 263, 2024.</li>
+<li>A. Mehrfard et al., "Performance evaluation of deep learning-based state estimation: A comparative study of KalmanNet," arXiv:2411.16930, 2024.</li>
+<li>M. Schäfer, M. Strohmeier, V. Lenders, I. Martinovic and M. Wilhelm, "Bringing up OpenSky: A large-scale ADS-B sensor network for research," <i>Proc. IPSN</i>, 83–94, 2014.</li>
+<li>R. E. Kalman, "A new approach to linear filtering and prediction problems," <i>J. Basic Eng.</i>, 82(1), 35–45, 1960.</li>
+<li>H. A. P. Blom and Y. Bar-Shalom, "The interacting multiple model algorithm for systems with Markovian switching coefficients," <i>IEEE Trans. Autom. Control</i>, 33(8), 780–783, 1988.</li>
+<li>K. Cho et al., "Learning phrase representations using RNN encoder–decoder for statistical machine translation," <i>Proc. EMNLP</i>, 1724–1734, 2014.</li>
+<li>A. Vaswani et al., "Attention is all you need," <i>Advances in Neural Information Processing Systems</i>, 30, 2017.</li>
+<li>R. Xiong et al., "On layer normalization in the transformer architecture," <i>Proc. ICML</i>, 10524–10533, 2020.</li>
+<li>X. Olive, "traffic, a toolbox for processing and analysing air traffic data," <i>J. Open Source Softw.</i>, 4(39), 1518, 2019.</li>
+<li>adsb.lol, historical ADS-B data (globe_history_2026), github.com/adsblol/globe_history_2026, Open Database License (ODbL) 1.0.</li>
+<li>A. Savitzky and M. J. E. Golay, "Smoothing and differentiation of data by simplified least squares procedures," <i>Anal. Chem.</i>, 36(8), 1627–1639, 1964.</li>
+<li>B. Efron and R. J. Tibshirani, <i>An Introduction to the Bootstrap</i>, Chapman &amp; Hall, 1993.</li>
+<li>R. Geirhos et al., "Shortcut learning in deep neural networks," <i>Nat. Mach. Intell.</i>, 2(11), 665–673, 2020.</li>
+</ol>
+
+<div class="appendix">
+<h2>Appendix A. Settings</h2>
+<div class="tablebox">
+<p class="cap"><b>Table A1.</b> The tuned classical filters (position radar, data version 2), from the search on the validation set.</p>
+<table class="plain">
+<tr><th class="l">Filter</th><th class="l">Setting</th></tr>
+<tr><td>KF, best q</td><td>CV, σ<sub><i>a</i></sub> = {{get tuning "selected/KF, best q/motion/accel_std_mps2" .1f}} m/s²; validation RMSE {{get tuning kalman/best_rmse_m/overall .1f}} m</td></tr>
+<tr><td>IMM, 7 modes</td><td>CV with σ<sub><i>a</i></sub> = {{get tuning "selected/IMM, CV + CT (7 modes)/modes/0/accel_std_mps2"}} m/s²; CT at ±{{get tuning "selected/IMM, CV + CT (7 modes)/modes/1/turn_rate_dps"}}, ±{{get tuning "selected/IMM, CV + CT (7 modes)/modes/3/turn_rate_dps"}} and ±{{get tuning "selected/IMM, CV + CT (7 modes)/modes/5/turn_rate_dps"}} °/s with σ<sub><i>a</i></sub> = {{get tuning "selected/IMM, CV + CT (7 modes)/modes/1/accel_std_mps2"}} m/s²; mean time in the CV mode {{get tuning "selected/IMM, CV + CT (7 modes)/sojourn_s/0" .0f}} s, in a CT mode {{get tuning "selected/IMM, CV + CT (7 modes)/sojourn_s/1" .0f}} s; on leaving a mode, every other mode equally likely; validation RMSE {{get tuning "imm/banks/IMM, CV + CT (7 modes)/best_rmse_m/overall" .1f}} m. The CV noise, the CT noise and the CV duration lie at the edge of their grids.</td></tr>
+<tr><td>Upper bound</td><td>Knows the turn schedule and rates; process noise chosen on validation: σ<sub><i>a</i></sub> = 0.</td></tr>
+<tr><td>Range–bearing</td><td>EKF best q again σ<sub><i>a</i></sub> = 11.6 m/s²; IMM with CT modes at ±1.5, ±3.0 and ±4.5 °/s.</td></tr>
+</table>
+</div>
+<div class="tablebox">
+<p class="cap"><b>Table A2.</b> Network training. Fine-tuning on real data kept every other setting.</p>
+<table class="plain">
+<tr><th class="l">Item</th><th class="l">Setting</th></tr>
+<tr><td>Optimizer</td><td>Adam, learning rate 10<sup>−3</sup>, halved after 5 epochs without a 0.1 m improvement (down to 10<sup>−5</sup>); gradient norm clipped to 1; batch 64 tracks</td></tr>
+<tr><td>Stages</td><td>10 epochs on 50-step pieces; whole tracks until 20 epochs without improvement (at most 300)</td></tr>
+<tr><td>Selection</td><td>Weights with the lowest validation RMSE after the burn-in</td></tr>
+<tr><td>Seeds</td><td>1, 2, 3 for every configuration</td></tr>
+<tr><td>Fine-tuning (real)</td><td>From each seed's 60,000-track model; whole segments only (no piece stage); learning rate 10<sup>−4</sup>, down to 10<sup>−6</sup>; batch 8 segments; at most 30 epochs, stop after 10 without improvement; the starting model is also a candidate</td></tr>
+</table>
+</div>
+
+<figure class="w80">
+<img src="results/data/v2/example_tracks_train.png" alt="Twenty random training tracks">
+<figcaption><b>Figure A1.</b> Twenty random training tracks of data version 2, on one scale (grid every 10 km), coloured by phase: straight, turn, and the first 30 s after a turn.</figcaption>
+</figure>
+
+<h2>Appendix B. The fixed scenario of the proposal (Test-E)</h2>
+<div class="tablebox">
+<p class="cap"><b>Table B1.</b> RMSE (m) on Test-E: 110 m/s, a 180° turn at 3 °/s after 120 s of straight flight, 300 runs with the noise of the preliminary simulation. Windows as in the proposal (60 s before the turn, the turn, 90 s after it).</p>
+{{table test_e}}
+<p class="note">The low-<i>q</i> filter reproduces Table 1 of the proposal except that here all filters start from two measurements rather than from the true state. Peak error of the IMM {{get final "sets/test_e/methods/IMM, CV + CT (7 modes)/peak_m/value" .0f}} m, of the GRU {{get final "sets/test_e/groups/GRU (3 seeds)/peak_m/mean" .0f}} m and of the transformer {{get final "sets/test_e/groups/Transformer (3 seeds)/peak_m/mean" .0f}} m.</p>
+</div>
+
+<h2>Appendix C. Attention of the transformer</h2>
+<figure class="w100">
+<img src="results/runs/2026-12-06_gain_analysis_v2/figures/attention.png" alt="Attention weights of the last layer on Test-E">
+<figcaption><b>Figure C1.</b> Attention of the last encoder layer on Test-E (mean over runs and heads), for the three seeds of the 30,000-track transformer. Top: weight given to each age of the window over time. Bottom: mean weight by age before, in and after the turn.</figcaption>
+</figure>
+
+<h2>Appendix D. Further analyses</h2>
+<div class="tablebox">
+<p class="cap"><b>Table D1.</b> adsb.lol test day, by the change of ground speed within a segment (three equal groups): overall RMSE (m).</p>
+<table class="plain">
+<tr><th class="l">Speed change (m/s)</th><th>Segments</th><th>IMM, synthetic</th><th>Transformer, synthetic</th><th>IMM, adsb.lol</th><th>GRU, adsb.lol</th><th>Transformer, adsb.lol</th></tr>
+<tr><td>{{get adsb_speed sets/adsb_test/bins/0/from_mps .1f}}–{{get adsb_speed sets/adsb_test/bins/0/to_mps .1f}}</td><td class="num">{{get adsb_speed sets/adsb_test/bins/0/tracks ,d}}</td><td class="num">{{get adsb_speed "sets/adsb_test/bins/0/rmse_m/IMM, CV + CT (7 modes)" .0f}}</td><td class="num">{{get adsb_speed "sets/adsb_test/bins/0/rmse_m/Transformer (3 seeds)" .0f}}</td><td class="num">{{get adsb_speed "sets/adsb_test/bins/0/rmse_m/IMM, CV + CT (7 modes, adsb.lol)" .0f}}</td><td class="num">{{get adsb_speed "sets/adsb_test/bins/0/rmse_m/GRU, adsb.lol (3 seeds)" .0f}}</td><td class="num">{{get adsb_speed "sets/adsb_test/bins/0/rmse_m/Transformer, adsb.lol (3 seeds)" .0f}}</td></tr>
+<tr><td>{{get adsb_speed sets/adsb_test/bins/1/from_mps .1f}}–{{get adsb_speed sets/adsb_test/bins/1/to_mps .1f}}</td><td class="num">{{get adsb_speed sets/adsb_test/bins/1/tracks ,d}}</td><td class="num">{{get adsb_speed "sets/adsb_test/bins/1/rmse_m/IMM, CV + CT (7 modes)" .0f}}</td><td class="num">{{get adsb_speed "sets/adsb_test/bins/1/rmse_m/Transformer (3 seeds)" .0f}}</td><td class="num">{{get adsb_speed "sets/adsb_test/bins/1/rmse_m/IMM, CV + CT (7 modes, adsb.lol)" .0f}}</td><td class="num">{{get adsb_speed "sets/adsb_test/bins/1/rmse_m/GRU, adsb.lol (3 seeds)" .0f}}</td><td class="num">{{get adsb_speed "sets/adsb_test/bins/1/rmse_m/Transformer, adsb.lol (3 seeds)" .0f}}</td></tr>
+<tr><td>{{get adsb_speed sets/adsb_test/bins/2/from_mps .1f}}–{{get adsb_speed sets/adsb_test/bins/2/to_mps .1f}}</td><td class="num">{{get adsb_speed sets/adsb_test/bins/2/tracks ,d}}</td><td class="num">{{get adsb_speed "sets/adsb_test/bins/2/rmse_m/IMM, CV + CT (7 modes)" .0f}}</td><td class="num">{{get adsb_speed "sets/adsb_test/bins/2/rmse_m/Transformer (3 seeds)" .0f}}</td><td class="num">{{get adsb_speed "sets/adsb_test/bins/2/rmse_m/IMM, CV + CT (7 modes, adsb.lol)" .0f}}</td><td class="num">{{get adsb_speed "sets/adsb_test/bins/2/rmse_m/GRU, adsb.lol (3 seeds)" .0f}}</td><td class="num">{{get adsb_speed "sets/adsb_test/bins/2/rmse_m/Transformer, adsb.lol (3 seeds)" .0f}}</td></tr>
+</table>
+</div>
+<div class="tablebox">
+<p class="cap"><b>Table D2.</b> Range–bearing radar, Test-A, by the track's closest approach to the radar (four equal groups of tracks): overall RMSE (m).</p>
+<table class="plain">
+<tr><th class="l">Closest approach (km)</th><th>EKF, best q</th><th>IMM, 7 modes</th><th>GRU</th><th>Transformer</th><th>Upper bound</th></tr>
+<tr><td>{{get rb_close sets/test_a/bins/0/from_km .1f}}–{{get rb_close sets/test_a/bins/0/to_km .1f}}</td><td class="num">{{get rb_close "sets/test_a/bins/0/rmse_m/KF, best q" .0f}}</td><td class="num">{{get rb_close "sets/test_a/bins/0/rmse_m/IMM, CV + CT (7 modes)" .0f}}</td><td class="num">{{get rb_close "sets/test_a/bins/0/rmse_m/GRU (3 seeds)" .0f}}</td><td class="num">{{get rb_close "sets/test_a/bins/0/rmse_m/Transformer (3 seeds)" .0f}}</td><td class="num">{{get rb_close "sets/test_a/bins/0/rmse_m/Upper bound (known maneuvers)" .0f}}</td></tr>
+<tr><td>{{get rb_close sets/test_a/bins/1/from_km .1f}}–{{get rb_close sets/test_a/bins/1/to_km .1f}}</td><td class="num">{{get rb_close "sets/test_a/bins/1/rmse_m/KF, best q" .0f}}</td><td class="num">{{get rb_close "sets/test_a/bins/1/rmse_m/IMM, CV + CT (7 modes)" .0f}}</td><td class="num">{{get rb_close "sets/test_a/bins/1/rmse_m/GRU (3 seeds)" .0f}}</td><td class="num">{{get rb_close "sets/test_a/bins/1/rmse_m/Transformer (3 seeds)" .0f}}</td><td class="num">{{get rb_close "sets/test_a/bins/1/rmse_m/Upper bound (known maneuvers)" .0f}}</td></tr>
+<tr><td>{{get rb_close sets/test_a/bins/2/from_km .1f}}–{{get rb_close sets/test_a/bins/2/to_km .1f}}</td><td class="num">{{get rb_close "sets/test_a/bins/2/rmse_m/KF, best q" .0f}}</td><td class="num">{{get rb_close "sets/test_a/bins/2/rmse_m/IMM, CV + CT (7 modes)" .0f}}</td><td class="num">{{get rb_close "sets/test_a/bins/2/rmse_m/GRU (3 seeds)" .0f}}</td><td class="num">{{get rb_close "sets/test_a/bins/2/rmse_m/Transformer (3 seeds)" .0f}}</td><td class="num">{{get rb_close "sets/test_a/bins/2/rmse_m/Upper bound (known maneuvers)" .0f}}</td></tr>
+<tr><td>{{get rb_close sets/test_a/bins/3/from_km .1f}}–{{get rb_close sets/test_a/bins/3/to_km .1f}}</td><td class="num">{{get rb_close "sets/test_a/bins/3/rmse_m/KF, best q" .0f}}</td><td class="num">{{get rb_close "sets/test_a/bins/3/rmse_m/IMM, CV + CT (7 modes)" .0f}}</td><td class="num">{{get rb_close "sets/test_a/bins/3/rmse_m/GRU (3 seeds)" .0f}}</td><td class="num">{{get rb_close "sets/test_a/bins/3/rmse_m/Transformer (3 seeds)" .0f}}</td><td class="num">{{get rb_close "sets/test_a/bins/3/rmse_m/Upper bound (known maneuvers)" .0f}}</td></tr>
+</table>
+</div>
+
+<h2>Appendix E. Reproducing the results</h2>
+<p>The repository README lists the setup (Python 3.12, PyTorch, <span class="mono">pip install -e ".[dev]"</span>) and one command per step. The synthetic data are regenerated byte for byte from fixed seeds. Data and trained models are not stored in the repository; <span class="mono">scripts/train.py</span> trains each model from its configuration file and seed. Every run folder under <span class="mono">results/runs/</span> keeps its configuration, git commit, data hashes and metrics. The main synthetic tables come from one command, and this report is rebuilt from the run records by <span class="mono">scripts/build_report.py</span>, which also writes every filled number with its source to <span class="mono">docs/rapor/numbers.csv</span>; <span class="mono">scripts/build_slides.py</span> builds the slides from the same records.</p>
+<pre>python scripts/generate_data.py --config configs/datasets_v2.yaml
+python scripts/train.py --config configs/train_transformer_v2_60k.yaml --seed 1
+  (one training per configuration and seed; each takes hours to about a day)
+python scripts/run_phase5.py --final
+python scripts/build_report.py
+python scripts/build_slides.py</pre>
+</div>
+</body>
+</html>

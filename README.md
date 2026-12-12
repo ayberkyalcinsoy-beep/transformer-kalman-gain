@@ -1,6 +1,9 @@
 # Transformer-Based Kalman Gain for Maneuvering Aircraft Tracking
 
-ELEC 642 Machine Learning for Signal Processing dersi projesi: Manevra yapan uçak takibinde Kalman kazancını bir transformer ile öğrenmek. Önerilen yöntem; GRU'lu KalmanNet, klasik Kalman filtresi ve IMM ile karşılaştırılacak.
+ELEC 642 Machine Learning for Signal Processing dersi projesi: Manevra yapan uçak takibinde Kalman kazancını bir transformer ile öğrenmek. Önerilen yöntem; GRU'lu KalmanNet, klasik Kalman filtresi ve IMM ile karşılaştırıldı.
+
+- Final raporu (İngilizce): [docs/rapor/ELEC642_Final_Report_Ayberk_Yalcinsoy.pdf](docs/rapor/ELEC642_Final_Report_Ayberk_Yalcinsoy.pdf)
+- Final sunumu: [İngilizce](docs/sunum/final/ELEC642_Final_Presentation_EN.pptx), [Türkçe](docs/sunum/final/ELEC642_Final_Sunum_TR.pptx); olası sorular ve cevapları: [docs/sunum/final/ELEC642_Final_Soru_Cevap.pdf](docs/sunum/final/ELEC642_Final_Soru_Cevap.pdf)
 
 - Proje planı (fazlar, kararlar, kod mimarisi): [PLAN.md](PLAN.md)
 - Proje bağlamı ve çalışma kuralları: [CLAUDE.md](CLAUDE.md)
@@ -37,6 +40,25 @@ python3 -m venv .venv
 Üçüncü satır PyTorch'un NVIDIA ekran kartı sürümünü (CUDA 13.2) kurar ve yaklaşık 2 GB indirir. Ekran kartı yoksa bu satır atlanır; son satır PyTorch'u kendisi kurar. Paket sürümleri `pyproject.toml` içinde sabittir. `[dev]` eki pytest'i ve FilterPy'ı da kurar; FilterPy yalnızca testlerde, Kalman filtremizi ve IMM'imizi bağımsız bir kaynakla karşılaştırmak için kullanılır.
 
 Windows'ta proje klasörünün tam yolu 100 karakteri geçmemeli. PyTorch çok uzun dosya yolları içerir; yol uzarsa Windows'un 260 karakterlik sınırı aşılır ve üçüncü satır "No such file or directory" hatasıyla durur.
+
+## Yeniden üretme
+
+Bütün koşu kayıtları (`results/runs/`) depodadır. Rapordaki ve slaytlardaki her sayı bu kayıtlardan bir betikle doldurulur; bu yüzden rapor, sunum ve soru-cevap, veri ya da model olmadan, temiz bir kopyada tek komutla yeniden üretilir:
+
+```powershell
+.venv\Scripts\python scripts/build_report.py
+.venv\Scripts\python scripts/build_slides.py
+```
+
+Kayıtların kendisini sıfırdan üretmek için zincir şudur (her adımın ayrıntısı aşağıdaki bölümlerde):
+
+1. Veri, tek komutla ve bayt bayt aynı: `scripts/generate_data.py --config configs/datasets_v2.yaml` (menzil + açı için `datasets_v2_rb.yaml`). Gerçek veri için Faz 6'nın adımları.
+2. Klasik yöntemlerin ayarı: `scripts/tune_baselines.py` (seçilen ayarlar `configs/` altında yazılı; yeniden koşmak gerekmez).
+3. Ağların eğitimi: `scripts/train.py --config configs/train_<ağ>_v2_<boyut>.yaml --seed N`, tohum 1, 2, 3. En uzun adım budur: GPU'da bir transformer eğitimi bir güne kadar sürer. Eğitilmiş modeller depoya girmez.
+4. Ana deneyler tek komutla: `scripts/run_phase5.py --final` (10–12 dakika); Faz 6 ve 7'nin koşuları kendi bölümlerinde.
+5. Rapor ve sunum: yukarıdaki iki komut.
+
+Ön simülasyon (önerideki Tablo 1) eğitim gerektirmez: `scripts/run_preliminary.py --json results/preliminary/table1.json`.
 
 ## Testler
 
@@ -234,6 +256,17 @@ Sonuçlar ve bitti ölçütlerinin kontrolü: [docs/notlar/faz-6-ek.md](docs/not
 
 Sonuçlar ve bitti ölçütlerinin kontrolü: [docs/notlar/faz-7.md](docs/notlar/faz-7.md).
 
+## Rapor ve sunum (Faz 8)
+
+```powershell
+.venv\Scripts\python scripts/build_report.py
+.venv\Scripts\python scripts/build_slides.py
+```
+
+- `build_report.py` iki belgeyi üretir (`configs/report.yaml`, `documents`): İngilizce final raporu (`docs/rapor/report.html` → PDF) ve Türkçe soru-cevap (`docs/sunum/final/soru_cevap.html` → PDF). Kaynak HTML'deki `{{...}}` yer tutucuları koşu kayıtlarından doldurulur; bilinmeyen bir koşu, yöntem ya da alan derlemeyi durdurur. PDF'i Edge ya da Chrome başsız modda basar. Doldurulan her sayı, yer tutucusuyla birlikte bir CSV'ye yazılır (`docs/rapor/numbers.csv`).
+- `build_slides.py` iki PowerPoint sunumu üretir: İngilizce ve Türkçe, 10 dakikalık konuşma için 12 ana slayt ve yedek slaytlar. Slaytların metni iki dilde, konuşmacı notlarıyla birlikte `docs/sunum/final/slides.yaml` içinde; sayılar raporla aynı kayıtlardan dolar. Türkçe sunumda sayılar ondalık virgülle yazılır. `python-pptx` gerekir (`[dev]` eki kurar).
+- Doldurulmuş HTML'ler `build/` klasörlerine yazılır ve depoya girmez.
+
 ## Ön simülasyon (önerideki Tablo 1)
 
 ```powershell
@@ -252,7 +285,7 @@ IMM, 2 CV modes            138          252          172
 KF, low q: peak error 1777 m, 60 s after the start of the turn; it recovers 78 s after the end of the turn (step RMSE below 167 m).
 ```
 
-Ayarlar `configs/preliminary.yaml` dosyasındadır. Önerideki sayıları üreten özgün betik de saklanıyor: `scripts/preliminary/on_simulasyon.py`.
+Ayarlar `configs/preliminary.yaml` dosyasındadır. `--json results/preliminary/table1.json` ile sonuç bir JSON dosyasına da yazılır; final raporu Tablo 1'in sayılarını oradan okur. Önerideki sayıları üreten özgün betik de saklanıyor: `scripts/preliminary/on_simulasyon.py`.
 
 ## Klasör yapısı
 
@@ -271,11 +304,14 @@ src/kalman_tracking/     projenin Python paketi
   learned/               öğrenilen kazançlı filtre, öznitelikler, ağlar (GRU, transformer), dikkat
                          kaydedici, eğitim döngüsü, kayıtlı modeller
   realdata/              gerçek ADS-B işlem hattı: temizleme, koordinat, yumuşatma, kesitler, dönüşler
+  report/                rapor ve sunum: yer tutucuların koşu kayıtlarından doldurulması, PDF, slaytlar
 scripts/                 komut satırı betikleri
   preliminary/           önerideki özgün betikler (Tablo 1, Şekil 1)
 tests/                   birim ve regresyon testleri
 results/                 data/: veri seti kontrolleri; runs/: deney koşuları; LOG.md: koşu listesi
 docs/                    öneri, sunum, kavramlar, veri kartı, ölçüt tanımları, faz notları
+  rapor/                 final raporunun kaynağı (HTML, CSS) ve PDF'i
+  sunum/final/           final sunumu (slayt metni, PPTX), soru-cevap
 ```
 
 Üretilen veri (`data/`) ve eğitilmiş modeller (`checkpoints/`) depoya girmez; kodla yeniden üretilir.

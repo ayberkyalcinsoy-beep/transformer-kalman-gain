@@ -1,0 +1,147 @@
+placeholder,value
+get results/preliminary/table1.json monte_carlo_runs,300
+"get results/preliminary/table1.json ""phase_rmse_m/KF, low q/before_turn"" ,.0f",111
+"get results/preliminary/table1.json ""phase_rmse_m/KF, low q/in_turn"" ,.0f","1,226"
+"get results/preliminary/table1.json ""phase_rmse_m/KF, low q/after_turn"" ,.0f","1,009"
+"get results/preliminary/table1.json ""phase_rmse_m/KF, high q/before_turn"" ,.0f",189
+"get results/preliminary/table1.json ""phase_rmse_m/KF, high q/in_turn"" ,.0f",254
+"get results/preliminary/table1.json ""phase_rmse_m/KF, high q/after_turn"" ,.0f",194
+"get results/preliminary/table1.json ""phase_rmse_m/IMM, 2 CV modes/before_turn"" ,.0f",138
+"get results/preliminary/table1.json ""phase_rmse_m/IMM, 2 CV modes/in_turn"" ,.0f",252
+"get results/preliminary/table1.json ""phase_rmse_m/IMM, 2 CV modes/after_turn"" ,.0f",172
+"get train_tf parameters ,d","105,608"
+"get train_gru parameters ,d","118,280"
+"vdiff final test_a ""Transformer vs IMM (7 modes)"" turn",−16.5
+"vdiff final test_a ""Transformer vs IMM (7 modes)"" overall",−15.1
+"gap final test_a ""IMM, CV + CT (7 modes)"" overall",37
+"gap final test_a ""Transformer (3 seeds)"" overall",48
+"vdiff final test_a ""Transformer vs GRU"" overall",+0.6
+"rmse final test_b ""KF, best q"" overall",276.0
+"rmse final test_b ""IMM, CV + CT (7 modes)"" overall",355.8
+"rmse final test_b ""GRU (3 seeds)"" overall",368.7
+"rmse final test_b ""Transformer (3 seeds)"" overall",265.9
+"rmse final test_c_sigma125 ""KF, best q"" overall",140.6
+"rmse final test_c_sigma125 ""IMM, CV + CT (7 modes)"" overall",112.7
+"rmse final test_c_sigma125 ""GRU (3 seeds)"" overall",103.0
+"rmse final test_c_sigma125 ""Transformer (3 seeds)"" overall",103.6
+"rmse final test_c_sigma500 ""KF, best q"" overall",441.0
+"rmse final test_c_sigma500 ""IMM, CV + CT (7 modes)"" overall",401.8
+"rmse final test_c_sigma500 ""GRU (3 seeds)"" overall",350.7
+"rmse final test_c_sigma500 ""Transformer (3 seeds)"" overall",351.0
+"rmse final test_d ""KF, best q"" overall",284.3
+"rmse final test_d ""IMM, CV + CT (7 modes)"" overall",224.6
+"rmse final test_d ""Transformer (3 seeds)"" overall",291.9
+"get final ""sets/test_b/verdicts/Transformer vs IMM (7 modes)/overall/mean_difference_percent"" abs:.0f",25
+"get final ""sets/test_c_sigma125/verdicts/Transformer vs IMM (7 modes)/overall/mean_difference_percent"" abs:.0f",8
+"get final ""sets/test_c_sigma500/verdicts/Transformer vs IMM (7 modes)/overall/mean_difference_percent"" abs:.0f",13
+"get results/runs/2026-12-09_final_v2/tables/test_d_tracks.csv ""GRU, seed 1"" count>1000:d",26
+"get results/runs/2026-12-09_final_v2/tables/test_d_tracks.csv ""GRU, seed 2"" count>1000:d",64
+"get results/runs/2026-12-09_final_v2/tables/test_d_tracks.csv ""GRU, seed 3"" count>1000:d",42
+"get rq3 rq3/fewest_tracks/Transformer ,d","3,000"
+"get gain ""attention/Transformer, seed 1/before_turn/weights_by_age/1/0"" .2f",0.04
+"get gain ""attention/Transformer, seed 1/in_turn/weights_by_age/1/0"" .2f",0.14
+"get results/runs/2026-12-04_gru_turn_start_sweep/sweep.json ""results/40/methods/GRU, seed 1/rmse_m/in_turn/value"" .0f",180
+"get results/runs/2026-12-04_gru_turn_start_sweep/sweep.json ""results/140/methods/GRU, seed 1/rmse_m/in_turn/value"" .0f",293
+"get adsb_test sets/adsb_test/tracks ,d","3,290"
+"get adsb_speed ""sets/adsb_test/bins/0/from_mps"" .0f",2
+"get adsb_speed ""sets/adsb_test/bins/0/to_mps"" .0f",19
+"get adsb_speed ""sets/adsb_test/bins/1/from_mps"" .0f",19
+"get adsb_speed ""sets/adsb_test/bins/1/to_mps"" .0f",37
+"get adsb_speed ""sets/adsb_test/bins/2/from_mps"" .0f",37
+"get adsb_speed ""sets/adsb_test/bins/2/to_mps"" .0f",134
+"get results/data/real_v2/summary.json sets/adsb_train/segments ,d","7,059"
+"rmse adsb_test adsb_test ""IMM, CV + CT (7 modes, adsb.lol)"" overall",153.3
+"rmse adsb_test adsb_test ""IMM, CV + CT (7 modes, adsb.lol)"" overall",153.3
+"rmse adsb_test adsb_test ""Transformer, adsb.lol (3 seeds)"" overall",146.9
+"vdiff rb test_a ""Transformer vs GRU"" overall",+1.7
+"vdiff rb test_a ""Transformer vs GRU"" overall",+1.7
+"vdiff rb test_a ""Transformer vs IMM (7 modes)"" overall",−13.7
+"vdiff final test_a ""Transformer vs IMM (7 modes)"" overall",−15.1
+"get rq3 rq3/fewest_tracks/Transformer ,d","3,000"
+"rmse final test_b ""Transformer (3 seeds)"" turn",368.0
+"rmse final test_b ""KF, best q"" turn",345.2
+"rmse final test_e ""KF, low q"" overall ,.1f",932.5
+"rmse final test_e ""KF, low q"" before_turn ,.1f",112.2
+"rmse final test_e ""KF, low q"" in_turn ,.1f","1,226.1"
+"rmse final test_e ""KF, low q"" after_turn ,.1f","1,009.1"
+"rmse final test_e ""KF, best q"" overall ,.1f",221.2
+"rmse final test_e ""KF, best q"" before_turn ,.1f",217.8
+"rmse final test_e ""KF, best q"" in_turn ,.1f",231.9
+"rmse final test_e ""KF, best q"" after_turn ,.1f",216.0
+"rmse final test_e ""IMM, 2 CV modes (proposal)"" overall ,.1f",190.5
+"rmse final test_e ""IMM, 2 CV modes (proposal)"" before_turn ,.1f",139.2
+"rmse final test_e ""IMM, 2 CV modes (proposal)"" in_turn ,.1f",251.7
+"rmse final test_e ""IMM, 2 CV modes (proposal)"" after_turn ,.1f",171.8
+"rmse final test_e ""IMM, CV + CT (7 modes)"" overall ,.1f",163.7
+"rmse final test_e ""IMM, CV + CT (7 modes)"" before_turn ,.1f",122.3
+"rmse final test_e ""IMM, CV + CT (7 modes)"" in_turn ,.1f",202.7
+"rmse final test_e ""IMM, CV + CT (7 modes)"" after_turn ,.1f",158.6
+"rmse final test_e ""GRU (3 seeds)"" overall ,.1f",144.7
+"rmse final test_e ""GRU (3 seeds)"" before_turn ,.1f",120.5
+"rmse final test_e ""GRU (3 seeds)"" in_turn ,.1f",179.6
+"rmse final test_e ""GRU (3 seeds)"" after_turn ,.1f",132.8
+"rmse final test_e ""Transformer (3 seeds)"" overall ,.1f",146.5
+"rmse final test_e ""Transformer (3 seeds)"" before_turn ,.1f",121.5
+"rmse final test_e ""Transformer (3 seeds)"" in_turn ,.1f",181.0
+"rmse final test_e ""Transformer (3 seeds)"" after_turn ,.1f",135.7
+"rmse final test_e ""Upper bound (known maneuvers)"" overall ,.1f",76.5
+"rmse final test_e ""Upper bound (known maneuvers)"" before_turn ,.1f",106.7
+"rmse final test_e ""Upper bound (known maneuvers)"" in_turn ,.1f",77.9
+"rmse final test_e ""Upper bound (known maneuvers)"" after_turn ,.1f",44.9
+"rmse real_test real_test_slow ""IMM, 2 CV modes (proposal)"" overall",176.7
+"rmse real_test real_test_slow ""Transformer, fine-tuned (3 seeds)"" overall",230.3
+"rmse final test_a ""KF, best q"" overall",233.1
+"rmse final test_a ""IMM, CV + CT (7 modes)"" overall",181.2
+"rmse final test_a ""GRU (3 seeds)"" overall",165.5
+"rmse final test_a ""Transformer (3 seeds)"" overall",166.1
+"rmse final test_a ""Upper bound (known maneuvers)"" overall",92.7
+"get rq3 ""rq3/rows/[method=Transformer,tracks=1000,set=test_a]/rmse_m/overall"" mean:.1f",187.5
+"get rq3 ""rq3/rows/[method=Transformer,tracks=3000,set=test_a]/rmse_m/overall"" mean:.1f",179.6
+"get rq3 ""rq3/rows/[method=Transformer,tracks=10000,set=test_a]/rmse_m/overall"" mean:.1f",173.3
+"get rq3 ""rq3/rows/[method=Transformer,tracks=30000,set=test_a]/rmse_m/overall"" mean:.1f",169.0
+"get rq3 ""rq3/rows/[method=Transformer,tracks=60000,set=test_a]/rmse_m/overall"" mean:.1f",166.1
+"get rq3 ""rq3/rows/[method=GRU,tracks=1000,set=test_a]/rmse_m/overall"" mean:.1f",184.6
+"get rq3 ""rq3/rows/[method=GRU,tracks=3000,set=test_a]/rmse_m/overall"" mean:.1f",177.9
+"get rq3 ""rq3/rows/[method=GRU,tracks=10000,set=test_a]/rmse_m/overall"" mean:.1f",173.4
+"get rq3 ""rq3/rows/[method=GRU,tracks=30000,set=test_a]/rmse_m/overall"" mean:.1f",167.4
+"get rq3 ""rq3/rows/[method=GRU,tracks=60000,set=test_a]/rmse_m/overall"" mean:.1f",165.5
+"rmse rq3 test_a ""IMM, CV + CT (7 modes)"" overall",181.2
+"rmse rq3 test_a ""IMM, CV + CT (7 modes)"" overall",181.2
+"rmse rq3 test_a ""IMM, CV + CT (7 modes)"" overall",181.2
+"rmse rq3 test_a ""IMM, CV + CT (7 modes)"" overall",181.2
+"rmse rq3 test_a ""IMM, CV + CT (7 modes)"" overall",181.2
+"get results/runs/2026-12-04_gru_turn_start_sweep/sweep.json ""results/40/methods/GRU, seed 1/rmse_m/in_turn/value"" .1f",180.3
+"get results/runs/2026-12-04_gru_turn_start_sweep/sweep.json ""results/60/methods/GRU, seed 1/rmse_m/in_turn/value"" .1f",184.2
+"get results/runs/2026-12-04_gru_turn_start_sweep/sweep.json ""results/80/methods/GRU, seed 1/rmse_m/in_turn/value"" .1f",210.4
+"get results/runs/2026-12-04_gru_turn_start_sweep/sweep.json ""results/100/methods/GRU, seed 1/rmse_m/in_turn/value"" .1f",252.0
+"get results/runs/2026-12-04_gru_turn_start_sweep/sweep.json ""results/120/methods/GRU, seed 1/rmse_m/in_turn/value"" .1f",276.1
+"get results/runs/2026-12-04_gru_turn_start_sweep/sweep.json ""results/140/methods/GRU, seed 1/rmse_m/in_turn/value"" .1f",293.2
+"get sweep ""sets/turn_at_40s/methods/GRU, seed 1/rmse_m/in_turn/value"" .1f",184.4
+"get sweep ""sets/turn_at_60s/methods/GRU, seed 1/rmse_m/in_turn/value"" .1f",180.8
+"get sweep ""sets/turn_at_80s/methods/GRU, seed 1/rmse_m/in_turn/value"" .1f",178.5
+"get sweep ""sets/turn_at_100s/methods/GRU, seed 1/rmse_m/in_turn/value"" .1f",180.2
+"get sweep ""sets/turn_at_120s/methods/GRU, seed 1/rmse_m/in_turn/value"" .1f",178.9
+"get sweep ""sets/turn_at_140s/methods/GRU, seed 1/rmse_m/in_turn/value"" .1f",180.1
+"get sweep ""sets/turn_at_40s/methods/Transformer, seed 1/rmse_m/in_turn/value"" .1f",185.9
+"get sweep ""sets/turn_at_60s/methods/Transformer, seed 1/rmse_m/in_turn/value"" .1f",181.7
+"get sweep ""sets/turn_at_80s/methods/Transformer, seed 1/rmse_m/in_turn/value"" .1f",180.4
+"get sweep ""sets/turn_at_100s/methods/Transformer, seed 1/rmse_m/in_turn/value"" .1f",182.1
+"get sweep ""sets/turn_at_120s/methods/Transformer, seed 1/rmse_m/in_turn/value"" .1f",180.5
+"get sweep ""sets/turn_at_140s/methods/Transformer, seed 1/rmse_m/in_turn/value"" .1f",182.0
+"get adsb_speed ""sets/adsb_test/bins/0/rmse_m/IMM, CV + CT (7 modes, adsb.lol)"" .1f",144.6
+"get adsb_speed ""sets/adsb_test/bins/1/rmse_m/IMM, CV + CT (7 modes, adsb.lol)"" .1f",151.5
+"get adsb_speed ""sets/adsb_test/bins/2/rmse_m/IMM, CV + CT (7 modes, adsb.lol)"" .1f",163.1
+"get adsb_speed ""sets/adsb_test/bins/0/rmse_m/Transformer (3 seeds)"" .1f",149.9
+"get adsb_speed ""sets/adsb_test/bins/1/rmse_m/Transformer (3 seeds)"" .1f",187.3
+"get adsb_speed ""sets/adsb_test/bins/2/rmse_m/Transformer (3 seeds)"" .1f",237.3
+"get adsb_speed ""sets/adsb_test/bins/0/rmse_m/Transformer, adsb.lol (3 seeds)"" .1f",138.9
+"get adsb_speed ""sets/adsb_test/bins/1/rmse_m/Transformer, adsb.lol (3 seeds)"" .1f",145.7
+"get adsb_speed ""sets/adsb_test/bins/2/rmse_m/Transformer, adsb.lol (3 seeds)"" .1f",155.6
+"rmse rb test_a ""KF, best q"" overall",220.2
+"rmse rb test_b ""KF, best q"" overall",256.2
+"rmse rb test_a ""IMM, CV + CT (7 modes)"" overall",153.8
+"rmse rb test_b ""IMM, CV + CT (7 modes)"" overall",421.6
+"rmse rb test_a ""GRU (3 seeds)"" overall",138.5
+"rmse rb test_b ""GRU (3 seeds)"" overall",181.9
+"rmse rb test_a ""Transformer (3 seeds)"" overall",140.2
+"rmse rb test_b ""Transformer (3 seeds)"" overall",185.1

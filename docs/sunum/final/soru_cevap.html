@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>ELEC 642 final sunumu: olası sorular ve cevapları – Ayberk Yalçınsoy</title>
+<link rel="stylesheet" href="docs/rapor/report.css">
+<style>
+  html { font-size: 10.2pt; }
+  h2 { margin-top: 11pt; }
+  .q { font-weight: 700; margin: 8pt 0 2pt; break-after: avoid; }
+  .a { margin: 0 0 4pt; }
+  .short { margin: 6pt 0 10pt; padding: 6pt 9pt; background: #eef2f6; border-radius: 4pt; }
+  .short p { margin: 0 0 3pt; text-align: left; }
+</style>
+</head>
+<body>
+<!-- Turkish Q&A for the final talk (PLAN.md, Faz 8). Numbers in double braces are filled from the run records by
+     scripts/build_report.py with a decimal comma (configs/report.yaml, document qa); do not type result numbers by hand. -->
+
+<div class="head">
+<p class="course">ELEC 642 Machine Learning for Signal Processing · 2026–2027 Güz · Final sunumu</p>
+<h1>Olası sorular ve cevapları</h1>
+<p class="meta">Ayberk Yalçınsoy · Aralık 2026</p>
+</div>
+
+<div class="short">
+<p><b>Akılda tutulacak beş sayı (Test-A, 1.000 iz, genel konum RMSE'si):</b></p>
+<p>Transformer {{rmse final test_a "Transformer (3 seeds)" overall}} m · GRU {{rmse final test_a "GRU (3 seeds)" overall}} m · 7 modlu IMM {{rmse final test_a "IMM, CV + CT (7 modes)" overall}} m · en iyi q'lu Kalman filtresi {{rmse final test_a "KF, best q" overall}} m · manevraları bilen referans {{rmse final test_a "Upper bound (known maneuvers)" overall}} m.</p>
+<p>Transformer IMM'den {{get final "sets/test_a/verdicts/Transformer vs IMM (7 modes)/overall/mean_difference_m" abs:.1f}} m daha iyi (dönüşte {{get final "sets/test_a/verdicts/Transformer vs IMM (7 modes)/turn/mean_difference_m" abs:.1f}} m), üç tohumda da; GRU'dan ayırt edilemiyor.</p>
+</div>
+
+<p>Terimler: <b>RMSE</b>, kök ortalama kare hata (metre). <b>IMM</b>, birkaç hareket modelini olasılıklarıyla karıştıran filtre. <b>Tohum</b>, eğitimin rastgele başlangıcını belirleyen sayı; her ağ üç tohumla eğitildi. <b>Doğrulama seti</b>, ayar ve seçim için kullanılan, testten ayrı veri.</p>
+
+<h2>Yöntem</h2>
+
+<p class="q">Neden kazancın tamamını değil de K₀'a bir düzeltmeyi öğreniyorsunuz?</p>
+<p class="a">K = K₀ + ΔK yazınca ağ ΔK = 0'dan, yani çalışan bir Kalman filtresinden başlıyor. Ağ kazancın tamamını üretseydi eğitim, ölçümleri hiç kullanmayan bir filtreden (K = 0) başlardı. Bunu ablasyonla denedim: Kazancın tamamını öğrenen transformer, K₀ + ΔK ile ayırt edilemedi (30.000 izle eğitilen modeller, Test-A'da {{rmse ablation test_a "Transformer ΔK alone (3 seeds)" overall}} m'ye karşı {{rmse ablation test_a "Transformer K0 + ΔK (3 seeds)" overall}} m) ve ıraksamadı. Yani K₀ sonucu değiştirmiyor; yalnızca eğitimin nereden başladığını değiştiriyor.</p>
+
+<p class="q">Ağ tam olarak neye bakıyor?</p>
+<p class="a">KalmanNet'in dört farkına: inovasyon (ölçüm eksi tahmin edilen ölçüm), art arda iki ölçümün farkı ve durum tahmininin iki farkı. Adım başına 12 sayı. Transformer bunların son 32 adımını (64 s) okuyor ve o anki kazanç düzeltmesini üretiyor. Nedensel olduğu için yalnızca geçmişe bakıyor; gelecekteki ölçümleri görmüyor.</p>
+
+<p class="q">Neden 32 adım? Önerideki örnek 16'ydı.</p>
+<p class="a">Pencere uzunluğunu doğrulama setinde aradım: 8, 16 ve 32 adım için doğrulama RMSE'si {{get search_tf "settings/[key=L8_d64_l2]/best_validation_rmse_m" .1f}}, {{get search_tf "settings/[key=L16_d64_l2]/best_validation_rmse_m" .1f}} ve {{get search_tf "settings/[key=L32_d64_l2]/best_validation_rmse_m" .1f}} m. Daha uzun pencere biraz daha iyiydi; 32 seçildi. Öneride 16 yalnızca örnek olarak geçiyordu.</p>
+
+<p class="q">GRU ile transformer'ı adil karşılaştırdınız mı?</p>
+<p class="a">Evet. İkisi aynı filtrede, aynı özniteliklerle, aynı veriyle ve aynı eğitim ayarlarıyla eğitildi; tek fark ağ. Boyutları da yakın: transformer {{get train_tf parameters ,d}}, GRU {{get train_gru parameters ,d}} parametre. İkisinin boyutu da doğrulama setinde, sekizer ayar denenerek seçildi.</p>
+
+<p class="q">Gerçek zamanlı çalışır mı?</p>
+<p class="a">Dizüstü bilgisayarın işlemcisinde bir izi filtrelerken bir adım transformer'da yaklaşık {{get final "sets/test_a/methods/Transformer, seed 1/runtime_us_per_step" .0f}} µs, GRU'da {{get final "sets/test_a/methods/GRU, seed 1/runtime_us_per_step" .0f}} µs, IMM'de {{get final "sets/test_a/methods/IMM, CV + CT (7 modes)/runtime_us_per_step" .0f}} µs sürdü. Radar 2 saniyede bir ölçtüğü için hepsi gerçek zamanın çok altında. Bu süreler kaba; koşudan koşuya iki kattan fazla değişti.</p>
+
+<h2>Karşılaştırmanın adilliği</h2>
+
+<p class="q">IMM yeterince iyi ayarlandı mı? Belki daha iyi bir IMM sonucu değiştirirdi.</p>
+<p class="a">IMM'in dönüş hızlarını, gürültü seviyelerini ve modlarda kalma sürelerini doğrulama setinde koordinat aramasıyla seçtim; 3, 5 ve 7 modlu bankaları denedim ve kazanç küçüldüğü için 7 modda durdum. Ayarlı IMM, öneri raporundaki iki modlu IMM'den ({{rmse final test_a "IMM, 2 CV modes (proposal)" overall}} m) çok daha iyi. Ama bazı ayarlar arama ızgarasının ucunda kaldı ve ızgaraları kural gereği genişletmedim. Bu yüzden daha iyi bir IMM olabilir; bunu raporda sınırlama olarak yazdım.</p>
+
+<p class="q">Test setlerine bakıp yöntemi düzeltmediğinizden nasıl emin olabiliriz?</p>
+<p class="a">Bütün ayarlar ve model seçimleri yalnızca doğrulama setinde yapıldı. Hangi karşılaştırmaların yapılacağı ve karar kuralları, test setleri koşulmadan önce analiz planı olarak yazılıp depoya kaydedildi. Kod, açık bir bayrak verilmeden test setlerini okumuyor. Her koşu kaydı ayarlarını, git commit'ini ve verinin özetini (hash) saklıyor; aynı koşuyu tekrarlayınca sayılar birebir aynı çıkıyor.</p>
+
+<p class="q">"Daha iyi" kararını nasıl veriyorsunuz?</p>
+<p class="a">Eşli bootstrap ile: İki yöntemin aynı izlerdeki hatalarını 2.000 kez yeniden örnekleyip farkın %95 güven aralığını hesaplıyorum. Aralık sıfırın altındaysa o tohum için "daha iyi". Bir yönteme "daha iyi" demek için üç tohumun üçünde de aynı sonuç çıkmalı; yoksa "ayırt edilemez".</p>
+
+<p class="q">Referans (üst sınır) nedir, neden gerçek veride yok?</p>
+<p class="a">Dönüşlerin ne zaman başlayıp bittiğini ve dönüş hızını bilen bir Kalman filtresi. Gerçekte kurulamaz; manevralar bilinseydi hatanın ne kadar düşebileceğini gösteriyor. Sabit kazançlı filtreyle bu referans arasındaki açığın kapanan payı: transformer %{{gap final test_a "Transformer (3 seeds)" overall}}, IMM %{{gap final test_a "IMM, CV + CT (7 modes)" overall}}. Gerçek uçuşlarda dönüş hızı sabit olmadığı için böyle bir referans sınır olmuyor; o yüzden gerçek tablolarda yok.</p>
+
+<h2>Sonuçlar</h2>
+
+<p class="q">Radar 4 saniyede bir ölçünce (Test-D) neden kötüleşiyor?</p>
+<p class="a">Ağlar yalnızca 2 saniyelik aralıkla eğitildi. Test-D'de K₀ yeni aralık için yeniden hesaplandı, ama ağ bu aralıktaki öznitelikleri hiç görmedi. Transformer kararlı kalıyor ama IMM'in gerisinde ({{rmse final test_d "Transformer (3 seeds)" overall}} m'ye karşı {{rmse final test_d "IMM, CV + CT (7 modes)" overall}} m); GRU ise bazı izlerde ıraksıyor (500 izin {{get results/runs/2026-12-09_final_v2/tables/test_d_tracks.csv "GRU, seed 1" count>1000:d}}, {{get results/runs/2026-12-09_final_v2/tables/test_d_tracks.csv "GRU, seed 2" count>1000:d}} ve {{get results/runs/2026-12-09_final_v2/tables/test_d_tracks.csv "GRU, seed 3" count>1000:d}} tanesinde hata 1 km'yi aşıyor). Çözüm, farklı ölçüm aralıklarıyla eğitmek; bunu gelecek çalışma olarak yazdım.</p>
+
+<p class="q">Hızlı dönüşte (Test-B) IMM neden bu kadar kötü?</p>
+<p class="a">IMM'in en hızlı dönüş modu 4,5 °/s; Test-B'deki dönüşler 5–8 °/s. IMM bu dönüşleri modellerinden hiçbiriyle karşılayamıyor. Öğrenilen kazanç sabit dönüş hızlarına bağlı değil; transformer IMM'den %{{get final "sets/test_b/verdicts/Transformer vs IMM (7 modes)/overall/mean_difference_percent" abs:.0f}} daha düşük hata veriyor. Yine de dönüşlerin kendisinde sabit kazançlı filtre ondan daha az bozuluyor ({{rmse final test_b "KF, best q" turn}} m'ye karşı {{rmse final test_b "Transformer (3 seeds)" turn}} m).</p>
+
+<p class="q">Neden 60.000 izde durdunuz?</p>
+<p class="a">Önerideki plan 10.000 izdi. Ağ büyüdükçe ezberleme arttığı için veriyi büyüttüm ve boyutu doğrulama setinde seçtim. 30.000'den 60.000'e geçince hata iki yöntemde de belirgin düştü; analiz planı bu durumda daha büyük set için bana sormayı gerektiriyordu. Süre yüzünden daha büyüğünü eğitmedim. Yani öğrenilen kazançlar sınırına ulaşmadı; bu bir sınırlama.</p>
+
+<p class="q">Ezberleme nedir, ölçtünüz mü?</p>
+<p class="a">Bir modelin eğitim izlerinde, görmediği izlere göre ne kadar daha iyi olduğu. Her eğitimde ölçtüm. Veri arttıkça azalıyor: Transformer'da 1.000 izde {{get rq3 "rq3/rows/[method=Transformer,tracks=1000,set=test_a]/memorization_m" mean:.1f}} m, 60.000 izde {{get rq3 "rq3/rows/[method=Transformer,tracks=60000,set=test_a]/memorization_m" mean:.1f}} m.</p>
+
+<p class="q">Transformer neden GRU'dan açıkça daha iyi değil?</p>
+<p class="a">Eğitim verisine benzeyen veride iki ağ eşit: Görev, ikisinin de çözebileceği kadar küçük. Transformer'ın farkı eğitimden uzaklaşınca çıkıyor: hızlı dönüşte, 4 saniyelik aralıkta ve yalnızca sentetik eğitimle gerçek uçuşta daha sağlam. Olası sebep, pencerenin olağandışı bir girdinin kazancı ne kadar süre etkileyebileceğini sınırlaması; GRU'nun iç durumu ise onu süresiz taşıyabilir. Bu açıklamayı doğrudan test etmedim.</p>
+
+<p class="q">Ağ dönüşü nasıl fark ediyor?</p>
+<p class="a">Düz uçuşta iki ağ da kazancı K₀'ın çok altında tutuyor; tahmin bu yüzden daha az gürültülü. Dönüş başlayınca inovasyonlar büyüyor ve kazanç birkaç adımda yükseliyor; dönüş bitince yine iniyor. Transformer'ın son katmanında en yeni adıma verilen dikkat dönüşten önce {{get gain "attention/Transformer, seed 1/before_turn/weights_by_age/1/0" .3f}}, dönüşte {{get gain "attention/Transformer, seed 1/in_turn/weights_by_age/1/0" .3f}} (tohum 1; üç tohumda da aynı kayma).</p>
+
+<h2>Gerçek veri</h2>
+
+<p class="q">Gerçek veri nereden geliyor, "doğru konum" nedir?</p>
+<p class="a">ADS-B, yani uçakların kendi yayınladığı konumlar. İki kaynak: <span class="mono">traffic</span> kütüphanesinin örnek uçuşları ve adsb.lol arşivinden Paris çevresinde dört gün. Eğitim, doğrulama ve test günleri ayrı ve günler hiçbir filtre koşulmadan önce bölündü. Doğru konum olarak yumuşatılmış ADS-B izini kullandım (Savitzky–Golay, 15 s); radar ölçümleri bunun üstüne sentetik gürültüyle üretildi. Bu yüzden gerçek veride "doğru" da bir tahmin; raporda sınırlama olarak yazdım.</p>
+
+<p class="q">Yalnızca sentetik veriyle eğitilen ağlar gerçek uçuşta neden kötü?</p>
+<p class="a">Sentetik uçakların hızı hiç değişmiyor; gerçek uçakların değişiyor. Ağlar "hız sabit" kısayolunu öğrenmiş: Ağların IMM'e göre fazladan hatası kesit içindeki hız değişimiyle güçlü ilişkili (korelasyon GRU'da {{get real_speed "sets/real_test/correlation_with_excess_over_reference/GRU (3 seeds)" +.2f}}, transformer'da {{get real_speed "sets/real_test/correlation_with_excess_over_reference/Transformer (3 seeds)" +.2f}}). Bu, ilk veri sürümündeki dönüş zamanlaması kısayolundan sonra bulduğum ikinci kısayol.</p>
+
+<p class="q">İnce ayar ne kadar veriyle yapıldı, ne kazandırdı?</p>
+<p class="a">Önce yalnızca {{get results/data/real/summary.json sets/real_train/segments}} gerçek kesitle: İnce ayarlı transformer, gerçek veride yeniden ayarlanan IMM'e genelde yetişti; ikisinin farkı {{vcell real_test real_test "Fine-tuned transformer vs IMM (7 modes, real)" overall}}. Sonra adsb.lol'dan iki günün {{get results/data/real_v2/summary.json sets/adsb_train/segments ,d}} kesitiyle: Görülmemiş test gününde transformer {{rmse adsb_test adsb_test "Transformer, adsb.lol (3 seeds)" overall}} m, adsb.lol'da yeniden ayarlanan IMM {{rmse adsb_test adsb_test "IMM, CV + CT (7 modes, adsb.lol)" overall}} m. Transformer genelde ve dönüşte daha iyi, dönüşten sonraki 30 saniyede biraz daha kötü. Kazancın çoğu düz uçuştan geliyor; dönüşün başında IMM hâlâ daha hızlı tepki veriyor. İnce ayardan sonra hız değişimi kısayolu kalmıyor (korelasyon {{get adsb_speed "sets/adsb_test/correlation_with_excess_over_reference/Transformer, adsb.lol (3 seeds)" +.2f}}).</p>
+
+<p class="q">Yavaş uçuşlarda ne oldu?</p>
+<p class="a">100 m/s'nin altındaki gerçek kesitlerde en iyisi iki modlu IMM ({{rmse real_test real_test_slow "IMM, 2 CV modes (proposal)" overall}} m); ince ayarlı transformer daha kötü ({{rmse real_test real_test_slow "Transformer, fine-tuned (3 seeds)" overall}} m). Eğitim verisinde hız 100–250 m/s; bu yavaş uçuşlar eğitimin dışında kalıyor.</p>
+
+<p class="q">OpenSky neden kullanılmadı?</p>
+<p class="a">Öneride OpenSky isteğe bağlı bir kontroldü. Veri erişimi için başvuru beklememek adına <span class="mono">traffic</span> kütüphanesinin örnek uçuşlarını ve açık adsb.lol arşivini kullandım; bunlar hem testi hem ince ayarı karşılamaya yetti.</p>
+
+<h2>Menzil ve açı (2. aşama)</h2>
+
+<p class="q">Ölçüm doğrusal olmayınca ne değişti?</p>
+<p class="a">Klasik filtreler genişletilmiş Kalman filtresi (EKF) oldu ve yeniden ayarlandı. Öğrenilen filtreler inovasyonu görüş hattı boyunca ve ona dik metreye çeviriyor; K₀ her adımda tahmin edilen menzile göre yeniden hesaplanıyor. Sonuç aynı yönde: Transformer Test-A'da IMM'den {{get rb "sets/test_a/verdicts/Transformer vs IMM (7 modes)/overall/mean_difference_m" abs:.1f}} m daha iyi; bu kez GRU transformer'dan biraz daha iyi ({{vdiff rb test_a "Transformer vs GRU" overall}} m).</p>
+
+<p class="q">Radara çok yakın geçen izlerde sorun oldu mu?</p>
+<p class="a">Evet. İlk eğitimlerde, öznitelikler ölçüm gürültüsüne bölünerek ölçeklenmişti; radarın 0,4–2,4 km yakınından geçen izlerde küçük bir açı farkı çok büyük bir sayıya dönüştü ve GRU'lar ıraksadı. Öznitelikleri metreye çevirdim ve ΔK'yı radara yakında azalttım (r₀ = 5 km, önceden seçildi); bütün eğitimleri baştan yaptım ve hiçbiri ıraksamadı. Öğrenilen filtrelerin IMM'e üstünlüğü radara her uzaklıkta sürüyor ve uzaklıkla büyüyor.</p>
+
+<h2>Genel</h2>
+
+<p class="q">Projenin en önemli dersi ne?</p>
+<p class="a">Öğrenilen filtreler sentetik verideki tesadüfi düzenleri, yani kısayolları öğreniyor: ilk veri sürümünde dönüşlerin ne zaman geldiğini, gerçek uçuşlarda ise hızın sabit olduğunu. Doğrulama seti aynı üreteçten geldiği için ikisini de göstermedi; ikisini de hedefli testler (dönüşü kaydırmak, gerçek uçuşlar) buldu. Eğitim verisi, kullanımda değişecek her şeyi değiştirmeli ya da gerçek veriyle ince ayar yapılmalı.</p>
+
+<p class="q">Öneriden neler değişti?</p>
+<p class="a">Başlıcaları: kazanç K₀ + ΔK biçiminde; eğitim verisi 10.000 yerine 60.000 iz (doğrulamada seçildi); dönüşler 2 g ile sınırlı; gerçek veri isteğe bağlı kontrol yerine test ve ince ayar için kullanıldı; test setleri 500–1.000 iz, bootstrap ve üç tohumla değerlendirildi; 1D CNN ve ROS 2 demosu süre yüzünden çıkarıldı. Hepsi raporun "Deviations from the proposal" tablosunda gerekçesiyle var.</p>
+
+<p class="q">Sınırlamalar ve gelecek çalışma?</p>
+<p class="a">Hata veriyle hâlâ düşüyor; bazı IMM ayarları ızgara ucunda; simülatörde hız sabit, dönüş hızı anında değişiyor, hareket iki boyutlu ve rüzgâr yok; gerçek veri tek bölgeden ve birkaç günden. Gelecek çalışma: hız değişimi ve yumuşak dönüş girişleri olan bir simülatör, farklı ölçüm aralıklarıyla eğitim ve daha büyük gerçek veri setleri.</p>
+
+<p class="q">Sonuçları yeniden üretebilir miyim?</p>
+<p class="a">Evet. Kod, veri üretimi ve bütün koşu kayıtları açık depoda: github.com/ayberkyalcinsoy-beep/transformer-kalman-gain. Veri tek komutla bayt bayt aynı üretiliyor; rastgele tohumlar sabit. Rapordaki ve slaytlardaki her sayı, koşu kayıtlarından bir betikle dolduruluyor.</p>
+
+</body>
+</html>
