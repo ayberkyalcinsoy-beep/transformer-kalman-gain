@@ -1,0 +1,113 @@
+# Faz 8 notu: Rapor ve final sunumu, genel son kontrol
+
+- **Tarih:** 12 Aralık 2026
+- **Plandaki yeri:** `PLAN.md`, "Faz 8 — Rapor ve final sunumu"; biçim, uzunluk ve sunum karar 28 ile onaylandı (`e88931f`).
+- **Git etiketi:** `faz-8`
+- **Sonuç:** Bitti ölçütü sağlandı. Rapor, iki dilde sunum ve Türkçe soru-cevap hazır. Belgelerdeki her sonuç sayısı koşu kayıtlarından bir betikle dolduruluyor. Temiz kopyada veri bayt bayt aynı üretildi, testlerin hepsi geçti, Faz 5'in altı koşusu aynı sayıları verdi ve belgeler aynı sayılarla yeniden üretildi. Kontrol, Faz 6'dan beri `run_phase5.py --final`'ın son adımını durduran bir hatayı buldu; düzeltildi (aşağıda).
+
+## Ne yapıldı
+
+### Belge üretimi (`kalman_tracking.report`)
+
+- Kaynak HTML ve YAML dosyalarında sonuç sayısı elle yazılmıyor; `{{...}}` yer tutucuları koşu kayıtlarından dolduruluyor. Koşuların kısa adları ve tablo tanımları `configs/report.yaml` içinde.
+- İşlevler: evre RMSE'si ve tohum aralığı (`rmse`, `range`, `rmse_range`), güven aralığı (`ci`), bootstrap kararı ve farkı (`verdict`, `vdiff`, `vpct`, `vcell`), kapanan açık payı (`gap`), kayıttaki herhangi bir alan (`get`) ve tam tablolar (`table`). Tohumlar üzerinden ortalama, en küçük, en büyük, yüzde, mutlak değer ve eşik üstü sayım.
+- Bilinmeyen bir koşu, yöntem, set ya da alan derlemeyi durdurur; sessizce boş kalan sayı olmaz.
+- Doldurulan her sayı, yer tutucusuyla birlikte bir CSV'ye yazılır. Bir sayının hangi kayıttan geldiği bu dosyadan okunur.
+- Türkçe belgelerde sayılar ondalık virgülle, kararlar Türkçe ("daha iyi", "ayırt edilemez") yazılır.
+- PDF'i Edge'in başsız modu basar (öneri PDF'i de böyle üretilmişti). Doldurulmuş HTML `build/` klasörlerine gider ve depoya girmez.
+- `scripts/run_preliminary.py` `--json` seçeneğini aldı; rapor Tablo 1'in sayılarını `results/preliminary/table1.json` dosyasından okur.
+
+### Rapor (İngilizce)
+
+- `docs/rapor/ELEC642_Final_Report_Ayberk_Yalcinsoy.pdf`: 16 sayfa (ekler ve kaynaklar dahil), 15 tablo, 9 şekil, 513 doldurulan sayı (`docs/rapor/numbers.csv`).
+- Bölümler plandaki iskeletle aynı: Abstract; Introduction; Background; Method; Data; Experimental setup; Results (RQ1, RQ2, RQ3, ağların öğrendikleri, gerçek uçuşlar, menzil + açı); Discussion; Conclusion; Deviations from the proposal; References; ekler (ayarlar, Test-E, tam tablolar, radara yakınlık, yeniden üretim).
+- Şekiller koşuların şekilleri; yeni çizilen yalnızca yöntemin blok şeması (HTML ve CSS ile).
+- Bölümler yazıldıktan sonra bağımsız bir ajan, rapordaki her iddiayı faz notları, analiz planları ve koşu kayıtlarıyla karşılaştırdı. 28 bulgunun hepsi düzeltildi. Çoğu ifade düzeltmesiydi; örnekler:
+  - Öğrenilen filtrelerin Test-B'de sabit kazançlı filtreden ancak en yavaş dönüşlerde iyi olduğu açıkça yazıldı.
+  - "Daha büyük set eğitilmedi" cümlesi, analiz planının ne istediği ve proje sahibinin kararıyla yazıldı.
+  - Öneriden sapmalar tablosu `PLAN.md`'deki tabloyla satır satır eşlendi.
+  - Çalışma süresinin koşudan koşuya iki kattan fazla değiştiği yazıldı.
+
+### Sunum (İngilizce ve Türkçe)
+
+- PowerPoint dosyası üretmek için `python-pptx` 1.0.2 kuruldu (lxml 6.2.1 ve XlsxWriter 3.3.5 ile; kurulum proje sahibinin onayıyla). `pyproject.toml`'un `[dev]` ekinde.
+- `docs/sunum/final/slides.yaml`: slaytların iki dildeki metni ve konuşmacı notları. `scripts/build_slides.py` iki dosyayı üretir: `ELEC642_Final_Presentation_EN.pptx` ve `ELEC642_Final_Sunum_TR.pptx`.
+- 12 ana slayt (başlık, problem, yöntem, kurulum, RQ1, RQ2, RQ3, kazanç ve dikkat, zamanlama kısayolu, gerçek uçuşlar, menzil + açı, sonuçlar) ve 6 yedek slayt (dönüşe hizalı hata, dönüş hızına göre hata, Test-E, öneriden sapmalar, sınırlamalar).
+- Grafikler PowerPoint'in kendi grafikleri (sonradan düzenlenebilir). Her sunumda 146 sayı raporla aynı kayıtlardan doluyor.
+- Konuşmacı notları İngilizcede 1.085, Türkçede 798 kelime; yaklaşık 8 dakika, 10 dakikalık sürede sorulara pay kalıyor.
+- Görsel kontrol: İki sunumun 36 slaytı PowerPoint'te PNG'ye çevrilip tek tek incelendi. Taşan metin, üst üste binen öğe ve yanlış hizalama düzeltildi.
+
+### Soru-cevap (Türkçe)
+
+- `docs/sunum/final/soru_cevap.html` ve PDF'i: 26 soru, 3 sayfa, 44 doldurulan sayı. Başlıklar: yöntem, karşılaştırmanın adilliği, sonuçlar, gerçek veri, menzil + açı, genel. Cevaplar faz notlarından.
+- Başta "akılda tutulacak sayılar" kutusu var (Test-A'nın beş RMSE'si ve transformer'ın IMM'e farkı).
+
+### README
+
+- "Yeniden üretme" bölümü: Belgeler veri ya da model olmadan iki komutla yeniden üretilir; kayıtların kendisi için zincir (veri, ayar, eğitim, `run_phase5.py --final`, belgeler).
+- "Rapor ve sunum (Faz 8)" bölümü; durum satırı ve klasör yapısı güncellendi.
+
+### Kod ve testler
+
+- Yeni paket `src/kalman_tracking/report/` (`values`, `template`, `pdf`, `slides`), betikler `scripts/build_report.py` ve `scripts/build_slides.py`.
+- Yeni testler: `tests/test_report.py` (16), `tests/test_slides.py` (5) ve hata analizi düzeltmesinin testi (1). Toplam 591 test.
+
+## Genel son kontrol
+
+### Temiz kopyada yeniden üretim
+
+Depo, commit `95a4221`'den boş bir klasöre (`.clean_check`) klonlandı; hata analizi düzeltmeden sonra `8a7dd98`'den koşuldu. Ana sanal ortam kullanıldı; paket klonun kendi `src` klasöründen yüklendi (denetlendi). Eğitilmiş modeller depoya girmediği için klonun `checkpoints` klasörü, ana klasördeki modellere bağlantı (junction) olarak verildi.
+
+| Adım | Sonuç |
+|---|---|
+| Bütün testler | 590 test geçti (101,6 s); düzeltmeden sonra ana kopyada 591 test geçti |
+| Veri v2 yeniden üretimi | 10 dosyanın 10'u ana kopyayla aynı SHA-256 |
+| Veri v2 kontrolleri (`check_data.py`) | Hepsi geçti; `checks.json` yalnızca kayıt bilgisinde (commit, tarih) farklı |
+| Veri v1 ve v2_rb yeniden üretimi | v1'in 9, v2_rb'nin 8 dosyası ana kopyayla aynı SHA-256 |
+| Faz 5'in altı koşusu (`run_phase5.py --final`, 8 dakika) | Beşi ilk denemede yeniden üretildi; altıncısı (hata analizi) durdu, düzeltmeden sonra o da. Kayıtlardaki 57.659 sayının hepsi aynı; farklı olan yalnızca 219 çalışma süresi. 18 puan tablosunun 2.044 satırında da yalnızca çalışma süresi satırları farklı. Şekiller ve iz tabloları bayt bayt aynı |
+| Rapor, sunum ve soru-cevap | Dört sayı listesi (`numbers*.csv`) birebir aynı; doldurulmuş HTML'lerde yalnızca yerel klasör yolu (`<base href>`) farklı |
+
+### Sayıların kontrolü
+
+- Rapordaki, sunumdaki ve soru-cevaptaki her sonuç sayısı bir yer tutucudan geliyor; kaynakları dört CSV'de (`docs/rapor/numbers.csv`, `docs/sunum/final/numbers_{en,tr,soru_cevap}.csv`).
+- Raporda elle yazılmış sayılar tek tek listelendi. Hepsi ayar ya da tasarım değeri (σ, T, iz sayıları, öğrenme hızları, kaynakça). Sonuç niteliğindeki üçü kayıtlarla karşılaştırıldı ve doğru çıktı:
+  - Seçilen transformer ayarının üç tohumu doğrulamada 1,5 m'lik bir aralıkta (168,2–169,7 m; eğitim kayıtları).
+  - Ayarlı IMM'in dönüş modları ±1,5, ±2,5 ve ±4,5 °/s (`configs/final_v2.yaml`); menzil + açıda ±1,5, ±3,0 ve ±4,5 °/s (`configs/final_v2_rb.yaml`).
+  - En iyi q'lu Kalman filtresinin en kötü on izinin hepsi 1,5 g'nin üstünde dönüşlü (hata analizi kaydında oran 1,0, eşik 1,5 g).
+- Şekiller koşu klasörlerinden olduğu gibi alınıyor; rapor her şekli kendi koşusunun yolundan okuyor.
+
+### Fazların bitti ölçütleri
+
+Her fazın ölçütleri kapanış notunda tek tek denetlenmişti. O günden beri değişen kod yalnızca yeni rapor paketi ve `run_preliminary.py`'nin `--json` seçeneği. Ölçütlerin dayandığı şeyler bu kontrolde yeniden üretildi: testler (Tablo 1'in regresyon testi dahil), veri ve kontrolleri, Faz 5'in koşuları. Eğitimler ve gerçek veri koşuları yeniden yapılmadı (bir eğitim bir güne kadar sürüyor; gerçek veri ayrı ortam ve indirme istiyor). Aynı tohumun aynı ağırlıkları verdiği Faz 3 ve 4'te gösterilmişti.
+
+### Depo
+
+- Commit'ten sonra çalışma ağacı temiz; izlenen dosyaların hepsi yerinde, toplam 44,6 MB, en büyüğü rapor PDF'i (1,5 MB).
+- Kaynak dosyalarda TODO ya da FIXME yok.
+- PDF'lerde, sunumlarda ve sayı listelerinde yerel klasör yolu ya da e-posta yok (PDF'lerin sıkıştırılmış akışları da açılarak arandı).
+
+## Bitti ölçütlerinin kontrolü
+
+| Ölçüt | Durum | Kanıt |
+|---|---|---|
+| Rapor hazır | Sağlandı | 16 sayfalık PDF; plandaki bütün bölümler ve "Deviations from the proposal" tablosu var; 28 bulgulu bağımsız kontrol |
+| Slaytlar hazır | Sağlandı | İngilizce ve Türkçe PowerPoint, 12 ana ve 6 yedek slayt, konuşmacı notları; 36 slayt görsel olarak denetlendi |
+| Olası sorular ve cevapları (faz notlarından) | Sağlandı | 26 soruluk Türkçe PDF |
+| README'de "sonuçları yeniden üret" adımları | Sağlandı | "Yeniden üretme" ve "Rapor ve sunum (Faz 8)" bölümleri |
+| Depo temiz | Sağlandı | Yukarıda, "Depo" |
+| Sonuçlar tek komutla yeniden üretilebiliyor | Sağlandı | Temiz kopyada veri, Faz 5 koşuları ve belgeler aynı sayılarla üretildi |
+| Yeniden üretim provası: ortam README'deki adımlarla kurulur | Kısmen | Ortam yeniden kurulmadı (PyTorch için yaklaşık 2 GB indirme gerekir; Faz 2, 3 ve 4'te yapılmıştı). Ana ortamdaki paketlerin sürümleri `pyproject.toml`'daki sabit sürümlerin aynısı; Faz 8'in tek yeni paketi python-pptx 1.0.2 |
+| Genel son kontrol | Sağlandı | Yukarıda, "Genel son kontrol" |
+
+## Kontrolde bulunanlar ve yapılan düzeltmeler
+
+- **`run_phase5.py --final` son adımda duruyordu (`8a7dd98`):** Faz 6, gerçek test setlerini `configs/evaluation.yaml` içindeki kilitli setler listesine (`locked_sets`) ekledi. Hata analizi, ana koşunun bütün değerlendirme ayarlarını bugünküyle karşılaştırıyordu; listeyi de puanlama ayarı saydı ve "the scoring settings changed" diyerek durdu. Liste yalnızca hangi setlerin `--final` istediğini belirliyor, puanı değiştirmiyor. Kontrol artık listeyi dışarıda bırakıyor; ana koşunun kilitlediği her set hâlâ kilitli olmalı. Test eklendi. Faz 5'in kayıtları Faz 6'dan önce üretildiği için etkilenmedi; temiz kopyada düzeltmeyle koşulan hata analizi kayıttakiyle bayt bayt aynı.
+
+- **Sunumların üst bilgisi:** python-pptx'in hazır şablonu dosyaya kendi yazarının adını ("son değiştiren") ve bir açıklama yazıyordu. Yazar alanıyla aynı yapıldı, açıklama boşaltıldı; test eklendi.
+- **Grafik etiketleri:** Bilgisayarın Türkçe bölge ayarı, İngilizce sunumda grafik sayılarını ondalık virgülle gösteriyordu. Etiketler sabit metin olarak yazılıyor; eksen biçimi tam sayı.
+- **Türkçe sayı biçimi:** Ondalık virgül ve binlik nokta yer tutucu doldurulurken uygulanıyor; test eklendi.
+- **Binlik ayraç:** Yedek slayttaki Test-E tablosunda 1.226,1 m ayraçsız çıkıyordu; o yer tutucunun biçimi düzeltildi.
+
+## Sonraki adımlar
+
+- Bütün fazlar bitti. Raporu, iki sunumu ve soru-cevabı proje sahibi yükler ve sunar.

@@ -68,7 +68,12 @@ Bu klasör, claude.ai'deki bir sohbette hazırlanan proje önerisinin devamıdı
   - Birincil karşılaştırma: Transformer bu IMM'den genelde (−6,4 m) ve dönüşte (−3,4 m) daha iyi, dönüş sonrasında biraz daha kötü (+3,1 m). GRU'dan ayırt edilemez. Kazancın çoğu düz uçuştan geliyor; dönüşün başında IMM hâlâ daha hızlı.
   - İki ağ da Faz 6'nın 54 kesitlik ince ayarından genelde 15–16 m daha iyi. Hız değişimi kısayolu ince ayardan sonra kalmıyor (korelasyon +0,80'den −0,35'e).
   - GRU tohum 3 iki test kesitinde tek başına bozuluyor (796 ve 363 m).
-- Sırada: Faz 8 (rapor ve final sunumu), ardından genel son kontrol.
+- Faz 8 (rapor ve final sunumu) yapıldı. Kontrol sonuçları `docs/notlar/faz-8.md` dosyasında.
+  - Rapor İngilizce, HTML'den PDF (karar 28): `docs/rapor/ELEC642_Final_Report_Ayberk_Yalcinsoy.pdf`, 16 sayfa. Sayılar elle yazılmıyor; 513 sayı koşu kayıtlarından dolduruluyor (`scripts/build_report.py`, kaynakları `docs/rapor/numbers.csv`).
+  - Sunum: PowerPoint, İngilizce ve Türkçe, 12 ana ve 6 yedek slayt; konuşmacı notları yaklaşık 8 dakika (`scripts/build_slides.py`, metin `docs/sunum/final/slides.yaml`).
+  - Türkçe soru-cevap: 26 soru, faz notlarından (`docs/sunum/final/ELEC642_Final_Soru_Cevap.pdf`).
+  - Temiz kopyada veri bayt bayt aynı üretildi, Faz 5 koşuları aynı sayıları verdi, rapor ve sunum aynı sayılarla yeniden üretildi.
+- Bütün fazlar bitti.
 - OpenSky: Kullanılmadı (karar 23).
 
 ## Problem ve amaç
@@ -168,6 +173,11 @@ Araştırma soruları:
   - IMM'in iki ayarı ızgara ucunda (en düşük dönüş hızı 0,5 °/s, düz uçuşta kalış 160 s); kural gereği genişletilmedi.
   - Şekillerde tohum grupları da gizlenebiliyor; şekiller yalnızca ekte uyarlanan dört yöntemi gösteriyor.
   - Test koşusunun commit mesajında (`790b8fc`) IMM'in genel RMSE'si 153,1 m yazıyor; doğrusu 153,3 m. Koşu kayıtları o commit'e işaret ettiği için geçmiş yeniden yazılmadı.
+- **12 Aralık:** Faz 8'in biçimi onaylandı (karar 28): rapor İngilizce, HTML'den PDF, yaklaşık 12 sayfa ve ek; sunum PowerPoint, İngilizce ve Türkçe, 10 dakikalık anlatım için; soru-cevap Türkçe. PowerPoint için python-pptx kuruldu (proje sahibinin onayıyla).
+- **12 Aralık:** Faz 8 bitti. Uygulamada verilen kararlar ve bulunanlar:
+  - Rapordaki, sunumlardaki ve soru-cevaptaki sonuç sayıları elle yazılmıyor; betik koşu kayıtlarından dolduruyor ve her sayıyı kaynağıyla bir CSV'ye yazıyor. Bağımsız bir ajan rapordaki iddiaları faz notlarıyla karşılaştırdı; 28 bulgunun hepsi düzeltildi.
+  - Genel son kontrolde `run_phase5.py --final`'ın son adımı (hata analizi) durdu: Faz 6, gerçek test setlerini kilitli setler listesine eklemişti ve hata analizi bunu puanlama ayarı değişikliği sayıyordu. Düzeltildi (`8a7dd98`); Faz 5'in kayıtları etkilenmedi.
+  - Ortam temiz kopyada yeniden kurulmadı (PyTorch indirmesi gerekir); ana ortamın paket sürümleri sabit sürümlerle aynı.
 
 ## Ön simülasyon
 
@@ -259,7 +269,7 @@ Bu bölüm ile sonraki iki bölüm önerinin özetidir. Ayrıntılar ve onaylanm
 5. Ana deneyler (yapıldı)
 6. Gerçek uçuş verisiyle test (ADS-B) (yapıldı)
 7. Menzil + açı ölçümü (yapıldı)
-8. Rapor ve final sunumu
+8. Rapor ve final sunumu (yapıldı)
 
 **Risk:** Öğrenilen filtreler IMM'i geçemeyebilir. Gerçek otomotiv radar verisinde IMM, KalmanNet'ten daha iyi çıktı [10]. Proje adil bir karşılaştırma olarak kurgulandı; her sonuç, farkın nereden geldiği analiziyle raporlanacak.
 
@@ -291,6 +301,8 @@ src/kalman_tracking/     projenin Python paketi
                          döngüsü, kayıtlı modeller (checkpoints); menzil + açı filtresi (range_bearing.py)
   realdata/              gerçek ADS-B işlem hattı (Faz 6): ham noktalar (raw, ayrı ortamda da açılır),
                          temizleme, WGS 84'ten yerel metreye, yumuşatma, kesitler ve dönüşler, setler
+  report/                rapor ve sunum (Faz 8): yer tutucuların koşu kayıtlarından doldurulması
+                         (values, template), Edge ile PDF (pdf), PowerPoint slaytları (slides)
 scripts/                 ince komut satırı betikleri
   preliminary/           önerinin özgün betikleri; olduğu gibi saklanır
 tests/                   birim ve regresyon testleri (pytest)
@@ -320,6 +332,7 @@ Komutlar (kurulum README'de):
 - Gerçek veri (Faz 6): `traffic` ayrı ortamda (`.venv-real`, `requirements-real.txt`). Ham noktalar: `.venv-real\Scripts\python scripts/export_traffic_samples.py`; setler: `.venv\Scripts\python scripts/build_real_data.py` (ayarlar `configs/realdata.yaml`; `--survey` gün başına sayım). Gerçek doğrulama: `scripts/evaluate.py --config configs/real_validation_v2.yaml`; ince ayar: `scripts/train.py --config configs/finetune_{gru,transformer}_v2_real.yaml --seed N`; yeniden ayar: `scripts/tune_baselines.py --config configs/tuning_real.yaml`; gerçek test: `scripts/evaluate.py --config configs/real_test_v2.yaml --final`; hız değişimi analizi: `scripts/analyze_speed_change.py --config configs/speed_change_real.yaml --final`.
 - Faz 6 eki (adsb.lol): ayıklama `.venv\Scripts\python -I scripts/extract_adsblol.py` (parçalar `data/real/raw/adsblol/<gün>/` altında); setler `scripts/build_real_data.py --config configs/realdata_adsblol.yaml`; yeniden ayar `scripts/tune_baselines.py --config configs/tuning_adsb.yaml`; ince ayar `configs/finetune_{gru,transformer}_v2_adsb.yaml`; doğrulama `scripts/evaluate.py --config configs/adsb_validation_v2.yaml`; test `scripts/evaluate.py --config configs/adsb_test_v2.yaml --final`; hız değişimi `scripts/analyze_speed_change.py --config configs/speed_change_adsb.yaml --final`.
 - Menzil + açı (Faz 7): veri `scripts/generate_data.py --config configs/datasets_v2_rb.yaml`; ayar `scripts/tune_baselines.py --config configs/tuning_v2_rb.yaml`; üst sınır `scripts/evaluate.py --config configs/upper_bound_v2_rb.yaml`; eğitim `configs/train_{gru,transformer}_v2_rb.yaml`; doğrulama `configs/validation_v2_rb.yaml`; ana koşu `scripts/evaluate.py --config configs/final_v2_rb.yaml --final`; radara yakınlık `scripts/analyze_speed_change.py --config configs/closest_approach_v2_rb.yaml --final`.
+- Rapor ve sunum (Faz 8): `.venv\Scripts\python scripts/build_report.py` (rapor ve Türkçe soru-cevap; ayarlar `configs/report.yaml`, `--document report` ya da `qa` ile tek belge) ve `.venv\Scripts\python scripts/build_slides.py` (iki sunum). Kaynak HTML ve YAML'daki `{{...}}` yer tutucuları koşu kayıtlarından dolar; sayı elle yazılmaz. Doldurulmuş HTML'ler `build/` altına gider, depoya girmez.
 - Eğitimler ya da koşular sürerken `main` dalına commit atma ve izlenen dosyaları değiştirme: her kayıt, başladığı andaki commit'i ve değişiklik olup olmadığını yazar.
 
 ## Kullanıcıya sorulacaklar
@@ -342,10 +355,9 @@ Cevaplananlar: Hesaplama imkânı var (NVIDIA RTX 4050, 6 GB). Taban yöntemler 
 - `docs/olcutler.md`: Ölçüt tanımları (oturma süresi, evre RMSE'si, Test-E pencereleri, tepe hata, toparlanma, bootstrap, çalışma süresi, NEES). Ayarları `configs/evaluation.yaml` içinde.
 - `results/data/`: Veri kontrollerinin sonuçları (`checks.json`, `summary.json`) ve veri kartının şekilleri; v2'ninkiler `results/data/v2/` altında.
 - `results/runs/`: Her deney koşusunun klasörü (ayarlar, git commit'i, veri özetleri, `metrics.json`, CSV tabloları, şekiller, `summary.md`). `results/LOG.md`: her koşu için bir satır.
-- `docs/sunum/`:
-  - Türkçe sunum (PDF)
-  - Konuşma metni ve olası soru-cevaplar (MD, PDF)
-  - Slaytsız sözlü anlatım metni
+- `docs/rapor/`: Final raporunun kaynağı (`report.html`, `report.css`), PDF'i ve doldurulan sayıların listesi (`numbers.csv`).
+- `docs/sunum/`: Öneri sunumunun dosyaları (Türkçe sunum PDF'i, konuşma metni ve soru-cevaplar, slaytsız anlatım metni).
+- `docs/sunum/final/`: Final sunumu: slayt metni (`slides.yaml`), İngilizce ve Türkçe PowerPoint dosyaları, Türkçe soru-cevap (`soru_cevap.html` ve PDF'i).
 - `scripts/preliminary/on_simulasyon.py`: Tablo 1'i yeniden üreten özgün betik.
 - `scripts/preliminary/figure1/`: Öneri PDF'indeki Şekil 1'in betikleri. O klasörün içinde çalıştırılır: önce `holding_sim2.py imm_c`, sonra `fig.py en fig_en.png 2.85 2.76 300 8.5 "#FFFFFF" Carlito`.
 

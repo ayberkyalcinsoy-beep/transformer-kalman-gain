@@ -13,7 +13,7 @@ ELEC 642 Machine Learning for Signal Processing dersi projesi: Manevra yapan uç
 - Yöntemlerin nasıl ölçüldüğü: [docs/olcutler.md](docs/olcutler.md)
 - Bütün deney koşularının listesi: [results/LOG.md](results/LOG.md)
 
-**Durum:** Faz 0 (hazırlık), Faz 1 (sentetik veri seti), Faz 2 (klasik yöntemler ve değerlendirme altyapısı), Faz 3 (öğrenilen kazanç çerçevesi ve GRU'lu KalmanNet) Faz 4 (veri v2 ve transformer tabanlı kazanç), Faz 5 (ana deneyler), Faz 6 (gerçek uçuş verisiyle test), Faz 7 (menzil + açı ölçümü) ve Faz 6'nın adsb.lol eki yapıldı. Sıradaki: Faz 8 (rapor ve final sunumu). Faz notları: [docs/notlar/](docs/notlar/).
+**Durum:** Faz 0 (hazırlık), Faz 1 (sentetik veri seti), Faz 2 (klasik yöntemler ve değerlendirme altyapısı), Faz 3 (öğrenilen kazanç çerçevesi ve GRU'lu KalmanNet), Faz 4 (veri v2 ve transformer tabanlı kazanç), Faz 5 (ana deneyler), Faz 6 (gerçek uçuş verisiyle test), Faz 7 (menzil + açı ölçümü), Faz 6'nın adsb.lol eki ve Faz 8 (rapor ve final sunumu) yapıldı; bütün fazlar bitti. Faz notları: [docs/notlar/](docs/notlar/).
 
 ## Kurulum
 
