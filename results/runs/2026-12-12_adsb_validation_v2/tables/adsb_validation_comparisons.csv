@@ -1,0 +1,61 @@
+first,second,phase,rmse_difference_m,ci_low,ci_high,significant
+"Transformer, adsb.lol, seed 1","IMM, CV + CT (7 modes, adsb.lol)",overall,-7.858245143831397,-8.203535971381626,-7.521728142607998,True
+"Transformer, adsb.lol, seed 1","IMM, CV + CT (7 modes, adsb.lol)",straight,-9.810993512174122,-10.182323155826566,-9.445697037579663,True
+"Transformer, adsb.lol, seed 1","IMM, CV + CT (7 modes, adsb.lol)",turn,-3.8085558312164096,-4.876122311744837,-2.8357267129227637,True
+"Transformer, adsb.lol, seed 1","IMM, CV + CT (7 modes, adsb.lol)",post_turn,-1.9538358268567038,-2.768323965608289,-1.1450522905390699,True
+"Transformer, adsb.lol, seed 2","IMM, CV + CT (7 modes, adsb.lol)",overall,-8.216790314458763,-8.573204344198132,-7.885423935341777,True
+"Transformer, adsb.lol, seed 2","IMM, CV + CT (7 modes, adsb.lol)",straight,-10.412971416277827,-10.780150656028411,-10.027278484421487,True
+"Transformer, adsb.lol, seed 2","IMM, CV + CT (7 modes, adsb.lol)",turn,-4.2884816750450625,-5.3695287889584336,-3.2486655057952305,True
+"Transformer, adsb.lol, seed 2","IMM, CV + CT (7 modes, adsb.lol)",post_turn,-1.1143024177582106,-1.9808254271698047,-0.27344081796704245,True
+"Transformer, adsb.lol, seed 3","IMM, CV + CT (7 modes, adsb.lol)",overall,-8.142723353466835,-8.490537115612568,-7.7956403999400266,True
+"Transformer, adsb.lol, seed 3","IMM, CV + CT (7 modes, adsb.lol)",straight,-10.260808073559843,-10.620615121399766,-9.899039438064847,True
+"Transformer, adsb.lol, seed 3","IMM, CV + CT (7 modes, adsb.lol)",turn,-4.554687001082385,-5.64657563300446,-3.5502163578435955,True
+"Transformer, adsb.lol, seed 3","IMM, CV + CT (7 modes, adsb.lol)",post_turn,-1.1482697980131604,-1.9924131071975637,-0.306838105829911,True
+"Transformer, adsb.lol, seed 1","GRU, adsb.lol, seed 1",overall,0.28797146444122745,0.043766429105602356,0.5291425825949716,True
+"Transformer, adsb.lol, seed 1","GRU, adsb.lol, seed 1",straight,0.16965874863464592,-0.10375916203386737,0.443064792069805,False
+"Transformer, adsb.lol, seed 1","GRU, adsb.lol, seed 1",turn,1.719739630166373,1.0917977370953906,2.3238350657228466,True
+"Transformer, adsb.lol, seed 1","GRU, adsb.lol, seed 1",post_turn,-0.18622517801355798,-0.7964768128241246,0.4078515065350814,False
+"Transformer, adsb.lol, seed 2","GRU, adsb.lol, seed 2",overall,0.05105377974859948,-0.1825498208975489,0.2886419398530222,False
+"Transformer, adsb.lol, seed 2","GRU, adsb.lol, seed 2",straight,-0.2881844258999138,-0.558786943993141,-0.012229220493850335,True
+"Transformer, adsb.lol, seed 2","GRU, adsb.lol, seed 2",turn,0.8636113781005008,0.30652386698909595,1.4506138441670657,True
+"Transformer, adsb.lol, seed 2","GRU, adsb.lol, seed 2",post_turn,1.0443317185519732,0.46169420222176427,1.6313284649451703,True
+"Transformer, adsb.lol, seed 3","GRU, adsb.lol, seed 3",overall,0.018815440030664377,-0.19370951711076145,0.24459763659504574,False
+"Transformer, adsb.lol, seed 3","GRU, adsb.lol, seed 3",straight,-0.2551257520018737,-0.5074123126355232,0.001699687257541882,False
+"Transformer, adsb.lol, seed 3","GRU, adsb.lol, seed 3",turn,0.3321451554556063,-0.25114028335349303,0.9246579773334247,False
+"Transformer, adsb.lol, seed 3","GRU, adsb.lol, seed 3",post_turn,1.072406486226214,0.5428193714355416,1.5957333333503811,True
+"GRU, adsb.lol, seed 1","IMM, CV + CT (7 modes, adsb.lol)",overall,-8.146216608272624,-8.49880843762736,-7.808740158357438,True
+"GRU, adsb.lol, seed 1","IMM, CV + CT (7 modes, adsb.lol)",straight,-9.980652260808768,-10.361730759554291,-9.60482444436255,True
+"GRU, adsb.lol, seed 1","IMM, CV + CT (7 modes, adsb.lol)",turn,-5.528295461382783,-6.6051017124841565,-4.47276415485976,True
+"GRU, adsb.lol, seed 1","IMM, CV + CT (7 modes, adsb.lol)",post_turn,-1.7676106488431458,-2.7081448389928937,-0.8995160200219345,True
+"GRU, adsb.lol, seed 2","IMM, CV + CT (7 modes, adsb.lol)",overall,-8.267844094207362,-8.623105714232906,-7.917186445481462,True
+"GRU, adsb.lol, seed 2","IMM, CV + CT (7 modes, adsb.lol)",straight,-10.124786990377913,-10.522960267109681,-9.742497667841945,True
+"GRU, adsb.lol, seed 2","IMM, CV + CT (7 modes, adsb.lol)",turn,-5.152093053145563,-6.273209267898551,-4.097100170613061,True
+"GRU, adsb.lol, seed 2","IMM, CV + CT (7 modes, adsb.lol)",post_turn,-2.1586341363101837,-3.061215591421785,-1.2640591284176423,True
+"GRU, adsb.lol, seed 3","IMM, CV + CT (7 modes, adsb.lol)",overall,-8.161538793497499,-8.501296468578516,-7.836872319444694,True
+"GRU, adsb.lol, seed 3","IMM, CV + CT (7 modes, adsb.lol)",straight,-10.00568232155797,-10.361214137890016,-9.656939608784626,True
+"GRU, adsb.lol, seed 3","IMM, CV + CT (7 modes, adsb.lol)",turn,-4.8868321565379915,-5.921050331679311,-3.8918530300160796,True
+"GRU, adsb.lol, seed 3","IMM, CV + CT (7 modes, adsb.lol)",post_turn,-2.2206762842393744,-3.0936836681217983,-1.3853198593865557,True
+"Transformer, adsb.lol, seed 1","Transformer, fine-tuned, seed 1",overall,-15.189583084073007,-15.707215831117708,-14.690046031473173,True
+"Transformer, adsb.lol, seed 1","Transformer, fine-tuned, seed 1",straight,-16.96794363141467,-17.482729048300058,-16.43132160389345,True
+"Transformer, adsb.lol, seed 1","Transformer, fine-tuned, seed 1",turn,-2.134754077219924,-3.701890383608287,-0.6744380312696592,True
+"Transformer, adsb.lol, seed 1","Transformer, fine-tuned, seed 1",post_turn,-16.983230516426858,-18.348832126470995,-15.647977282431867,True
+"Transformer, adsb.lol, seed 2","Transformer, fine-tuned, seed 2",overall,-15.098749205950384,-15.612486649291299,-14.544437607872027,True
+"Transformer, adsb.lol, seed 2","Transformer, fine-tuned, seed 2",straight,-16.846452402772996,-17.36836333113493,-16.286975987272854,True
+"Transformer, adsb.lol, seed 2","Transformer, fine-tuned, seed 2",turn,-2.670042925893881,-4.222270518167619,-1.212330539437346,True
+"Transformer, adsb.lol, seed 2","Transformer, fine-tuned, seed 2",post_turn,-16.651008332103487,-17.995073530588968,-15.37565502843222,True
+"Transformer, adsb.lol, seed 3","Transformer, fine-tuned, seed 3",overall,-13.835705515977025,-14.30764845412844,-13.359609781030002,True
+"Transformer, adsb.lol, seed 3","Transformer, fine-tuned, seed 3",straight,-15.729185239755878,-16.197371629168856,-15.257342574300395,True
+"Transformer, adsb.lol, seed 3","Transformer, fine-tuned, seed 3",turn,-1.8392384242376352,-3.3596775097722684,-0.40758774930426966,True
+"Transformer, adsb.lol, seed 3","Transformer, fine-tuned, seed 3",post_turn,-14.28505311270277,-15.538717667370804,-13.042918214615213,True
+"GRU, adsb.lol, seed 1","GRU, fine-tuned, seed 1",overall,-17.249425442689954,-17.80905694277888,-16.724068214349643,True
+"GRU, adsb.lol, seed 1","GRU, fine-tuned, seed 1",straight,-19.195585729278207,-19.77036216514773,-18.638738005684985,True
+"GRU, adsb.lol, seed 1","GRU, fine-tuned, seed 1",turn,-5.885656509755933,-7.435835691315276,-4.47125858477051,True
+"GRU, adsb.lol, seed 1","GRU, fine-tuned, seed 1",post_turn,-17.085259547784915,-18.401363801969467,-15.860167692754288,True
+"GRU, adsb.lol, seed 2","GRU, fine-tuned, seed 2",overall,-18.7013605526935,-19.26734660689388,-18.18262911598029,True
+"GRU, adsb.lol, seed 2","GRU, fine-tuned, seed 2",straight,-21.42479934431549,-22.00117612855439,-20.858413832315364,True
+"GRU, adsb.lol, seed 2","GRU, fine-tuned, seed 2",turn,-5.92045686404083,-7.448737840676756,-4.447623615468103,True
+"GRU, adsb.lol, seed 2","GRU, fine-tuned, seed 2",post_turn,-15.755082443800262,-17.010565844572056,-14.535193557736164,True
+"GRU, adsb.lol, seed 3","GRU, fine-tuned, seed 3",overall,-14.101133428831389,-14.611963106877738,-13.643115141233665,True
+"GRU, adsb.lol, seed 3","GRU, fine-tuned, seed 3",straight,-15.61639625482644,-16.15536198548739,-15.137224984865071,True
+"GRU, adsb.lol, seed 3","GRU, fine-tuned, seed 3",turn,-4.454309027434135,-5.774365144063353,-3.2112862618614884,True
+"GRU, adsb.lol, seed 3","GRU, fine-tuned, seed 3",post_turn,-14.715556965816688,-15.990328210272338,-13.601503473286158,True
