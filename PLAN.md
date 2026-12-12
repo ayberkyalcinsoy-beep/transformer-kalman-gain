@@ -394,6 +394,37 @@ Kontrol sonuçları ve tablolar: `docs/notlar/faz-6-ek.md`.
 
 **Bitti ölçütü:** Rapor ve slaytlar hazır; depo temiz ve sonuçlar tek komutla yeniden üretilebiliyor.
 
+**Ayrıntılı plan (12 Aralık; biçim, uzunluk ve sunum karar 28 ile onaylandı):**
+
+- **Üretim:** Rapor ve slaytlar HTML + CSS ile yazılır, Edge'in başsız modu ile PDF'e çevrilir. Öneri PDF'i de aynı yolla, HTML'den üretilmişti. Kurulum ya da indirme gerekmiyor. Kaynaklar `docs/rapor/` ve `docs/sunum/final/` altında.
+- **Sayılar koddan:** Tablolar ve metindeki sayılar elle yazılmaz. Bir betik (`scripts/build_report.py`), kaynak HTML'deki yer tutucuları koşu kayıtlarından (`results/runs/*/metrics.json`) doldurur, sonra PDF'i üretir. Böylece rapordaki her sayının hangi koşudan geldiği belli olur. Genel son kontrol de buna dayanır.
+- **Şekiller:** Koşuların şekilleri olduğu gibi kullanılır. Yeni çizilecek şekil yalnızca yöntemin blok şeması.
+- **Rapor iskeleti** (İngilizce, A4, tek sütun, yaklaşık 12 sayfa ve ek):
+
+| Bölüm | İçerik | Şekil ve tablolar |
+|---|---|---|
+| Abstract | Problem, yöntem, ana sonuçlar | |
+| 1. Introduction | CV Kalman filtresinin ikilemi, IMM, öğrenilen kazanç; RQ1–3; katkılar | Ön simülasyon şekli ve tablosu |
+| 2. Background | Kalman filtresi ve EKF, IMM, KalmanNet, ilgili çalışmalar [4–10] | |
+| 3. Method | K = K₀ + ΔK, öznitelikler, GRU ve nedensel transformer, eğitim; menzil + açı uyarlaması | Blok şeması (yeni) |
+| 4. Data | Sentetik veri v2 ve v1'in zamanlama kısayolu; setler; gerçek veri (`traffic` örnekleri ve adsb.lol) | Örnek izler; set tablosu; sentetik ve gerçek dağılımlar |
+| 5. Experimental setup | Taban yöntemlerin ayarı, ölçütler, bootstrap kuralı, test disiplini, üst sınır | |
+| 6. Results | 6.1 RQ1 (Test-A); 6.2 RQ2 (Test-B, C, D); 6.3 RQ3; 6.4 ablasyon, zamanlama kısayolu, kazanç ve dikkat; 6.5 gerçek uçuşlar (Faz 6 ve eki); 6.6 menzil + açı | Ana tablolar; dönüşe hizalı hata; dönüş hızına göre hata; RQ3 eğrisi; kazanç ve dikkat; gerçek test tablosu |
+| 7. Discussion | Nerede kazanıyor, nerede kaybediyor; kısayollar; GRU'nun kararsızlığı; sınırlamalar | |
+| 8. Conclusion | Cevaplar ve gelecek çalışma | |
+| Deviations from the proposal | "Öneriden sapmalar" tablosu | |
+| References, Appendix | Ayarlar, IMM parametreleri, tam tablolar, yeniden üretim | |
+
+- **Sunum:** PowerPoint (.pptx), Türkçe ve İngilizce iki dosya; derste 10 dakikalık anlatım için yaklaşık 10–12 ana slayt ve birkaç yedek slayt. Şekiller ve sayılar raporla aynı. PowerPoint dosyası üretmek için bir paket gerekiyor; kurmadan önce indirme onayı istenir.
+- **Soru-cevap hazırlığı:** Faz notlarından, Türkçe.
+- **Sıra:**
+  1. Betik ve rapor iskeleti.
+  2. Bölümler; her bölümden sonra sayı kontrolü.
+  3. Sunum (Türkçe ve İngilizce) ve soru-cevap.
+  4. README'de "sonuçları yeniden üret" adımları.
+  5. Yeniden üretim provası. Paket kurulumu için indirme gerektiği için önce onay istenir.
+  6. Genel son kontrol.
+
 ## İş sırası
 
 Fazlar sırayla yapılır; bir faz "bitti" ölçütünü sağlamadan sonrakine geçilmez. İki istisna var:
@@ -474,6 +505,10 @@ Fazlar sırayla yapılır; bir faz "bitti" ölçütünü sağlamadan sonrakine g
 25. **Gerçek veride ek ince ayar, Faz 7'den sonra (9 Aralık, proje sahibinin kararı):** Faz 6'nın ince ayarı 54 gerçek kesitle yapıldı ve ağlar IMM'e yetişti, geçemedi. Faz 7 bitince Faz 6'ya bir ek yapılır: adsb.lol'dan ek eğitim günleri ve hiç bakılmamış yeni bir gerçek test günü (ilk test günü bir kez kullanıldı). İndirilecek dosyalar ve boyutları önce proje sahibinin onayına sunulur. Ayrıntılar ve kurallar ek başlamadan önce yazılır.
 26. **Menzil + açı filtresinde iki değişiklik (9 Aralık, proje sahibinin onayı):** İlk eğitimlerde GRU'nun üç tohumu da ıraksadı (biri 27. epokta, ikisi ilk epokta); transformer'lar 6. epoktaydı ve aynı tasarımı kullandıkları için durduruldu. Patlayan eğitim parçaları radarın 0,4–2,4 km yakınından geçiyordu; eğitim izlerinin %1'i radara 5 km'den yakın geçiyor. Orada açı farkı σ_açı'ya bölününce öznitelik 846'ya çıkıyordu (diğer izlerde en çok 30). K₀ da kararlılık sınırına yakın; ağın küçük bir düzeltmesi filtreyi patlatıyordu. K₀ tek başına bu izlerde ıraksamıyor (en kötü 187 m). Değişiklikler: (1) ölçüm öznitelikleri metreye çevrilir ve 1. aşamadaki gibi ölçeklenir; (2) ΔK radara yakında azalır, r₀ = 5 km (önceden seçildi, ayar araması yok). İlk epokta denendi: Yalnızca (1) ile üç tohumun ikisi yine ıraksadı; (1) ve (2) ile üçü de geçti, en büyük gradyan Faz 5 düzeyinde. Veri, klasik yöntemler, ayarları ve analiz planı değişmedi; altı eğitim baştan başladı.
 27. **Faz 6 ekinin tasarımı (11 Aralık, proje sahibinin onayı):** Karar 25'in eki adsb.lol arşivinden dört günle yapılır: eğitim 2026-11-18 ve 2026-11-25, doğrulama 2026-12-02, test 2026-12-09 (hepsi çarşamba; günlük "prod" arşivi, gün başına iki parça, toplam 14,3 GB). Karar 25'ten farkı yeni bir doğrulama günü: İnce ayarda epok seçimi ve klasik yöntemlerin yeniden ayarı, SAVAN yerine test gibi olağan trafikten bir günde yapılır. Bölge Paris çevresi (200 km). Kurallar ve işlem hattının arşiv biçimine göre değişenleri, hiçbir adsb.lol dosyası açılmadan önce yazıldı: `docs/analiz_plani_faz6_ek.md`.
+28. **Rapor ve sunumun biçimi (12 Aralık, proje sahibinin kararı):**
+    - Final raporu İngilizce, HTML + CSS'ten PDF, yaklaşık 12 sayfa ve ek.
+    - Sunum PowerPoint, Türkçe ve İngilizce iki dosya; derste 10 dakika.
+    - Soru-cevap hazırlığı Türkçe.
 
 ## Kısaltılmış yol
 
