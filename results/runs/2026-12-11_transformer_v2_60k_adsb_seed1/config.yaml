@@ -1,0 +1,104 @@
+training:
+  name: transformer_v2_60k_adsb
+  description: 'Phase 6 addendum: the 60,000-track transformer gain fine-tuned on the adsb.lol training
+    days'
+  selected_in: docs/analiz_plani_faz6_ek.md
+  datasets: configs/realdata_adsblol.yaml
+  evaluation: configs/evaluation.yaml
+  train_set: adsb_train
+  train_tracks: null
+  validation_set: adsb_validation
+  device: cuda
+  threads: 1
+  model:
+    base:
+      type: constant_velocity
+      accel_std_mps2: 11.6
+    features:
+      position_scale_m: 250.0
+      velocity_scale_mps: 125.0
+    network:
+      type: transformer
+      window: 32
+      d_model: 64
+      layers: 2
+      heads: 4
+  training:
+    batch_size: 8
+    learning_rate: 0.0001
+    lr_decay:
+      factor: 0.5
+      patience: 5
+      minimum: 1.0e-06
+    grad_clip_norm: 1.0
+    min_improvement_m: 0.1
+    validation_batch_size: 1000
+    stages:
+    - piece_steps: null
+      epochs: 30
+      patience: 10
+  base: configs/train_transformer_v2.yaml
+  start_from: checkpoints/2026-12-07_transformer_v2_60k_seed{seed}/model.pt
+evaluation:
+  filter_measurement_model:
+    type: position
+    noise_std_m: 250.0
+  initialization:
+    type: two_point
+  burn_in_s: 20.0
+  fixed_scenario:
+    set: test_e
+    burn_in_s: 60.0
+    recovery:
+      threshold_factor: 1.5
+      consecutive_steps: 3
+      reference:
+        type: kalman
+        motion:
+          type: constant_velocity
+          accel_std_mps2: 11.6
+  aligned_curves:
+    steps_before: 10
+    steps_after: 30
+  turn_rate_bins_dps:
+  - 1.0
+  - 2.0
+  - 3.0
+  - 4.0
+  - 5.0
+  - 6.0
+  - 7.0
+  - 8.0
+  bootstrap:
+    resamples: 2000
+    confidence: 0.95
+    seed: 642
+  runtime:
+    track: 0
+    warmup: 3
+    repeats: 20
+  locked_sets:
+  - test_a
+  - test_b
+  - test_c_sigma125
+  - test_c_sigma500
+  - test_d
+  - real_test
+  - real_test_slow
+data:
+  version: real_v2
+  sets:
+    adsb_train:
+      file: data/real/real_v2/adsb_train.npz
+      sha256: c87bb2aad9be18047798cc2d407603def0accd081665e839c840809a2bab7508
+      tracks: 7059
+    adsb_validation:
+      file: data/real/real_v2/adsb_validation.npz
+      sha256: 14249679b59e378d22893c814d2b3ff1fcf2dcafe6d9e04e059fdf73aca2f819
+      tracks: 3311
+seed: 1
+seeds:
+  weights: 1835504127
+  order: 1731038949
+device: cuda
+threads: 1
