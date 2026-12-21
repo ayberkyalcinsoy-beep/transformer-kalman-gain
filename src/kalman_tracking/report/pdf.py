@@ -13,15 +13,6 @@ from kalman_tracking.report.values import ReportError
 _SOURCES = re.compile(r"""\b(?:src|href)\s*=\s*["']([^"'#:]+)["']""")
 
 
-def find_browser(candidates: Sequence[str]) -> Path:
-    """The first browser of the list that exists."""
-    for candidate in candidates:
-        path = Path(candidate)
-        if path.is_file():
-            return path
-    raise ReportError("no browser found; looked for: " + ", ".join(candidates))
-
-
 def missing_files(text: str, root: Path) -> list[str]:
     """The relative src/href paths of the page that do not exist under `root` (the page
     gets <base href> at the root, so paths are written from the repository root)."""
@@ -52,3 +43,22 @@ def render_pdf(page: Path, pdf: Path, browser: Path, timeout_s: float = 180.0) -
         result = subprocess.run(command, capture_output=True, text=True, timeout=timeout_s)
     if not pdf.is_file() or pdf.stat().st_size == 0:
         raise ReportError(f"the browser wrote no PDF (exit {result.returncode}): {result.stderr[-2000:]}")
+
+
+def print_pdf(page: Path, pdf: Path, browsers: Sequence[str]) -> Path:
+    """Print `page` with the first browser of the list that exists and writes the PDF, and
+    return that browser. A browser can fail for a while, e.g. Edge while an update waits to
+    be installed; the next one in the list is tried then."""
+    errors = []
+    for candidate in browsers:
+        path = Path(candidate)
+        if not path.is_file():
+            continue
+        try:
+            render_pdf(page, pdf, path)
+            return path
+        except ReportError as error:
+            errors.append(f"{path.name}: {error}")
+    if not errors:
+        raise ReportError("no browser found; looked for: " + ", ".join(browsers))
+    raise ReportError("no browser printed the PDF: " + "; ".join(errors))

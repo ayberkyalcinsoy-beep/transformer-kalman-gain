@@ -17,7 +17,7 @@ from pathlib import Path
 
 from kalman_tracking.experiments.config import ConfigError, load_yaml, require
 from kalman_tracking.report import Filler, ReportError, Sources, tie_units
-from kalman_tracking.report.pdf import find_browser, missing_files, render_pdf, with_base
+from kalman_tracking.report.pdf import missing_files, print_pdf, render_pdf, with_base
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -43,9 +43,12 @@ def build(name: str, document: dict, config: dict, pdf: bool, browser: str | Non
           f"and {numbers.relative_to(REPO_ROOT)}")
     if pdf:
         target = REPO_ROOT / require(document, "pdf", f"document '{name}'")
-        found = Path(browser) if browser else find_browser(require(config, "browsers"))
-        render_pdf(page, target, found)
-        print(f"{name}: wrote {target.relative_to(REPO_ROOT)} ({target.stat().st_size:,} bytes)")
+        if browser:
+            render_pdf(page, target, Path(browser))
+            used = Path(browser)
+        else:
+            used = print_pdf(page, target, require(config, "browsers"))
+        print(f"{name}: wrote {target.relative_to(REPO_ROOT)} ({target.stat().st_size:,} bytes; {used.name})")
 
 
 def main() -> int:

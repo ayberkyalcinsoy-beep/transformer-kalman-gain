@@ -17,14 +17,21 @@ layout:
 
 A content column is a list of blocks: {lead: text}, {points: [texts]}, {callouts: [{value,
 label}]}, {table: {...}} and {note: text}. Chart values are placeholders too; they are filled
-without the Turkish decimal comma and read as numbers.
+without the Turkish decimal comma and read as numbers. A figure's `crop` ({left, top, right,
+bottom}, in pixels) trims its picture, e.g. a run record's figure title.
+
+`notes` are the speaker notes; paragraphs are separated by a blank line. After `build()`,
+`outline` holds every slide's number, kind, title and notes for the speaker script
+(kalman_tracking.report.narration).
 """
 
 from __future__ import annotations
 
+import io
 import math
 import re
 from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -63,6 +70,21 @@ _BOLD = re.compile(r"\*\*(.+?)\*\*")
 _NUMERIC = re.compile(r"[−+-]?[\d.,]+(\s?(m|%|°/s))?")
 
 
+@dataclass(frozen=True)
+class SlideText:
+    """What a slide says: its number, kind, title and speaker notes (one string a paragraph)."""
+
+    number: int
+    kind: str
+    title: str
+    notes: tuple[str, ...]
+
+
+def paragraphs(text: str) -> tuple[str, ...]:
+    """The paragraphs of a text (split at line breaks), each on one line."""
+    return tuple(" ".join(part.split()) for part in text.split("\n") if part.strip())
+
+
 def rgb(name: str) -> RGBColor:
     return RGBColor.from_string(COLORS.get(name, name))
 
@@ -87,6 +109,7 @@ class Deck:
         self.prs.slide_width = Inches(WIDTH)
         self.prs.slide_height = Inches(HEIGHT)
         self.warnings: list[str] = []
+        self.outline: list[SlideText] = []
         self._renderers: dict[str, Callable[[Any, Mapping[str, Any]], None]] = {
             "title": self._title_slide, "divider": self._divider, "figure": self._figure,
             "chart": self._chart_slide, "cards": self._cards, "diagram": self._diagram,
@@ -178,9 +201,11 @@ class Deck:
                       align=PP_ALIGN.RIGHT, name="Slide number", space_after=0)
 
     def _notes(self, slide, item: Mapping[str, Any]) -> None:
-        notes = self.text(item.get("notes"))
+        notes = paragraphs(self.text(item.get("notes")))
         if notes:
-            slide.notes_slide.notes_text_frame.text = " ".join(notes.split())
+            slide.notes_slide.notes_text_frame.text = "\n".join(notes)
+        self.outline.append(SlideText(len(self.prs.slides), str(item.get("kind")),
+                                      self.text(item.get("title")), notes))
 
     # -- building ------------------------------------------------------------------------
 
@@ -239,11 +264,13 @@ class Deck:
         top, bottom = 1.55, 6.45
         gap = 0.18
         height = (bottom - top - gap * (len(rows) - 1)) / max(len(rows), 1)
+        label_width = float(item.get("label_width", 1.7))
+        answer_x = MARGIN + 0.3 + label_width
         for index, row in enumerate(rows):
             y = top + index * (height + gap)
-            self._textbox(slide, MARGIN + 0.2, y, 1.7, height, [self.text(row["label"])], 22,
-                          "accent", bold=True, name=f"Label {index + 1}", space_after=0)
-            self._textbox(slide, MARGIN + 2.0, y + 0.02, WIDTH - 2 * MARGIN - 2.2, height,
+            self._textbox(slide, MARGIN + 0.2, y, label_width, height, [self.text(row["label"])],
+                          22, "accent", bold=True, name=f"Label {index + 1}", space_after=0)
+            self._textbox(slide, answer_x, y + 0.02, WIDTH - MARGIN - 0.2 - answer_x, height,
                           [self.text(row["text"])], 18, "white", name=f"Answer {index + 1}",
                           accent="soft")
         footer = self.text(item.get("footer"))
@@ -264,7 +291,8 @@ class Deck:
         (vx, vw), (cx, cw) = self._split(item)
         caption = self.text(item.get("caption"))
         bottom = BODY_BOTTOM - (0.55 if caption else 0)
-        x, y, w, h = self._picture(slide, self.text(item["image"]), vx, BODY_TOP, vw, bottom - BODY_TOP)
+        x, y, w, h = self._picture(slide, self.text(item["image"]), vx, BODY_TOP, vw, bottom - BODY_TOP,
+                                   item.get("crop"))
         if caption:
             self._textbox(slide, vx, y + h + 0.08, vw, 0.5, [caption], 12, "muted", name="Caption")
         self._column(slide, item.get("column", []), cx, BODY_TOP, cw, BODY_BOTTOM - BODY_TOP)
@@ -393,15 +421,29 @@ class Deck:
         tail.set("len", "med")
         return line
 
-    def _picture(self, slide, path: str, x: float, y: float, w: float, h: float):
+    def _picture(self, slide, path: str, x: float, y: float, w: float, h: float,
+                 crop: Mapping[str, Any] | None = None):
         file = self.root / path
         if not file.is_file():
             raise ReportError(f"picture not found: {path}")
+        source: Any = str(file)
         with Image.open(file) as image:
+            if crop:
+                unknown = set(crop) - {"left", "top", "right", "bottom"}
+                if unknown:
+                    raise ReportError(f"{path}: unknown crop sides {sorted(unknown)}")
+                box = (int(crop.get("left", 0)), int(crop.get("top", 0)),
+                       image.width - int(crop.get("right", 0)), image.height - int(crop.get("bottom", 0)))
+                if box[0] >= box[2] or box[1] >= box[3]:
+                    raise ReportError(f"{path}: the crop leaves nothing of the picture")
+                image = image.crop(box)
+                source = io.BytesIO()
+                image.save(source, format="PNG")
+                source.seek(0)
             ratio = image.width / image.height
         pw, ph = (w, w / ratio) if w / ratio <= h else (h * ratio, h)
         px, py = x + (w - pw) / 2, y
-        picture = slide.shapes.add_picture(str(file), Inches(px), Inches(py), Inches(pw), Inches(ph))
+        picture = slide.shapes.add_picture(source, Inches(px), Inches(py), Inches(pw), Inches(ph))
         picture.name = Path(path).stem
         return px, py, pw, ph
 

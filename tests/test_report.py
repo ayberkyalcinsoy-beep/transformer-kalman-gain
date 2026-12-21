@@ -5,7 +5,8 @@ import json
 import pytest
 
 from kalman_tracking.report import Filler, ReportError, Sources, decimal_comma, format_number, lookup, tie_units
-from kalman_tracking.report.pdf import missing_files, with_base
+from kalman_tracking.report import pdf as pdf_module
+from kalman_tracking.report.pdf import missing_files, print_pdf, with_base
 
 MINUS = "−"
 
@@ -157,3 +158,23 @@ def test_a_number_and_its_unit_stay_on_one_line():
 
 def test_turkish_documents_get_a_decimal_comma():
     assert [decimal_comma(v) for v in ("7,059", "166.1", "−15.1", "1,234.5")] == ["7.059", "166,1", "−15,1", "1.234,5"]
+
+
+def test_the_next_browser_prints_when_one_fails(tmp_path, monkeypatch):
+    first, second = tmp_path / "first.exe", tmp_path / "second.exe"
+    first.write_text("x")
+    second.write_text("x")
+    target = tmp_path / "out.pdf"
+
+    def render(page, pdf, browser):
+        if browser == first:
+            raise ReportError("the browser wrote no PDF")
+        pdf.write_bytes(b"%PDF")
+
+    monkeypatch.setattr(pdf_module, "render_pdf", render)
+    used = print_pdf(tmp_path / "page.html", target, [str(tmp_path / "missing.exe"), str(first), str(second)])
+    assert used == second and target.read_bytes() == b"%PDF"
+    with pytest.raises(ReportError, match="no browser printed the PDF: first.exe"):
+        print_pdf(tmp_path / "page.html", target, [str(first)])
+    with pytest.raises(ReportError, match="no browser found"):
+        print_pdf(tmp_path / "page.html", target, [str(tmp_path / "missing.exe")])

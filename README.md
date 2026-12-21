@@ -3,7 +3,7 @@
 ELEC 642 Machine Learning for Signal Processing dersi projesi: Manevra yapan uçak takibinde Kalman kazancını bir transformer ile öğrenmek. Önerilen yöntem; GRU'lu KalmanNet, klasik Kalman filtresi ve IMM ile karşılaştırıldı.
 
 - Final raporu (İngilizce): [docs/rapor/ELEC642_Final_Report_Ayberk_Yalcinsoy.pdf](docs/rapor/ELEC642_Final_Report_Ayberk_Yalcinsoy.pdf)
-- Final sunumu: [İngilizce](docs/sunum/final/ELEC642_Final_Presentation_EN.pptx), [Türkçe](docs/sunum/final/ELEC642_Final_Sunum_TR.pptx); olası sorular ve cevapları: [docs/sunum/final/ELEC642_Final_Soru_Cevap.pdf](docs/sunum/final/ELEC642_Final_Soru_Cevap.pdf)
+- Final sunumu: [İngilizce](docs/sunum/final/ELEC642_Final_Presentation_EN.pptx), [Türkçe](docs/sunum/final/ELEC642_Final_Sunum_TR.pptx); slayt slayt konuşma metni: [İngilizce](docs/sunum/final/ELEC642_Final_Speaker_Script_EN.pdf), [Türkçe](docs/sunum/final/ELEC642_Final_Konusma_Metni_TR.pdf); olası sorular ve cevapları: [docs/sunum/final/ELEC642_Final_Soru_Cevap.pdf](docs/sunum/final/ELEC642_Final_Soru_Cevap.pdf)
 
 - Proje planı (fazlar, kararlar, kod mimarisi): [PLAN.md](PLAN.md)
 - Proje bağlamı ve çalışma kuralları: [CLAUDE.md](CLAUDE.md)
@@ -263,8 +263,9 @@ Sonuçlar ve bitti ölçütlerinin kontrolü: [docs/notlar/faz-7.md](docs/notlar
 .venv\Scripts\python scripts/build_slides.py
 ```
 
-- `build_report.py` iki belgeyi üretir (`configs/report.yaml`, `documents`): İngilizce final raporu (`docs/rapor/report.html` → PDF) ve Türkçe soru-cevap (`docs/sunum/final/soru_cevap.html` → PDF). Kaynak HTML'deki `{{...}}` yer tutucuları koşu kayıtlarından doldurulur; bilinmeyen bir koşu, yöntem ya da alan derlemeyi durdurur. PDF'i Edge ya da Chrome başsız modda basar. Doldurulan her sayı, yer tutucusuyla birlikte bir CSV'ye yazılır (`docs/rapor/numbers.csv`).
+- `build_report.py` iki belgeyi üretir (`configs/report.yaml`, `documents`): İngilizce final raporu (`docs/rapor/report.html` → PDF) ve Türkçe soru-cevap (`docs/sunum/final/soru_cevap.html` → PDF). Kaynak HTML'deki `{{...}}` yer tutucuları koşu kayıtlarından doldurulur; bilinmeyen bir koşu, yöntem ya da alan derlemeyi durdurur. PDF'i Edge ya da Chrome başsız modda basar; listedeki bir tarayıcı PDF yazamazsa (ör. Edge'in bir güncellemesi kurulmayı beklerken) sıradaki denenir. Doldurulan her sayı, yer tutucusuyla birlikte bir CSV'ye yazılır (`docs/rapor/numbers.csv`).
 - `build_slides.py` iki PowerPoint sunumu üretir: İngilizce ve Türkçe, 10 dakikalık konuşma için 12 ana slayt ve yedek slaytlar. Slaytların metni iki dilde, konuşmacı notlarıyla birlikte `docs/sunum/final/slides.yaml` içinde; sayılar raporla aynı kayıtlardan dolar. Türkçe sunumda sayılar ondalık virgülle yazılır. `python-pptx` gerekir (`[dev]` eki kurar).
+- Her sunum için bir de konuşma metni PDF'i yazılır: Her sayfada bir slaytın resmi ve üzerinde ne söyleneceği (konuşmacı notları), kapakta slayt başına tahmini süre (`slides.yaml`, `narration`). Slayt resimlerini PowerPoint verir (`scripts/export_slide_images.ps1`); PowerPoint yoksa `--no-images` resimsiz yazar, `--no-narration` konuşma metnini atlar.
 - Doldurulmuş HTML'ler `build/` klasörlerine yazılır ve depoya girmez.
 
 ## Ön simülasyon (önerideki Tablo 1)

@@ -416,6 +416,7 @@ Kontrol sonuçları ve tablolar: `docs/notlar/faz-6-ek.md`.
 | References, Appendix | Ayarlar, IMM parametreleri, tam tablolar, yeniden üretim | |
 
 - **Sunum:** PowerPoint (.pptx), Türkçe ve İngilizce iki dosya; derste 10 dakikalık anlatım için yaklaşık 10–12 ana slayt ve birkaç yedek slayt. Şekiller ve sayılar raporla aynı. PowerPoint dosyası üretmek için bir paket gerekiyor; kurmadan önce indirme onayı istenir.
+  - 21 Aralık (proje sahibinin isteği): Slaytlar sınıfta anlatım için yeniden yazıldı; test setlerinin harfleri, veri sürümleri ve faz adları yerine ne oldukları söyleniyor. Her dil için slayt slayt konuşma metni PDF'i eklendi.
 - **Soru-cevap hazırlığı:** Faz notlarından, Türkçe.
 - **Sıra:**
   1. Betik ve rapor iskeleti.

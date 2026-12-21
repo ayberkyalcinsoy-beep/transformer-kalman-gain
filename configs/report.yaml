@@ -33,10 +33,18 @@ slides:                               # the final presentation: python scripts/b
     en:
       pptx: docs/sunum/final/ELEC642_Final_Presentation_EN.pptx
       numbers: docs/sunum/final/numbers_en.csv
+      narration:                      # the speaker script: every slide and what to say on it
+        images: docs/sunum/final/build/slides_en
+        html: docs/sunum/final/build/narration_en.html
+        pdf: docs/sunum/final/ELEC642_Final_Speaker_Script_EN.pdf
     tr:
       pptx: docs/sunum/final/ELEC642_Final_Sunum_TR.pptx
       numbers: docs/sunum/final/numbers_tr.csv
       decimal_comma: true             # 166,1 m
+      narration:
+        images: docs/sunum/final/build/slides_tr
+        html: docs/sunum/final/build/narration_tr.html
+        pdf: docs/sunum/final/ELEC642_Final_Konusma_Metni_TR.pdf
 
 runs:
   # Phases 2-4: tuning, the upper bound, the network analyses (data v2 unless noted)

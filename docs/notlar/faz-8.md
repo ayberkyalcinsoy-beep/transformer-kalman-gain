@@ -112,6 +112,22 @@ Her fazın ölçütleri kapanış notunda tek tek denetlenmişti. O günden beri
 - **Türkçe sayı biçimi:** Ondalık virgül ve binlik nokta yer tutucu doldurulurken uygulanıyor; test eklendi.
 - **Binlik ayraç:** Yedek slayttaki Test-E tablosunda 1.226,1 m ayraçsız çıkıyordu; o yer tutucunun biçimi düzeltildi.
 
+## Sınıf sunumu için revizyon (21 Aralık)
+
+Proje sahibi sunumu sınıfta anlatacak; slaytlarda proje sürecinin dili ("Test-A", "veri v2", "2. aşama", "analiz planı", "öneride…") dinleyiciye bir şey söylemiyordu. İki sunum yeniden yazıldı ve her biri için bir konuşma metni eklendi.
+
+- **Slaytlar:** Başlıklar sonucu söylüyor ("Başarım: Transformer ayarlı IMM'i geçiyor, GRU'ya denk"). Test setleri harfle değil, ne olduklarıyla anılıyor ("eğitime benzeyen 1.000 test izi", "hızlı dönüş: 5–8 °/s", "seyrek ölçüm: 4 s'de bir"). Kısayol 1 "ilk veri / yeni veri" diye anlatılıyor. Öneriyle farklar yalnızca bir yedek slaytta ("Öneriden bu yana değişenler").
+- **Şekiller:** Sorun şeklinin Türkçesi çizildi (`figures/fig_tr.png`, önerinin şekil betiğiyle). Koşu kayıtlarından gelen üç şeklin set adı taşıyan başlığı kırpıldı (`crop`).
+- **Konuşma metni:** Her dil için bir PDF; her sayfada slaytın resmi ve söylenecekler, kapakta slayt başına tahmini süre. Ana slaytlar İngilizcede yaklaşık 9 dk 30 sn (dakikada 130 kelime), Türkçede 9 dk 5 sn (dakikada 110 kelime). Yedek slaytların notları "Soru: …" ile başlıyor.
+- **Sayılar:** Konuşma metnindeki sayılar da yer tutucudan doluyor; slaytlarla aynı (172 sayı, `numbers_en.csv`, `numbers_tr.csv`).
+- **PDF basımı:** Edge'in kurulmayı bekleyen bir güncellemesi (`new_msedge.exe`) başsız yazdırmayı bozuyordu (çıkış kodu 0, PDF yok). Proje sahibinin açık Edge pencerelerine dokunulmadı; betikler artık listedeki bir tarayıcı başarısız olursa sıradakini (Chrome) deniyor.
+
+Kontroller:
+
+- İki sunum ve iki konuşma metni PowerPoint ve PDF çıktısıyla resim resim gözden geçirildi; taşan metin ya da bozuk kırpma yok.
+- İki sunumun bütün metni (slayt, tablo, grafik, not) süreç sözleri için tarandı; yalnızca bilerek bırakılan yedek slayt ("Öneriden bu yana değişenler") çıktı.
+- Yeni kod için testler: notların paragraflara bölünmesi, slayt listesi (outline), kırpma ve hatalı kırpma, kapanış etiket genişliği, konuşma metni (süre, saat yazımı, ana ve yedek slaytlar, kaçış, eksik etiket), tarayıcı yedeği. Bütün testler geçti (601).
+
 ## Sonraki adımlar
 
 - Bütün fazlar bitti. Raporu, iki sunumu ve soru-cevabı proje sahibi yükler ve sunar.

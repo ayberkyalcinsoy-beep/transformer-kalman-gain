@@ -9,6 +9,7 @@ get results/preliminary/table1.json monte_carlo_runs,300
 "get results/preliminary/table1.json ""phase_rmse_m/IMM, 2 CV modes/before_turn"" ,.0f",138
 "get results/preliminary/table1.json ""phase_rmse_m/IMM, 2 CV modes/in_turn"" ,.0f",252
 "get results/preliminary/table1.json ""phase_rmse_m/IMM, 2 CV modes/after_turn"" ,.0f",172
+"get results/preliminary/table1.json ""phase_rmse_m/KF, low q/in_turn"" ,.0f",1.226
 "get train_tf parameters ,d",105.608
 "get train_gru parameters ,d",118.280
 "vdiff final test_a ""Transformer vs IMM (7 modes)"" turn","−16,5"
@@ -16,6 +17,15 @@ get results/preliminary/table1.json monte_carlo_runs,300
 "gap final test_a ""IMM, CV + CT (7 modes)"" overall",37
 "gap final test_a ""Transformer (3 seeds)"" overall",48
 "vdiff final test_a ""Transformer vs GRU"" overall","+0,6"
+"rmse final test_a ""KF, best q"" overall","233,1"
+"rmse final test_a ""IMM, CV + CT (7 modes)"" overall","181,2"
+"rmse final test_a ""GRU (3 seeds)"" overall","165,5"
+"rmse final test_a ""Transformer (3 seeds)"" overall","166,1"
+"vdiff final test_a ""Transformer vs IMM (7 modes)"" overall abs:.0f",15
+"vdiff final test_a ""Transformer vs IMM (7 modes)"" turn abs:.0f",16
+"gap final test_a ""Transformer (3 seeds)"" overall",48
+"gap final test_a ""IMM, CV + CT (7 modes)"" overall",37
+"vdiff final test_a ""Transformer vs GRU"" overall abs:.1f","0,6"
 "rmse final test_b ""KF, best q"" overall","276,0"
 "rmse final test_b ""IMM, CV + CT (7 modes)"" overall","355,8"
 "rmse final test_b ""GRU (3 seeds)"" overall","368,7"
@@ -37,9 +47,18 @@ get results/preliminary/table1.json monte_carlo_runs,300
 "get results/runs/2026-12-09_final_v2/tables/test_d_tracks.csv ""GRU, seed 1"" count>1000:d",26
 "get results/runs/2026-12-09_final_v2/tables/test_d_tracks.csv ""GRU, seed 2"" count>1000:d",64
 "get results/runs/2026-12-09_final_v2/tables/test_d_tracks.csv ""GRU, seed 3"" count>1000:d",42
+"rmse final test_b ""Transformer (3 seeds)"" overall ,.0f",266
+"rmse final test_b ""IMM, CV + CT (7 modes)"" overall ,.0f",356
+"get rq3 rq3/fewest_tracks/Transformer ,d",3.000
+"get rq3 rq3/fewest_tracks/Transformer ,d",3.000
+"get rq3 rq3/fewest_tracks/Transformer ,d",3.000
 "get rq3 rq3/fewest_tracks/Transformer ,d",3.000
 "get gain ""attention/Transformer, seed 1/before_turn/weights_by_age/1/0"" .2f","0,04"
 "get gain ""attention/Transformer, seed 1/in_turn/weights_by_age/1/0"" .2f","0,14"
+"get gain ""attention/Transformer, seed 1/before_turn/weights_by_age/1/0"" .2f","0,04"
+"get gain ""attention/Transformer, seed 1/in_turn/weights_by_age/1/0"" .2f","0,14"
+"get results/runs/2026-12-04_gru_turn_start_sweep/sweep.json ""results/40/methods/GRU, seed 1/rmse_m/in_turn/value"" .0f",180
+"get results/runs/2026-12-04_gru_turn_start_sweep/sweep.json ""results/140/methods/GRU, seed 1/rmse_m/in_turn/value"" .0f",293
 "get results/runs/2026-12-04_gru_turn_start_sweep/sweep.json ""results/40/methods/GRU, seed 1/rmse_m/in_turn/value"" .0f",180
 "get results/runs/2026-12-04_gru_turn_start_sweep/sweep.json ""results/140/methods/GRU, seed 1/rmse_m/in_turn/value"" .0f",293
 "get adsb_test sets/adsb_test/tracks ,d",3.290
@@ -53,11 +72,18 @@ get results/preliminary/table1.json monte_carlo_runs,300
 "rmse adsb_test adsb_test ""IMM, CV + CT (7 modes, adsb.lol)"" overall","153,3"
 "rmse adsb_test adsb_test ""IMM, CV + CT (7 modes, adsb.lol)"" overall","153,3"
 "rmse adsb_test adsb_test ""Transformer, adsb.lol (3 seeds)"" overall","146,9"
+"rmse adsb_test adsb_test ""Transformer, adsb.lol (3 seeds)"" overall","146,9"
+"rmse adsb_test adsb_test ""IMM, CV + CT (7 modes, adsb.lol)"" overall","153,3"
 "vdiff rb test_a ""Transformer vs GRU"" overall","+1,7"
 "vdiff rb test_a ""Transformer vs GRU"" overall","+1,7"
 "vdiff rb test_a ""Transformer vs IMM (7 modes)"" overall","−13,7"
+"vdiff rb test_a ""Transformer vs IMM (7 modes)"" overall abs:.0f",14
+"rmse rb test_b ""IMM, CV + CT (7 modes)"" overall ,.0f",422
 "vdiff final test_a ""Transformer vs IMM (7 modes)"" overall","−15,1"
 "get rq3 rq3/fewest_tracks/Transformer ,d",3.000
+"get rq3 rq3/fewest_tracks/Transformer ,d",3.000
+"rmse final test_b ""Transformer (3 seeds)"" turn","368,0"
+"rmse final test_b ""KF, best q"" turn","345,2"
 "rmse final test_b ""Transformer (3 seeds)"" turn","368,0"
 "rmse final test_b ""KF, best q"" turn","345,2"
 "rmse final test_e ""KF, low q"" overall ,.1f","932,5"
