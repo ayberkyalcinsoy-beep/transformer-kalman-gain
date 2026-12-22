@@ -12,14 +12,12 @@ get results/preliminary/table1.json monte_carlo_runs,300
 "get results/preliminary/table1.json ""phase_rmse_m/KF, low q/in_turn"" ,.0f","1,226"
 "get train_tf parameters ,d","105,608"
 "get train_gru parameters ,d","118,280"
+"get results/data/real_v2/summary.json sets/adsb_train/segments ,d","7,059"
 "vdiff final test_a ""Transformer vs IMM (7 modes)"" turn",−16.5
 "vdiff final test_a ""Transformer vs IMM (7 modes)"" overall",−15.1
 "gap final test_a ""IMM, CV + CT (7 modes)"" overall",37
 "gap final test_a ""Transformer (3 seeds)"" overall",48
 "vdiff final test_a ""Transformer vs GRU"" overall",+0.6
-"rmse final test_a ""KF, best q"" overall",233.1
-"rmse final test_a ""IMM, CV + CT (7 modes)"" overall",181.2
-"rmse final test_a ""GRU (3 seeds)"" overall",165.5
 "rmse final test_a ""Transformer (3 seeds)"" overall",166.1
 "vdiff final test_a ""Transformer vs IMM (7 modes)"" overall abs:.0f",15
 "vdiff final test_a ""Transformer vs IMM (7 modes)"" turn abs:.0f",16
@@ -82,40 +80,6 @@ get results/preliminary/table1.json monte_carlo_runs,300
 "vdiff final test_a ""Transformer vs IMM (7 modes)"" overall",−15.1
 "get rq3 rq3/fewest_tracks/Transformer ,d","3,000"
 "get rq3 rq3/fewest_tracks/Transformer ,d","3,000"
-"rmse final test_b ""Transformer (3 seeds)"" turn",368.0
-"rmse final test_b ""KF, best q"" turn",345.2
-"rmse final test_b ""Transformer (3 seeds)"" turn",368.0
-"rmse final test_b ""KF, best q"" turn",345.2
-"rmse final test_e ""KF, low q"" overall ,.1f",932.5
-"rmse final test_e ""KF, low q"" before_turn ,.1f",112.2
-"rmse final test_e ""KF, low q"" in_turn ,.1f","1,226.1"
-"rmse final test_e ""KF, low q"" after_turn ,.1f","1,009.1"
-"rmse final test_e ""KF, best q"" overall ,.1f",221.2
-"rmse final test_e ""KF, best q"" before_turn ,.1f",217.8
-"rmse final test_e ""KF, best q"" in_turn ,.1f",231.9
-"rmse final test_e ""KF, best q"" after_turn ,.1f",216.0
-"rmse final test_e ""IMM, 2 CV modes (proposal)"" overall ,.1f",190.5
-"rmse final test_e ""IMM, 2 CV modes (proposal)"" before_turn ,.1f",139.2
-"rmse final test_e ""IMM, 2 CV modes (proposal)"" in_turn ,.1f",251.7
-"rmse final test_e ""IMM, 2 CV modes (proposal)"" after_turn ,.1f",171.8
-"rmse final test_e ""IMM, CV + CT (7 modes)"" overall ,.1f",163.7
-"rmse final test_e ""IMM, CV + CT (7 modes)"" before_turn ,.1f",122.3
-"rmse final test_e ""IMM, CV + CT (7 modes)"" in_turn ,.1f",202.7
-"rmse final test_e ""IMM, CV + CT (7 modes)"" after_turn ,.1f",158.6
-"rmse final test_e ""GRU (3 seeds)"" overall ,.1f",144.7
-"rmse final test_e ""GRU (3 seeds)"" before_turn ,.1f",120.5
-"rmse final test_e ""GRU (3 seeds)"" in_turn ,.1f",179.6
-"rmse final test_e ""GRU (3 seeds)"" after_turn ,.1f",132.8
-"rmse final test_e ""Transformer (3 seeds)"" overall ,.1f",146.5
-"rmse final test_e ""Transformer (3 seeds)"" before_turn ,.1f",121.5
-"rmse final test_e ""Transformer (3 seeds)"" in_turn ,.1f",181.0
-"rmse final test_e ""Transformer (3 seeds)"" after_turn ,.1f",135.7
-"rmse final test_e ""Upper bound (known maneuvers)"" overall ,.1f",76.5
-"rmse final test_e ""Upper bound (known maneuvers)"" before_turn ,.1f",106.7
-"rmse final test_e ""Upper bound (known maneuvers)"" in_turn ,.1f",77.9
-"rmse final test_e ""Upper bound (known maneuvers)"" after_turn ,.1f",44.9
-"rmse real_test real_test_slow ""IMM, 2 CV modes (proposal)"" overall",176.7
-"rmse real_test real_test_slow ""Transformer, fine-tuned (3 seeds)"" overall",230.3
 "rmse final test_a ""KF, best q"" overall",233.1
 "rmse final test_a ""IMM, CV + CT (7 modes)"" overall",181.2
 "rmse final test_a ""GRU (3 seeds)"" overall",165.5

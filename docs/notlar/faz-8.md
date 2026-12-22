@@ -128,6 +128,19 @@ Kontroller:
 - İki sunumun bütün metni (slayt, tablo, grafik, not) süreç sözleri için tarandı; yalnızca bilerek bırakılan yedek slayt ("Öneriden bu yana değişenler") çıktı.
 - Yeni kod için testler: notların paragraflara bölünmesi, slayt listesi (outline), kırpma ve hatalı kırpma, kapanış etiket genişliği, konuşma metni (süre, saat yazımı, ana ve yedek slaytlar, kaçış, eksik etiket), tarayıcı yedeği. Bütün testler geçti (601).
 
+## Kısaltma ve veri slaydı (22 Aralık)
+
+Proje sahibi sunumun kısa olmasını ve verinin nasıl üretildiğinin, gerçek uçuşların nereden geldiğinin sunumda görünmesini istedi.
+
+- **Yedek slaytlar çıkarıldı:** Ara slayt ve beş yedek slayt (dönüşe hizalı hata, dönüş hızına göre hata, ilk örnekteki 180° dönüş, öneriden bu yana değişenler, sınırlamalar). Sunum 18 slayttan 12'ye indi. Öneriyle farklar raporda duruyor.
+- **Veri slaydı (4. slayt):** "Deney: veri, rakipler ve üç soru" kartlarının yerine geldi. Solda iki satır örnek iz: üstte simüle eğitim izleri, altta Paris çevresinden gerçek ADS-B uçuşları; hepsi aynı ölçekte. Sağda üretecin kuralları, radar, gerçek verinin kaynakları ve ince ayar için kesit sayısı. Şekli `scripts/plot_data_figure.py` çiziyor (`configs/report.yaml`, `slides.data_figure`; `figures/data_en.png`, `figures/data_tr.png`). Şekil `data/` altındaki setleri okuyor; setler depoda yok, tek komutla üretiliyor.
+- **Kartlardaki öteki bilgiler:** Rakipler, ayarların doğrulama verisinde seçilmesi ve tohumlar başarım slaydının notuna ve alt yazısına taşındı. Gerçek uçuşlar slaydının notundaki ADS-B açıklaması veri slaydına geçti.
+- **Başlık:** Veri ihtiyacı slaydı "Ne kadar veri: …" oldu; iki slayt aynı sözle başlamasın diye.
+- **Süre:** İngilizcede yaklaşık 9 dk 35 sn, Türkçede 9 dk 10 sn. Doldurulan sayılar 172'den 136'ya indi.
+- **PDF basımı:** Edge'in güncellemesi bitmiş; konuşma metinlerini yine Edge bastı.
+
+Kontroller: İki sunumun 12 slaytı da PowerPoint resmiyle gözden geçirildi; taşan metin yok (doğruluk slaydının alt yazısı kısaltıldı, İngilizce veri slaydında bir aralığın satır sonunda bölünmesi giderildi). Şekil fonksiyonu için iki test eklendi. Bütün testler geçti (603).
+
 ## Sonraki adımlar
 
 - Bütün fazlar bitti. Raporu, iki sunumu ve soru-cevabı proje sahibi yükler ve sunar.

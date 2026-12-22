@@ -5,7 +5,7 @@ a display and do not touch global state.
 """
 
 import math
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 import numpy as np
@@ -230,6 +230,76 @@ def plot_example_tracks(
             color=INK,
             fontsize=10,
         )
+        return save(figure, path)
+
+
+TRACK_ROW_LABELS = ("straight", "turn", "start", "one_turn", "turns")
+
+
+def plot_track_rows(
+    rows: Sequence[tuple[str, TrackSet, Sequence[int]]],
+    path: str | Path,
+    labels: Mapping[str, str],
+    size_in: tuple[float, float] = (6.6, 4.85),
+    dpi: int = 200,
+) -> Path:
+    """Rows of chosen tracks on one scale, for a slide: each row is (title, set, track indices).
+
+    Turn steps are drawn in the turn colour, every other step in the straight colour. All
+    panels share one scale, with grid lines every 10 km, so tracks of different sets can be
+    compared by eye. `labels` holds the words of the figure (TRACK_ROW_LABELS): `straight`,
+    `turn` and `start` for the legend, `one_turn` and `turns` ("{n} turns") for the panel
+    titles, which also give the speed.
+    """
+    missing = [key for key in TRACK_ROW_LABELS if key not in labels]
+    if missing:
+        raise ValueError(f"the figure needs the labels {', '.join(missing)}")
+    if not rows or any(not tracks for _, _, tracks in rows):
+        raise ValueError("every row needs at least one track")
+    for title, track_set, tracks in rows:
+        outside = [track for track in tracks if not 0 <= track < track_set.n_tracks]
+        if outside:
+            raise ValueError(f"row '{title}': set '{track_set.name}' has no track {outside}")
+    paths_km = [
+        [np.vstack([track_set.initial_states[track, :2], track_set.states[track, :, :2]]) / 1e3
+         for track in tracks]
+        for _, track_set, tracks in rows
+    ]
+    half_span = 0.54 * max(float(np.ptp(points, axis=0).max()) for row in paths_km for points in row) + 1.0
+    columns = max(len(tracks) for _, _, tracks in rows)
+    with rc_context({**STYLE, "savefig.dpi": dpi}):
+        figure = Figure(figsize=size_in, layout="constrained")
+        subfigures = np.atleast_1d(figure.subfigures(len(rows), 1))
+        for subfigure, (title, track_set, tracks), row_paths in zip(subfigures, rows, paths_km, strict=True):
+            subfigure.suptitle(title, x=0.01, ha="left", color=INK, fontsize=12, fontweight="bold")
+            counts = np.bincount(track_set.turns.track, minlength=track_set.n_tracks)
+            axes = subfigure.subplots(1, columns, squeeze=False).ravel()
+            for ax, track, points in zip(axes, tracks, row_paths, strict=False):
+                colors = [PHASE_COLORS[TURN] if int(label) == TURN else PHASE_COLORS[STRAIGHT]
+                          for label in track_set.phases[track]]
+                ax.add_collection(LineCollection(np.stack([points[:-1], points[1:]], axis=1),
+                                                 colors=colors, linewidths=1.8, capstyle="round"))
+                ax.plot(*points[0], marker="o", markersize=3.5, color=INK, linestyle="")
+                centre = 0.5 * (points.min(axis=0) + points.max(axis=0))
+                ax.set_xlim(centre[0] - half_span, centre[0] + half_span)
+                ax.set_ylim(centre[1] - half_span, centre[1] + half_span)
+                ax.set_aspect("equal")
+                ax.xaxis.set_major_locator(MultipleLocator(10.0))
+                ax.yaxis.set_major_locator(MultipleLocator(10.0))
+                ax.tick_params(labelbottom=False, labelleft=False, length=0)
+                ax.grid(True)
+                count = int(counts[track])
+                turns = labels["one_turn"] if count == 1 else labels["turns"].replace("{n}", str(count))
+                ax.set_title(f"{track_set.speeds_mps[track]:.0f} m/s, {turns}", loc="left",
+                             fontsize=10, color=INK_SECONDARY)
+            for ax in axes[len(tracks):]:
+                ax.set_visible(False)
+        handles = [
+            Line2D([], [], color=PHASE_COLORS[STRAIGHT], linewidth=2.0, label=labels["straight"]),
+            Line2D([], [], color=PHASE_COLORS[TURN], linewidth=2.0, label=labels["turn"]),
+            Line2D([], [], color=INK, marker="o", markersize=3.5, linestyle="", label=labels["start"]),
+        ]
+        figure.legend(handles=handles, loc="outside lower center", ncols=len(handles), fontsize=10.5)
         return save(figure, path)
 
 

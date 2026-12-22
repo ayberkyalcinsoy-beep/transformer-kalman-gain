@@ -45,6 +45,23 @@ slides:                               # the final presentation: python scripts/b
         images: docs/sunum/final/build/slides_tr
         html: docs/sunum/final/build/narration_tr.html
         pdf: docs/sunum/final/ELEC642_Final_Konusma_Metni_TR.pdf
+  data_figure:                        # the picture of the data slide: scripts/plot_data_figure.py
+    rows:                             # example tracks of two sets (data/ is not in git; the sets
+      - set: data/synthetic/v2/train_60k.npz   # are made by generate_data.py and build_real_data.py)
+        tracks: [1750, 5435, 7292]
+        title: {en: "Simulated training tracks: random", tr: "Simüle eğitim izleri: rastgele"}
+      - set: data/real/real_v2/adsb_train.npz
+        tracks: [245, 2102, 3938]
+        title: {en: "Real flights: ADS-B around Paris", tr: "Gerçek uçuşlar: Paris çevresinde ADS-B"}
+    labels:
+      straight: {en: straight, tr: düz}
+      turn: {en: turn, tr: dönüş}
+      start: {en: start, tr: başlangıç}
+      one_turn: {en: 1 turn, tr: 1 dönüş}
+      turns: {en: "{n} turns", tr: "{n} dönüş"}
+    pictures:
+      en: docs/sunum/final/figures/data_en.png
+      tr: docs/sunum/final/figures/data_tr.png
 
 runs:
   # Phases 2-4: tuning, the upper bound, the network analyses (data v2 unless noted)

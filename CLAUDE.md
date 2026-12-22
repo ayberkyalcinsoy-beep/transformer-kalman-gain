@@ -70,7 +70,7 @@ Bu klasör, claude.ai'deki bir sohbette hazırlanan proje önerisinin devamıdı
   - GRU tohum 3 iki test kesitinde tek başına bozuluyor (796 ve 363 m).
 - Faz 8 (rapor ve final sunumu) yapıldı. Kontrol sonuçları `docs/notlar/faz-8.md` dosyasında.
   - Rapor İngilizce, HTML'den PDF (karar 28): `docs/rapor/ELEC642_Final_Report_Ayberk_Yalcinsoy.pdf`, 16 sayfa. Sayılar elle yazılmıyor; 513 sayı koşu kayıtlarından dolduruluyor (`scripts/build_report.py`, kaynakları `docs/rapor/numbers.csv`).
-  - Sunum: PowerPoint, İngilizce ve Türkçe, 12 ana ve 6 yedek slayt (`scripts/build_slides.py`, metin `docs/sunum/final/slides.yaml`). 21 Aralık'ta sınıf anlatımı için yeniden yazıldı; her dil için slayt slayt konuşma metni PDF'i var (İngilizce yaklaşık 9,5 dk, Türkçe 9 dk).
+  - Sunum: PowerPoint, İngilizce ve Türkçe, 12 slayt (`scripts/build_slides.py`, metin `docs/sunum/final/slides.yaml`). 21 Aralık'ta sınıf anlatımı için yeniden yazıldı; her dil için slayt slayt konuşma metni PDF'i var. 22 Aralık'ta yedek slaytlar çıkarıldı ve veri slaydı eklendi; süre İngilizcede yaklaşık 9 dk 35 sn, Türkçede 9 dk 10 sn.
   - Türkçe soru-cevap: 26 soru, faz notlarından (`docs/sunum/final/ELEC642_Final_Soru_Cevap.pdf`).
   - Temiz kopyada veri bayt bayt aynı üretildi, Faz 5 koşuları aynı sayıları verdi, rapor ve sunum aynı sayılarla yeniden üretildi.
 - Bütün fazlar bitti.
@@ -179,9 +179,12 @@ Araştırma soruları:
   - Genel son kontrolde `run_phase5.py --final`'ın son adımı (hata analizi) durdu: Faz 6, gerçek test setlerini kilitli setler listesine eklemişti ve hata analizi bunu puanlama ayarı değişikliği sayıyordu. Düzeltildi (`8a7dd98`); Faz 5'in kayıtları etkilenmedi.
   - Proje sahibinin onayıyla ortam temiz kopyada README'deki komutlarla sıfırdan kuruldu (4,7 dakika); testler, veri, taban tablosu, Faz 5'in koşuları ve belgeler aynı sonuçları verdi.
 - **21 Aralık:** Sunumlar sınıfta anlatım için yeniden yazıldı (proje sahibinin isteği). Ayrıntılar `docs/notlar/faz-8.md`, "Sınıf sunumu için revizyon":
-  - Slaytlarda süreç dili yok: test setlerinin harfleri (Test-A…E), veri sürümleri (v1, v2), aşama ve faz adları, analiz planları yerine ne olduklarını anlatan sözler. Öneriyle farklar yalnızca bir yedek slaytta.
+  - Slaytlarda süreç dili yok: test setlerinin harfleri (Test-A…E), veri sürümleri (v1, v2), aşama ve faz adları, analiz planları yerine ne olduklarını anlatan sözler. Öneriyle farklar yalnızca bir yedek slaytta (22 Aralık'ta o da çıkarıldı).
   - Her sunum için konuşma metni PDF'i: her sayfada slaytın resmi ve söylenecekler; kapakta slayt başına tahmini süre (İngilizce dakikada 130, Türkçe 110 kelime).
   - PDF'ler Chrome ile basıldı: Edge'in kurulmayı bekleyen bir güncellemesi başsız yazdırmayı bozuyordu. Betikler artık listedeki bir tarayıcı başarısız olursa sıradakini deniyor.
+- **22 Aralık:** Sunum kısaltıldı ve veri slaydı eklendi (proje sahibinin isteği). Ayrıntılar `docs/notlar/faz-8.md`, "Kısaltma ve veri slaydı":
+  - Ara slayt ve beş yedek slayt çıkarıldı; sunum 18 slayttan 12'ye indi. Öneriyle farklar artık yalnızca raporda.
+  - 4. slayt veri: simüle eğitim izlerinin ve gerçek ADS-B uçuşlarının örnekleri aynı ölçekte (`scripts/plot_data_figure.py`), yanında üretecin kuralları ve gerçek verinin kaynakları. Eski "Deney" kartlarındaki rakipler, doğrulama ve tohumlar başarım slaydına taşındı.
 
 ## Ön simülasyon
 
@@ -337,7 +340,7 @@ Komutlar (kurulum README'de):
 - Gerçek veri (Faz 6): `traffic` ayrı ortamda (`.venv-real`, `requirements-real.txt`). Ham noktalar: `.venv-real\Scripts\python scripts/export_traffic_samples.py`; setler: `.venv\Scripts\python scripts/build_real_data.py` (ayarlar `configs/realdata.yaml`; `--survey` gün başına sayım). Gerçek doğrulama: `scripts/evaluate.py --config configs/real_validation_v2.yaml`; ince ayar: `scripts/train.py --config configs/finetune_{gru,transformer}_v2_real.yaml --seed N`; yeniden ayar: `scripts/tune_baselines.py --config configs/tuning_real.yaml`; gerçek test: `scripts/evaluate.py --config configs/real_test_v2.yaml --final`; hız değişimi analizi: `scripts/analyze_speed_change.py --config configs/speed_change_real.yaml --final`.
 - Faz 6 eki (adsb.lol): ayıklama `.venv\Scripts\python -I scripts/extract_adsblol.py` (parçalar `data/real/raw/adsblol/<gün>/` altında); setler `scripts/build_real_data.py --config configs/realdata_adsblol.yaml`; yeniden ayar `scripts/tune_baselines.py --config configs/tuning_adsb.yaml`; ince ayar `configs/finetune_{gru,transformer}_v2_adsb.yaml`; doğrulama `scripts/evaluate.py --config configs/adsb_validation_v2.yaml`; test `scripts/evaluate.py --config configs/adsb_test_v2.yaml --final`; hız değişimi `scripts/analyze_speed_change.py --config configs/speed_change_adsb.yaml --final`.
 - Menzil + açı (Faz 7): veri `scripts/generate_data.py --config configs/datasets_v2_rb.yaml`; ayar `scripts/tune_baselines.py --config configs/tuning_v2_rb.yaml`; üst sınır `scripts/evaluate.py --config configs/upper_bound_v2_rb.yaml`; eğitim `configs/train_{gru,transformer}_v2_rb.yaml`; doğrulama `configs/validation_v2_rb.yaml`; ana koşu `scripts/evaluate.py --config configs/final_v2_rb.yaml --final`; radara yakınlık `scripts/analyze_speed_change.py --config configs/closest_approach_v2_rb.yaml --final`.
-- Rapor ve sunum (Faz 8): `.venv\Scripts\python scripts/build_report.py` (rapor ve Türkçe soru-cevap; ayarlar `configs/report.yaml`, `--document report` ya da `qa` ile tek belge) ve `.venv\Scripts\python scripts/build_slides.py` (iki sunum ve iki konuşma metni; slayt resimleri için PowerPoint gerekir, yoksa `--no-images`). Kaynak HTML ve YAML'daki `{{...}}` yer tutucuları koşu kayıtlarından dolar; sayı elle yazılmaz. Doldurulmuş HTML'ler `build/` altına gider, depoya girmez.
+- Rapor ve sunum (Faz 8): `.venv\Scripts\python scripts/build_report.py` (rapor ve Türkçe soru-cevap; ayarlar `configs/report.yaml`, `--document report` ya da `qa` ile tek belge) ve `.venv\Scripts\python scripts/build_slides.py` (iki sunum ve iki konuşma metni; slayt resimleri için PowerPoint gerekir, yoksa `--no-images`). Veri slaydının şekli `.venv\Scripts\python scripts/plot_data_figure.py` ile (setler `data/` altında olmalı). Kaynak HTML ve YAML'daki `{{...}}` yer tutucuları koşu kayıtlarından dolar; sayı elle yazılmaz. Doldurulmuş HTML'ler `build/` altına gider, depoya girmez.
 - Eğitimler ya da koşular sürerken `main` dalına commit atma ve izlenen dosyaları değiştirme: her kayıt, başladığı andaki commit'i ve değişiklik olup olmadığını yazar.
 
 ## Kullanıcıya sorulacaklar
@@ -362,7 +365,7 @@ Cevaplananlar: Hesaplama imkânı var (NVIDIA RTX 4050, 6 GB). Taban yöntemler 
 - `results/runs/`: Her deney koşusunun klasörü (ayarlar, git commit'i, veri özetleri, `metrics.json`, CSV tabloları, şekiller, `summary.md`). `results/LOG.md`: her koşu için bir satır.
 - `docs/rapor/`: Final raporunun kaynağı (`report.html`, `report.css`), PDF'i ve doldurulan sayıların listesi (`numbers.csv`).
 - `docs/sunum/`: Öneri sunumunun dosyaları (Türkçe sunum PDF'i, konuşma metni ve soru-cevaplar, slaytsız anlatım metni).
-- `docs/sunum/final/`: Final sunumu: slayt metni (`slides.yaml`), İngilizce ve Türkçe PowerPoint dosyaları, slayt slayt konuşma metinleri (`ELEC642_Final_Speaker_Script_EN.pdf`, `ELEC642_Final_Konusma_Metni_TR.pdf`), Türkçe soru-cevap (`soru_cevap.html` ve PDF'i), Türkçe sorun şekli (`figures/fig_tr.png`).
+- `docs/sunum/final/`: Final sunumu: slayt metni (`slides.yaml`), İngilizce ve Türkçe PowerPoint dosyaları, slayt slayt konuşma metinleri (`ELEC642_Final_Speaker_Script_EN.pdf`, `ELEC642_Final_Konusma_Metni_TR.pdf`), Türkçe soru-cevap (`soru_cevap.html` ve PDF'i), Türkçe sorun şekli (`figures/fig_tr.png`), veri slaydının şekli (`figures/data_en.png`, `figures/data_tr.png`; `scripts/plot_data_figure.py`).
 - `scripts/preliminary/on_simulasyon.py`: Tablo 1'i yeniden üreten özgün betik.
 - `scripts/preliminary/figure1/`: Öneri PDF'indeki Şekil 1'in betikleri. O klasörün içinde çalıştırılır: önce `holding_sim2.py imm_c`, sonra `fig.py en fig_en.png 2.85 2.76 300 8.5 "#FFFFFF" Carlito`.
 
