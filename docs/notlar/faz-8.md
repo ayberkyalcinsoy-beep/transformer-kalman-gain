@@ -138,7 +138,8 @@ Proje sahibi sunumun kısa olmasını ve verinin nasıl üretildiğinin, gerçek
 - **Başlık:** Veri ihtiyacı slaydı "Ne kadar veri: …" oldu; iki slayt aynı sözle başlamasın diye.
 - **Ağın içi slaydı:** Proje sahibi kısaltmayı sürdürdü; kazancın dönüşte yükselişini ve dikkatin kaymasını gösteren slayt da çıkarıldı. Sunum 11 slayt. Kazanç ve dikkat analizi raporda duruyor.
 - **Menzil–açı slaydında düzeltme:** Bir madde tersti ("radara yakında küçük bir açı hatası büyük bir konum hatası"). Faz 7 notuna göre doğrusu: Radara yakında küçük bir konum hatası büyük bir açı hatası demek; ilk eğitimler bu yüzden ıraksadı (karar 26). Madde düzeltildi.
-- **Süre:** İngilizcede yaklaşık 8 dk 45 sn, Türkçede 8 dk 30 sn (12 slaytla 9 dk 35 sn ve 9 dk 10 sn idi).
+- **Yöntem slaydının Türkçe notu:** Proje sahibinin isteğiyle sadeleştirildi: transformer'ın girdisi, ΔK'nın anlamı ("ölçüme biraz daha çok ya da az güven") ve eğitimin neyi küçülttüğü günlük dille anlatılıyor. İngilizce not değişmedi.
+- **Süre:** İngilizcede yaklaşık 8 dk 45 sn, Türkçede 8 dk 50 sn (12 slaytla 9 dk 35 sn ve 9 dk 10 sn idi).
 - **PDF basımı:** Edge'in güncellemesi bitmiş; konuşma metinlerini yine Edge bastı.
 
 Kontroller: İki sunumun bütün slaytları PowerPoint resmiyle gözden geçirildi; taşan metin yok (doğruluk slaydının alt yazısı kısaltıldı, İngilizce veri slaydında bir aralığın satır sonunda bölünmesi giderildi). Şekil fonksiyonu için iki test eklendi. Bütün testler geçti (603).
