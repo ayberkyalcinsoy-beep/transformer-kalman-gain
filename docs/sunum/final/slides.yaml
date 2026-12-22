@@ -183,19 +183,16 @@ slides:
         networks have about a hundred thousand parameters.
       tr: >-
         Üst satır bilinen Kalman döngüsü: Tahmin et, ölçümü tahminle karşılaştır, aradaki
-        farkı, yani inovasyonu, K kazancıyla çarpıp ekle. Değişen tek şey K.
+        farkı, yani inovasyonu, K kazancıyla çarpıp ekle. K, ölçüme ne kadar güvendiğimiz.
 
         Alt satır bizim eklediğimiz kısım. Filtre her adımda ne kadar şaşırdığını
         kaydediyor; son 64 saniyenin bu kayıtları transformer'a giriyor. Transformer
         yalnızca geçmişe bakıyor, çünkü gerçek zamanda geleceği bilemeyiz. Çıktısı küçük bir
         düzeltme, Delta-K: "bu adımda ölçüme biraz daha çok güven" ya da "biraz daha az
-        güven". Bu düzeltme sabit kazanç K-sıfıra ekleniyor. Eğitimin başında düzeltme
-        sıfır, yani filtre klasik Kalman filtresiyle aynı; ağ onu iyileştirmeyi öğreniyor.
-        Ağa doğru kazancı söylemiyoruz; filtrenin tahmini gerçek konumdan ne kadar uzaksa
-        ağı o hatayı küçültecek şekilde eğitiyoruz.
+        güven". Bu düzeltme sabit kazanç K-sıfıra ekleniyor.
 
-        Karşılaştırma için aynı çerçevede bir GRU eğittim; bu, KalmanNet yaklaşımı. İki ağda
-        da yaklaşık yüz bin parametre var.
+        Eğitim bu sabit filtreden başlıyor, ağ onu iyileştirmeyi öğreniyor. Karşılaştırma
+        için aynı yapıda bir GRU da eğittim.
 
   # 4 ---------------------------------------------------------------------------------------
   - kind: figure

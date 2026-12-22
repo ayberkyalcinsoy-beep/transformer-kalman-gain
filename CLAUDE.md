@@ -70,7 +70,7 @@ Bu klasör, claude.ai'deki bir sohbette hazırlanan proje önerisinin devamıdı
   - GRU tohum 3 iki test kesitinde tek başına bozuluyor (796 ve 363 m).
 - Faz 8 (rapor ve final sunumu) yapıldı. Kontrol sonuçları `docs/notlar/faz-8.md` dosyasında.
   - Rapor İngilizce, HTML'den PDF (karar 28): `docs/rapor/ELEC642_Final_Report_Ayberk_Yalcinsoy.pdf`, 16 sayfa. Sayılar elle yazılmıyor; 513 sayı koşu kayıtlarından dolduruluyor (`scripts/build_report.py`, kaynakları `docs/rapor/numbers.csv`).
-  - Sunum: PowerPoint, İngilizce ve Türkçe, 11 slayt (`scripts/build_slides.py`, metin `docs/sunum/final/slides.yaml`). 21 Aralık'ta sınıf anlatımı için yeniden yazıldı; her dil için slayt slayt konuşma metni PDF'i var. 22 Aralık'ta yedek slaytlar ve "Ağın içi" slaydı çıkarıldı, veri slaydı eklendi; süre İngilizcede yaklaşık 8 dk 45 sn, Türkçede 8 dk 50 sn.
+  - Sunum: PowerPoint, İngilizce ve Türkçe, 11 slayt (`scripts/build_slides.py`, metin `docs/sunum/final/slides.yaml`). 21 Aralık'ta sınıf anlatımı için yeniden yazıldı; her dil için slayt slayt konuşma metni PDF'i var. 22 Aralık'ta yedek slaytlar ve "Ağın içi" slaydı çıkarıldı, veri slaydı eklendi; süre İngilizcede yaklaşık 8 dk 45 sn, Türkçede 8 dk 35 sn.
   - Türkçe soru-cevap: 26 soru, faz notlarından (`docs/sunum/final/ELEC642_Final_Soru_Cevap.pdf`).
   - Temiz kopyada veri bayt bayt aynı üretildi, Faz 5 koşuları aynı sayıları verdi, rapor ve sunum aynı sayılarla yeniden üretildi.
 - Bütün fazlar bitti.
