@@ -51,10 +51,6 @@ get results/preliminary/table1.json monte_carlo_runs,300
 "get rq3 rq3/fewest_tracks/Transformer ,d",3.000
 "get rq3 rq3/fewest_tracks/Transformer ,d",3.000
 "get rq3 rq3/fewest_tracks/Transformer ,d",3.000
-"get gain ""attention/Transformer, seed 1/before_turn/weights_by_age/1/0"" .2f","0,04"
-"get gain ""attention/Transformer, seed 1/in_turn/weights_by_age/1/0"" .2f","0,14"
-"get gain ""attention/Transformer, seed 1/before_turn/weights_by_age/1/0"" .2f","0,04"
-"get gain ""attention/Transformer, seed 1/in_turn/weights_by_age/1/0"" .2f","0,14"
 "get results/runs/2026-12-04_gru_turn_start_sweep/sweep.json ""results/40/methods/GRU, seed 1/rmse_m/in_turn/value"" .0f",180
 "get results/runs/2026-12-04_gru_turn_start_sweep/sweep.json ""results/140/methods/GRU, seed 1/rmse_m/in_turn/value"" .0f",293
 "get results/runs/2026-12-04_gru_turn_start_sweep/sweep.json ""results/40/methods/GRU, seed 1/rmse_m/in_turn/value"" .0f",180

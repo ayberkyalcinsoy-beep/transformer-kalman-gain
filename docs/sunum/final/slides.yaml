@@ -28,7 +28,7 @@ narration:                      # the speaker script (kalman_tracking.report.nar
 
 slides:
 
-  # 1 ------------------------------------------------------------------------------------
+  # 1 ---------------------------------------------------------------------------------------
   - kind: title
     motif: K = K₀ + ΔK
     title: {en: "Learning the Kalman Gain with a Transformer", tr: "Kalman Kazancını Transformer ile Öğrenmek"}
@@ -56,7 +56,7 @@ slides:
         Önce problemi, yöntemi ve veriyi, sonra üç araştırma sorusunu, en son da gerçek
         uçuşları anlatacağım.
 
-  # 2 ------------------------------------------------------------------------------------
+  # 2 ---------------------------------------------------------------------------------------
   - kind: figure
     title:
       en: One noise setting cannot serve straight flight and turns
@@ -137,7 +137,7 @@ slides:
         Amacım, düz uçuşta kayıp olmadan dönüşteki hatayı azaltmak; bunun için kazancı
         veriden öğrenmek.
 
-  # 3 ------------------------------------------------------------------------------------
+  # 3 ---------------------------------------------------------------------------------------
   - kind: diagram
     title:
       en: Keep the Kalman filter, learn a correction to its gain
@@ -194,7 +194,7 @@ slides:
         Karşılaştırma için aynı çerçevede bir GRU eğittim; bu, KalmanNet yaklaşımı. İki ağda
         da yaklaşık yüz bin parametre var.
 
-  # 4 ------------------------------------------------------------------------------------
+  # 4 ---------------------------------------------------------------------------------------
   - kind: figure
     title:
       en: "Data: simulated training tracks and real ADS-B flights"
@@ -239,7 +239,7 @@ slides:
         konumlarını yayınlıyor. Yumuşatılmış rotayı gerçek değer sayıp aynı radar
         gürültüsünü ekliyorum. Alt satırda görüldüğü gibi gerçek dönüşler daha yumuşak.
 
-  # 5 ------------------------------------------------------------------------------------
+  # 5 ---------------------------------------------------------------------------------------
   - kind: chart
     title:
       en: "Accuracy: the transformer beats the tuned IMM and matches the GRU"
@@ -318,7 +318,7 @@ slides:
         GRU ile fark yalnızca {{vdiff final test_a "Transformer vs GRU" overall abs:.1f}}
         metre; anlamlı değil. Cevap: Evet, IMM'i geçiyor ve GRU'ya denk.
 
-  # 6 ------------------------------------------------------------------------------------
+  # 6 ---------------------------------------------------------------------------------------
   - kind: table
     title:
       en: "Generalization: good on faster turns and new noise, not on a slower radar"
@@ -394,7 +394,7 @@ slides:
         IMM'in gerisinde; GRU ise bazı izlerde ıraksıyor, yani hatası kontrolden çıkıyor.
         Cevap: kısmen; daha sağlam olan transformer.
 
-  # 7 ------------------------------------------------------------------------------------
+  # 7 ---------------------------------------------------------------------------------------
   - kind: chart
     title:
       en: "How much data: {{get rq3 rq3/fewest_tracks/Transformer ,d}} tracks beat the IMM; the error still falls at 60,000"
@@ -470,57 +470,7 @@ slides:
         İlginç olan şu: Hata 30 binden 60 bin ize giderken hâlâ düşüyor; yani daha fazla
         veri muhtemelen işe yarardı. Süre yüzünden 60 binde durdum.
 
-  # 8 ------------------------------------------------------------------------------------
-  - kind: figure
-    title:
-      en: "Inside the network: the gain rises when a turn starts"
-      tr: "Ağın içi: Dönüş başlayınca kazanç yükseliyor"
-    image: results/runs/2026-12-06_gain_analysis_v2/figures/gain_over_time.png
-    crop: {top: 30}               # the figure title names the test set
-    visual_width: 7.9
-    caption:
-      en: The 180° turn of the first example, 300 runs; the turn is shaded, the dashed line is K₀.
-      tr: İlk örnekteki 180° dönüş, 300 deneme; dönüş gölgeli, kesikli çizgi K₀.
-    column:
-      - points:
-          - en: In straight flight both networks hold the gain far below K₀, so the estimate is smoother.
-            tr: Düz uçuşta iki ağ da kazancı K₀'ın çok altında tutuyor; tahmin daha pürüzsüz.
-          - en: When the turn starts, the gain rises within a few steps; it falls again after the turn.
-            tr: Dönüş başlayınca kazanç birkaç adımda yükseliyor; dönüşten sonra yine düşüyor.
-        size: 16
-      - callouts:
-          - value: '{{get gain "attention/Transformer, seed 1/before_turn/weights_by_age/1/0" .2f}} → {{get gain "attention/Transformer, seed 1/in_turn/weights_by_age/1/0" .2f}}'
-            label:
-              en: attention on the newest step, before and in the turn (seed 1; the same shift in all three seeds)
-              tr: en yeni adıma dikkat, dönüşten önce ve dönüşte (tohum 1; üç tohumda da aynı kayma)
-    notes:
-      en: >-
-        What did the networks learn? This is the gain over time in the turn of the first
-        example, averaged over 300 runs; the grey band is the turn, the dashed line K-zero.
-
-        In straight flight both networks keep the gain far below K-zero: they trust each
-        measurement less and smooth more. When the turn starts, the gain rises within a few
-        steps and falls again afterwards, like a continuous version of the IMM's mode
-        switching.
-
-        The attention shifts too: for seed 1 the weight on the newest measurement goes from
-        {{get gain "attention/Transformer, seed 1/before_turn/weights_by_age/1/0" .2f}}
-        before the turn to {{get gain "attention/Transformer, seed
-        1/in_turn/weights_by_age/1/0" .2f}} in it; the other seeds agree.
-      tr: >-
-        Ağlar ne öğrendi? Bu, ilk örnekteki dönüşte kazancın zamanla değişimi, 300 denemenin
-        ortalaması. Gri bant dönüş, kesikli çizgi K-sıfır.
-
-        Düz uçuşta iki ağ da kazancı K-sıfırın çok altında tutuyor: Ölçüme daha az güvenip
-        daha çok yumuşatıyorlar. Dönüş başlayınca kazanç birkaç adımda yükseliyor, dönüş
-        bitince iniyor; IMM'in mod değiştirmesinin sürekli bir hali gibi.
-
-        Dikkat de kayıyor: Birinci tohumda en yeni ölçüme verilen ağırlık dönüşten önce
-        {{get gain "attention/Transformer, seed 1/before_turn/weights_by_age/1/0" .2f}},
-        dönüşte {{get gain "attention/Transformer, seed 1/in_turn/weights_by_age/1/0" .2f}};
-        diğer tohumlar da aynı.
-
-  # 9 ------------------------------------------------------------------------------------
+  # 8 ---------------------------------------------------------------------------------------
   - kind: chart
     title:
       en: "Shortcut 1: a network can learn when turns happen"
@@ -609,7 +559,7 @@ slides:
         Çözüm, dönüşün her an başlayabildiği yeni bir veriydi. Bu veriyle eğitilen ağlar,
         koyu çizgiler, düz kalıyor.
 
-  # 10 -----------------------------------------------------------------------------------
+  # 9 ---------------------------------------------------------------------------------------
   - kind: chart
     title:
       en: "Real flights: shortcut 2 (constant speed), removed by fine-tuning"
@@ -688,7 +638,7 @@ slides:
         ayarlanan IMM {{rmse adsb_test adsb_test "IMM, CV + CT (7 modes, adsb.lol)"
         overall}}: Genelde ve dönüşte daha iyi, dönüşten hemen sonra biraz kötü.
 
-  # 11 -----------------------------------------------------------------------------------
+  # 10 --------------------------------------------------------------------------------------
   - kind: chart
     title:
       en: "A more realistic radar: range and bearing"
@@ -721,8 +671,8 @@ slides:
       - points:
           - en: "The measurement is now nonlinear: the classical filters become extended Kalman filters (EKF)."
             tr: "Ölçüm artık doğrusal değil: Klasik filtreler genişletilmiş Kalman filtresi (EKF) oluyor."
-          - en: Near the radar a small angle error is a large position error, so ΔK is reduced there.
-            tr: Radara yakında küçük bir açı hatası büyük bir konum hatası demek; ΔK orada azaltılıyor.
+          - en: Near the radar a small position error is a large angle error; for stability ΔK is reduced there.
+            tr: Radara yakında küçük bir konum hatası büyük bir açı hatası demek; kararlılık için ΔK orada azaltılıyor.
         size: 16
       - callouts:
           - value: '{{vdiff rb test_a "Transformer vs IMM (7 modes)" overall}} m'
@@ -752,7 +702,7 @@ slides:
         CT (7 modes)" overall ,.0f}} metreye çıkıyor. Bu kez GRU transformer'dan biraz daha
         iyi; seyrek ölçümde ise iki ağ yine IMM'in gerisinde.
 
-  # 12 -----------------------------------------------------------------------------------
+  # 11 --------------------------------------------------------------------------------------
   - kind: closing
     title: {en: Conclusions, tr: Sonuçlar}
     label_width: 2.5
