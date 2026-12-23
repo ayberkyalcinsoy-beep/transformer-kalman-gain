@@ -69,7 +69,7 @@ Bu klasör, claude.ai'deki bir sohbette hazırlanan proje önerisinin devamıdı
   - İki ağ da Faz 6'nın 54 kesitlik ince ayarından genelde 15–16 m daha iyi. Hız değişimi kısayolu ince ayardan sonra kalmıyor (korelasyon +0,80'den −0,35'e).
   - GRU tohum 3 iki test kesitinde tek başına bozuluyor (796 ve 363 m).
 - Faz 8 (rapor ve final sunumu) yapıldı. Kontrol sonuçları `docs/notlar/faz-8.md` dosyasında.
-  - Rapor İngilizce, HTML'den PDF (karar 28): `docs/rapor/ELEC642_Final_Report_Ayberk_Yalcinsoy.pdf`, 16 sayfa. Sayılar elle yazılmıyor; 513 sayı koşu kayıtlarından dolduruluyor (`scripts/build_report.py`, kaynakları `docs/rapor/numbers.csv`).
+  - Rapor İngilizce, HTML'den PDF (karar 28): `docs/rapor/ELEC642_Final_Report_Ayberk_Yalcinsoy.pdf`, 17 sayfa. 23 Aralık'ta hocanın geri bildirimiyle Yöntem bölümüne üç kısa kod parçası eklendi. Sayılar elle yazılmıyor; 513 sayı koşu kayıtlarından dolduruluyor (`scripts/build_report.py`, kaynakları `docs/rapor/numbers.csv`).
   - Sunum: PowerPoint, İngilizce ve Türkçe, 11 slayt (`scripts/build_slides.py`, metin `docs/sunum/final/slides.yaml`). 21 Aralık'ta sınıf anlatımı için yeniden yazıldı; her dil için slayt slayt konuşma metni PDF'i var. 22 Aralık'ta yedek slaytlar ve "Ağın içi" slaydı çıkarıldı, veri slaydı eklendi; süre İngilizcede yaklaşık 8 dk 45 sn, Türkçede 8 dk 35 sn.
   - Türkçe soru-cevap: 26 soru, faz notlarından (`docs/sunum/final/ELEC642_Final_Soru_Cevap.pdf`).
   - Temiz kopyada veri bayt bayt aynı üretildi, Faz 5 koşuları aynı sayıları verdi, rapor ve sunum aynı sayılarla yeniden üretildi.
@@ -186,6 +186,10 @@ Araştırma soruları:
   - Ara slayt ve beş yedek slayt çıkarıldı; sunum 18 slayttan 12'ye indi. Öneriyle farklar artık yalnızca raporda.
   - Aynı gün proje sahibinin isteğiyle "Ağın içi" slaydı (kazanç ve dikkat) da çıkarıldı; sunum 11 slayt. Kazanç analizi raporda duruyor.
   - 4. slayt veri: simüle eğitim izlerinin ve gerçek ADS-B uçuşlarının örnekleri aynı ölçekte (`scripts/plot_data_figure.py`), yanında üretecin kuralları ve gerçek verinin kaynakları. Eski "Deney" kartlarındaki rakipler, doğrulama ve tohumlar başarım slaydına taşındı.
+- **23 Aralık:** Hoca rapora projenin kodundan da eklenmesini istedi; proje sahibi az ve önemli kısımlardan eklenmesini istedi. Ayrıntılar `docs/notlar/faz-8.md`, "Rapora kod parçaları":
+  - Yöntem bölümüne üç kod listesi: filtre döngüsü (`LearnedGainFilter.forward`), transformer ağı (`TransformerGainNetwork`, kurulum ve her adım) ve bir eğitim turu (`_train_epoch`).
+  - Kod elle kopyalanmıyor: `{{code DOSYA "ilk satır" "son satır"}}` yer tutucusu satırları rapor üretilirken kaynak dosyadan olduğu gibi alıyor; satır bulunamazsa üretim duruyor.
+  - Rapor 16 sayfadan 17'ye çıktı; boşluk kalmasın diye Şekil 2, 3 ve 4 ile bir paragrafın yeri değişti. Sayılar değişmedi (513).
 
 ## Ön simülasyon
 

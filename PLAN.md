@@ -426,7 +426,7 @@ Kontrol sonuçları ve tablolar: `docs/notlar/faz-6-ek.md`.
   5. Yeniden üretim provası. Paket kurulumu için indirme gerektiği için önce onay istenir.
   6. Genel son kontrol.
 
-**Durum (12 Aralık):** Bu fazın işleri yapıldı. Rapor (İngilizce, 16 sayfa, 513 sayı kayıtlardan), iki dilde PowerPoint sunumu (11 slayt; 22 Aralık'ta yedek slaytlar ve "Ağın içi" slaydı çıkarıldı, veri slaydı eklendi) ve Türkçe soru-cevap (26 soru) hazır; hepsi koşu kayıtlarından betikle üretiliyor (`scripts/build_report.py`, `scripts/build_slides.py`). Genel son kontrolde depo temiz bir klasöre klonlandı: testlerin hepsi geçti, veri bayt bayt aynı üretildi, Faz 5'in koşuları aynı sayıları verdi, belgeler aynı sayılarla yeniden üretildi. Kontrol sonuçları: `docs/notlar/faz-8.md`.
+**Durum (12 Aralık):** Bu fazın işleri yapıldı. Rapor (İngilizce, 17 sayfa, 513 sayı kayıtlardan; 23 Aralık'ta Yöntem bölümüne üç kod parçası eklendi), iki dilde PowerPoint sunumu (11 slayt; 22 Aralık'ta yedek slaytlar ve "Ağın içi" slaydı çıkarıldı, veri slaydı eklendi) ve Türkçe soru-cevap (26 soru) hazır; hepsi koşu kayıtlarından betikle üretiliyor (`scripts/build_report.py`, `scripts/build_slides.py`). Genel son kontrolde depo temiz bir klasöre klonlandı: testlerin hepsi geçti, veri bayt bayt aynı üretildi, Faz 5'in koşuları aynı sayıları verdi, belgeler aynı sayılarla yeniden üretildi. Kontrol sonuçları: `docs/notlar/faz-8.md`.
 
 ## İş sırası
 

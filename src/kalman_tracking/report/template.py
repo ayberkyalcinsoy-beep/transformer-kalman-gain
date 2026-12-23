@@ -15,14 +15,18 @@ names with spaces or commas go in double quotes. The functions:
                                          and the upper bound that a method closes, in %
     get SOURCE PATH [FMT]                any value; FMT may start with a reducer, 'mean:.1f'
     table NAME                           a table of the report config
+    code FILE FIRST LAST                 lines of a source file, for a <pre> block: from the
+                                         one line holding FIRST to the next holding LAST
 
 RUN is a run alias of the report config; SOURCE is an alias or a result file. Every filled
-placeholder is kept as a Record, so that the numbers can be checked against their sources.
+placeholder is kept as a Record, so that the numbers can be checked against their sources;
+tables (their cells are recorded) and code are not numbers and are not recorded.
 """
 
 import html
 import re
 import shlex
+import textwrap
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
@@ -68,6 +72,7 @@ class Filler:
             "rmse": self.rmse, "range": self.range, "rmse_range": self.rmse_range,
             "ci": self.ci, "verdict": self.verdict, "vdiff": self.vdiff, "vpct": self.vpct,
             "vcell": self.vcell, "gap": self.gap, "get": self.get, "table": self.table,
+            "code": self.code,
         }
 
     # -- filling -------------------------------------------------------------------------
@@ -90,7 +95,7 @@ class Filler:
                 raise ReportError(f"{{{{{source}}}}}: wrong arguments ({error})") from error
             except ReportError as error:
                 raise ReportError(f"{{{{{source}}}}}: {error}") from error
-            if words[0] == "table":
+            if words[0] in ("table", "code"):
                 return value
             if self.comma:
                 value = decimal_comma(value)
@@ -167,6 +172,27 @@ class Filler:
 
     def get(self, source: str, path: str, spec: str = "") -> str:
         return format_number(lookup(self.sources.load(source), path, f"{source}: "), spec)
+
+    # -- code ----------------------------------------------------------------------------
+
+    def code(self, path: str, first: str, last: str) -> str:
+        """An excerpt of a file of the repository, as it is: from the one line that holds
+        `first` to the next line that holds `last`, both included, dedented and HTML-escaped.
+        The anchors are text, not line numbers, so an excerpt that no longer fits the code
+        stops the build instead of showing other lines."""
+        root = self.sources.root.resolve()
+        file = (root / path).resolve()
+        if not file.is_relative_to(root) or not file.is_file():
+            raise ReportError(f"no file '{path}' in the repository")
+        lines = file.read_text(encoding="utf-8").splitlines()
+        starts = [index for index, line in enumerate(lines) if first in line]
+        if len(starts) != 1:
+            raise ReportError(f"'{first}' is on {len(starts)} lines of {path}; it must be on one")
+        ends = [index for index in range(starts[0], len(lines)) if last in lines[index]]
+        if not ends:
+            raise ReportError(f"no line holds '{last}' from '{first}' on in {path}")
+        excerpt = "\n".join(line.rstrip() for line in lines[starts[0] : ends[0] + 1])
+        return html.escape(textwrap.dedent(excerpt), quote=False)
 
     # -- tables --------------------------------------------------------------------------
 

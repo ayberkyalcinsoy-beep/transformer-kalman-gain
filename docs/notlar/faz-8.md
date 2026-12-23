@@ -19,7 +19,7 @@
 
 ### Rapor (İngilizce)
 
-- `docs/rapor/ELEC642_Final_Report_Ayberk_Yalcinsoy.pdf`: 16 sayfa (ekler ve kaynaklar dahil), 15 tablo, 9 şekil, 513 doldurulan sayı (`docs/rapor/numbers.csv`).
+- `docs/rapor/ELEC642_Final_Report_Ayberk_Yalcinsoy.pdf`: 17 sayfa (ekler ve kaynaklar dahil; 23 Aralık'a kadar 16), 15 tablo, 9 şekil, 3 kod listesi, 513 doldurulan sayı (`docs/rapor/numbers.csv`).
 - Bölümler plandaki iskeletle aynı: Abstract; Introduction; Background; Method; Data; Experimental setup; Results (RQ1, RQ2, RQ3, ağların öğrendikleri, gerçek uçuşlar, menzil + açı); Discussion; Conclusion; Deviations from the proposal; References; ekler (ayarlar, Test-E, tam tablolar, radara yakınlık, yeniden üretim).
 - Şekiller koşuların şekilleri; yeni çizilen yalnızca yöntemin blok şeması (HTML ve CSS ile).
 - Bölümler yazıldıktan sonra bağımsız bir ajan, rapordaki her iddiayı faz notları, analiz planları ve koşu kayıtlarıyla karşılaştırdı. 28 bulgunun hepsi düzeltildi. Çoğu ifade düzeltmesiydi; örnekler:
@@ -143,6 +143,20 @@ Proje sahibi sunumun kısa olmasını ve verinin nasıl üretildiğinin, gerçek
 - **PDF basımı:** Edge'in güncellemesi bitmiş; konuşma metinlerini yine Edge bastı.
 
 Kontroller: İki sunumun bütün slaytları PowerPoint resmiyle gözden geçirildi; taşan metin yok (doğruluk slaydının alt yazısı kısaltıldı, İngilizce veri slaydında bir aralığın satır sonunda bölünmesi giderildi). Şekil fonksiyonu için iki test eklendi. Bütün testler geçti (603).
+
+## Rapora kod parçaları (23 Aralık)
+
+Hoca rapora projenin kodundan da eklenmesini istedi. Proje sahibi gereksiz kod istemedi; az sayıda, önemli kısımlardan.
+
+- **Üç listeleme, Yöntem bölümünde (3. bölüm):**
+  - Listing 1 (3.1): Öğrenilen kazançlı filtrenin döngüsü (`LearnedGainFilter.forward`, `learned/filter.py`): tahmin, inovasyon, öznitelikler, ağın düzeltmesi, K = K₀ + ΔK ve güncelleme. 24 satır.
+  - Listing 2 (3.2): Transformer ağı (`TransformerGainNetwork`, `learned/networks.py`): kurulum (son katmanın sıfırla başlaması dahil) ve her filtre adımında pencere, yaş kodlaması, kodlayıcı katmanları ve çıktı. 11 + 11 satır.
+  - Listing 3 (3.3): Bir eğitim turu (`_train_epoch`, `learned/training.py`): konum hatasının karesi, zamanda geri yayılım (`loss.backward()`), gradyan kırpma, sayı olmayan kayıpta durma. 13 satır.
+  - Her listelemenin önünde kodu denklemlere bağlayan bir paragraf var. Ek E'ye yöntemin ve klasik filtrelerin klasörleri eklendi.
+- **Kod elle kopyalanmıyor:** Yeni yer tutucu `{{code DOSYA "ilk satır" "son satır"}}`, rapor üretilirken satırları kaynak dosyadan olduğu gibi alıyor, girintiyi düzeltiyor ve HTML'e kaçırıyor. İlk satırı taşıyan tek bir satır olmalı; yoksa ya da son satır bulunamazsa üretim duruyor. Kod sayı olmadığı için `numbers.csv`'ye girmiyor; 513 sayı değişmedi.
+- **Sayfa düzeni:** Rapor 16 sayfadan 17'ye çıktı. Listelemeler sonraki şekilleri itip sayfa altlarında boşluk bırakınca yerleri değişti: Şekil 2 (blok şeması) 3.1'in sonuna, Şekil 3 4.2'nin başına, Şekil 4 Tablo 2'nin arkasına; 6.1'in ilk paragrafı tabloların önüne geçti; eğitim paragrafı listelemenin iki yanına bölündü. Metin aynı.
+
+Kontroller: PDF'in bütün sayfaları Windows'un PDF çiziciyle resme çevrilip gözden geçirildi; taşan kod ya da büyük boşluk yok. Yer tutucu için iki test eklendi (kesme, girinti, kaçış, kayıt dışı kalma; bulunamayan satır, birden çok satır, olmayan dosya, depo dışı yol). Bütün testler geçti (608).
 
 ## Sonraki adımlar
 

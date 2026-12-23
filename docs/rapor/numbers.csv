@@ -38,6 +38,17 @@ get results/data/real/summary.json sets/real_train/segments,54
 get results/data/real_v2/summary.json sets/adsb_test/smoothing_check/total_rms_m .1f,7.5
 get results/data/real_v2/summary.json distributions/adsb_test/turn_rate_median_dps .1f,1.0
 "get results/data/real_v2/summary.json ""distributions/synthetic validation (v2)/turn_rate_median_dps"" .1f",2.9
+"vdiff final test_a ""Transformer vs IMM (7 modes)"" overall",−15.1
+"vpct final test_a ""Transformer vs IMM (7 modes)"" overall",−8.4
+"vdiff final test_a ""Transformer vs IMM (7 modes)"" turn",−16.5
+"vpct final test_a ""Transformer vs IMM (7 modes)"" turn",−7.9
+"vdiff final test_a ""Transformer vs GRU"" straight",+1.9
+"gap final test_a ""Transformer (3 seeds)"" overall",48
+"gap final test_a ""Transformer (3 seeds)"" turn",39
+"gap final test_a ""IMM, CV + CT (7 modes)"" overall",37
+"gap final test_a ""IMM, CV + CT (7 modes)"" turn",29
+"get final ""sets/test_a/methods/IMM, 2 CV modes (proposal)/rmse_m/overall/value"" .1f",231.1
+"rmse final test_a ""KF, best q"" overall",233.1
 "table test_a: rmse final test_a 'KF, low q' overall",1363.4
 "table test_a: rmse final test_a 'KF, low q' straight",577.9
 "table test_a: rmse final test_a 'KF, low q' turn",1719.3
@@ -102,17 +113,6 @@ table test_a_verdicts: vcell final test_a 'GRU vs IMM (7 modes)' post_turn,bette
 "table test_a_verdicts: vcell final test_a 'Transformer vs KF, best q' straight",better (−86.1 m)
 "table test_a_verdicts: vcell final test_a 'Transformer vs KF, best q' turn",better (−65.7 m)
 "table test_a_verdicts: vcell final test_a 'Transformer vs KF, best q' post_turn",better (−43.6 m)
-"vdiff final test_a ""Transformer vs IMM (7 modes)"" overall",−15.1
-"vpct final test_a ""Transformer vs IMM (7 modes)"" overall",−8.4
-"vdiff final test_a ""Transformer vs IMM (7 modes)"" turn",−16.5
-"vpct final test_a ""Transformer vs IMM (7 modes)"" turn",−7.9
-"vdiff final test_a ""Transformer vs GRU"" straight",+1.9
-"gap final test_a ""Transformer (3 seeds)"" overall",48
-"gap final test_a ""Transformer (3 seeds)"" turn",39
-"gap final test_a ""IMM, CV + CT (7 modes)"" overall",37
-"gap final test_a ""IMM, CV + CT (7 modes)"" turn",29
-"get final ""sets/test_a/methods/IMM, 2 CV modes (proposal)/rmse_m/overall/value"" .1f",231.1
-"rmse final test_a ""KF, best q"" overall",233.1
 "rmse final test_e ""Transformer (3 seeds)"" overall",146.5
 "rmse final test_e ""IMM, CV + CT (7 modes)"" overall",163.7
 "get final ""sets/test_e/groups/Transformer (3 seeds)/peak_m/mean"" .0f",278

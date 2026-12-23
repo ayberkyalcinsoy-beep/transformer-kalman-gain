@@ -139,6 +139,34 @@ def test_tables_take_their_cells_from_the_table_the_column_and_the_row(sources):
             Filler(sources, tables).fill("{{table main}}")
 
 
+def test_code_excerpts_are_cut_from_the_source_as_they_are(sources):
+    module = sources.root / "src" / "module.py"
+    module.parent.mkdir()
+    module.write_text("class A:\n    def f(self, a, b):   \n        if a < b:\n"
+                      "            return a & b\n        return b\n\n    def g(self):\n        return 1\n",
+                      encoding="utf-8")
+    filler = Filler(sources)
+    page = filler.fill('<pre>{{code src/module.py "def f" "return b"}}</pre>')
+    assert page == ("<pre>def f(self, a, b):\n    if a &lt; b:\n        return a &amp; b\n"
+                    "    return b</pre>")
+    assert filler.records == []  # code is not a number
+    assert filler.fill('{{code src/module.py "def g" "def g"}}') == "def g(self):"
+
+
+@pytest.mark.parametrize("placeholder, message", [
+    ('{{code src/module.py "return" "b"}}', "'return' is on 3 lines"),
+    ('{{code src/module.py "def g" "def f"}}', "no line holds 'def f' from 'def g' on"),
+    ('{{code src/other.py "def f" "return b"}}', "no file 'src/other.py'"),
+    ('{{code ../outside.py "def f" "return b"}}', "no file '../outside.py'"),
+])
+def test_a_code_excerpt_that_does_not_fit_the_source_stops_the_build(sources, placeholder, message):
+    (sources.root / "src").mkdir()
+    (sources.root / "src" / "module.py").write_text(
+        "def f(a, b):\n    return a\n    return b\n\ndef g():\n    return 1\n", encoding="utf-8")
+    with pytest.raises(ReportError, match=message):
+        Filler(sources).fill(placeholder)
+
+
 def test_the_page_points_at_the_repository_and_its_files_must_exist(tmp_path):
     (tmp_path / "fig.png").write_bytes(b"png")
     page = '<html><head><link href="style.css"></head><img src="fig.png"><a href="#s1">x</a></html>'
