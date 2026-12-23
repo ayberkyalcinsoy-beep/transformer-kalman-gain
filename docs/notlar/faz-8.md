@@ -155,6 +155,7 @@ Hoca rapora projenin kodundan da eklenmesini istedi. Proje sahibi gereksiz kod i
   - Her listelemenin önünde kodu denklemlere bağlayan bir paragraf var. Ek E'ye yöntemin ve klasik filtrelerin klasörleri eklendi.
 - **Kod elle kopyalanmıyor:** Yeni yer tutucu `{{code DOSYA "ilk satır" "son satır"}}`, rapor üretilirken satırları kaynak dosyadan olduğu gibi alıyor, girintiyi düzeltiyor ve HTML'e kaçırıyor. İlk satırı taşıyan tek bir satır olmalı; yoksa ya da son satır bulunamazsa üretim duruyor. Kod sayı olmadığı için `numbers.csv`'ye girmiyor; 513 sayı değişmedi.
 - **Sayfa düzeni:** Rapor 16 sayfadan 17'ye çıktı. Listelemeler sonraki şekilleri itip sayfa altlarında boşluk bırakınca yerleri değişti: Şekil 2 (blok şeması) 3.1'in sonuna, Şekil 3 4.2'nin başına, Şekil 4 Tablo 2'nin arkasına; 6.1'in ilk paragrafı tabloların önüne geçti; eğitim paragrafı listelemenin iki yanına bölündü. Metin aynı.
+- **Kaynakça en sonda:** Proje sahibinin isteğiyle kaynakça eklerin (A–E) arkasına taşındı ve kendi sayfasında başlıyor (17. sayfa). Önce kaynakça "Deviations from the proposal" tablosunun arkasındaydı, ekler ondan sonra geliyordu.
 
 Kontroller: PDF'in bütün sayfaları Windows'un PDF çiziciyle resme çevrilip gözden geçirildi; taşan kod ya da büyük boşluk yok. Yer tutucu için iki test eklendi (kesme, girinti, kaçış, kayıt dışı kalma; bulunamayan satır, birden çok satır, olmayan dosya, depo dışı yol). Bütün testler geçti (608).
 

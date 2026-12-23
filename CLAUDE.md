@@ -190,6 +190,7 @@ Araştırma soruları:
   - Yöntem bölümüne üç kod listesi: filtre döngüsü (`LearnedGainFilter.forward`), transformer ağı (`TransformerGainNetwork`, kurulum ve her adım) ve bir eğitim turu (`_train_epoch`).
   - Kod elle kopyalanmıyor: `{{code DOSYA "ilk satır" "son satır"}}` yer tutucusu satırları rapor üretilirken kaynak dosyadan olduğu gibi alıyor; satır bulunamazsa üretim duruyor.
   - Rapor 16 sayfadan 17'ye çıktı; boşluk kalmasın diye Şekil 2, 3 ve 4 ile bir paragrafın yeri değişti. Sayılar değişmedi (513).
+  - Aynı gün proje sahibinin isteğiyle kaynakça eklerin (A–E) arkasına, son sayfaya taşındı.
 
 ## Ön simülasyon
 
